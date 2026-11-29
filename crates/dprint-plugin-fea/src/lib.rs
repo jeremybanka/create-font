@@ -93,6 +93,7 @@ impl SyncPluginHandler<FormatConfig> for FeaPluginHandler {
             config_schema_url: String::new(),
             update_url: None,
             supports_range_formatting: false,
+            skip_stable_format: false,
         }
     }
 
