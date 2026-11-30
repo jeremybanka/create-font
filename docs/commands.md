@@ -17,6 +17,8 @@ Following the [mise Node.js cookbook](https://mise.jdx.dev/mise-cookbook/nodejs.
 | `release:publish` | Build as required by the release pipeline and publish packages.                                                    |
 | `cov`             | Run instrumented tests and generate local coverage reports.                                                        |
 
+Run `pnpm run workflows:update` to refresh pinned GitHub Actions and mise versions. Pass `--dry-run` to preview the updates.
+
 ## Static checks
 
 - `check:agents`: `agents validate`.
