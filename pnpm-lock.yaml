@@ -306,8 +306,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/create-design/text
       '@elysia/node':
-        specifier: 1.4.6
-        version: 1.4.6(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))
+        specifier: 1.4.7
+        version: 1.4.7(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))
       '@elysia/static':
         specifier: 1.4.12
         version: 1.4.12(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))
@@ -397,8 +397,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/create-font/target
       '@elysia/node':
-        specifier: 1.4.6
-        version: 1.4.6(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))
+        specifier: 1.4.7
+        version: 1.4.7(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))
       '@vscode/vsce':
         specifier: 4.1.1
         version: 4.1.1(supports-color@7.2.0)
@@ -1188,10 +1188,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@elysia/node@1.4.6':
-    resolution: {integrity: sha512-UqtpX6E2uz3KJ9c/MWBJ4/3WDpUN15CzNWPUS/QbGMqO6Cmjqluh+pZqW5Yaday1+HL/JADj+zG8BjtHvRun2g==}
+  '@elysia/node@1.4.7':
+    resolution: {integrity: sha512-DQmj0GgqXhq2zxDiRT4I0htKztZtvUx2eO9dK1U3m2qnhj7RV3gu4xn9NK5q7XAzOUshIR5y0LeOCAznPJgWxA==}
     peerDependencies:
-      elysia: '>= 1.4.0'
+      elysia: '>= 1.4.22'
 
   '@elysia/static@1.4.12':
     resolution: {integrity: sha512-kJRsIxXqtgE+qSYyta+e5aXSQSMfIjmDmqw6x8sXmytcpZrulYmb5dHHc5tk3Bgcbf3zSwN17fQozFkq5CXAdw==}
@@ -5004,7 +5004,7 @@ snapshots:
   '@dprint/win32-x64@0.65.0':
     optional: true
 
-  '@elysia/node@1.4.6(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))':
+  '@elysia/node@1.4.7(elysia@1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2))':
     dependencies:
       crossws: 0.4.10(srvx@0.11.22)
       elysia: 1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1(supports-color@7.2.0))(openapi-types@12.1.3)(typescript@7.0.2)
