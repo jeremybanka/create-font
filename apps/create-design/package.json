@@ -50,7 +50,7 @@
 		"@create-design/source": "workspace:*",
 		"@create-design/svg": "workspace:*",
 		"@create-design/text": "workspace:*",
-		"@elysia/node": "1.4.6",
+		"@elysia/node": "1.4.7",
 		"@elysia/static": "1.4.12",
 		"comline": "0.9.3",
 		"elysia": "1.4.32",
