@@ -28,6 +28,7 @@
 		"release:version": "vp run --ignore-depends-on dprint-plugin-fea#build && changeset version",
 		"staged": "vp staged",
 		"test": "node --test ./scripts/dev-ports.test.ts ./scripts/dev-processes.test.ts ./scripts/server-shutdown.test.ts && mise exec -- cargo test --workspace && pnpm -r test",
+		"workflows:update": "node scripts/update-workflows.node.ts",
 		"test:watch": "vp run -r --parallel --no-cache test:watch",
 		"check:unused": "knip",
 		"check:unused:production": "knip --production"
