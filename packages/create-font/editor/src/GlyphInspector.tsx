@@ -1,4 +1,4 @@
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./GlyphInspector.module.css"
@@ -9,16 +9,16 @@ export interface GlyphInspectorProps {
 }
 
 export function GlyphInspector({ workspace }: GlyphInspectorProps) {
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const glyph = useO(workspace.ui.activeGlyphSource)
-	const master = useO(workspace.font.atoms.master, activeMasterId)
-	const selection = useO(workspace.ui.selection)
+	const activeGlyphId = useValue(workspace.ui.activeGlyphId)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const glyph = useValue(workspace.ui.activeGlyphSource)
+	const master = useValue(workspace.font.atoms.master, activeMasterId)
+	const selection = useValue(workspace.ui.selection)
 	const selectedPointId = selection.at(-1)?.pointId
-	const layer = useO(workspace.ui.activeLayer)
-	const validation = useO(workspace.ui.validation)
-	const location = useO(workspace.ui.previewLocation)
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
+	const layer = useValue(workspace.ui.activeLayer)
+	const validation = useValue(workspace.ui.validation)
+	const location = useValue(workspace.ui.previewLocation)
+	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
 	const sourceLayer = glyph?.layers.find(
 		(candidate) => candidate.masterId === activeMasterId,
 	)

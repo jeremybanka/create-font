@@ -1,5 +1,5 @@
 import { DotsHorizontalIcon, MinusIcon, PlusIcon } from "@radix-ui/react-icons"
-import { useI, useO } from "@atom.io/react"
+import { useSetter, useValue } from "@atom.io/react"
 import { useId } from "react"
 
 import { zoomCanvasView } from "./canvas-view.ts"
@@ -18,22 +18,22 @@ export interface CanvasToolbarProps {
 
 export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 	const instanceId = useId()
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const activeTool = useO(workspace.ui.activeTool)
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const glyph = useO(workspace.ui.activeGlyphSource)
-	const master = useO(workspace.font.atoms.master, activeMasterId)
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
-	const location = useO(workspace.ui.previewLocation)
-	const showNodes = useO(workspace.ui.showNodes)
-	const showMeasures = useO(workspace.ui.showMeasures)
-	const fontFeaturesEnabled = useO(workspace.ui.fontFeaturesEnabled)
-	const setShowNodes = useI(workspace.ui.showNodes)
-	const setShowMeasures = useI(workspace.ui.showMeasures)
-	const view = useO(workspace.ui.canvasView)
-	const setView = useI(workspace.ui.canvasView)
-	const viewport = useO(workspace.ui.canvasViewport)
+	const editingTextIndex = useValue(workspace.ui.editingTextIndex)
+	const activeTool = useValue(workspace.ui.activeTool)
+	const activeGlyphId = useValue(workspace.ui.activeGlyphId)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const glyph = useValue(workspace.ui.activeGlyphSource)
+	const master = useValue(workspace.font.atoms.master, activeMasterId)
+	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
+	const location = useValue(workspace.ui.previewLocation)
+	const showNodes = useValue(workspace.ui.showNodes)
+	const showMeasures = useValue(workspace.ui.showMeasures)
+	const fontFeaturesEnabled = useValue(workspace.ui.fontFeaturesEnabled)
+	const setShowNodes = useSetter(workspace.ui.showNodes)
+	const setShowMeasures = useSetter(workspace.ui.showMeasures)
+	const view = useValue(workspace.ui.canvasView)
+	const setView = useSetter(workspace.ui.canvasView)
+	const viewport = useValue(workspace.ui.canvasViewport)
 	const zoom = (nextZoom: number): void => {
 		const focal = {
 			x: viewport.width > 0 ? viewport.width / 2 : 400,

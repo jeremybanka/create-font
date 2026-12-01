@@ -394,7 +394,7 @@ describe("editor tools and hotkeys", () => {
 		expect(ariaKeyShortcut(TOOLS.REDO.hotkey, true)).toBe("Meta+Shift+Z")
 	})
 
-	it("delegates history commands to the controls returned by useTL", () => {
+	it("delegates history commands to the controls returned by useTimeline", () => {
 		const undo = vi.fn()
 		const redo = vi.fn()
 		const markDocumentChanged = vi.fn()

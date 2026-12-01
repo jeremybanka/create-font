@@ -1,4 +1,4 @@
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 import type * as React from "react"
 import { useId, useState } from "react"
 
@@ -53,11 +53,11 @@ function roundedTransform(
 }
 
 export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const layer = useO(workspace.ui.activeLayer)
-	const selection = useO(workspace.ui.selection)
-	const constrainProportions = useO(workspace.ui.constrainProportions)
+	const activeGlyphId = useValue(workspace.ui.activeGlyphId)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const layer = useValue(workspace.ui.activeLayer)
+	const selection = useValue(workspace.ui.selection)
+	const constrainProportions = useValue(workspace.ui.constrainProportions)
 	const constraintStatusId = useId()
 	const [origin, setOrigin] = useState<SelectionOrigin>("center")
 	const nodes = layer?.contours.flatMap((contour) => contour.nodes) ?? []

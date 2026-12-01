@@ -4,7 +4,7 @@ import {
 	type EditorFontSource,
 	type VerticalAlignmentMetricId,
 } from "@create-font/states"
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./FontInfo.module.css"
 import { NumericInput } from "@create-art/editor"
@@ -19,15 +19,16 @@ type Metrics = EditorFontSource["metrics"]
 type Style = EditorFontSource["style"]
 
 export function FontInfo({ workspace }: FontInfoProps) {
-	const names = useO(workspace.font.atoms.names) ?? workspace.document.names
+	const names = useValue(workspace.font.atoms.names) ?? workspace.document.names
 	const metadata =
-		useO(workspace.font.atoms.metadata) ?? workspace.document.metadata
+		useValue(workspace.font.atoms.metadata) ?? workspace.document.metadata
 	const metrics =
-		useO(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const style = useO(workspace.font.atoms.style) ?? workspace.document.style
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
-	const masters = useO(workspace.font.selectors.editorMastersSource) ?? []
-	const instances = useO(workspace.font.selectors.editorInstancesSource) ?? []
+		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
+	const style = useValue(workspace.font.atoms.style) ?? workspace.document.style
+	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
+	const masters = useValue(workspace.font.selectors.editorMastersSource) ?? []
+	const instances =
+		useValue(workspace.font.selectors.editorInstancesSource) ?? []
 	const setNames = <Key extends keyof Names>(key: Key, value: Names[Key]) => {
 		workspace.font.silo.setState(
 			workspace.font.atoms.names,

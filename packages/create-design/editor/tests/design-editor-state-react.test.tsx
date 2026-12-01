@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { StoreProvider, useO, useTL } from "@atom.io/react"
+import { StoreProvider, useTimeline, useValue } from "@atom.io/react"
 import { act, h, render } from "../../../../scripts/react-test-render.ts"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
@@ -20,8 +20,8 @@ afterEach(() => {
 })
 
 function StateOutput({ state }: Readonly<{ state: DesignEditorState }>) {
-	const document = useO(state.states.documentSelector)
-	const { at, length, redo, undo } = useTL(state.documentTimeline)
+	const document = useValue(state.states.documentSelector)
+	const { at, length, redo, undo } = useTimeline(state.documentTimeline)
 	return h(
 		"section",
 		null,

@@ -1,5 +1,5 @@
 import { CurvatureCombControls } from "@create-art/editor"
-import { useI, useO } from "@atom.io/react"
+import { useSetter, useValue } from "@atom.io/react"
 
 import css from "./CurvatureCombTile.module.css"
 import type { EditorWorkspace } from "./editor-workspace.ts"
@@ -9,15 +9,15 @@ export function CurvatureCombTile({
 }: {
 	readonly workspace: EditorWorkspace
 }) {
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const enabled = useO(workspace.ui.showCurvature)
-	const size = useO(workspace.ui.curvatureGain)
-	const intensity = useO(workspace.ui.curvatureOpacity)
-	const side = useO(workspace.ui.curvatureSide)
-	const setEnabled = useI(workspace.ui.showCurvature)
-	const setSize = useI(workspace.ui.curvatureGain)
-	const setIntensity = useI(workspace.ui.curvatureOpacity)
-	const setSide = useI(workspace.ui.curvatureSide)
+	const editingTextIndex = useValue(workspace.ui.editingTextIndex)
+	const enabled = useValue(workspace.ui.showCurvature)
+	const size = useValue(workspace.ui.curvatureGain)
+	const intensity = useValue(workspace.ui.curvatureOpacity)
+	const side = useValue(workspace.ui.curvatureSide)
+	const setEnabled = useSetter(workspace.ui.showCurvature)
+	const setSize = useSetter(workspace.ui.curvatureGain)
+	const setIntensity = useSetter(workspace.ui.curvatureOpacity)
+	const setSide = useSetter(workspace.ui.curvatureSide)
 	return (
 		<curvature-comb-tile className={css.class}>
 			<CurvatureCombControls

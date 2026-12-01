@@ -184,7 +184,7 @@ import {
 	isMomentaryPreviewKey,
 	shouldStartMomentaryPreview,
 } from "./momentary-preview.ts"
-import { useI, useO } from "@atom.io/react"
+import { useSetter, useValue } from "@atom.io/react"
 import { useCanvasTheme } from "./use-canvas-theme.ts"
 import { useElementSize } from "./use-element-size.ts"
 import {
@@ -427,41 +427,45 @@ export function GlyphCanvas({
 	versionControl,
 }: GlyphCanvasProps) {
 	const palette = useCanvasTheme()
-	const text = useO(workspace.ui.previewText)
-	const setText = useI(workspace.ui.previewText)
-	const caretIndex = useO(workspace.ui.caretIndex)
-	const setCaretIndex = useI(workspace.ui.caretIndex)
-	const setTextSelectionCollapsed = useI(workspace.ui.textSelectionCollapsed)
-	const textSelectionRange = useO(workspace.ui.textSelectionRange)
-	const setTextSelectionRange = useI(workspace.ui.textSelectionRange)
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const activeTool = useO(workspace.ui.activeTool)
-	const run = useO(workspace.ui.previewRun)
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const comparisonMasterId = useO(workspace.ui.comparisonMasterId)
-	const glyph = useO(workspace.ui.activeGlyphSource)
-	const compatibility = useO(workspace.ui.activeGlyphCompatibility)
-	const master = useO(workspace.font.atoms.master, activeMasterId)
+	const text = useValue(workspace.ui.previewText)
+	const setText = useSetter(workspace.ui.previewText)
+	const caretIndex = useValue(workspace.ui.caretIndex)
+	const setCaretIndex = useSetter(workspace.ui.caretIndex)
+	const setTextSelectionCollapsed = useSetter(
+		workspace.ui.textSelectionCollapsed,
+	)
+	const textSelectionRange = useValue(workspace.ui.textSelectionRange)
+	const setTextSelectionRange = useSetter(workspace.ui.textSelectionRange)
+	const editingTextIndex = useValue(workspace.ui.editingTextIndex)
+	const activeTool = useValue(workspace.ui.activeTool)
+	const run = useValue(workspace.ui.previewRun)
+	const activeGlyphId = useValue(workspace.ui.activeGlyphId)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const comparisonMasterId = useValue(workspace.ui.comparisonMasterId)
+	const glyph = useValue(workspace.ui.activeGlyphSource)
+	const compatibility = useValue(workspace.ui.activeGlyphCompatibility)
+	const master = useValue(workspace.font.atoms.master, activeMasterId)
 	const metrics =
-		useO(workspace.font.atoms.metrics) ?? workspace.document.metrics
+		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
 	const metadata =
-		useO(workspace.font.atoms.metadata) ?? workspace.document.metadata
-	const masterIds = useO(workspace.font.atoms.masterIds)
-	const layer = useO(workspace.ui.activeLayer)
-	const selection = useO(workspace.ui.selection)
-	const setSelection = useI(workspace.ui.selection)
-	const showNodes = useO(workspace.ui.showNodes)
-	const setShowNodes = useI(workspace.ui.showNodes)
-	const showMeasures = useO(workspace.ui.showMeasures)
-	const showCurvature = useO(workspace.ui.showCurvature)
-	const curvatureGain = useO(workspace.ui.curvatureGain)
-	const curvatureOpacity = useO(workspace.ui.curvatureOpacity)
-	const curvatureSide = useO(workspace.ui.curvatureSide)
-	const selectedRuleIds = useO(workspace.ui.selectedRuleIds)
-	const setSelectedRuleIds = useI(workspace.ui.selectedRuleIds)
-	const visualDebug = useO(workspace.ui.visualDebug)
-	const compatibilityOffsetPixels = useO(workspace.ui.compatibilityGhostOffset)
+		useValue(workspace.font.atoms.metadata) ?? workspace.document.metadata
+	const masterIds = useValue(workspace.font.atoms.masterIds)
+	const layer = useValue(workspace.ui.activeLayer)
+	const selection = useValue(workspace.ui.selection)
+	const setSelection = useSetter(workspace.ui.selection)
+	const showNodes = useValue(workspace.ui.showNodes)
+	const setShowNodes = useSetter(workspace.ui.showNodes)
+	const showMeasures = useValue(workspace.ui.showMeasures)
+	const showCurvature = useValue(workspace.ui.showCurvature)
+	const curvatureGain = useValue(workspace.ui.curvatureGain)
+	const curvatureOpacity = useValue(workspace.ui.curvatureOpacity)
+	const curvatureSide = useValue(workspace.ui.curvatureSide)
+	const selectedRuleIds = useValue(workspace.ui.selectedRuleIds)
+	const setSelectedRuleIds = useSetter(workspace.ui.selectedRuleIds)
+	const visualDebug = useValue(workspace.ui.visualDebug)
+	const compatibilityOffsetPixels = useValue(
+		workspace.ui.compatibilityGhostOffset,
+	)
 	const [draggedPoint, setDraggedPoint] = useState<DraggedPoint | null>(null)
 	const [draggedHandle, setDraggedHandle] = useState<DraggedHandle | null>(null)
 	const [cornerProfilePreview, setCornerProfilePreview] =
@@ -588,10 +592,10 @@ export function GlyphCanvas({
 	const cancelledGroupDrag = useRef<CancelledGroupDrag<
 		LiveGroupDragTarget["node"]
 	> | null>(null)
-	const view = useO(workspace.ui.canvasView)
-	const setView = useI(workspace.ui.canvasView)
-	const canvasViewport = useO(workspace.ui.canvasViewport)
-	const setCanvasViewport = useI(workspace.ui.canvasViewport)
+	const view = useValue(workspace.ui.canvasView)
+	const setView = useSetter(workspace.ui.canvasView)
+	const canvasViewport = useValue(workspace.ui.canvasViewport)
+	const setCanvasViewport = useSetter(workspace.ui.canvasViewport)
 	const rootRef = useRef<HTMLElement>(null)
 	const textareaRef = useRef<HTMLTextAreaElement>(null)
 	const preferredCaretXRef = useRef<number | null>(null)

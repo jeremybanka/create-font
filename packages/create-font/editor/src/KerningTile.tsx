@@ -1,4 +1,4 @@
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./KerningTile.module.css"
@@ -9,7 +9,7 @@ export function KerningTile({
 }: {
 	readonly workspace: EditorWorkspace
 }) {
-	const pair = useO(workspace.ui.activeKerningPair)
+	const pair = useValue(workspace.ui.activeKerningPair)
 	const setKerningAndRestoreCanvas = (value: number | null): void => {
 		workspace.actions.setActiveKerning(value)
 		workspace.actions.restoreTextCanvasFocus()

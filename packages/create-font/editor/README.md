@@ -52,7 +52,7 @@ subscribe only to narrow atoms and selectors. An edit to `.notdef`, for
 example, does not invalidate an `O` preview. The editor supplies its Silo to
 atom.io's standard `StoreProvider` and uses its standard hooks directly in the
 React UI. A conditional glyph-history component calls atom.io's streamlined
-`useTL(family, glyphId)` overload only for a real active glyph. Kerning history
+`useTimeline(family, glyphId)` overload only for a real active glyph. Kerning history
 has its own component, while the no-history branch invokes no timeline hook.
 Editor-owned revision bookkeeping stays at the undo and redo command
 boundaries.
@@ -68,7 +68,7 @@ passes a validated tuple of those atom values into the font load transaction,
 so document and interaction reconciliation share one rollback boundary.
 
 Toolbar and keyboard history controls select the active glyph from the
-workspace's timeline family with atom.io's `useTL`. Switching glyphs switches
+workspace's timeline family with atom.io's `useTimeline`. Switching glyphs switches
 timeline cursors without combining their edits.
 
 ## Run

@@ -71,7 +71,7 @@ import type {
 	ComponentProps,
 	KeyboardEvent as ReactKeyboardEvent,
 } from "react"
-import { StoreProvider, useO, useTL } from "@atom.io/react"
+import { StoreProvider, useTimeline, useValue } from "@atom.io/react"
 
 import {
 	defaultDesignAppearance,
@@ -1281,14 +1281,14 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	)
 	const { editorState, initialLoad } = props
 	const versionControl = useDesignVersionControl(sourceSession?.versionControl)
-	const document = useO(editorState.states.documentSelector)
-	const persistence = useO(editorState.states.persistenceAtom)
+	const document = useValue(editorState.states.documentSelector)
+	const persistence = useValue(editorState.states.persistenceAtom)
 	const {
 		at: historyAt,
 		length: historyLength,
 		redo: redoDocument,
 		undo: undoDocument,
-	} = useTL(editorState.documentTimeline)
+	} = useTimeline(editorState.documentTimeline)
 	const history = {
 		canRedo: historyAt < historyLength,
 		canUndo: historyAt > 0,
