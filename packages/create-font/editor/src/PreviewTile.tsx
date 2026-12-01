@@ -1,5 +1,5 @@
 import type { EditorAxisSource } from "@create-font/states"
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 import { useEffect, useRef, useState } from "react"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
@@ -21,9 +21,9 @@ export interface PreviewTileProps {
 const DEFAULT_TEXT = "Hamburgefontsiv"
 
 export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
-	const compilation = useO(workspace.liveFont.compilation)
-	const activeFont = useO(workspace.liveFont.active)
-	const axes = (useO(workspace.font.selectors.editorAxesSource) ??
+	const compilation = useValue(workspace.liveFont.compilation)
+	const activeFont = useValue(workspace.liveFont.active)
+	const axes = (useValue(workspace.font.selectors.editorAxesSource) ??
 		workspace.document.axes) as readonly EditorAxisSource[]
 	const [text, setText] = useState(DEFAULT_TEXT)
 	const [sample, setSample] = useState<PreviewSampleId>("custom")

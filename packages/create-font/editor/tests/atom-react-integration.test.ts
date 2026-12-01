@@ -2,7 +2,7 @@
 
 import type { GlyphId } from "@create-font/states"
 import { Silo } from "atom.io"
-import { StoreProvider, useO, useTL } from "@atom.io/react"
+import { StoreProvider, useTimeline, useValue } from "@atom.io/react"
 import { act, h, render } from "../../../../scripts/react-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -260,8 +260,8 @@ describe("atom.io React integration", () => {
 		workspace.font.silo.setState(workspace.ui.activeTool, "pen")
 		const snapshots: Array<readonly [string | null, string]> = []
 		function Harness() {
-			const glyphId = useO(workspace.ui.selectedGlyphId)
-			const tool = useO(workspace.ui.activeTool)
+			const glyphId = useValue(workspace.ui.selectedGlyphId)
+			const tool = useValue(workspace.ui.activeTool)
 			snapshots.push([glyphId, tool])
 			return null
 		}
@@ -291,11 +291,11 @@ describe("atom.io React integration", () => {
 			oGlyphId,
 		)
 		function GlyphHistory({ glyphId }: { readonly glyphId: GlyphId }) {
-			useTL(workspace.font.glyphHistoryTimelines, glyphId)
+			useTimeline(workspace.font.glyphHistoryTimelines, glyphId)
 			return null
 		}
 		function Harness() {
-			const activeGlyphId = useO(workspace.ui.activeGlyphId)
+			const activeGlyphId = useValue(workspace.ui.activeGlyphId)
 			return activeGlyphId === null
 				? null
 				: h(GlyphHistory, { glyphId: activeGlyphId })

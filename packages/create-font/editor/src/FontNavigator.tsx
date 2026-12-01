@@ -1,4 +1,4 @@
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./FontNavigator.module.css"
@@ -8,9 +8,9 @@ export interface FontNavigatorProps {
 }
 
 export function FontNavigator({ workspace }: FontNavigatorProps) {
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const masterIds = useO(workspace.font.atoms.masterIds)
-	const instanceIds = useO(workspace.font.atoms.instanceIds)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const masterIds = useValue(workspace.font.atoms.masterIds)
+	const instanceIds = useValue(workspace.font.atoms.instanceIds)
 
 	return (
 		<font-navigator className={css.class}>
@@ -61,7 +61,7 @@ function MasterNavigationItem({
 	readonly masterId: Parameters<EditorWorkspace["actions"]["selectMaster"]>[0]
 	readonly active: boolean
 }) {
-	const master = useO(workspace.font.selectors.editorMasterSource, masterId)
+	const master = useValue(workspace.font.selectors.editorMasterSource, masterId)
 	return (
 		<master-navigation-item>
 			{master === null ? null : (
@@ -90,12 +90,12 @@ function InstanceNavigationItem({
 		EditorWorkspace["actions"]["selectInstance"]
 	>[0]
 }) {
-	const instance = useO(
+	const instance = useValue(
 		workspace.font.selectors.editorInstanceSource,
 		instanceId,
 	)
-	const location = useO(workspace.ui.previewLocation)
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
+	const location = useValue(workspace.ui.previewLocation)
+	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
 	const coordinates = instance?.coordinates ?? {}
 	const isActive = axes.every(
 		(axis) =>

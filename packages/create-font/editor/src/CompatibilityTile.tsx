@@ -1,5 +1,5 @@
 import type { ContourId, EditorLayerNode, MasterId } from "@create-font/states"
-import { useI, useO } from "@atom.io/react"
+import { useSetter, useValue } from "@atom.io/react"
 import type * as React from "react"
 import { useRef, useState } from "react"
 
@@ -49,23 +49,23 @@ function contourThumbnailGeometry(
 }
 
 export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const comparisonMasterId = useO(workspace.ui.comparisonMasterId)
-	const masterIds = useO(workspace.font.atoms.masterIds)
-	const layer = useO(workspace.ui.activeLayer)
-	const visualDebug = useO(workspace.ui.visualDebug)
-	const offset = useO(workspace.ui.compatibilityGhostOffset)
-	const setOffset = useI(workspace.ui.compatibilityGhostOffset)
-	const selection = useO(workspace.ui.selection)
-	const setSelection = useI(workspace.ui.selection)
-	const setShowNodes = useI(workspace.ui.showNodes)
+	const editingTextIndex = useValue(workspace.ui.editingTextIndex)
+	const activeGlyphId = useValue(workspace.ui.activeGlyphId)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const comparisonMasterId = useValue(workspace.ui.comparisonMasterId)
+	const masterIds = useValue(workspace.font.atoms.masterIds)
+	const layer = useValue(workspace.ui.activeLayer)
+	const visualDebug = useValue(workspace.ui.visualDebug)
+	const offset = useValue(workspace.ui.compatibilityGhostOffset)
+	const setOffset = useSetter(workspace.ui.compatibilityGhostOffset)
+	const selection = useValue(workspace.ui.selection)
+	const setSelection = useSetter(workspace.ui.selection)
+	const setShowNodes = useSetter(workspace.ui.showNodes)
 	const [draggedContourId, setDraggedContourId] = useState<ContourId | null>(
 		null,
 	)
 	const suppressDragClick = useRef(false)
-	const compatibility = useO(workspace.ui.activeGlyphCompatibility)
+	const compatibility = useValue(workspace.ui.activeGlyphCompatibility)
 	const contours = layer?.contours ?? []
 	const editing =
 		editingTextIndex !== null && activeGlyphId !== null && layer !== null

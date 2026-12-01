@@ -3,7 +3,7 @@ import {
 	MagnifyingGlassIcon,
 	PlusIcon,
 } from "@radix-ui/react-icons"
-import { useO } from "@atom.io/react"
+import { useValue } from "@atom.io/react"
 import type * as React from "react"
 import { useEffect, useRef, useState } from "react"
 
@@ -35,9 +35,9 @@ export function GlyphLibrary({
 	workspace,
 	versionControl,
 }: GlyphLibraryProps) {
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const glyphIndex = useO(workspace.ui.glyphIndex)
+	const activeGlyphId = useValue(workspace.ui.activeGlyphId)
+	const activeMasterId = useValue(workspace.ui.activeMasterId)
+	const glyphIndex = useValue(workspace.ui.glyphIndex)
 	const [query, setQuery] = useState("")
 	const [glyphNames, setGlyphNames] = useState("")
 	const addButtonRef = useRef<HTMLButtonElement>(null)
@@ -191,11 +191,11 @@ function GlyphLibraryItem({
 	readonly versionControl?: EditorVersionControl
 }) {
 	const difference = glyphDifference(versionControl?.comparison, glyphId)
-	const glyph = useO(workspace.font.selectors.editorGlyphSource, glyphId)
+	const glyph = useValue(workspace.font.selectors.editorGlyphSource, glyphId)
 	const metrics =
-		useO(workspace.font.atoms.metrics) ?? workspace.document.metrics
+		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
 	const metadata =
-		useO(workspace.font.atoms.metadata) ?? workspace.document.metadata
+		useValue(workspace.font.atoms.metadata) ?? workspace.document.metadata
 	const preview =
 		glyph === null
 			? null
