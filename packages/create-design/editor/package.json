@@ -41,7 +41,7 @@
 		"test:watch": "vp test watch"
 	},
 	"dependencies": {
-		"@atom.io/react": "0.2.1",
+		"@atom.io/react": "0.3.0",
 		"@create-art/editor": "workspace:*",
 		"@create-art/source-rpc": "workspace:*",
 		"@create-art/vector-geometry": "workspace:*",
@@ -52,7 +52,7 @@
 		"@create-design/svg": "workspace:*",
 		"@create-design/text": "workspace:*",
 		"@radix-ui/react-icons": "^1.3.2",
-		"atom.io": "0.54.16",
+		"atom.io": "0.54.19",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
