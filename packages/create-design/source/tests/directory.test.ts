@@ -194,6 +194,33 @@ function changedPaths(
 }
 
 describe("create-design directory source", () => {
+	it("round-trips authored stroke alignment in directory source", () => {
+		const document = fixture()
+		const object = document.objects[0]!
+		for (const alignment of ["inside", "outside"] as const) {
+			const stroke = {
+				width: 2,
+				swatchId: "swatch:ink",
+				alignment,
+				cap: "butt",
+				join: "round",
+				miterLimit: 4,
+				dashArray: [],
+				dashOffset: 0,
+			} as const
+			const updated = {
+				...document,
+				objects: [
+					{ ...object, appearance: { ...object.appearance, stroke } },
+					...document.objects.slice(1),
+				],
+			}
+			expect(assemble(split(updated)).objects[0]?.appearance.stroke).toEqual(
+				stroke,
+			)
+		}
+	})
+
 	it("round-trips open contour topology and dangling endpoint controls losslessly", () => {
 		const document = fixture()
 		const path = document.objects.find(({ id }) => id === "object:ink")

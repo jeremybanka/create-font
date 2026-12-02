@@ -19,6 +19,7 @@ describe("design appearance authoring", () => {
 			fill: "swatch:ink",
 			stroke: null,
 			strokeStyle: {
+				alignment: null,
 				width: null,
 				cap: null,
 				join: null,
@@ -31,6 +32,7 @@ describe("design appearance authoring", () => {
 			fill: "mixed",
 			stroke: null,
 			strokeStyle: {
+				alignment: null,
 				width: null,
 				cap: null,
 				join: null,

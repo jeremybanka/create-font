@@ -1,5 +1,8 @@
 import {
 	contourSvgPath,
+	designObjectFillRule,
+	projectDesignAlignedStroke,
+	projectDesignObjectContours,
 	designOutputLayerForEntity,
 	projectDesignOutput,
 	resolveDesignImages,
@@ -351,6 +354,18 @@ function objectAttributes(projection: SvgObjectProjection): string {
 		.join("")
 }
 
+function serializePaintPath(
+	object: DesignObject,
+	swatch: DesignSwatch,
+	indent: string,
+): string {
+	const d = projectDesignObjectContours(object)
+		.map(contourSvgPath)
+		.filter(Boolean)
+		.join(" ")
+	return `${indent}<path fill="${rgbHex(swatch)}" fill-rule="${designObjectFillRule(object)}" d="${escapeXml(d)}"/>`
+}
+
 function serializeObject(
 	projection: SvgObjectProjection,
 	indent: string,
@@ -366,6 +381,30 @@ function serializeObject(
 					? ""
 					: `data:${projection.imageResource.mediaType};base64,${base64(projection.imageResource.bytes)}`
 		return `${indent}<image${attributes} width="${number(object.geometry.intrinsicWidth)}" height="${number(object.geometry.intrinsicHeight)}" href="${escapeXml(href)}" preserveAspectRatio="none">\n${title}\n${indent}</image>`
+	}
+	const aligned =
+		projection.swatches.stroke === undefined
+			? null
+			: projectDesignAlignedStroke(object)
+	if (aligned !== null && projection.swatches.stroke !== undefined) {
+		const fill = projection.swatches.fill
+		const fillPath =
+			fill === undefined
+				? []
+				: [serializePaintPath(object, fill, indent + "  ")]
+		const strokePath = serializePaintPath(
+			aligned.object,
+			projection.swatches.stroke,
+			indent + "  ",
+		)
+		return [
+			`${indent}<g id="${escapeXml(object.id)}">`,
+			title,
+			...(aligned.alignment === "outside"
+				? [strokePath, ...fillPath]
+				: [...fillPath, strokePath]),
+			`${indent}</g>`,
+		].join("\n")
 	}
 	if (object.geometry.kind === "rectangle") {
 		const { x, y, width, height } = object.geometry

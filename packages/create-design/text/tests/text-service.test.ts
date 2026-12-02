@@ -1,3 +1,4 @@
+import { DEFAULT_DESIGN_STROKE_STYLE } from "@create-design/source"
 import {
 	ingestVariableFont,
 	serializeVariableFont,
@@ -169,13 +170,30 @@ describe("canonical create-design text", () => {
 		expect(area?.inkBounds).not.toBeNull()
 	})
 
-	test("expands to fresh ordinary path identities and fails before mutation for missing fonts", () => {
+	test("keeps stroke alignment and transforms when expanding text to fresh path identities", () => {
 		const service = createDesignTextService()
-		const object = textObject()
+		const base = textObject()
+		const object = {
+			...base,
+			transform: { a: 2, b: 0, c: 0.5, d: 3, e: 5, f: 6 },
+			appearance: {
+				...base.appearance,
+				stroke: {
+					...DEFAULT_DESIGN_STROKE_STYLE,
+					swatchId: "swatch:ink",
+					width: 2,
+					alignment: "outside" as const,
+				},
+			},
+		}
 		expect(service.expand(object)).toBeNull()
 		service.registerFont(font, fixtureBytes())
 		const expanded = service.expand(object, "object:expanded")
 		expect(expanded?.objects).toHaveLength(2)
+		for (const glyph of expanded?.objects ?? []) {
+			expect(glyph.appearance).toEqual(object.appearance)
+			expect(glyph.transform).toEqual(object.transform)
+		}
 		expect(
 			expanded?.objects.every(({ geometry }) => geometry.kind === "path"),
 		).toBe(true)

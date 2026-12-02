@@ -3,6 +3,8 @@
 import { createRequire } from "node:module"
 import { act, h, render } from "../../../../scripts/react-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { exportPdf } from "@create-design/pdf"
+import { exportSvg } from "@create-design/svg"
 import { DEFAULT_DESIGN_STROKE_STYLE } from "@create-design/source"
 
 import {
@@ -24,6 +26,7 @@ import {
 	createDesignTextObject,
 	designTextBrowserFontFamily,
 	designTextCssFontFamily,
+	designTextKonvaTransform,
 } from "../src/design-text.ts"
 import {
 	objectBounds,
@@ -6398,6 +6401,122 @@ describe("create-design shared vector scene", () => {
 				},
 			},
 		])
+	})
+
+	it("uses the authored affine transform on canonical text outlines", () => {
+		const transform = { a: -2, b: 0.5, c: 1.5, d: 3, e: 40, f: 30 }
+		const group = new Konva.Group(designTextKonvaTransform(transform))
+		const matrix = group.getTransform().getMatrix() as number[]
+		Object.values(transform).forEach((value, index) =>
+			expect(matrix[index]).toBeCloseTo(value),
+		)
+	})
+
+	it("authors stroke alignment and uses the same transformed outlines on canvas and in SVG and PDF", async () => {
+		const initial = createInitialDocument()
+		const rectangle = (id: string, min: number, max: number) => ({
+			id,
+			closed: true,
+			points: [
+				{ id: `${id}:0`, x: min, y: min },
+				{ id: `${id}:1`, x: max, y: min },
+				{ id: `${id}:2`, x: max, y: max },
+				{ id: `${id}:3`, x: min, y: max },
+			],
+		})
+		const white = {
+			id: "swatch:white",
+			name: "White",
+			source: { space: "rgb", r: 255, g: 255, b: 255 },
+		} as const
+		const black = {
+			id: "swatch:black",
+			name: "Black",
+			source: { space: "rgb", r: 0, g: 0, b: 0 },
+		} as const
+		const compound: DesignObject = {
+			...initial.objects[0]!,
+			geometry: {
+				kind: "path",
+				contours: [
+					rectangle("contour:outer", 0, 20),
+					rectangle("contour:counter", 6, 14),
+				],
+			},
+			transform: { a: 2, b: 0, c: 0, d: 3, e: 40, f: 30 },
+			appearance: {
+				fill: { swatchId: white.id },
+				stroke: {
+					...DEFAULT_DESIGN_STROKE_STYLE,
+					swatchId: black.id,
+					width: 2,
+				},
+			},
+		}
+		const source = {
+			...initial,
+			artboards: [{ ...initial.artboards[0]!, backgroundColor: "#a36675" }],
+			swatches: [white, black],
+			objects: [compound],
+			layers: [
+				{
+					...initial.layers[0]!,
+					children: [{ kind: "object" as const, id: compound.id }],
+				},
+			],
+		}
+		const storage = new Map<string, string>()
+		const stage = mountDesign({ initialDocument: source }, storage)
+		const layer = document.querySelector<HTMLButtonElement>(
+			'design-layers-tile [data-layer-kind="object"]',
+		)
+		if (layer === null)
+			throw new Error("The compound path layer was not found.")
+		act(() => layer.click())
+		const alignment = document.querySelector<HTMLSelectElement>(
+			'select[aria-label="Stroke alignment"]',
+		)
+		if (alignment === null)
+			throw new Error("The stroke alignment control was not found.")
+		expect(alignment.value).toBe("center")
+		const originalData = stage.findOne(".design-object").data() as string
+		for (const value of ["outside", "inside"] as const) {
+			await act(async () => {
+				alignment.value = value
+				alignment.dispatchEvent(new Event("change", { bubbles: true }))
+			})
+			const saved = JSON.parse(
+				storage.get(DESIGN_STORAGE_KEY) ?? "{}",
+			) as DesignDocument
+			expect(saved.objects[0]?.appearance.stroke?.alignment).toBe(value)
+			const fill = stage.findOne(".design-object")
+			const band = stage.findOne(".design-aligned-stroke")
+			expect(fill.data()).toBe(originalData)
+			expect(band.fillRule()).toBe("evenodd")
+			expect(band.getZIndex() > fill.getZIndex()).toBe(value === "inside")
+
+			const svg = new TextDecoder().decode(exportSvg(saved))
+			const exportedStroke = svg.match(
+				/<path fill="#000000" fill-rule="evenodd" d="([^"]+)"/u,
+			)?.[1]
+			expect(exportedStroke?.replace(/\s+/gu, "")).toBe(
+				(band.data() as string).replace(/\s+/gu, ""),
+			)
+			expect(
+				svg.indexOf('fill="#ffffff"') < svg.indexOf('fill="#000000"'),
+			).toBe(value === "inside")
+
+			const pdf = new TextDecoder().decode(exportPdf(saved))
+			expect(pdf.indexOf("1 1 1 rg") < pdf.indexOf("0 0 0 rg")).toBe(
+				value === "inside",
+			)
+			if (value === "outside") {
+				expect(svg).toContain("M 36 24")
+				expect(exportedStroke).toContain("56 54")
+				expect(pdf).toContain("36 24 m")
+				expect(pdf).toMatch(/56 54 [ml]/u)
+			}
+		}
 	})
 
 	it("renders authored geometry through the shared contour component", () => {

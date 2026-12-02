@@ -193,6 +193,8 @@ export interface DesignFill {
 export interface DesignStroke {
 	readonly swatchId: string
 	readonly width: number
+	/** Omitted alignment is centered. Inside and outside require a closed shape. */
+	readonly alignment?: "center" | "inside" | "outside" | undefined
 	readonly cap: "butt" | "round" | "square"
 	readonly join: "miter" | "round" | "bevel"
 	readonly miterLimit: number

@@ -5,6 +5,7 @@ import {
 	type DesignTextTypography,
 } from "@create-design/source"
 import {
+	projectDesignAlignedStroke,
 	scaleObject,
 	transformDesignPoint,
 	visibleObjectBounds,
@@ -304,19 +305,52 @@ function designTextInteractionBounds(
 	}
 }
 
+export function designTextOutlineObject(
+	object: DesignObject,
+	layout: DesignTextLayout,
+	transform = object.transform,
+): DesignObject {
+	return {
+		...object,
+		transform,
+		geometry: {
+			kind: "path",
+			fillRule: "nonzero",
+			contours: layout.glyphs.flatMap(({ contours }) => contours),
+		},
+	}
+}
+
 export function designObjectInteractionBounds(
 	object: DesignObject,
 	textService: DesignTextService,
 ): Bounds | null {
 	if (object.geometry.kind !== "text") return visibleObjectBounds(object)
 	const layout = textService.layout(object)
-	return layout === null ||
+	if (
+		layout === null ||
 		layout.diagnostics.some(({ severity }) => severity === "error")
-		? visibleObjectBounds(object)
-		: designTextInteractionBounds(
-				object as DesignObject & { readonly geometry: DesignTextGeometry },
-				layout,
-			)
+	)
+		return visibleObjectBounds(object)
+	const bounds = designTextInteractionBounds(
+		object as DesignObject & { readonly geometry: DesignTextGeometry },
+		layout,
+	)
+	const alignment = object.appearance.stroke?.alignment
+	if (alignment !== "outside" && alignment !== "inside") return bounds
+	const aligned = projectDesignAlignedStroke(
+		designTextOutlineObject(object, layout),
+	)
+	const strokeBounds =
+		aligned === null ? null : visibleObjectBounds(aligned.object)
+	return strokeBounds === null
+		? bounds
+		: {
+				minX: Math.min(bounds.minX, strokeBounds.minX),
+				minY: Math.min(bounds.minY, strokeBounds.minY),
+				maxX: Math.max(bounds.maxX, strokeBounds.maxX),
+				maxY: Math.max(bounds.maxY, strokeBounds.maxY),
+			}
 }
 
 export function designTextOverlayStyle(
@@ -396,20 +430,24 @@ export function designTextKonvaTransform(
 	scaleY: number
 	skewX: number
 }> {
-	const scaleX = Math.hypot(transform.a, transform.b) || 1
-	const determinant = transform.a * transform.d - transform.b * transform.c
+	const { a, b, c, d, e, f } = transform
+	const scaleX = Math.hypot(a, b)
+	if (scaleX === 0)
+		return {
+			x: e,
+			y: f,
+			rotation: (Math.atan2(-c, d) * 180) / Math.PI,
+			scaleX,
+			scaleY: Math.hypot(c, d),
+			skewX: 0,
+		}
+	const determinant = a * d - b * c
 	return {
-		x: transform.e,
-		y: transform.f,
-		rotation: (Math.atan2(transform.b, transform.a) * 180) / Math.PI,
+		x: e,
+		y: f,
+		rotation: (Math.atan2(b, a) * 180) / Math.PI,
 		scaleX,
 		scaleY: determinant / scaleX,
-		skewX:
-			(Math.atan2(
-				transform.a * transform.c + transform.b * transform.d,
-				scaleX * scaleX,
-			) *
-				180) /
-			Math.PI,
+		skewX: determinant === 0 ? 0 : (a * c + b * d) / determinant,
 	}
 }

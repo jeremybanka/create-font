@@ -1,3 +1,4 @@
+import { supportsDesignStrokeAlignment } from "@create-design/model"
 import { DEFAULT_DESIGN_STROKE_STYLE } from "@create-design/source"
 
 import type {
@@ -19,6 +20,9 @@ export interface DesignAppearanceSummary {
 type AppearancePropertyValue<Value> = Value | null | "mixed"
 
 interface DesignStrokeSummary {
+	readonly alignment: AppearancePropertyValue<
+		NonNullable<DesignStroke["alignment"]>
+	>
 	readonly width: AppearancePropertyValue<number>
 	readonly cap: AppearancePropertyValue<DesignStroke["cap"]>
 	readonly join: AppearancePropertyValue<DesignStroke["join"]>
@@ -89,10 +93,28 @@ export function summarizeDesignAppearance(
 		objects.length === 0
 			? [current]
 			: objects.map((object) => object.appearance)
+	const strokeAlignments =
+		objects.length === 0
+			? [
+					current.stroke === undefined
+						? null
+						: (current.stroke.alignment ?? "center"),
+				]
+			: objects.map(({ appearance, geometry }) =>
+					appearance.stroke === undefined
+						? null
+						: supportsDesignStrokeAlignment(geometry)
+							? (appearance.stroke.alignment ?? "center")
+							: "center",
+				)
+	const alignment = strokeAlignments[0] ?? null
 	return {
 		fill: paintValue(appearances, "fill"),
 		stroke: paintValue(appearances, "stroke"),
 		strokeStyle: {
+			alignment: strokeAlignments.every((value) => value === alignment)
+				? alignment
+				: "mixed",
 			width: strokePropertyValue(appearances, "width"),
 			cap: strokePropertyValue(appearances, "cap"),
 			join: strokePropertyValue(appearances, "join"),
