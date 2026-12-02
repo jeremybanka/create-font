@@ -42,7 +42,7 @@
 		"dprint-plugin-fea": "workspace:*"
 	},
 	"devDependencies": { "@types/node": "26.6.11" },
-	"peerDependencies": { "dprint": ">=0.55.2 <0.66.0" },
+	"peerDependencies": { "dprint": ">=0.55.2 <0.67.0" },
 	"peerDependenciesMeta": { "dprint": { "optional": true } },
 	"engines": { "node": ">=22.0.0" },
 	"publishConfig": { "access": "public" }
