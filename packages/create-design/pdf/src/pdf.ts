@@ -30,7 +30,10 @@ import {
 	projectDesignAlignedStroke,
 	projectDesignObjectContours,
 } from "@create-design/model"
-import type { DesignTextService } from "@create-design/text"
+import {
+	designTextOutlineGeometry,
+	type DesignTextService,
+} from "@create-design/text"
 import type {
 	DesignContour,
 	DesignArtboard,
@@ -150,14 +153,7 @@ export function pdfObjectContentStream(
 			throw new Error(
 				`Text object ${object.name || object.id} cannot be exported: ${blocking.map(({ message }) => message).join(" ")}`,
 			)
-		projectedObject = {
-			...object,
-			geometry: {
-				kind: "path",
-				fillRule: "nonzero",
-				contours: layout.glyphs.flatMap(({ contours }) => contours),
-			},
-		}
+		projectedObject = { ...object, geometry: designTextOutlineGeometry(layout) }
 	}
 	const authoredStroke = object.appearance.stroke
 	const paintedStroke =

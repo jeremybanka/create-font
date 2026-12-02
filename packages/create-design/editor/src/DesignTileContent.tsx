@@ -3743,7 +3743,7 @@ function DesignTypographyTile({
 			</typography-actions>
 			<typography-action-help>
 				{context.textExpansionDisabledReason ??
-					"Expand Text replaces live text with grouped glyph paths in one undoable entry."}
+					"Expand Text replaces live text with editable outlines in one undoable step."}
 			</typography-action-help>
 		</design-typography-tile>
 	)

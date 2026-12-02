@@ -11,7 +11,11 @@ import {
 	visibleObjectBounds,
 	type Bounds,
 } from "@create-design/model"
-import type { DesignTextLayout, DesignTextService } from "@create-design/text"
+import {
+	designTextOutlineGeometry,
+	type DesignTextLayout,
+	type DesignTextService,
+} from "@create-design/text"
 
 import type { DesignAppearance, DesignObject } from "./types.ts"
 
@@ -313,11 +317,7 @@ export function designTextOutlineObject(
 	return {
 		...object,
 		transform,
-		geometry: {
-			kind: "path",
-			fillRule: "nonzero",
-			contours: layout.glyphs.flatMap(({ contours }) => contours),
-		},
+		geometry: designTextOutlineGeometry(layout),
 	}
 }
 

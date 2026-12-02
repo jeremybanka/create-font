@@ -15,6 +15,59 @@ import {
 import { parseSvgFixture } from "./svg-parser-fixture.ts"
 
 describe("SVG export", () => {
+	it("keeps the native transformed ellipse fill for an aligned stroke", () => {
+		const initial = createInitialDocument()
+		const ellipse = {
+			...initial.objects[0]!,
+			geometry: {
+				kind: "ellipse",
+				centerX: 1100,
+				centerY: 1100,
+				radiusX: 1000,
+				radiusY: 1000,
+			},
+			transform: { a: 2, b: 0.25, c: 0, d: 1, e: 12, f: 20 },
+		} as const
+		const document = {
+			...initial,
+			objects: [ellipse],
+			layers: [
+				{
+					...initial.layers[0]!,
+					children: [{ kind: "object" as const, id: ellipse.id }],
+				},
+			],
+		}
+		const baseline = new TextDecoder().decode(exportSvg(document))
+		const nativeFill = baseline.match(/<ellipse id="[^"]*" ([^>]+)>/u)?.[1]
+		expect(nativeFill).toContain('rx="1000" ry="1000"')
+		for (const alignment of ["outside", "inside"] as const) {
+			const svg = new TextDecoder().decode(
+				exportSvg({
+					...document,
+					objects: [
+						{
+							...ellipse,
+							appearance: {
+								...ellipse.appearance,
+								stroke: {
+									...DEFAULT_DESIGN_STROKE_STYLE,
+									swatchId: "swatch:ink",
+									width: 2,
+									alignment,
+								},
+							},
+						},
+					],
+				}),
+			)
+			expect(svg).toContain(`<ellipse ${nativeFill}/>`)
+			const band = svg.indexOf("<path fill=")
+			expect(band).toBeGreaterThan(-1)
+			expect(band < svg.indexOf("<ellipse ")).toBe(alignment === "outside")
+		}
+	})
+
 	it("preserves an open fill-and-stroke path across SVG export and import", () => {
 		const initial = createInitialDocument()
 		const open = {

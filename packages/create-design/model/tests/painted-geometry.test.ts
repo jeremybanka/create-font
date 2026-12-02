@@ -103,6 +103,63 @@ describe("painted design geometry", () => {
 		expect(probe(compound("inside", "nonzero"), 5, 10)).toBeGreaterThan(0)
 	})
 
+	it("keeps an inside miter within the finite offsets of short incident segments", () => {
+		const shape = path(
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 20, y: -10 },
+				{ x: 20, y: 20 },
+				{ x: -4, y: 20 },
+				{ x: 0, y: 1 },
+			],
+			{ alignment: "inside", width: 10, miterLimit: 4 },
+			true,
+		)
+		expect(objectStrokeDistance(shape, { x: 9, y: 9 })).toBeGreaterThan(0)
+		expect(objectStrokeDistance(shape, { x: 0.5, y: 0.5 })).toBe(0)
+	})
+
+	it("preserves authored dash start and direction on unaffected compound contours", () => {
+		const contour = (
+			id: string,
+			points: readonly (readonly [number, number])[],
+		) => ({
+			id,
+			closed: true,
+			points: points.map(([x, y], index) => ({ id: `${id}:${index}`, x, y })),
+		})
+		const unaffected = contour("unaffected", [
+			[26, 0],
+			[26, 6],
+			[20, 6],
+			[20, 0],
+		])
+		const front = contour("front", [
+			[0, 0],
+			[6, 0],
+			[6, 6],
+			[0, 6],
+		])
+		const back = contour("back", [
+			[3, 0],
+			[9, 0],
+			[9, 6],
+			[3, 6],
+		])
+		const base = path([], { alignment: "outside", width: 1, dashArray: [2, 2] })
+		for (const contours of [[unaffected], [unaffected, front, back]]) {
+			const shape: DesignObject = {
+				...base,
+				geometry: { kind: "path", fillRule: "nonzero", contours },
+			}
+			expect(objectStrokeDistance(shape, { x: 20.5, y: -0.5 })).toBeGreaterThan(
+				0,
+			)
+			expect(objectStrokeDistance(shape, { x: 22.5, y: -0.5 })).toBe(0)
+		}
+	})
+
 	it("preserves dash placement on closed paths and falls back to centered strokes on open ones", () => {
 		const points = [
 			{ x: 0, y: 0 },

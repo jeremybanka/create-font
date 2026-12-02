@@ -3923,7 +3923,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setSelection(grouped?.selection ?? expanded.objects.map(({ id }) => id))
 		setEditingTextId(null)
 		setTextSelectionRange(null)
-		setStatus(`Expanded ${selectedTextObject.name} to editable glyph paths.`)
+		setStatus(`Expanded ${selectedTextObject.name} to editable outlines.`)
 	}, [
 		commit,
 		document,
@@ -5614,8 +5614,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				id: "expand-text",
 				displayName: "Expand Text",
 				category: "Object",
-				description:
-					"Convert the selected live text to grouped editable glyph paths.",
+				description: "Convert the selected live text to editable outlines.",
 				icon: "HobbyKnifeIcon",
 				disabled: textExpansionDisabledReason !== null,
 				...(textExpansionDisabledReason === null

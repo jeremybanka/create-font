@@ -3,8 +3,10 @@ import {
 	boundsOfPoints,
 	flattenCubic,
 	GeometryError,
+	normalizeContour,
 	resolveFilledContours,
 	signedArea,
+	strokeIntersectionTrimsOffsets,
 	windingNumber,
 	type Contour,
 	type StrokeJoin,
@@ -36,6 +38,8 @@ type StrokePiece = Readonly<{
 
 const CURVE_FLATNESS = 0.05
 const EPSILON = 1e-7
+const STROKE_TOPOLOGY_GRID = 1e-6
+const STROKE_JOIN_TOLERANCES = { distance: EPSILON, parameter: EPSILON }
 
 function strokeJoinAtPoint(
 	contour: DesignContour,
@@ -249,14 +253,24 @@ function lineIntersection(
 	firstDirection: Point,
 	second: Point,
 	secondDirection: Point,
-): Point | null {
+): Readonly<{
+	point: Point
+	firstParameter: number
+	secondParameter: number
+}> | null {
 	const denominator =
 		firstDirection.x * secondDirection.y - firstDirection.y * secondDirection.x
 	if (Math.abs(denominator) <= EPSILON) return null
 	const delta = { x: second.x - first.x, y: second.y - first.y }
-	const amount =
+	const firstParameter =
 		(delta.x * secondDirection.y - delta.y * secondDirection.x) / denominator
-	return add(first, firstDirection, amount)
+	const secondParameter =
+		(delta.x * firstDirection.y - delta.y * firstDirection.x) / denominator
+	return {
+		point: add(first, firstDirection, firstParameter),
+		firstParameter,
+		secondParameter,
+	}
 }
 
 function segmentDistance(point: Point, from: Point, to: Point): number {
@@ -354,15 +368,37 @@ function joinPolygons(
 	const outgoing = unitVector(second.from, second.to)
 	if (incoming === null || outgoing === null) return []
 	const vertex = first.to
+	const turn = incoming.x * outgoing.y - incoming.y * outgoing.x
+	const incomingLength = Math.hypot(
+		first.to.x - first.from.x,
+		first.to.y - first.from.y,
+	)
+	const outgoingLength = Math.hypot(
+		second.to.x - second.from.x,
+		second.to.y - second.from.y,
+	)
 	return ([1, -1] as const).map((side) => {
 		const firstEdge = add(vertex, normal(incoming, side), radius)
 		const secondEdge = add(vertex, normal(outgoing, side), radius)
 		if (join !== "miter") return [vertex, firstEdge, secondEdge]
 		const miter = lineIntersection(firstEdge, incoming, secondEdge, outgoing)
-		return miter !== null &&
-			Math.hypot(miter.x - vertex.x, miter.y - vertex.y) <=
+		if (
+			miter === null ||
+			Math.hypot(miter.point.x - vertex.x, miter.point.y - vertex.y) >
 				miterLimit * radius + EPSILON
-			? [vertex, firstEdge, miter, secondEdge]
+		)
+			return [vertex, firstEdge, secondEdge]
+		const outer = turn * side < 0
+		const validIntersection = outer
+			? miter.firstParameter >= -EPSILON && miter.secondParameter <= EPSILON
+			: strokeIntersectionTrimsOffsets(
+					miter,
+					incomingLength,
+					outgoingLength,
+					STROKE_JOIN_TOLERANCES,
+				)
+		return validIntersection
+			? [vertex, firstEdge, miter.point, secondEdge]
 			: [vertex, firstEdge, secondEdge]
 	})
 }
@@ -556,7 +592,10 @@ function resolveStrokeRegion(
 ): readonly Contour[] {
 	if (contours.length === 0) return []
 	try {
-		return resolveFilledContours(contours, { fillRule })
+		return resolveFilledContours(contours, {
+			fillRule,
+			tolerances: { normalization: STROKE_TOPOLOGY_GRID },
+		})
 	} catch (error) {
 		if (error instanceof GeometryError && error.code === "DEGENERATE_CONTOUR")
 			return []
@@ -610,6 +649,41 @@ function designContoursFromRegion(
 	}))
 }
 
+function strokeBoundaryKey(contour: Contour): string | undefined {
+	try {
+		const { points } = normalizeContour(contour, {
+			tolerances: { normalization: STROKE_TOPOLOGY_GRID },
+		})
+		return points.map(({ x, y }) => `${x},${y}`).join(" ")
+	} catch (error) {
+		if (error instanceof GeometryError && error.code === "DEGENERATE_CONTOUR")
+			return undefined
+		throw error
+	}
+}
+
+function resolvedStrokeBoundaries(
+	boundaries: readonly Contour[],
+	authored: readonly Readonly<{
+		centerline: DesignContour
+		polyline: Contour
+	}>[],
+	prefix: string,
+): readonly DesignContour[] {
+	const centerlineByKey = new Map<string, DesignContour>()
+	for (const { centerline, polyline } of authored) {
+		const key = strokeBoundaryKey(polyline)
+		if (key !== undefined && !centerlineByKey.has(key))
+			centerlineByKey.set(key, centerline)
+	}
+	return designContoursFromRegion(boundaries, prefix).map((boundary) => {
+		const key = strokeBoundaryKey(boundary)
+		return (
+			(key === undefined ? undefined : centerlineByKey.get(key)) ?? boundary
+		)
+	})
+}
+
 const alignedStrokeCache = new WeakMap<DesignObject, AlignedDesignStroke>()
 
 type AlignedDesignStroke = Readonly<{
@@ -641,20 +715,27 @@ export function projectDesignAlignedStroke(
 	const flatness = Math.min(0.01, Math.max(stroke.width / 16, 1e-6))
 	const centerlines =
 		stroke.width <= EPSILON ? [] : localStrokeCenterlines(object)
-	const flattened = centerlines.flatMap((contour) => {
-		const points = flattenDesignContour(contour, flatness).slice(0, -1)
-		return points.length < 3 ? [] : [{ closed: true, points }]
+	const authoredBoundaries = centerlines.flatMap((centerline) => {
+		const points = flattenDesignContour(centerline, flatness).slice(0, -1)
+		return points.length < 3
+			? []
+			: [{ centerline, polyline: { closed: true, points } }]
 	})
+	const flattened = authoredBoundaries.map(({ polyline }) => polyline)
 	const fill = resolveStrokeRegion(flattened, designObjectFillRule(object))
-	// Boolean resolution may remove interior seams from overlapping subpaths.
-	// Keep authored starts and directions for dashes when the boundary is intact.
+	// Keep authored starts and directions wherever Boolean resolution leaves a
+	// boundary intact, even when it removes seams from other subpaths.
 	const pointCount = flattened.reduce(
 		(sum, { points }) => sum + points.length,
 		0,
 	)
 	const boundaries =
 		contourPerimeter(flattened) - contourPerimeter(fill) > pointCount * 2e-6
-			? designContoursFromRegion(fill, `${object.id}:boundary`)
+			? resolvedStrokeBoundaries(
+					fill,
+					authoredBoundaries,
+					`${object.id}:boundary`,
+				)
 			: centerlines
 	const band =
 		fill.length === 0

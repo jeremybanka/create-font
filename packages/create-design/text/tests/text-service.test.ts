@@ -8,7 +8,10 @@ import { describe, expect, test } from "vite-plus/test"
 
 import type { DesignObject, DesignTextGeometry } from "@create-design/source"
 import { makeGeometricOFont } from "../../../create-font/target/tests/fixtures/geometric-o.ts"
-import { createDesignTextService } from "../src/index.ts"
+import {
+	createDesignTextService,
+	designTextOutlineGeometry,
+} from "../src/index.ts"
 
 const font = { id: "font:test", family: "Text Fixture", revision: 1 }
 
@@ -170,44 +173,82 @@ describe("canonical create-design text", () => {
 		expect(area?.inkBounds).not.toBeNull()
 	})
 
-	test("keeps stroke alignment and transforms when expanding text to fresh path identities", () => {
+	test("expands centered text to fresh paths per glyph and rejects missing fonts", () => {
 		const service = createDesignTextService()
-		const base = textObject()
-		const object = {
-			...base,
-			transform: { a: 2, b: 0, c: 0.5, d: 3, e: 5, f: 6 },
-			appearance: {
-				...base.appearance,
-				stroke: {
-					...DEFAULT_DESIGN_STROKE_STYLE,
-					swatchId: "swatch:ink",
-					width: 2,
-					alignment: "outside" as const,
-				},
-			},
-		}
+		const object = textObject()
 		expect(service.expand(object)).toBeNull()
 		service.registerFont(font, fixtureBytes())
 		const expanded = service.expand(object, "object:expanded")
 		expect(expanded?.objects).toHaveLength(2)
-		for (const glyph of expanded?.objects ?? []) {
-			expect(glyph.appearance).toEqual(object.appearance)
-			expect(glyph.transform).toEqual(object.transform)
-		}
-		expect(
-			expanded?.objects.every(({ geometry }) => geometry.kind === "path"),
-		).toBe(true)
-		const ids =
-			expanded?.objects.flatMap((item) =>
-				item.geometry.kind === "path"
-					? item.geometry.contours.flatMap((contour) => [
-							contour.id,
-							...contour.points.map(({ id }) => id),
-						])
-					: [],
-			) ?? []
-		expect(new Set(ids).size).toBe(ids.length)
+		expect(expanded?.objects.map(({ id }) => id)).toEqual([
+			"object:expanded:glyph:0",
+			"object:expanded:glyph:1",
+		])
 	})
+
+	test.each(["inside", "outside"] as const)(
+		"expands overlapping text with %s stroke as the same compound region",
+		(alignment) => {
+			const service = createDesignTextService()
+			const base = textObject()
+			if (base.geometry.kind !== "text") throw new Error("Expected text.")
+			const object: DesignObject = {
+				...base,
+				geometry: {
+					...base.geometry,
+					typography: { ...base.geometry.typography, tracking: -400 },
+				},
+				transform: { a: 2, b: 0, c: 0.5, d: 3, e: 5, f: 6 },
+				appearance: {
+					...base.appearance,
+					stroke: {
+						...DEFAULT_DESIGN_STROKE_STYLE,
+						swatchId: "swatch:ink",
+						width: 2,
+						alignment,
+					},
+				},
+			}
+			service.registerFont(font, fixtureBytes())
+			const layout = service.layout(object)
+			if (layout === null) throw new Error("Expected a text layout.")
+			const [first, second] = layout.glyphs
+			if (first === undefined || second === undefined)
+				throw new Error("Expected two glyphs.")
+			const glyphXs = (glyph: typeof first) =>
+				glyph.contours.flatMap(({ points }) => points.map(({ x }) => x))
+			expect(second.x).toBeGreaterThan(first.x)
+			expect(Math.min(...glyphXs(second))).toBeLessThan(
+				Math.max(...glyphXs(first)),
+			)
+
+			const expanded = service.expand(object, "object:expanded")
+			expect(expanded?.objects).toHaveLength(1)
+			const path = expanded?.objects[0]
+			if (path?.geometry.kind !== "path")
+				throw new Error("Expected one compound path.")
+			expect(path.appearance).toEqual(object.appearance)
+			expect(path.transform).toEqual(object.transform)
+			const liveGeometry = designTextOutlineGeometry(layout)
+			const stripIdentities = (geometry: typeof liveGeometry) =>
+				geometry.contours.map(({ closed, points }) => ({
+					closed,
+					points: points.map(({ id: _id, ...point }) => point),
+				}))
+			expect(path.geometry.fillRule).toBe(liveGeometry.fillRule)
+			expect(stripIdentities(path.geometry)).toEqual(
+				stripIdentities(liveGeometry),
+			)
+			const ids = path.geometry.contours.flatMap(({ id, points }) => [
+				id,
+				...points.map(({ id }) => id),
+			])
+			expect(new Set(ids).size).toBe(ids.length)
+			expect(ids.every((id) => id.startsWith("object:expanded:outline:"))).toBe(
+				true,
+			)
+		},
+	)
 
 	test("uses shaped visual order for RTL text and reports missing glyphs", () => {
 		const service = createDesignTextService()

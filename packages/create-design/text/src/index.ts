@@ -1,4 +1,7 @@
-export { createDesignTextService } from "./text-service.ts"
+export {
+	createDesignTextService,
+	designTextOutlineGeometry,
+} from "./text-service.ts"
 export type {
 	DesignTextDiagnostic,
 	DesignTextBounds,
