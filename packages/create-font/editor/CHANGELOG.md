@@ -1,5 +1,14 @@
 # @create-font/editor
 
+## 0.9.6
+
+### Patch Changes
+
+- Updated dependencies [845d098]
+  - @create-art/vector-geometry@0.0.5
+  - @create-art/editor@0.2.4
+  - @create-font/states@0.7.4
+
 ## 0.9.5
 
 ### Patch Changes

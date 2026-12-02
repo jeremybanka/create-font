@@ -1,5 +1,14 @@
 # create-font
 
+## 0.3.40
+
+### Patch Changes
+
+- @create-font/editor@0.9.6
+  - @create-font/states@0.7.4
+  - @create-font/glyphs-app@0.0.21
+  - @create-font/source@0.2.30
+
 ## 0.3.39
 
 ### Patch Changes

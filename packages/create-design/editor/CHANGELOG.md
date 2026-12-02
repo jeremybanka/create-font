@@ -1,5 +1,20 @@
 # @create-design/editor
 
+## 0.3.21
+
+### Patch Changes
+
+- 845d098: Choose Center, Inside, or Outside stroke alignment for closed shapes and glyph outlines. Inside and Outside follow compound paths and glyph counters, scale with transforms, and render consistently in the editor and exported artwork. Expand Text preserves aligned glyphs as one editable compound path.
+- Updated dependencies [845d098]
+  - @create-art/vector-geometry@0.0.5
+  - @create-design/model@0.2.19
+  - @create-design/pdf@0.1.21
+  - @create-design/png@0.1.19
+  - @create-design/source@0.4.19
+  - @create-design/svg@0.1.19
+  - @create-design/text@0.0.20
+  - @create-art/editor@0.2.4
+
 ## 0.3.20
 
 ### Patch Changes

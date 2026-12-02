@@ -1,5 +1,11 @@
 # @create-font/source
 
+## 0.2.30
+
+### Patch Changes
+
+- @create-font/states@0.7.4
+
 ## 0.2.29
 
 ### Patch Changes
