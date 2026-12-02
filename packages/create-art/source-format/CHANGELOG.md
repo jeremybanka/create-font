@@ -1,5 +1,12 @@
 # @create-art/source-format
 
+## 0.2.18
+
+### Patch Changes
+
+- 8305d8a: Support dprint 0.66 as an optional peer and report 0.66.0 as the workspace's
+  reference CLI in exported compatibility metadata.
+
 ## 0.2.17
 
 ### Patch Changes
