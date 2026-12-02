@@ -19,6 +19,7 @@ import {
 	VectorControlHandles,
 	VectorCornerHandle,
 	VectorContourPath,
+	vectorObjectPath,
 	VectorPenPreview,
 	VectorSelectionBounds,
 	VectorShapePreview,
@@ -259,6 +260,7 @@ import {
 	IDENTITY_DESIGN_TRANSFORM,
 	designObjectFillRule,
 	objectBounds,
+	projectDesignAlignedStroke,
 	projectDesignObjectCornerResolutions,
 	projectDesignObjectContours,
 	projectDesignEffectiveHierarchy,
@@ -266,6 +268,7 @@ import {
 	resolveDesignArtboardLinks,
 	rotateObject,
 	scaleObject,
+	supportsDesignStrokeAlignment,
 	translateObject,
 	type Bounds,
 	type DesignEffectiveHierarchyEntry,
@@ -367,6 +370,7 @@ import {
 	designTextFamilyId,
 	designObjectInteractionBounds,
 	designTextKonvaTransform,
+	designTextOutlineObject,
 	estimateDesignTextLayout,
 	scaleDesignTextObject,
 	updateDesignAreaTextFrame,
@@ -412,6 +416,78 @@ function MeasuredStage({
 	)
 		return null
 	return <Stage {...props} width={width} height={height} />
+}
+/* eslint-enable lasertag/render-tag-with-own-name */
+
+/* eslint-disable lasertag/render-tag-with-own-name -- This component returns shared Konva scene nodes. */
+function DesignPaintedContour({
+	document,
+	object,
+	strokePaint,
+	...props
+}: Omit<ComponentProps<typeof VectorContourPath>, "object"> & {
+	readonly document: Pick<DesignDocument, "swatches">
+	readonly object: DesignObject
+	readonly strokePaint?: string
+}) {
+	const style = object.appearance.stroke
+	const aligned =
+		strokePaint === undefined ? null : projectDesignAlignedStroke(object)
+	const renderObject = projectDesignVectorRenderObject(document, object)
+	if (aligned === null || strokePaint === undefined)
+		return (
+			<VectorContourPath
+				{...props}
+				object={renderObject}
+				{...(strokePaint === undefined ||
+				style === undefined ||
+				style.width === 0
+					? {}
+					: {
+							stroke: strokePaint,
+							strokeWidth: style.width,
+							lineCap: style.cap,
+							lineJoin: style.join,
+							miterLimit: style.miterLimit,
+							dash: [...style.dashArray],
+							dashOffset: style.dashOffset,
+						})}
+			/>
+		)
+
+	const {
+		fill: _fill,
+		fillEnabled: _fillEnabled,
+		fillRule: _fillRule,
+		selected: _selected,
+		...bandProps
+	} = props
+	const band = (
+		<VectorContourPath
+			{...bandProps}
+			name={`design-aligned-stroke ${object.id}`}
+			object={projectDesignVectorRenderObject(document, aligned.object)}
+			fill={strokePaint}
+			fillRule="evenodd"
+		/>
+	)
+	return (
+		<>
+			{aligned.alignment === "outside" ? band : null}
+			<VectorContourPath {...props} object={renderObject} selected={false} />
+			{aligned.alignment === "inside" ? band : null}
+			{props.selected ? (
+				<Path
+					name="vector-contour-selection"
+					data={vectorObjectPath(renderObject)}
+					fillEnabled={false}
+					stroke={props.selectionStroke ?? "#e17352"}
+					strokeWidth={props.selectionStrokeWidth ?? 1}
+					listening={false}
+				/>
+			) : null}
+		</>
+	)
 }
 /* eslint-enable lasertag/render-tag-with-own-name */
 
@@ -2243,6 +2319,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					selectedUnavailableEntry,
 					"editing the selection appearance",
 				)
+	const canAlignSelectionStroke = selectedObjects.every(({ geometry }) =>
+		supportsDesignStrokeAlignment(geometry),
+	)
 	const strokePropertiesDisabledReason =
 		appearanceDisabledReason ??
 		((
@@ -3844,7 +3923,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setSelection(grouped?.selection ?? expanded.objects.map(({ id }) => id))
 		setEditingTextId(null)
 		setTextSelectionRange(null)
-		setStatus(`Expanded ${selectedTextObject.name} to editable glyph paths.`)
+		setStatus(`Expanded ${selectedTextObject.name} to editable outlines.`)
 	}, [
 		commit,
 		document,
@@ -4409,6 +4488,14 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	): void => {
 		if (strokePropertiesDisabledReason !== null) {
 			setStatus(strokePropertiesDisabledReason)
+			return
+		}
+		if (
+			properties.alignment !== undefined &&
+			properties.alignment !== "center" &&
+			!canAlignSelectionStroke
+		) {
+			setStatus("Inside and Outside require closed shapes or glyph outlines.")
 			return
 		}
 		const sourceStroke =
@@ -5079,6 +5166,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setMoveArtworkWithArtboard,
 		setAppearanceTarget: activateAppearanceTarget,
 		swapAppearancePaints: swapAppearance,
+		canAlignSelectionStroke,
 		strokePropertiesDisabledReason,
 		strokeExpansionDisabledReason: strokeEligibility.eligible
 			? null
@@ -5526,8 +5614,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				id: "expand-text",
 				displayName: "Expand Text",
 				category: "Object",
-				description:
-					"Convert the selected live text to grouped editable glyph paths.",
+				description: "Convert the selected live text to editable outlines.",
 				icon: "HobbyKnifeIcon",
 				disabled: textExpansionDisabledReason !== null,
 				...(textExpansionDisabledReason === null
@@ -9219,22 +9306,16 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 											const geometry = object.geometry
 											const canonicalLayout = textService.layout(object)
 											const canonicalObject =
-												canonicalLayout !== null &&
-												!canonicalLayout.diagnostics.some(
-													(diagnostic) => diagnostic.severity === "error",
+												canonicalLayout === null ||
+												canonicalLayout.diagnostics.some(
+													({ severity }) => severity === "error",
 												)
-													? {
-															...object,
-															transform: IDENTITY_DESIGN_TRANSFORM,
-															geometry: {
-																kind: "path" as const,
-																fillRule: "nonzero" as const,
-																contours: canonicalLayout.glyphs.flatMap(
-																	({ contours }) => contours,
-																),
-															},
-														}
-													: null
+													? null
+													: designTextOutlineObject(
+															object,
+															canonicalLayout,
+															IDENTITY_DESIGN_TRANSFORM,
+														)
 											const estimate = estimateDesignTextLayout(geometry)
 											const inset = geometry.frame?.inset ?? {
 												top: 0,
@@ -9251,7 +9332,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 													: geometry.y
 											const textColor =
 												fill === undefined ? "#111" : swatchCss(fill)
-											return (
+											return masked(
 												<Group
 													key={object.id}
 													{...transform}
@@ -9350,12 +9431,14 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 															}
 														/>
 													) : (
-														<VectorContourPath
+														<DesignPaintedContour
 															name={`design-object ${object.id}`}
-															object={projectDesignVectorRenderObject(
-																resolvedCanvasDocument,
-																canonicalObject,
-															)}
+															document={resolvedCanvasDocument}
+															object={canonicalObject}
+															fillRule="nonzero"
+															{...(stroke === undefined
+																? {}
+																: { strokePaint: swatchCss(stroke) })}
 															{...(fill === undefined
 																? {}
 																: { fill: textColor })}
@@ -9395,7 +9478,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 															listening={false}
 														/>
 													)}
-												</Group>
+												</Group>,
 											)
 										}
 										return object.hidden ||
@@ -9407,30 +9490,18 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 											? null
 											: masked(
 													<>
-														<VectorContourPath
+														<DesignPaintedContour
 															key={object.id}
 															name={`design-object ${object.id}`}
-															object={projectDesignVectorRenderObject(
-																resolvedCanvasDocument,
-																object,
-															)}
+															document={resolvedCanvasDocument}
+															object={object}
 															{...(fill === undefined
 																? {}
 																: { fill: swatchCss(fill) })}
 															fillEnabled={fill !== undefined}
-															{...(stroke === undefined ||
-															strokeStyle === undefined ||
-															strokeStyle.width === 0
+															{...(stroke === undefined
 																? {}
-																: {
-																		stroke: swatchCss(stroke),
-																		strokeWidth: strokeStyle.width,
-																		lineCap: strokeStyle.cap,
-																		lineJoin: strokeStyle.join,
-																		miterLimit: strokeStyle.miterLimit,
-																		dash: [...strokeStyle.dashArray],
-																		dashOffset: strokeStyle.dashOffset,
-																	})}
+																: { strokePaint: swatchCss(stroke) })}
 															fillRule={designObjectFillRule(object)}
 															selected={
 																linked

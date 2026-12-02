@@ -82,6 +82,46 @@ function glyphInkBounds(
 
 const frozen = <Value>(value: Value): Readonly<Value> => Object.freeze(value)
 
+/** Gives laid-out text a single nonzero fill region in the object's local space. */
+export function designTextOutlineGeometry(
+	layout: DesignTextLayout,
+): Extract<DesignObject["geometry"], { kind: "path" }> {
+	return {
+		kind: "path",
+		fillRule: "nonzero",
+		contours: layout.glyphs.flatMap(({ contours }) => contours),
+	}
+}
+
+function expandedTextPath(
+	object: DesignObject,
+	id: string,
+	name: string,
+	contours: readonly DesignContour[],
+): DesignObject {
+	return frozen({
+		id,
+		name,
+		geometry: frozen({
+			kind: "path",
+			fillRule: "nonzero" as const,
+			contours: contours.map((contour, contourIndex) => {
+				const contourId = `${id}:contour:${contourIndex}`
+				return {
+					...contour,
+					id: contourId,
+					points: contour.points.map((point, pointIndex) => ({
+						...point,
+						id: `${contourId}:point:${pointIndex}`,
+					})),
+				}
+			}),
+		}),
+		transform: object.transform,
+		appearance: object.appearance,
+	})
+}
+
 function diagnostic(
 	objectId: string,
 	value: FontDiagnostic,
@@ -646,30 +686,33 @@ export function createDesignTextService(): DesignTextService {
 				)
 			)
 				return null
-			const objects = projection.glyphs.flatMap((glyph, index) =>
-				glyph.contours.length === 0
-					? []
-					: [
-							frozen({
-								id: `${identityPrefix}:glyph:${index}`,
-								name: `${object.name} glyph ${index + 1}`,
-								geometry: frozen({
-									kind: "path" as const,
-									fillRule: "nonzero" as const,
-									contours: glyph.contours.map((contour, contourIndex) => ({
-										...contour,
-										id: `${identityPrefix}:glyph:${index}:contour:${contourIndex}`,
-										points: contour.points.map((item, pointIndex) => ({
-											...item,
-											id: `${identityPrefix}:glyph:${index}:contour:${contourIndex}:point:${pointIndex}`,
-										})),
-									})),
-								}),
-								transform: object.transform,
-								appearance: object.appearance,
-							}),
-						],
-			)
+			const alignment = object.appearance.stroke?.alignment
+			const objects: DesignObject[] = []
+			if (alignment === "inside" || alignment === "outside") {
+				// Paint the glyphs as one region so neighboring strokes cannot cover
+				// the fill or introduce a seam when glyphs overlap.
+				const { contours } = designTextOutlineGeometry(projection)
+				if (contours.length > 0)
+					objects.push(
+						expandedTextPath(
+							object,
+							`${identityPrefix}:outline`,
+							object.name,
+							contours,
+						),
+					)
+			} else {
+				for (const [index, { contours }] of projection.glyphs.entries())
+					if (contours.length > 0)
+						objects.push(
+							expandedTextPath(
+								object,
+								`${identityPrefix}:glyph:${index}`,
+								`${object.name} glyph ${index + 1}`,
+								contours,
+							),
+						)
+			}
 			return frozen({
 				objects: frozen(objects),
 				groupName: `${object.name} (expanded text)`,

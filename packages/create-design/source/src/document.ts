@@ -299,6 +299,7 @@ export const appearanceSchema = z
 			.object({
 				swatchId: swatchIdSchema,
 				width: finiteNumberSchema.nonnegative(),
+				alignment: z.enum(["center", "inside", "outside"]).optional(),
 				cap: z.enum(["butt", "round", "square"]),
 				join: z.enum(["miter", "round", "bevel"]),
 				miterLimit: finiteNumberSchema.min(1),

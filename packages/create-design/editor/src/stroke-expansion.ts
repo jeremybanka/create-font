@@ -6,7 +6,10 @@ import {
 } from "@create-art/vector-geometry"
 
 import { geometryContours } from "@create-design/model"
-import { flattenDesignContourForStroke } from "@create-design/model"
+import {
+	flattenDesignContourForStroke,
+	projectDesignAlignedStroke,
+} from "@create-design/model"
 import type {
 	DesignContour,
 	DesignDocument,
@@ -112,8 +115,8 @@ function designPointsFromCubics(
 /**
  * Builds the complete replacement before requesting identities, so every
  * failure is side-effect free. The source object identity and affine transform
- * stay on the expanded stroke. A differently painted source fill is retained
- * as an adjacent fill-only sibling below it.
+ * stay on the expanded stroke. Source fill remains an adjacent sibling in
+ * paint order.
  */
 export function expandDesignStroke(
 	object: DesignObject,
@@ -128,49 +131,63 @@ export function expandDesignStroke(
 				"NON_FINITE_COORDINATE",
 				"Object transform values must be finite.",
 			)
-		const contours = geometryContours(object.geometry)
-			.flatMap((contour) => {
-				const flattened = flattenDesignContourForStroke(
-					contour,
-					stroke.join,
-					STROKE_EXPANSION_TOLERANCES.flatness,
-				)
-				return expandStroke(
-					{
-						closed: contour.closed,
-						points: flattened.points,
-					},
-					{
-						width: stroke.width,
-						cap: stroke.cap,
-						join: stroke.join,
-						miterLimit: stroke.miterLimit,
-						dashArray: stroke.dashArray,
-						dashOffset: stroke.dashOffset,
-						vertexJoins: flattened.vertexJoins,
-						tolerances: STROKE_EXPANSION_TOLERANCES,
-					},
-				)
-			})
-			.map((contour) => ({
-				closed: contour.closed,
-				cubics: fitCubicContour(contour, {
-					maxError: STROKE_EXPANSION_REFIT_ERROR,
-					tolerances: STROKE_EXPANSION_TOLERANCES,
-				}),
-			}))
-		if (contours.length === 0)
+		const aligned = projectDesignAlignedStroke(object)
+		const contours =
+			aligned === null
+				? geometryContours(object.geometry)
+						.flatMap((contour) => {
+							const flattened = flattenDesignContourForStroke(
+								contour,
+								stroke.join,
+								STROKE_EXPANSION_TOLERANCES.flatness,
+							)
+							return expandStroke(
+								{
+									closed: contour.closed,
+									points: flattened.points,
+								},
+								{
+									width: stroke.width,
+									cap: stroke.cap,
+									join: stroke.join,
+									miterLimit: stroke.miterLimit,
+									dashArray: stroke.dashArray,
+									dashOffset: stroke.dashOffset,
+									vertexJoins: flattened.vertexJoins,
+									tolerances: STROKE_EXPANSION_TOLERANCES,
+								},
+							)
+						})
+						.map((contour) => ({
+							closed: contour.closed,
+							cubics: fitCubicContour(contour, {
+								maxError: STROKE_EXPANSION_REFIT_ERROR,
+								tolerances: STROKE_EXPANSION_TOLERANCES,
+							}),
+						}))
+				: []
+		if ((aligned?.object.geometry.contours ?? contours).length === 0)
 			return {
 				ok: false,
 				error:
 					"Could not expand the stroke because its centerline has no visible length.",
 			}
 
-		const pathContours: readonly DesignContour[] = contours.map((contour) => ({
-			id: `contour:${nextId()}`,
-			closed: contour.closed,
-			points: designPointsFromCubics(contour.cubics, nextId),
-		}))
+		const pathContours: readonly DesignContour[] =
+			aligned === null
+				? contours.map((contour) => ({
+						id: `contour:${nextId()}`,
+						closed: contour.closed,
+						points: designPointsFromCubics(contour.cubics, nextId),
+					}))
+				: aligned.object.geometry.contours.map((contour) => ({
+						...contour,
+						id: `contour:${nextId()}`,
+						points: contour.points.map((point) => ({
+							...point,
+							id: `point:${nextId()}`,
+						})),
+					}))
 		const expanded: DesignObject = {
 			...object,
 			geometry: { kind: "path", contours: pathContours },
@@ -187,7 +204,8 @@ export function expandDesignStroke(
 		}
 		return {
 			ok: true,
-			objects: [fill, expanded],
+			objects:
+				aligned?.alignment === "outside" ? [expanded, fill] : [fill, expanded],
 			selectedObjectId: expanded.id,
 		}
 	} catch (error) {

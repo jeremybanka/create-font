@@ -817,5 +817,36 @@ describe("PDF export", () => {
 		expect(pdfObjectContentStream(text, swatch, undefined, service)).toBe(
 			pdfObjectContentStream(expanded, swatch),
 		)
+		const transform = { a: 2, b: 0, c: 0, d: 3, e: 5, f: 6 }
+		const fill = {
+			id: "swatch:white",
+			name: "White",
+			source: { space: "rgb", r: 255, g: 255, b: 255 },
+		} as const
+		for (const alignment of ["outside", "inside"] as const) {
+			const appearance = {
+				fill: { swatchId: fill.id },
+				stroke: {
+					...DEFAULT_DESIGN_STROKE_STYLE,
+					swatchId: swatch.id,
+					width: 2,
+					alignment,
+				},
+			}
+			const live = pdfObjectContentStream(
+				{ ...text, appearance, transform },
+				fill,
+				swatch,
+				service,
+			)
+			expect(live).toBe(
+				pdfObjectContentStream(
+					{ ...expanded, appearance, transform },
+					fill,
+					swatch,
+				),
+			)
+			expect(live).toContain(alignment === "outside" ? "21 60 m" : "25 66 m")
+		}
 	})
 })

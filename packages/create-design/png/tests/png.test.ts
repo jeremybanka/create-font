@@ -460,6 +460,85 @@ describe("deterministic PNG output", () => {
 		})
 	})
 
+	it("preserves the white fill mask and counter when rasterizing an outside stroke", async () => {
+		const initial = createInitialDocument()
+		const square = (id: string, min: number, max: number) => ({
+			id,
+			closed: true,
+			points: [
+				{ id: `${id}:0`, x: min, y: min },
+				{ id: `${id}:1`, x: max, y: min },
+				{ id: `${id}:2`, x: max, y: max },
+				{ id: `${id}:3`, x: min, y: max },
+			],
+		})
+		const object = {
+			...initial.objects[0]!,
+			geometry: {
+				kind: "path",
+				contours: [
+					square("contour:outer", 2, 14),
+					square("contour:counter", 6, 10),
+				],
+			},
+			transform: { a: 2, b: 0, c: 0, d: 1, e: 0, f: 0 },
+			appearance: { fill: { swatchId: "swatch:white" } },
+		} as const
+		const document = {
+			...initial,
+			objects: [object],
+			artboards: [{ ...initial.artboards[0]!, width: 32, height: 16 }],
+			swatches: [
+				{
+					id: "swatch:white",
+					name: "White",
+					source: { space: "rgb", r: 255, g: 255, b: 255 },
+				},
+				{
+					id: "swatch:black",
+					name: "Black",
+					source: { space: "rgb", r: 0, g: 0, b: 0 },
+				},
+			] as const,
+		}
+		const request = {
+			scope: { kind: "all" },
+			samples: 1,
+			background: { kind: "color", r: 150, g: 85, b: 120 },
+		} as const
+		const baseline = await exportPng(document, request)
+		const outside = {
+			...document,
+			objects: [
+				{
+					...object,
+					appearance: {
+						...object.appearance,
+						stroke: {
+							...DEFAULT_DESIGN_STROKE_STYLE,
+							swatchId: "swatch:black",
+							width: 1,
+							alignment: "outside" as const,
+						},
+					},
+				},
+			],
+		}
+		const outlined = await exportPng(outside, request)
+		const before = await decode(baseline.artifacts[0]!.bytes)
+		const after = await decode(outlined.artifacts[0]!.bytes)
+		const whiteMask = (rgba: Uint8Array) =>
+			rgba
+				.filter((_, index) => index % 4 === 0)
+				.map((red) => (red === 255 ? 1 : 0))
+		expect(whiteMask(after.rgba)).toEqual(whiteMask(before.rgba))
+		const redAt = (x: number, y: number) =>
+			after.rgba[(y * after.width + x) * 4]
+		expect(redAt(2, 8)).toBe(0)
+		expect(redAt(12, 8)).toBe(0)
+		expect(redAt(16, 8)).toBe(150)
+	})
+
 	it("encodes canonical metadata-free RGBA bytes", async () => {
 		const bytes = encodeRgbaPng(1, 1, new Uint8Array([12, 34, 56, 78]))
 		expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10])

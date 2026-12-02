@@ -1,5 +1,8 @@
 import {
 	contourSvgPath,
+	designObjectFillRule,
+	projectDesignAlignedStroke,
+	projectDesignObjectContours,
 	designOutputLayerForEntity,
 	projectDesignOutput,
 	resolveDesignImages,
@@ -351,6 +354,75 @@ function objectAttributes(projection: SvgObjectProjection): string {
 		.join("")
 }
 
+function ellipseAttributes(
+	geometry: Extract<DesignObject["geometry"], { kind: "ellipse" }>,
+): string {
+	const { centerX, centerY, radiusX, radiusY } = geometry
+	return ` cx="${number(centerX)}" cy="${number(centerY)}" rx="${number(radiusX)}" ry="${number(radiusY)}"`
+}
+
+function projectSvgAlignedStroke(object: DesignObject) {
+	const alignment = object.appearance.stroke?.alignment
+	if (
+		object.geometry.kind !== "ellipse" ||
+		(alignment !== "inside" && alignment !== "outside")
+	)
+		return projectDesignAlignedStroke(object)
+
+	// The native SVG ellipse is more precise than the four-cubic canvas
+	// outline. Shorter arcs keep its stroke band flush with the native fill.
+	const { centerX, centerY, radiusX, radiusY } = object.geometry
+	const arcCount = 16
+	const step = (2 * Math.PI) / arcCount
+	const handleScale = (4 / 3) * Math.tan(step / 4)
+	const contourId = `${object.id}:ellipse`
+	const points = Array.from({ length: arcCount }, (_, index) => {
+		const angle = index * step
+		const tangentX = radiusX * Math.cos(angle) * handleScale
+		const tangentY = radiusY * Math.sin(angle) * handleScale
+		return {
+			id: `${contourId}:${index}`,
+			x: centerX + radiusX * Math.sin(angle),
+			y: centerY - radiusY * Math.cos(angle),
+			incoming: { x: -tangentX, y: -tangentY },
+			outgoing: { x: tangentX, y: tangentY },
+		}
+	})
+	return projectDesignAlignedStroke({
+		...object,
+		geometry: {
+			kind: "path",
+			contours: [{ id: contourId, closed: true, points }],
+		},
+	})
+}
+
+function serializePaintShape(
+	object: DesignObject,
+	swatch: DesignSwatch,
+	indent: string,
+): string {
+	if (object.geometry.kind === "ellipse") {
+		const matrix = transform(object)
+		const transformAttribute =
+			matrix === undefined ? "" : ` transform="${escapeXml(matrix)}"`
+		return `${indent}<ellipse fill="${rgbHex(swatch)}"${transformAttribute}${ellipseAttributes(object.geometry)}/>`
+	}
+	return serializePaintPath(object, swatch, indent)
+}
+
+function serializePaintPath(
+	object: DesignObject,
+	swatch: DesignSwatch,
+	indent: string,
+): string {
+	const d = projectDesignObjectContours(object)
+		.map(contourSvgPath)
+		.filter(Boolean)
+		.join(" ")
+	return `${indent}<path fill="${rgbHex(swatch)}" fill-rule="${designObjectFillRule(object)}" d="${escapeXml(d)}"/>`
+}
+
 function serializeObject(
 	projection: SvgObjectProjection,
 	indent: string,
@@ -367,14 +439,36 @@ function serializeObject(
 					: `data:${projection.imageResource.mediaType};base64,${base64(projection.imageResource.bytes)}`
 		return `${indent}<image${attributes} width="${number(object.geometry.intrinsicWidth)}" height="${number(object.geometry.intrinsicHeight)}" href="${escapeXml(href)}" preserveAspectRatio="none">\n${title}\n${indent}</image>`
 	}
+	const aligned =
+		projection.swatches.stroke === undefined
+			? null
+			: projectSvgAlignedStroke(object)
+	if (aligned !== null && projection.swatches.stroke !== undefined) {
+		const fill = projection.swatches.fill
+		const fillPath =
+			fill === undefined
+				? []
+				: [serializePaintShape(object, fill, indent + "  ")]
+		const strokePath = serializePaintPath(
+			aligned.object,
+			projection.swatches.stroke,
+			indent + "  ",
+		)
+		return [
+			`${indent}<g id="${escapeXml(object.id)}">`,
+			title,
+			...(aligned.alignment === "outside"
+				? [strokePath, ...fillPath]
+				: [...fillPath, strokePath]),
+			`${indent}</g>`,
+		].join("\n")
+	}
 	if (object.geometry.kind === "rectangle") {
 		const { x, y, width, height } = object.geometry
 		return `${indent}<rect${attributes} x="${number(x)}" y="${number(y)}" width="${number(width)}" height="${number(height)}">\n${title}\n${indent}</rect>`
 	}
-	if (object.geometry.kind === "ellipse") {
-		const { centerX, centerY, radiusX, radiusY } = object.geometry
-		return `${indent}<ellipse${attributes} cx="${number(centerX)}" cy="${number(centerY)}" rx="${number(radiusX)}" ry="${number(radiusY)}">\n${title}\n${indent}</ellipse>`
-	}
+	if (object.geometry.kind === "ellipse")
+		return `${indent}<ellipse${attributes}${ellipseAttributes(object.geometry)}>\n${title}\n${indent}</ellipse>`
 	if (object.geometry.kind === "text")
 		throw new Error(
 			`Editable text ${object.id} must be expanded before SVG export.`,
@@ -407,10 +501,8 @@ function serializeClipObject(object: DesignObject, indent: string): string {
 		const { x, y, width, height } = object.geometry
 		return `${indent}<rect${attributes} x="${number(x)}" y="${number(y)}" width="${number(width)}" height="${number(height)}"/>`
 	}
-	if (object.geometry.kind === "ellipse") {
-		const { centerX, centerY, radiusX, radiusY } = object.geometry
-		return `${indent}<ellipse${attributes} cx="${number(centerX)}" cy="${number(centerY)}" rx="${number(radiusX)}" ry="${number(radiusY)}"/>`
-	}
+	if (object.geometry.kind === "ellipse")
+		return `${indent}<ellipse${attributes}${ellipseAttributes(object.geometry)}/>`
 	if (object.geometry.kind !== "path") return ""
 	const d = object.geometry.contours
 		.map(contourSvgPath)

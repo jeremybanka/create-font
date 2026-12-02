@@ -73,6 +73,7 @@ describe("PDF preview tile", () => {
 				fill: null,
 				stroke: null,
 				strokeStyle: {
+					alignment: null,
 					width: null,
 					cap: null,
 					join: null,
@@ -148,6 +149,7 @@ describe("PDF preview tile", () => {
 			setObjectGeometry: vi.fn(),
 			setAppearanceTarget: vi.fn(),
 			swapAppearancePaints: vi.fn(),
+			canAlignSelectionStroke: true,
 			strokePropertiesDisabledReason: "Assign a stroke paint first.",
 			strokeExpansionDisabledReason: "Select one stroked object.",
 			tool: "select",

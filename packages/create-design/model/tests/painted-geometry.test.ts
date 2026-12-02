@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 import {
 	objectFillContainsPoint,
 	objectStrokeDistance,
+	projectDesignAlignedStroke,
 	visibleObjectBounds,
 } from "../src/painted-geometry.ts"
 import type { DesignObject, DesignStroke } from "@create-design/source"
@@ -40,6 +41,153 @@ const path = (
 })
 
 describe("painted design geometry", () => {
+	it("measures both sides of a compound stroke after a nonuniform transform", () => {
+		const contour = (id: string, min: number, max: number) => ({
+			id,
+			closed: true,
+			points: [
+				[min, min],
+				[max, min],
+				[max, max],
+				[min, max],
+			].map(([x, y], index) => ({
+				id: `${id}:${index}`,
+				x: x!,
+				y: y!,
+			})),
+		})
+		const outer = contour("outer", 0, 20)
+		const hole = contour("hole", 6, 14)
+		const compound = (
+			alignment: "inside" | "outside",
+			fillRule: "evenodd" | "nonzero",
+			counter = hole,
+		): DesignObject => ({
+			...path([]),
+			geometry: { kind: "path", fillRule, contours: [outer, counter] },
+			transform: { a: 2, b: 0, c: 0, d: 3, e: 40, f: 30 },
+			appearance: {
+				stroke: { ...path([]).appearance.stroke!, width: 2, alignment },
+			},
+		})
+		const probe = (object: DesignObject, x: number, y: number) =>
+			objectStrokeDistance(object, { x: 2 * x + 40, y: 3 * y + 30 })
+		for (const fillRule of ["evenodd", "nonzero"] as const) {
+			const counter =
+				fillRule === "evenodd"
+					? hole
+					: { ...hole, points: hole.points.toReversed() }
+			const outside = compound("outside", fillRule, counter)
+			expect(visibleObjectBounds(outside)).toEqual({
+				minX: 36,
+				minY: 24,
+				maxX: 84,
+				maxY: 96,
+			})
+			expect(probe(outside, -1.9, -1.9)).toBe(0)
+			expect(probe(outside, 1, 10)).toBeGreaterThan(0)
+			expect(probe(outside, 7, 10)).toBe(0)
+			expect(probe(outside, 10, 10)).toBeGreaterThan(0)
+			const inside = compound("inside", fillRule, counter)
+			expect(visibleObjectBounds(inside)).toEqual({
+				minX: 40,
+				minY: 30,
+				maxX: 80,
+				maxY: 90,
+			})
+			expect(probe(inside, -1, 10)).toBeGreaterThan(0)
+			expect(probe(inside, 1, 10)).toBe(0)
+			expect(probe(inside, 5, 10)).toBe(0)
+			expect(probe(inside, 7, 10)).toBeGreaterThan(0)
+		}
+		expect(probe(compound("inside", "nonzero"), 5, 10)).toBeGreaterThan(0)
+	})
+
+	it("keeps an inside miter within the finite offsets of short incident segments", () => {
+		const shape = path(
+			[
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 20, y: -10 },
+				{ x: 20, y: 20 },
+				{ x: -4, y: 20 },
+				{ x: 0, y: 1 },
+			],
+			{ alignment: "inside", width: 10, miterLimit: 4 },
+			true,
+		)
+		expect(objectStrokeDistance(shape, { x: 9, y: 9 })).toBeGreaterThan(0)
+		expect(objectStrokeDistance(shape, { x: 0.5, y: 0.5 })).toBe(0)
+	})
+
+	it("preserves authored dash start and direction on unaffected compound contours", () => {
+		const contour = (
+			id: string,
+			points: readonly (readonly [number, number])[],
+		) => ({
+			id,
+			closed: true,
+			points: points.map(([x, y], index) => ({ id: `${id}:${index}`, x, y })),
+		})
+		const unaffected = contour("unaffected", [
+			[26, 0],
+			[26, 6],
+			[20, 6],
+			[20, 0],
+		])
+		const front = contour("front", [
+			[0, 0],
+			[6, 0],
+			[6, 6],
+			[0, 6],
+		])
+		const back = contour("back", [
+			[3, 0],
+			[9, 0],
+			[9, 6],
+			[3, 6],
+		])
+		const base = path([], { alignment: "outside", width: 1, dashArray: [2, 2] })
+		for (const contours of [[unaffected], [unaffected, front, back]]) {
+			const shape: DesignObject = {
+				...base,
+				geometry: { kind: "path", fillRule: "nonzero", contours },
+			}
+			expect(objectStrokeDistance(shape, { x: 20.5, y: -0.5 })).toBeGreaterThan(
+				0,
+			)
+			expect(objectStrokeDistance(shape, { x: 22.5, y: -0.5 })).toBe(0)
+		}
+	})
+
+	it("preserves dash placement on closed paths and falls back to centered strokes on open ones", () => {
+		const points = [
+			{ x: 0, y: 0 },
+			{ x: 20, y: 0 },
+			{ x: 20, y: 20 },
+			{ x: 0, y: 20 },
+		]
+		const dashed = path(
+			points,
+			{ alignment: "outside", width: 2, dashArray: [4, 4] },
+			true,
+		)
+		expect(objectStrokeDistance(dashed, { x: 2, y: -1 })).toBe(0)
+		expect(objectStrokeDistance(dashed, { x: 6, y: -1 })).toBeGreaterThan(0)
+		const dotted = path(
+			points,
+			{ alignment: "outside", width: 1, dashArray: [0, 4], cap: "round" },
+			true,
+		)
+		expect(objectStrokeDistance(dotted, { x: 4, y: -0.5 })).toBe(0)
+		expect(objectStrokeDistance(dotted, { x: 6, y: -0.5 })).toBeGreaterThan(0)
+		const open = path(points, { alignment: "outside", width: 2 })
+		expect(projectDesignAlignedStroke(open)).toBeNull()
+		expect(visibleObjectBounds(open)).toEqual(
+			visibleObjectBounds(path(points, { width: 2 })),
+		)
+	})
+
 	it("uses the transformed artboard rectangle for an unpainted live link", () => {
 		const link: DesignObject = {
 			id: "object:link",

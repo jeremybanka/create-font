@@ -257,6 +257,7 @@ export interface DesignTileContext {
 	) => void
 	readonly setAppearanceTarget: (target: AppearancePaintTarget) => void
 	readonly swapAppearancePaints: () => void
+	readonly canAlignSelectionStroke: boolean
 	readonly strokePropertiesDisabledReason: string | null
 	readonly strokeExpansionDisabledReason: string | null
 	readonly tool: DesignTool

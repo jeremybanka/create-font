@@ -3314,10 +3314,10 @@ function StrokePropertiesEditor({
 			</label>
 		)
 	}
-	const select = <Property extends "cap" | "join">(
+	const select = <Property extends "alignment" | "cap" | "join">(
 		label: string,
 		property: Property,
-		options: readonly DesignStroke[Property][],
+		options: readonly NonNullable<DesignStroke[Property]>[],
 	) => (
 		<label data-stroke-field>
 			<span>{label}</span>
@@ -3328,7 +3328,11 @@ function StrokePropertiesEditor({
 						: style[property]
 				}
 				aria-label={`Stroke ${label.toLowerCase()}`}
-				aria-describedby="stroke-properties-eligibility"
+				aria-describedby={
+					property === "alignment"
+						? "stroke-alignment-eligibility"
+						: "stroke-properties-eligibility"
+				}
 				disabled={disabled}
 				onChange={(event) =>
 					context.applyStrokeProperties({
@@ -3340,7 +3344,15 @@ function StrokePropertiesEditor({
 					{propertyPlaceholder(style[property])}
 				</option>
 				{options.map((option) => (
-					<option key={option} value={option}>
+					<option
+						key={option}
+						value={option}
+						disabled={
+							property === "alignment" &&
+							option !== "center" &&
+							!context.canAlignSelectionStroke
+						}
+					>
 						{option[0]?.toUpperCase()}
 						{option.slice(1)}
 					</option>
@@ -3355,6 +3367,13 @@ function StrokePropertiesEditor({
 		<stroke-properties-editor role="group" aria-label="Stroke properties">
 			<strong>Stroke properties</strong>
 			{numberInput("Width", "width", 0)}
+			{select("Alignment", "alignment", ["center", "inside", "outside"])}
+			<p
+				id="stroke-alignment-eligibility"
+				hidden={context.canAlignSelectionStroke}
+			>
+				Inside and Outside require closed shapes or glyph outlines.
+			</p>
 			{select("Cap", "cap", ["butt", "round", "square"])}
 			{select("Join", "join", ["miter", "round", "bevel"])}
 			{numberInput("Miter limit", "miterLimit", 1)}
@@ -3724,7 +3743,7 @@ function DesignTypographyTile({
 			</typography-actions>
 			<typography-action-help>
 				{context.textExpansionDisabledReason ??
-					"Expand Text replaces live text with grouped glyph paths in one undoable entry."}
+					"Expand Text replaces live text with editable outlines in one undoable step."}
 			</typography-action-help>
 		</design-typography-tile>
 	)

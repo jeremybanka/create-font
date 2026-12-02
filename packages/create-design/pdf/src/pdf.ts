@@ -27,9 +27,13 @@ import { activeDesignArtboard } from "@create-design/model"
 import { documentToPdfTransform } from "@create-design/model"
 import {
 	designObjectFillRule,
+	projectDesignAlignedStroke,
 	projectDesignObjectContours,
 } from "@create-design/model"
-import type { DesignTextService } from "@create-design/text"
+import {
+	designTextOutlineGeometry,
+	type DesignTextService,
+} from "@create-design/text"
 import type {
 	DesignContour,
 	DesignArtboard,
@@ -103,6 +107,20 @@ function colorSignature(swatch: DesignSwatch): string {
 		: `cmyk:${source.c}:${source.m}:${source.y}:${source.k}`
 }
 
+function paintedPathCommands(
+	object: DesignObject,
+	swatch: DesignSwatch,
+): readonly string[] {
+	const path = projectDesignObjectContours(object).flatMap(contourCommands)
+	return path.length === 0
+		? []
+		: [
+				fillOperator(swatch),
+				...path,
+				designObjectFillRule(object) === "evenodd" ? "f*" : "f",
+			]
+}
+
 export function pdfObjectContentStream(
 	object: DesignObject,
 	fill?: DesignSwatch,
@@ -135,14 +153,7 @@ export function pdfObjectContentStream(
 			throw new Error(
 				`Text object ${object.name || object.id} cannot be exported: ${blocking.map(({ message }) => message).join(" ")}`,
 			)
-		projectedObject = {
-			...object,
-			geometry: {
-				kind: "path",
-				fillRule: "nonzero",
-				contours: layout.glyphs.flatMap(({ contours }) => contours),
-			},
-		}
+		projectedObject = { ...object, geometry: designTextOutlineGeometry(layout) }
 	}
 	const authoredStroke = object.appearance.stroke
 	const paintedStroke =
@@ -152,6 +163,20 @@ export function pdfObjectContentStream(
 			? authoredStroke
 			: undefined
 	if (fill === undefined && paintedStroke === undefined) return ""
+	const aligned =
+		paintedStroke === undefined
+			? null
+			: projectDesignAlignedStroke(projectedObject)
+	if (aligned !== null && stroke !== undefined) {
+		const fillCommands =
+			fill === undefined ? [] : paintedPathCommands(projectedObject, fill)
+		const strokeCommands = paintedPathCommands(aligned.object, stroke)
+		return (
+			aligned.alignment === "outside"
+				? [...strokeCommands, ...fillCommands]
+				: [...fillCommands, ...strokeCommands]
+		).join("\n")
+	}
 	const commands = [
 		...(fill === undefined ? [] : [fillOperator(fill)]),
 		...(stroke === undefined || paintedStroke === undefined

@@ -76,6 +76,7 @@ export { fitCubicContour, type CubicFitOptions } from "./fit.ts"
 export { offsetContour, type OffsetContourOptions } from "./offset.ts"
 export {
 	expandStroke,
+	strokeIntersectionTrimsOffsets,
 	type StrokeExpansionOptions,
 	type StrokeJoin,
 } from "./stroke.ts"

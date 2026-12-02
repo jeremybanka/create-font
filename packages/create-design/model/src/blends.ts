@@ -348,13 +348,17 @@ function strokeStyleDiagnostics(
 				"Blend endpoint stroke dash arrays have incompatible lengths.",
 			),
 		)
-	if (start.cap !== end.cap || start.join !== end.join)
+	if (
+		start.cap !== end.cap ||
+		start.join !== end.join ||
+		(start.alignment ?? "center") !== (end.alignment ?? "center")
+	)
 		diagnostics.push(
 			diagnostic(
 				blend,
 				"blend.appearance.stroke-style",
 				"warning",
-				"Stroke cap and join transitions switch deterministically at the midpoint.",
+				"Stroke cap, join, and alignment transitions switch deterministically at the midpoint.",
 			),
 		)
 	return diagnostics
@@ -440,6 +444,9 @@ function interpolateStroke(
 	return {
 		swatchId,
 		width: lerp(start.width, end.width, amount),
+		...(discrete.alignment === undefined
+			? {}
+			: { alignment: discrete.alignment }),
 		cap: discrete.cap,
 		join: discrete.join,
 		miterLimit: lerp(start.miterLimit, end.miterLimit, amount),

@@ -354,6 +354,21 @@ function arc(
 	})
 }
 
+/** Tests whether an inner join trims both finite offset segments. */
+export function strokeIntersectionTrimsOffsets(
+	intersection: Readonly<{ firstParameter: number; secondParameter: number }>,
+	incomingLength: number,
+	outgoingLength: number,
+	tolerances: Pick<GeometryTolerances, "distance" | "parameter">,
+): boolean {
+	return (
+		intersection.firstParameter <= tolerances.parameter &&
+		intersection.firstParameter >= -incomingLength - tolerances.distance &&
+		intersection.secondParameter >= -tolerances.parameter &&
+		intersection.secondParameter <= outgoingLength + tolerances.distance
+	)
+}
+
 function joinPoints(
 	vertex: Point,
 	incoming: Point,
@@ -386,10 +401,12 @@ function joinPoints(
 	if (!outer) {
 		const trimsBothOffsetRays =
 			intersection !== null &&
-			intersection.firstParameter <= tolerances.parameter &&
-			intersection.firstParameter >= -incomingLength - tolerances.distance &&
-			intersection.secondParameter >= -tolerances.parameter &&
-			intersection.secondParameter <= outgoingLength + tolerances.distance
+			strokeIntersectionTrimsOffsets(
+				intersection,
+				incomingLength,
+				outgoingLength,
+				tolerances,
+			)
 		return withinLimit && trimsBothOffsetRays ? [intersection.point] : [vertex]
 	}
 	if (join === "round")

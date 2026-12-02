@@ -3,6 +3,7 @@ import {
 	createDesignObjectGeometryHitTest,
 	flattenDesignContour,
 	objectStrokeDistance,
+	projectDesignAlignedStroke,
 	projectDesignOutput,
 	projectDesignObjectFillContours,
 	resolvedRgb,
@@ -91,7 +92,27 @@ export const referencePngRasterBackend: PngRasterBackend = {
 	async rasterize(request, context) {
 		const { artboard, background, height, samples, width } = request
 		const projection = orderedObjects(context.document)
-		const objects = projection.objects.map(({ masks, object }) => ({
+		const paints = projection.objects.flatMap(({ masks, object }) => {
+			const aligned = projectDesignAlignedStroke(object)
+			if (aligned === null) return [{ object, masks }]
+			const stroke = { object: aligned.object, masks }
+			const fill =
+				object.appearance.fill === undefined
+					? []
+					: [
+							{
+								object: {
+									...object,
+									appearance: { fill: object.appearance.fill },
+								},
+								masks,
+							},
+						]
+			return aligned.alignment === "outside"
+				? [stroke, ...fill]
+				: [...fill, stroke]
+		})
+		const objects = paints.map(({ masks, object }) => ({
 			bounds: visibleObjectBounds(object),
 			contours: projectDesignObjectFillContours(object).map((contour) =>
 				flattenDesignContour(contour),
