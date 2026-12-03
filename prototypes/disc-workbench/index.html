@@ -72,9 +72,16 @@
 			<section class="pane" id="preview" aria-labelledby="preview-heading">
 				<div class="pane-head">
 					<div><span class="pane-kicker">Playback</span><h2 id="preview-heading">Live DVD</h2></div>
-					<span class="engine"><i aria-hidden="true"></i> LibVLC</span>
+					<span id="native-engine" class="engine"><i aria-hidden="true"></i> LibVLC</span>
+					<label id="engine-control" class="engine" hidden>Player
+						<select id="preview-engine">
+							<option value="libvlc">LibVLC</option>
+							<option value="webdvd">webdvd (experimental)</option>
+						</select>
+					</label>
 				</div>
 				<div class="pane-body">
+					<div id="native-preview">
 					<div class="screen tv" id="tv" tabindex="0" aria-label="DVD player. Use arrow keys and Enter.">
 						<canvas id="player" width="720" height="480"></canvas>
 						<div id="waiting">Waiting for the first playable disc</div>
@@ -97,6 +104,14 @@
 						</div>
 					</div>
 					<output id="player-error" role="alert" hidden></output>
+					</div>
+					<div id="webdvd-preview" hidden>
+						<div id="webdvd-screen"></div>
+						<div class="player-info"><output id="webdvd-info" role="status"></output>
+							<span><a href="https://github.com/benjaminpjones/webdvd/tree/acf0b48190d8e2fd671eb571e599fa65e991f8f3" target="_blank" rel="noreferrer">webdvd source</a> · <a href="/webdvd/title-navigation.patch">local patch</a></span>
+						</div>
+						<p class="subtitle-note">Use LibVLC for selectable DVD subtitles.</p>
+					</div>
 				</div>
 			</section>
 		</main>

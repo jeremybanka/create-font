@@ -14,6 +14,7 @@ import type {
 	WorkspaceStatus,
 } from "./project.ts"
 import { startRemote } from "./remote.ts"
+import { createWebDvdPreview } from "./webdvd-preview.ts"
 
 function element<T extends Element = HTMLElement>(id: string) {
 	return document.querySelector<T>(`#${id}`)!
@@ -463,6 +464,7 @@ for (const name of tabs) {
 }
 
 const playback = startRemote()
+const webDvd = createWebDvdPreview()
 async function refresh() {
 	try {
 		const status = await request<WorkspaceStatus>("/api/status")
@@ -484,6 +486,7 @@ async function refresh() {
 			: ""
 		buildError = status.error
 		playback.report(status.playerError)
+		webDvd(status.webDvd === true, status.playable?.build)
 		showErrors()
 		if (
 			(!snapshot ||

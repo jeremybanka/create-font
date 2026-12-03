@@ -39,6 +39,7 @@ export type WorkspaceStatus = {
 	stage: string
 	error?: string
 	playerError?: string
+	webDvd?: boolean
 }
 
 export const remoteCommands = [

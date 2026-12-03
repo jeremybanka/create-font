@@ -460,3 +460,39 @@ summary {
 		padding: 8px;
 	}
 }
+
+#engine-control select {
+	margin-left: 4px;
+	font-size: 12px;
+}
+
+#webdvd-screen {
+	position: relative;
+	height: calc(56.25cqw + 120px);
+	background: #151426;
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+#webdvd-screen iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+#webdvd-screen .webdvd-candidate {
+	opacity: 0;
+	pointer-events: none;
+}
+
+#webdvd-preview .subtitle-note {
+	margin: 0;
+	color: var(--muted);
+	font-size: 12px;
+}
+
+#webdvd-preview {
+	container-type: inline-size;
+}

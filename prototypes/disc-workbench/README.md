@@ -86,13 +86,14 @@ headless shell executable.
 
 ```sh
 test_root=$(mktemp -d)
+printf '%s\n' "$test_root"
 node prototypes/disc-workbench/cli.ts fixture "$test_root/project"
 node prototypes/disc-workbench/cli.ts serve "$test_root/project" "$test_root/live" 3111
 ```
 
-In another terminal, set `test_root` to the directory printed by
-`echo "$test_root"` in the first terminal and run these commands from the
-repository root while the workspace is running.
+In another terminal, set `test_root` to the directory printed in the first
+terminal and run these commands from the repository root while the workspace
+is running.
 
 ```sh
 node prototypes/disc-workbench/tests/browser.ts http://127.0.0.1:3111 "$CHROMIUM" "$test_root/screenshots"
@@ -105,3 +106,59 @@ The Chromium check covers the three layouts, focus retention, a real menu edit
 with footage reuse, the retargeted chapter, the rendered subtitle, audio,
 return commands, and build-error retention. The revision check supersedes an
 in-flight encode. The ISO check opens the headless export directly in LibVLC.
+
+## Try the webdvd browser player
+
+LibVLC remains the default and supports selectable DVD subtitles. The opt-in
+webdvd player runs libdvdnav and libdvdread in browser WebAssembly. It reads
+the IFOs, VOB navigation packs, and menu subpictures from the Workbench's
+compiled revision. The experimental player currently supports the Workbench's
+single-title discs. Title subtitle rendering and stream switching remain
+upstream gaps. Select **LibVLC** in the same preview pane for the authored
+subtitle track.
+
+Keep the webdvd checkout separate. In addition to the regular Workbench tools,
+install Emscripten for the WASM build and npm for the upstream browser build.
+Run from the create-font repository root.
+
+```sh
+workbench="$PWD/prototypes/disc-workbench"
+upstream="$PWD/artifacts/disc-workbench/webdvd-upstream"
+mkdir -p "$(dirname "$upstream")"
+git clone https://github.com/benjaminpjones/webdvd.git "$upstream"
+git -C "$upstream" checkout acf0b48190d8e2fd671eb571e599fa65e991f8f3
+git -C "$upstream" submodule update --init --recursive
+git -C "$upstream" apply --unidiff-zero "$workbench/webdvd/title-navigation.patch"
+(cd "$upstream" && ./wasm/build.sh)
+(cd "$upstream/player" && npm ci --ignore-scripts && npm run build -- --base=/webdvd/)
+```
+
+On the existing fixture, run the same Workbench entry point with the external
+dist configured. Open [the workspace](http://127.0.0.1:3113/) and select
+**webdvd (experimental)** in the preview pane.
+
+```sh
+DISC_WEBDVD_DIST="$upstream/player/dist" node "$workbench/cli.ts" serve artifacts/disc-workbench/project artifacts/disc-workbench/webdvd-live 3113
+```
+
+The embedded app and its WASM come from the separate checkout. Both the
+repository prototype and upstream webdvd use AGPL-3.0-or-later. The preview
+links to the pinned upstream source and the local compatibility patch. The
+patch lets the browser VM read sparse title NAV packets at the end of the
+video so it executes the disc's actual post-command. If distributing or
+hosting a modified build, review the AGPL's corresponding-source obligations.
+The fixture, authoring source and external browser bundle are separate.
+
+The Workbench's FFmpeg service creates cached H.264/AAC playback fragments
+for requested VOB sector ranges. That playback conversion is separate from
+authoring the MPEG-2 DVD title. After a menu-only edit, **Ready · title reused**
+refers to the authoring cache, even if webdvd transcodes a preview segment for
+the new revision. The browser keeps the current player loaded while a candidate
+revision opens and displays its first authored menu.
+
+Use a fresh, disposable generated fixture for the webdvd browser check. Start it
+with the same opt-in environment and point the test at that workspace.
+
+```sh
+node "$workbench/tests/webdvd.ts" http://127.0.0.1:3113 "$CHROMIUM" "$test_root/webdvd-screenshots"
+```

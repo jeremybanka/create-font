@@ -12,11 +12,17 @@ import { remoteCommands, validateProject } from "./project.ts"
 import type { Project, RemoteCommand, WorkspaceStatus } from "./project.ts"
 import { ffmpeg, mediaPath, readArtwork } from "./tools.ts"
 
+import { createWebDvd } from "./webdvd-server.ts"
+
 const staticFiles = new Map([
 	["/", ["index.html", "text/html; charset=utf-8"]],
 	["/style.css", ["style.css", "text/css; charset=utf-8"]],
 	["/editor.ts", ["editor.ts", "text/javascript; charset=utf-8"]],
 	["/remote.ts", ["remote.ts", "text/javascript; charset=utf-8"]],
+	[
+		"/webdvd-preview.ts",
+		["webdvd-preview.ts", "text/javascript; charset=utf-8"],
+	],
 	["/project.ts", ["project.ts", "text/javascript; charset=utf-8"]],
 ])
 const hash = (text: string) => createHash("sha256").update(text).digest("hex")
@@ -106,6 +112,9 @@ export async function serve(root: string, artifacts: string, port: number) {
 	await mkdir(artifacts, { recursive: true })
 	const builds = join(artifacts, "revisions")
 	await mkdir(builds, { recursive: true })
+	const webDvd = process.env.DISC_WEBDVD_DIST
+		? await createWebDvd(process.env.DISC_WEBDVD_DIST, builds, sendFile)
+		: undefined
 	const binary = await nativePlayer(artifacts)
 	const source = join(root, "disc.json")
 	const preview = new Preview()
@@ -166,6 +175,7 @@ export async function serve(root: string, artifacts: string, port: number) {
 				status.playerError = error
 			})
 			published = true
+			webDvd?.publish(build)
 			status.playable = { revision, build, encoded: output.encoded }
 			status.stage = "Ready"
 			delete status.playerError
@@ -198,6 +208,14 @@ export async function serve(root: string, artifacts: string, port: number) {
 		const { pathname, searchParams } = url
 		const method = request.method
 		if (method === "GET" || method === "HEAD") {
+			if (webDvd && pathname === "/webdvd/title-navigation.patch") {
+				const patch = await readFile(
+					new URL("./webdvd/title-navigation.patch", import.meta.url),
+				)
+				response.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" })
+				return response.end(patch)
+			}
+			if (webDvd && (await webDvd.route(request, response, url))) return
 			const file = staticFiles.get(pathname)
 			if (file) {
 				const [name, type] = file as [string, string]
@@ -212,7 +230,11 @@ export async function serve(root: string, artifacts: string, port: number) {
 			}
 			if (pathname === "/api/project")
 				return json(response, await readProject())
-			if (pathname === "/api/status") return json(response, status)
+			if (pathname === "/api/status")
+				return json(response, {
+					...status,
+					...(webDvd ? { webDvd: true } : {}),
+				})
 			if (pathname === "/api/preview" && method === "GET")
 				return preview.connect(response)
 			if (pathname === "/api/iso" && status.playable) {
