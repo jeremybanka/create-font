@@ -11,11 +11,11 @@ import {
 } from "node:fs/promises"
 import { createServer } from "node:http"
 import type { IncomingMessage, ServerResponse } from "node:http"
-import { stripTypeScriptTypes } from "node:module"
 import { tmpdir } from "node:os"
 import { basename, extname, join } from "node:path"
 
 import { frameTimes, projectFont, sourceStill } from "./authoring-media.ts"
+import { buildEditorAssets } from "./browser-assets.ts"
 import { compileDisc } from "./compile.ts"
 import { nativePlayer, Preview } from "./player.ts"
 import {
@@ -37,13 +37,6 @@ import { createWebDvd } from "./webdvd-server.ts"
 const staticFiles = new Map([
 	["/", ["index.html", "text/html; charset=utf-8"]],
 	["/style.css", ["style.css", "text/css; charset=utf-8"]],
-	["/editor.ts", ["editor.ts", "text/javascript; charset=utf-8"]],
-	["/remote.ts", ["remote.ts", "text/javascript; charset=utf-8"]],
-	[
-		"/webdvd-preview.ts",
-		["webdvd-preview.ts", "text/javascript; charset=utf-8"],
-	],
-	["/project.ts", ["project.ts", "text/javascript; charset=utf-8"]],
 ])
 const hash = (text: string) => createHash("sha256").update(text).digest("hex")
 const message = (error: unknown) =>
@@ -132,6 +125,7 @@ export async function serve(root: string, artifacts: string, port: number) {
 	await mkdir(artifacts, { recursive: true })
 	const builds = join(artifacts, "revisions")
 	await mkdir(builds, { recursive: true })
+	const editorAssets = await buildEditorAssets()
 	const webDvd = process.env.DISC_WEBDVD_DIST
 		? await createWebDvd(process.env.DISC_WEBDVD_DIST, builds, sendFile)
 		: undefined
@@ -239,6 +233,14 @@ export async function serve(root: string, artifacts: string, port: number) {
 				return response.end(patch)
 			}
 			if (webDvd && (await webDvd.route(request, response, url))) return
+			const editorAsset = editorAssets.get(pathname)
+			if (editorAsset) {
+				response.writeHead(200, {
+					"Content-Type": editorAsset.type,
+					"Cache-Control": "no-store",
+				})
+				return response.end(editorAsset.body)
+			}
 			const file = staticFiles.get(pathname)
 			if (file) {
 				const [name, type] = file as [string, string]
@@ -247,9 +249,7 @@ export async function serve(root: string, artifacts: string, port: number) {
 					"Content-Type": type,
 					"Cache-Control": "no-store",
 				})
-				return response.end(
-					name.endsWith(".ts") ? stripTypeScriptTypes(content) : content,
-				)
+				return response.end(content)
 			}
 			if (pathname === "/api/project")
 				return json(response, await readProject())

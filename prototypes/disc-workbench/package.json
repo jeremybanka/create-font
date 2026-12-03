@@ -1,0 +1,12 @@
+{
+	"name": "disc-workbench-prototype",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@atom.io/devtools": "0.2.3",
+		"@atom.io/spa": "0.0.14",
+		"@voidzero-dev/vite-plus-core": "1.5.0",
+		"atom.io": "0.54.21"
+	},
+	"packageManager": "pnpm@12.18.0"
+}

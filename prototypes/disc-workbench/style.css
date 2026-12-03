@@ -595,3 +595,30 @@ summary {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
+
+.editor-actions, .history-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.editor-actions {
+	justify-content: flex-end;
+}
+.history-actions {
+	font-size: 12px;
+}
+@media (max-width: 540px) {
+	#editor > .pane-head {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+	.editor-actions {
+		justify-content: flex-start;
+	}
+}
+
+#state-inspector debugger-panel[data-open="true"] {
+	background-color: #fcfafe;
+	color-scheme: light;
+}

@@ -5,6 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Disc Workbench</title>
 		<link rel="stylesheet" href="/style.css" />
+		<link rel="stylesheet" href="/editor-assets/devtools.css" />
 	</head>
 	<body>
 		<header class="bar">
@@ -13,6 +14,7 @@
 				<div><div class="brand">Disc Workbench</div><div id="project-name">DVD authoring</div></div>
 			</div>
 			<div class="publication">
+				<button id="inspect-state" type="button" aria-controls="state-inspector" title="State inspector (Ctrl+Shift+A)">Inspect state</button>
 				<output id="build-status" data-stage="queued" role="status">Opening workspace</output>
 				<a id="download" href="/api/iso" download hidden>Download ISO <span aria-hidden="true">↓</span></a>
 			</div>
@@ -26,9 +28,15 @@
 			<section class="pane" id="editor" aria-labelledby="editor-heading">
 				<div class="pane-head">
 					<h1 id="editor-heading">Menu editor</h1>
+					<div class="editor-actions">
+						<div class="history-actions" role="group" aria-label="Edit history">
+							<button type="button" id="undo-edit" title="Undo (Command/Ctrl+Z)" disabled>Undo</button>
+							<button type="button" id="redo-edit" title="Redo (Command/Ctrl+Shift+Z)" disabled>Redo</button>
+						</div>
 					<div class="editor-modes" role="group" aria-label="Authoring workspace">
 						<button type="button" id="menu-mode" aria-pressed="true">Menus</button>
 						<button type="button" id="subtitle-mode" aria-pressed="false">Subtitles</button>
+					</div>
 					</div>
 				</div>
 				<div class="pane-body" id="menu-authoring">
@@ -165,6 +173,7 @@
 				</div>
 			</section>
 		</main>
-		<script type="module" src="/editor.ts"></script>
+		<div id="state-inspector"></div>
+		<script type="module" src="/editor-assets/editor.js"></script>
 	</body>
 </html>

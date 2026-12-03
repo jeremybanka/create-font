@@ -1,3 +1,8 @@
+import "@atom.io/devtools/css"
+
+import { mountAtomIODevtools } from "@atom.io/devtools"
+
+import { createEditorHistory } from "./editor-history.ts"
 import {
 	defaultSubtitleStyle,
 	dvdHeight,
@@ -37,6 +42,8 @@ function options(
 }
 
 type Snapshot = { project: Project; revision: string }
+const history = createEditorHistory()
+let loadingExternal = false
 let snapshot: Snapshot | undefined
 let project: Project | undefined
 let menuId = ""
@@ -58,6 +65,8 @@ let menuFontFace: FontFace | undefined
 let menuFontKey = ""
 let viewBuild = ""
 
+const undoEdit = element<HTMLButtonElement>("undo-edit")
+const redoEdit = element<HTMLButtonElement>("redo-edit")
 const stage = element<SVGSVGElement>("stage")
 const menuSelect = element<HTMLSelectElement>("menu-select")
 const layerSelect = element<HTMLSelectElement>("layer-select")
@@ -296,9 +305,14 @@ function render() {
 	}
 }
 
-function adopt(value: Snapshot) {
-	snapshot = value
-	project = value.project
+function syncHistoryControls() {
+	const { at, length } = history.inspect()
+	undoEdit.disabled = Boolean(drag) || at === 0
+	redoEdit.disabled = Boolean(drag) || at >= length
+}
+
+function replaceDraft(value: Project) {
+	project = structuredClone(value)
 	menuId = (canvasMenu() ?? project.menus[0]!).id
 	layerId =
 		(
@@ -306,6 +320,18 @@ function adopt(value: Snapshot) {
 			canvasMenu()!.layers.find((layer) => layer.kind === "button")
 		)?.id ?? ""
 	render()
+}
+
+function adopt(value: Snapshot) {
+	snapshot = value
+	loadingExternal = true
+	try {
+		history.reset(value.project)
+		replaceDraft(value.project)
+	} finally {
+		loadingExternal = false
+		syncHistoryControls()
+	}
 }
 
 function changed() {
@@ -319,11 +345,13 @@ function changed() {
 }
 
 async function save() {
-	if (!pending || saving || !project || !snapshot) return
+	if (!pending || saving || !snapshot) return
+	const committed = history.read()
+	if (!committed) return
 	saving = true
 	pending = false
 	try {
-		const validated = validateProject(project)
+		const validated = validateProject(committed)
 		const next = await request<Snapshot>("/api/project", {
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
@@ -343,11 +371,50 @@ async function save() {
 	}
 }
 
-function edit(change: () => void) {
-	change()
-	render()
-	changed()
+function commitEdit() {
+	if (!project) return
+	try {
+		if (!history.commit(validateProject(project))) render()
+	} catch (error) {
+		const previous = history.read()
+		if (previous) replaceDraft(previous)
+		localError = error instanceof Error ? error.message : String(error)
+		showErrors()
+	}
 }
+
+function edit(change: () => void) {
+	if (drag) return
+	change()
+	commitEdit()
+}
+
+function moveHistory(direction: "undo" | "redo") {
+	if (drag || (direction === "undo" ? undoEdit.disabled : redoEdit.disabled))
+		return
+	history[direction]()
+}
+
+undoEdit.addEventListener("click", () => moveHistory("undo"))
+redoEdit.addEventListener("click", () => moveHistory("redo"))
+document.addEventListener("keydown", (event) => {
+	if (
+		event.defaultPrevented ||
+		event.altKey ||
+		!(event.metaKey || event.ctrlKey)
+	)
+		return
+	const target = event.target
+	if (
+		target instanceof Element &&
+		target.closest("input, textarea, [contenteditable=true], #state-inspector")
+	)
+		return
+	const key = event.key.toLowerCase()
+	if (key !== "z" && key !== "y") return
+	event.preventDefault()
+	moveHistory(key === "y" || event.shiftKey ? "redo" : "undo")
+})
 
 function updateFrames() {
 	frameNumber.disabled = !frames.length
@@ -744,6 +811,7 @@ stage.addEventListener("pointerdown", (event) => {
 		pointer: event.pointerId,
 	}
 	stage.setPointerCapture(event.pointerId)
+	syncHistoryControls()
 	render()
 })
 stage.addEventListener("pointermove", (event) => {
@@ -765,11 +833,19 @@ stage.addEventListener("pointermove", (event) => {
 	draw()
 	showGeometry()
 })
+stage.addEventListener("pointercancel", () => {
+	if (!drag) return
+	drag.layer.box = drag.box
+	drag = undefined
+	render()
+	syncHistoryControls()
+})
 stage.addEventListener("lostpointercapture", () => {
 	if (!drag) return
 	const { layer, box } = drag
 	drag = undefined
-	if (coordinates.some((key) => box[key] !== layer.box[key])) changed()
+	if (coordinates.some((key) => box[key] !== layer.box[key])) commitEdit()
+	syncHistoryControls()
 })
 
 const tabs = ["editor", "preview"] as const
@@ -799,6 +875,50 @@ for (const name of tabs) {
 		element<HTMLButtonElement>(`${next}-tab`).focus()
 	})
 }
+
+history.onProjectChange(() => {
+	if (loadingExternal) return
+	const committed = history.read()
+	try {
+		const restored = validateProject(committed)
+		const previousFrame = selectedLayer()
+		const previousStill = previousFrame ? stillAt(previousFrame) : undefined
+		if (drag) {
+			const { pointer } = drag
+			drag = undefined
+			if (stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer)
+		}
+		replaceDraft(restored)
+		const layer = selectedLayer()
+		const nextStill = layer ? stillAt(layer) : undefined
+		if (
+			mode === "menu" &&
+			nextStill !== undefined &&
+			(previousStill === undefined ||
+				stillKey(previousStill) !== stillKey(nextStill))
+		)
+			selectLayerFrame()
+		changed()
+	} catch (error) {
+		localError = error instanceof Error ? error.message : String(error)
+		showErrors()
+	}
+})
+history.onTimelineChange(() => queueMicrotask(syncHistoryControls))
+mountAtomIODevtools(element("state-inspector"), {
+	store: history.store,
+	hideByDefault: true,
+})
+element("inspect-state").addEventListener("click", () => {
+	document.dispatchEvent(
+		new KeyboardEvent("keydown", {
+			code: "KeyA",
+			key: "A",
+			ctrlKey: true,
+			shiftKey: true,
+		}),
+	)
+})
 
 const playback = startRemote()
 const webDvd = createWebDvdPreview()

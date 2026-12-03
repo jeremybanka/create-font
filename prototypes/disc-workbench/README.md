@@ -20,9 +20,11 @@ On NixOS, enter a temporary tool shell before running the commands below.
 nix-shell -p nodejs_24 ffmpeg-headless dvdauthor cdrkit librsvg dejavu_fonts fontconfig vlc libjpeg pkg-config
 ```
 
-From the repository root, generate the sample once, then start the workspace.
+From the repository root, install the private prototype’s browser dependencies,
+generate the sample once, then start the workspace.
 
 ```sh
+pnpm --dir prototypes/disc-workbench install --frozen-lockfile
 node prototypes/disc-workbench/cli.ts fixture artifacts/disc-workbench/project
 node prototypes/disc-workbench/cli.ts serve artifacts/disc-workbench/project artifacts/disc-workbench/live 3111
 ```
@@ -78,6 +80,19 @@ encoded title footage, and subtitle style edits rebuild the subtitle track
 and remultiplex it with the existing footage. A new revision replaces
 playback when LibVLC renders its first frame. If a build fails, the previous
 player and ISO stay available for the running session.
+
+## Undo and inspect project state
+
+Use **Undo** and **Redo** in either editor, or press **Command/Ctrl+Z** and
+**Command/Ctrl+Shift+Z** outside text and number inputs. A completed drag or
+resize counts as one edit. Undo and redo update `disc.json` through the same
+autosave path as any other edit. Opening a new editor tab or accepting an
+external edit starts a fresh history for that document revision.
+
+Use **Inspect state** or **Ctrl+Shift+A** to open the official atom.io
+debugger. **Atoms → project** shows the committed document and
+**Timelines → project-history** shows its undo and redo history. The timeline
+retains 100 edits in the current editor session.
 
 ## Build headlessly
 
