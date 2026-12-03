@@ -13,17 +13,7 @@ await withChromium(
 	url,
 	chromium,
 	report,
-	async ({
-		cdp,
-		evalJs,
-		size,
-		change,
-		click,
-		capture,
-		until,
-		status,
-		exceptions,
-	}) => {
+	async ({ cdp, evalJs, size, click, capture, until, status, exceptions }) => {
 		const current = async () =>
 			(await (await fetch(url + "/api/project")).json()) as {
 				project: Project
@@ -87,6 +77,12 @@ await withChromium(
 				buttons: 1,
 			})
 		}
+		await until(
+			() => evalJs('document.querySelector("#x").value === "470"'),
+			"gesture preview follows the pointer",
+		)
+		assert.equal(await playPosition(), 446)
+		assert.equal(await disabled("undo-edit"), true)
 		await cdp("Input.dispatchMouseEvent", {
 			type: "mouseReleased",
 			x: x + 24 * scale,
@@ -124,7 +120,21 @@ await withChromium(
 		assert.equal(redone.encoded, false)
 
 		await click("#subtitle-mode")
-		await change("#subtitle-size", "24")
+		await evalJs(
+			'document.querySelector("#subtitle-size").focus(); document.querySelector("#subtitle-size").select()',
+		)
+		await cdp("Input.insertText", { text: "2" })
+		assert.equal(
+			await evalJs('document.querySelector("#subtitle-size").value'),
+			"2",
+		)
+		await cdp("Input.insertText", { text: "4" })
+		assert.equal(
+			await evalJs('document.querySelector("#subtitle-size").value'),
+			"24",
+		)
+		assert.equal((await current()).project.title.subtitles.style, undefined)
+		await evalJs('document.querySelector("#subtitle-size").blur()')
 		const styled = await durableBuild(redone.build)
 		assert.equal((await current()).project.title.subtitles.style?.size, 24)
 		await click("#undo-edit")
@@ -181,9 +191,10 @@ await withChromium(
 		await until(
 			() =>
 				evalJs(
-					'document.querySelector("#state-inspector [data-testid=state-project]")?.getBoundingClientRect().width > 0',
+					`["project", "selection", "geometry-gesture", "source-frames", "subtitle-cues"].every(key =>
+						document.querySelector("#state-inspector [data-testid=state-" + key + "]")?.getBoundingClientRect().width > 0)`,
 				),
-			"inspector exposes the project atom",
+			"inspector exposes the project and editor atoms",
 		)
 		await click('#state-inspector [data-testid="view-timelines"]')
 		await until(

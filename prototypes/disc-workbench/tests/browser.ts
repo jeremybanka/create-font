@@ -220,7 +220,7 @@ await withChromium(
 			"invalid range triggers compiler error",
 		)
 		assert.equal((await status()).playable?.build, updated.build)
-		assert.equal(await yellow(448, 181), true)
+		await until(() => yellow(448, 181), "last playable menu remains visible")
 		await change("#out-point", "17.5")
 		await change("#in-point", "0.5")
 		const trimmed = await until(async () => {

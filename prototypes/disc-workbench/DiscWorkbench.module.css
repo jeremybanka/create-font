@@ -596,7 +596,6 @@ disc-workbench.class {
 									gap: 5px;
 									margin-top: 10px;
 
-									/* @lasertag-expect-error: the editor inserts a button per chapter */
 									> button {
 										font-size: 11px;
 										padding: 4px 6px;

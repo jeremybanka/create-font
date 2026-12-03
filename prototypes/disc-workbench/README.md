@@ -92,7 +92,9 @@ external edit starts a fresh history for that document revision.
 Use **Inspect state** or **Ctrl+Shift+A** to open the official atom.io
 debugger. **Atoms → project** shows the committed document and
 **Timelines → project-history** shows its undo and redo history. The timeline
-retains 100 edits in the current editor session.
+retains 100 edits in the current editor session. **Atoms** also shows the
+selection, active pane, source frames, subtitle cues, and in-progress geometry
+gesture. The gesture enters the document timeline when you release the pointer.
 
 ## Build headlessly
 
