@@ -1,0 +1,107 @@
+# Disc Workbench
+
+This private prototype authors NTSC widescreen DVD-Video. The browser edits
+`disc.json`, and the TypeScript API and headless build use the same model and
+validator. The preview opens the authored `VIDEO_TS` in LibVLC's DVD navigation
+module. It streams the player's decoded picture and audio to the browser and
+sends remote commands back to the player.
+
+## Run locally
+
+Use Node 24 or newer on Linux. The authoring tools are FFmpeg with FFprobe,
+DVDAuthor with Spumux, Genisoimage, and `rsvg-convert`. The preview also needs a
+C11 compiler, pkg-config, LibVLC 3 development files and its DVDNav plugin, and
+libjpeg-turbo development files. Install DejaVu Sans for matching menu text in
+the browser and compiler.
+
+On NixOS, enter a temporary tool shell before running the commands below.
+
+```sh
+nix-shell -p nodejs_24 ffmpeg-headless dvdauthor cdrkit librsvg dejavu_fonts vlc libjpeg pkg-config
+```
+
+From the repository root, generate the sample once, then start the workspace.
+
+```sh
+node prototypes/disc-workbench/cli.ts fixture artifacts/disc-workbench/project
+node prototypes/disc-workbench/cli.ts serve artifacts/disc-workbench/project artifacts/disc-workbench/live 3111
+```
+
+Open [the workspace](http://127.0.0.1:3111/). On a remote checkout, forward port
+3111 to your machine. The server listens on loopback.
+
+1. Choose **Scene selection** in the editor. Drag an episode card to move it or
+   drag its lower-right handle to resize it.
+2. Open **Source & playback range**, scrub the source, and choose **Use frame on
+   layer**. Set the card's **Playback target** to a menu, the start of the title,
+   or a chapter. An artwork layer can use a source frame or a project-relative
+   PNG or JPEG path.
+3. When the build becomes **Ready**, focus the live DVD. Use arrows and Enter
+   to navigate, Escape for the root menu, Page Up and Page Down for chapters,
+   and S to toggle subtitles during title playback. The onscreen remote has
+   equivalent controls. Click **Sound off** to hear the decoded disc audio.
+4. **Download ISO** exports the currently playable revision. Its folder lives
+   beside the ISO in `live/revisions/<build>/disc/VIDEO_TS`.
+
+Edits save on commit. The server watches referenced media and source JSON for
+external changes. Changing a menu reuses encoded title footage. A new revision
+replaces playback when LibVLC renders its first frame. A failed build leaves
+the previous player and ISO available for the running session.
+
+## Build headlessly
+
+Supply an output directory that does not exist yet. This command writes
+`disc/VIDEO_TS` and `disc.iso`. The CLI shares its footage cache between builds
+under the same output parent.
+
+```sh
+node prototypes/disc-workbench/cli.ts build artifacts/disc-workbench/project artifacts/disc-workbench/export
+```
+
+TypeScript callers can use `validateProject` from `project.ts` and
+`compileDisc({ root, project, destination, cache })` from `compile.ts`. The
+browser scrubs a browser-compatible MP4. Chapter and still times are in source
+seconds. Chapter entry lands on a DVD GOP boundary. A chapter trimmed before In
+links to the beginning of the trimmed title. Move Out past any chapter used by
+a button, or rewire that button. Keep at least one subtitle cue in the range.
+
+## Scope
+
+This slice has a single title, still menus, and one selectable SRT subtitle
+track. The local workspace shares one player across browser tabs. The player
+starts at the root menu when a revision is published, while responsive layout
+changes keep the current editor selection and player state. Authored revisions
+and the title cache accumulate in the artifact directory. Preview video uses
+JPEG frames and local PCM audio. Physical players and optical burning have not
+been tested.
+
+For Blu-ray, the intended progression is HDMV animated menus followed by a
+reusable BD-J Xlet for the live scrubber.
+
+## Verify the LibVLC baseline
+
+Use a fresh, disposable fixture because the browser and revision checks edit its
+menu and playback range. Set `CHROMIUM` to an installed Chromium or Chromium
+headless shell executable.
+
+```sh
+test_root=$(mktemp -d)
+node prototypes/disc-workbench/cli.ts fixture "$test_root/project"
+node prototypes/disc-workbench/cli.ts serve "$test_root/project" "$test_root/live" 3111
+```
+
+In another terminal, set `test_root` to the directory printed by
+`echo "$test_root"` in the first terminal and run these commands from the
+repository root while the workspace is running.
+
+```sh
+node prototypes/disc-workbench/tests/browser.ts http://127.0.0.1:3111 "$CHROMIUM" "$test_root/screenshots"
+node prototypes/disc-workbench/tests/revisions.ts http://127.0.0.1:3111
+node prototypes/disc-workbench/cli.ts build "$test_root/project" "$test_root/export"
+node prototypes/disc-workbench/tests/iso.ts "$test_root/live/dvd-player" "$test_root/export/disc.iso"
+```
+
+The Chromium check covers the three layouts, focus retention, a real menu edit
+with footage reuse, the retargeted chapter, the rendered subtitle, audio,
+return commands, and build-error retention. The revision check supersedes an
+in-flight encode. The ISO check opens the headless export directly in LibVLC.

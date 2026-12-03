@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Disc Workbench</title>
+		<link rel="stylesheet" href="/style.css" />
+	</head>
+	<body>
+		<header class="bar">
+			<div class="identity">
+				<span class="disc-mark" aria-hidden="true"></span>
+				<div><div class="brand">Disc Workbench</div><div id="project-name">DVD authoring</div></div>
+			</div>
+			<div class="publication">
+				<output id="build-status" data-stage="queued" role="status">Opening workspace</output>
+				<a id="download" href="/api/iso" download hidden>Download ISO <span aria-hidden="true">↓</span></a>
+			</div>
+		</header>
+		<output id="workspace-error" role="alert" hidden></output>
+		<div class="pane-tabs" role="tablist" aria-label="Workspace view">
+			<button type="button" role="tab" id="editor-tab" aria-controls="editor" aria-selected="true">Editor</button>
+			<button type="button" role="tab" id="preview-tab" aria-controls="preview" aria-selected="false" tabindex="-1">Preview</button>
+		</div>
+		<main data-tab="editor" aria-label="Disc workspace">
+			<section class="pane" id="editor" aria-labelledby="editor-heading">
+				<div class="pane-head">
+					<div><span class="pane-kicker">Composition</span><h1 id="editor-heading">Menu editor</h1></div>
+					<label class="menu-control">Menu <select id="menu-select" aria-label="Menu"></select></label>
+				</div>
+				<div class="pane-body">
+					<div class="screen edit-screen">
+						<svg id="stage" viewBox="0 0 720 480" preserveAspectRatio="none" aria-label="Editable DVD menu"></svg>
+					</div>
+					<div class="editor-tools">
+						<label for="layer-select">Layer</label><select id="layer-select"></select>
+						<label class="visually-hidden" for="add-layer">Add layer</label>
+						<select id="add-layer"><option value="">+ Add</option><option value="art">Artwork</option><option value="label">Label</option><option value="button">Button</option></select>
+						<button type="button" id="remove-layer" aria-label="Remove selected layer" title="Remove selected layer">×</button>
+					</div>
+					<div class="inspector">
+						<div id="layer-settings">
+							<label id="text-row">Label <input id="layer-text" maxlength="70" /></label>
+							<label id="artwork-row">Artwork path <input id="artwork-path" placeholder="assets/image.png" /></label>
+							<label id="target-row">Playback target <select id="target"></select></label>
+							<div class="coordinates">
+								<label>X <input type="number" id="x" step="2" /></label>
+								<label>Y <input type="number" id="y" step="2" /></label>
+								<label>W <input type="number" id="width" step="2" /></label>
+								<label>H <input type="number" id="height" step="2" /></label>
+							</div>
+						</div>
+						<details id="source-settings">
+							<summary>Source &amp; playback range</summary>
+							<div class="source-row">
+								<video id="source-video" muted playsinline preload="metadata" aria-label="Source frame"></video>
+								<div>
+									<label for="scrub">Source frame <output id="frame-time" for="scrub">0.00 s</output></label>
+									<input type="range" id="scrub" min="0" max="18" step="0.0333333" value="0" />
+									<button type="button" id="use-frame">Use frame on layer</button>
+								</div>
+							</div>
+							<div class="play-range">
+								<label>In (s) <input id="in-point" type="number" min="0" step="0.1" /></label>
+								<label>Out (s) <input id="out-point" type="number" min="1" step="0.1" /></label>
+							</div>
+							<div class="chapter-list" id="chapter-list" aria-label="Chapter points"></div>
+						</details>
+					</div>
+				</div>
+			</section>
+			<section class="pane" id="preview" aria-labelledby="preview-heading">
+				<div class="pane-head">
+					<div><span class="pane-kicker">Playback</span><h2 id="preview-heading">Live DVD</h2></div>
+					<span class="engine"><i aria-hidden="true"></i> LibVLC</span>
+				</div>
+				<div class="pane-body">
+					<div class="screen tv" id="tv" tabindex="0" aria-label="DVD player. Use arrow keys and Enter.">
+						<canvas id="player" width="720" height="480"></canvas>
+						<div id="waiting">Waiting for the first playable disc</div>
+					</div>
+					<div class="player-info"><output id="player-state" aria-live="polite">Opening disc</output><output id="preview-revision"></output></div>
+					<div id="remote" aria-label="DVD remote" role="group">
+						<div class="direction">
+							<button type="button" data-remote="up" aria-label="Up">↑</button>
+							<button type="button" data-remote="left" aria-label="Left">←</button>
+							<button type="button" data-remote="enter" aria-label="Enter">OK</button>
+							<button type="button" data-remote="right" aria-label="Right">→</button>
+							<button type="button" data-remote="down" aria-label="Down">↓</button>
+						</div>
+						<div class="remote-actions">
+							<button type="button" data-remote="menu">Root menu</button>
+							<button type="button" data-remote="subtitles" aria-pressed="false">Subtitles</button>
+							<button type="button" data-remote="previous" aria-label="Previous chapter">|‹</button>
+							<button type="button" data-remote="next" aria-label="Next chapter">›|</button>
+							<button type="button" id="sound" aria-pressed="false">Sound off</button>
+						</div>
+					</div>
+					<output id="player-error" role="alert" hidden></output>
+				</div>
+			</section>
+		</main>
+		<script type="module" src="/editor.ts"></script>
+	</body>
+</html>
