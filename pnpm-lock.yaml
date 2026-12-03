@@ -549,8 +549,8 @@ importers:
   packages/create-art/vector-geometry:
     dependencies:
       clipper2-ts:
-        specifier: 2.0.1
-        version: 2.0.1
+        specifier: 3.0.0
+        version: 3.0.0
 
   packages/create-design/ai:
     dependencies:
@@ -3072,8 +3072,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  clipper2-ts@2.0.1:
-    resolution: {integrity: sha512-raIgNMpYN/PFYk/T9iRzaG99rf5nlXBWL1FyAdR3wjEYSzJy+pPfolLH5bCdRqCFQqn/eYUsF1jb3cQEMxmWGw==}
+  clipper2-ts@3.0.0:
+    resolution: {integrity: sha512-fpWBZ+rP3Hv7B1IfqoNZ2XI1Nc3yxbpAsd+mp+mlo7MQoj1hN83YInLSgy7JxHmUZNtn+QGehvPP9HZEZ+doKA==}
     engines: {node: '>=14.0.0'}
 
   cockatiel@3.2.1:
@@ -6306,7 +6306,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  clipper2-ts@2.0.1: {}
+  clipper2-ts@3.0.0: {}
 
   cockatiel@3.2.1: {}
 
