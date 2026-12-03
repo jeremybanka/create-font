@@ -8,5 +8,8 @@
 		"@voidzero-dev/vite-plus-core": "1.5.0",
 		"atom.io": "0.54.21"
 	},
+	"devDependencies": {
+		"lasertag": "0.8.11"
+	},
 	"packageManager": "pnpm@12.18.0"
 }

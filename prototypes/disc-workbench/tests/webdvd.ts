@@ -15,7 +15,7 @@ await withChromium(
 	async ({ cdp, evalJs, size, change, key, capture, until, status }) => {
 		const child = <T = unknown>(expression: string) =>
 			evalJs<T>(`(() => {
-		const doc = document.querySelector("#webdvd-screen iframe:not(.webdvd-candidate)")?.contentDocument;
+		const doc = document.querySelector("#webdvd-screen iframe:not([data-candidate])")?.contentDocument;
 		if (!doc) return null;
 		const video = doc.querySelector("#video");
 		const overlay = doc.querySelector("#overlay");
@@ -35,7 +35,7 @@ await withChromium(
 		const frameUrl = () => child<string>("video.dataset.transcodeUrl")
 		const focusFrame = () =>
 			evalJs(
-				'document.querySelector("#webdvd-screen iframe:not(.webdvd-candidate)").focus()',
+				'document.querySelector("#webdvd-screen iframe:not([data-candidate])").focus()',
 			)
 
 		await size(1400, 940)

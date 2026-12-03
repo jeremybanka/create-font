@@ -34,10 +34,7 @@ import { mediaPath, readArtwork } from "./tools.ts"
 
 import { createWebDvd } from "./webdvd-server.ts"
 
-const staticFiles = new Map([
-	["/", ["index.html", "text/html; charset=utf-8"]],
-	["/style.css", ["style.css", "text/css; charset=utf-8"]],
-])
+const staticFiles = new Map([["/", ["index.html", "text/html; charset=utf-8"]]])
 const hash = (text: string) => createHash("sha256").update(text).digest("hex")
 const message = (error: unknown) =>
 	error instanceof Error ? error.message : String(error)

@@ -1,21 +1,25 @@
+import spa from "@atom.io/spa/vite"
 import { build } from "@voidzero-dev/vite-plus-core"
 import { fileURLToPath } from "node:url"
 
 export async function buildEditorAssets() {
 	const bundle = await build({
 		configFile: false,
+		plugins: [spa()],
 		publicDir: false,
 		logLevel: "warn",
 		root: import.meta.dirname,
 		define: { "process.env.NODE_ENV": JSON.stringify("production") },
 		build: {
+			// Keep the inspector's light-dark() theme tokens intact inside color-mix().
+			cssTarget: "esnext",
 			write: false,
 			chunkSizeWarningLimit: 1000,
 			lib: {
 				entry: fileURLToPath(new URL("./editor.ts", import.meta.url)),
 				formats: ["es"],
 				fileName: () => "editor.js",
-				cssFileName: "devtools",
+				cssFileName: "editor",
 			},
 		},
 	})

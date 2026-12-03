@@ -131,7 +131,7 @@ await withChromium(
 
 		const child = <T = unknown>(expression: string) =>
 			evalJs<T>(`(() => {
-		const doc = document.querySelector("#webdvd-screen iframe:not(.webdvd-candidate)")?.contentDocument;
+		const doc = document.querySelector("#webdvd-screen iframe:not([data-candidate])")?.contentDocument;
 		return doc ? (${expression}) : null;
 	})()`)
 		const focused = (x: number, y: number) =>

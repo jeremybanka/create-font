@@ -147,6 +147,36 @@ await withChromium(
 				),
 			"official inspector opens",
 		)
+		const chrome = await evalJs<{
+			editorToken: string
+			inspectorToken: string
+			editorPadding: string
+			inspectorPadding: string
+			panelBackground: string
+			contentBackground: string
+		}>(`(() => {
+			const inspector = document.querySelector("#state-inspector");
+			const probe = document.createElement("button");
+			inspector.append(probe);
+			const editorStyle = getComputedStyle(document.querySelector("#inspect-state"));
+			const panelStyle = getComputedStyle(inspector.querySelector("debugger-panel"));
+			const result = {
+				editorToken: editorStyle.getPropertyValue("--purple").trim(),
+				inspectorToken: panelStyle.getPropertyValue("--purple").trim(),
+				editorPadding: editorStyle.padding,
+				inspectorPadding: getComputedStyle(probe).padding,
+				panelBackground: panelStyle.backgroundColor,
+				contentBackground: getComputedStyle(inspector.querySelector("debugger-content")).backgroundColor,
+			};
+			probe.remove();
+			return result;
+		})()`)
+		assert.equal(chrome.editorToken, "#513b82")
+		assert.equal(chrome.inspectorToken, "")
+		assert.equal(chrome.editorPadding, "6px 9px")
+		assert.notEqual(chrome.inspectorPadding, chrome.editorPadding)
+		assert.notEqual(chrome.panelBackground, "rgb(252, 250, 254)")
+		assert.notEqual(chrome.contentBackground, "rgba(0, 0, 0, 0)")
 		await click('#state-inspector [data-testid="view-atoms"]')
 		await until(
 			() =>
@@ -184,7 +214,7 @@ await withChromium(
 		assert.equal(await disabled("redo-edit"), true)
 		assert.deepEqual(exceptions, [])
 		console.log(
-			"PASS atom.io drag undo, inspector visibility, compiled DVD undo/redo, subtitle history, and safe history rebase after external edits",
+			"PASS atom.io drag undo, inspector visibility and style isolation, compiled DVD undo/redo, subtitle history, and safe history rebase after external edits",
 		)
 	},
 )

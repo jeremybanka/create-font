@@ -40,7 +40,7 @@ export function createWebDvdPreview() {
 	const screen = document.querySelector<HTMLElement>("#webdvd-screen")!
 	const info = document.querySelector<HTMLOutputElement>("#webdvd-info")!
 	const subtitleNote =
-		section.querySelector<HTMLParagraphElement>(".subtitle-note")!
+		section.querySelector<HTMLParagraphElement>("#dvd-subtitle-note")!
 	const stopSound = document.querySelector<HTMLButtonElement>("#sound")!
 
 	let requested: string | undefined
@@ -59,7 +59,7 @@ export function createWebDvdPreview() {
 		const element = document.createElement("iframe")
 		element.src = `/webdvd/?authoredTitleNav=1#/disc/${encodeURIComponent(build)}`
 		element.title = "webdvd DVD screen and remote"
-		element.className = "webdvd-candidate"
+		element.dataset.candidate = ""
 		element.setAttribute("aria-hidden", "true")
 		element.tabIndex = -1
 		element.addEventListener(
@@ -136,7 +136,7 @@ export function createWebDvdPreview() {
 					active?.element.remove()
 					active = candidate
 					candidate = undefined
-					active.element.className = ""
+					delete active.element.dataset.candidate
 					active.element.removeAttribute("aria-hidden")
 					active.element.tabIndex = 0
 					screen.dataset.build = active.build

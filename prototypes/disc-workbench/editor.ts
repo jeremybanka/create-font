@@ -1,7 +1,9 @@
 import "@atom.io/devtools/css"
 
 import { mountAtomIODevtools } from "@atom.io/devtools"
+import { render as renderSpa } from "@atom.io/spa"
 
+import { DiscWorkbench } from "./DiscWorkbench.tsx"
 import { createEditorHistory } from "./editor-history.ts"
 import {
 	defaultSubtitleStyle,
@@ -43,6 +45,9 @@ function options(
 
 type Snapshot = { project: Project; revision: string }
 const history = createEditorHistory()
+renderSpa(() => DiscWorkbench(), element("workbench-host"), {
+	store: history.store,
+}).flush()
 let loadingExternal = false
 let snapshot: Snapshot | undefined
 let project: Project | undefined
@@ -195,11 +200,11 @@ function draw() {
 	if (!menu) return
 	const hitAreas = menu.layers.map(
 		({ id, box }) =>
-			`<rect class="hit" data-layer="${xml(id)}" x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}"/>`,
+			`<rect data-overlay="hit" data-layer="${xml(id)}" x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}"/>`,
 	)
 	const handle = selection
-		? `<rect class="selection" x="${selection.box.x}" y="${selection.box.y}" width="${selection.box.width}" height="${selection.box.height}"/>
-<rect class="resize" aria-hidden="true" data-layer="${xml(selection.id)}" data-resize="true" x="${selection.box.x + selection.box.width - 7}" y="${selection.box.y + selection.box.height - 7}" width="14" height="14"/>`
+		? `<rect data-overlay="selection" x="${selection.box.x}" y="${selection.box.y}" width="${selection.box.width}" height="${selection.box.height}"/>
+<rect aria-hidden="true" data-layer="${xml(selection.id)}" data-resize="true" x="${selection.box.x + selection.box.width - 7}" y="${selection.box.y + selection.box.height - 7}" width="14" height="14"/>`
 		: ""
 	const artUrl = (source: string) =>
 		`/api/artwork?source=${encodeURIComponent(source)}&rev=${snapshot?.revision ?? ""}`
