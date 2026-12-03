@@ -99,6 +99,7 @@ pub fn format_fea(source: &str, config: &FormatConfig) -> Result<String, FormatE
             max_width: config.line_width.max(20),
             use_tabs: config.use_tabs,
             new_line_text: newline,
+            output_capacity: source.len(),
         },
     );
     Ok(ensure_final_newline(output, newline))
