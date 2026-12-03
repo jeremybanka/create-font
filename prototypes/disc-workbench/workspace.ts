@@ -1,16 +1,36 @@
 import { createHash, randomUUID } from "node:crypto"
 import { createReadStream, watch } from "node:fs"
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises"
+import {
+	mkdir,
+	mkdtemp,
+	readFile,
+	rename,
+	rm,
+	stat,
+	writeFile,
+} from "node:fs/promises"
 import { createServer } from "node:http"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { stripTypeScriptTypes } from "node:module"
-import { basename, join } from "node:path"
+import { tmpdir } from "node:os"
+import { basename, extname, join } from "node:path"
 
+import { frameTimes, projectFont, sourceStill } from "./authoring-media.ts"
 import { compileDisc } from "./compile.ts"
 import { nativePlayer, Preview } from "./player.ts"
-import { remoteCommands, validateProject } from "./project.ts"
-import type { Project, RemoteCommand, WorkspaceStatus } from "./project.ts"
-import { ffmpeg, mediaPath, readArtwork } from "./tools.ts"
+import {
+	defaultSubtitleStyle,
+	remoteCommands,
+	validateProject,
+} from "./project.ts"
+import type {
+	Project,
+	RemoteCommand,
+	Still,
+	WorkspaceStatus,
+} from "./project.ts"
+import { parseCues, subtitleBitmap } from "./subtitle-authoring.ts"
+import { mediaPath, readArtwork } from "./tools.ts"
 
 import { createWebDvd } from "./webdvd-server.ts"
 
@@ -191,6 +211,7 @@ export async function serve(root: string, artifacts: string, port: number) {
 	}
 
 	const stills = new Map<string, Promise<Buffer>>()
+	let indexedSource: { key: string; frames: Promise<number[]> } | undefined
 	const server = createServer((request, response) => {
 		void route(request, response).catch((error) => {
 			if (response.headersSent) response.destroy()
@@ -271,42 +292,103 @@ export async function serve(root: string, artifacts: string, port: number) {
 				})
 				return response.end(image)
 			}
-			if (pathname === "/api/source" || pathname === "/api/still") {
+			if (pathname === "/api/font") {
+				const { project } = await readProject()
+				const font = project.fonts?.find(
+					({ id }) => id === searchParams.get("id"),
+				)
+				if (!font) throw new RequestError(404, "Unknown project font")
+				return sendFile(
+					request,
+					response,
+					await mediaPath(root, font.source),
+					extname(font.source).toLowerCase() === ".otf"
+						? "font/otf"
+						: "font/ttf",
+				)
+			}
+			if (pathname === "/api/cues" || pathname === "/api/subtitle-bitmap") {
+				const { project } = await readProject()
+				const track = project.title.subtitles
+				const cues = parseCues(
+					await readFile(await mediaPath(root, track.source), "utf8"),
+				)
+				if (pathname === "/api/cues") return json(response, cues)
+				const raw = searchParams.get("cue")
+				const cue =
+					raw !== null && /^\d+$/.test(raw) ? cues[Number(raw)] : undefined
+				if (!cue) throw new RequestError(404, "Unknown subtitle cue")
+				const directory = await mkdtemp(
+					join(tmpdir(), "disc-subtitle-preview-"),
+				)
+				try {
+					const style = track.style ?? defaultSubtitleStyle
+					const declared = project.fonts?.find(({ id }) => id === style.font)
+					const font = declared ? await projectFont(root, declared) : undefined
+					try {
+						const bitmap = await subtitleBitmap(directory, cue, style, font)
+						response.writeHead(200, {
+							"Content-Type": "image/png",
+							"Cache-Control": "no-store",
+						})
+						return response.end(bitmap)
+					} finally {
+						await font?.close()
+					}
+				} finally {
+					await rm(directory, { recursive: true, force: true })
+				}
+			}
+			if (
+				pathname === "/api/source" ||
+				pathname === "/api/still" ||
+				pathname === "/api/frames"
+			) {
 				const { project } = await readProject()
 				const media = await mediaPath(root, project.title.source)
 				if (pathname === "/api/source")
 					return sendFile(request, response, media, "video/mp4")
-				const raw = searchParams.get("at")
-				const at = Number(raw)
-				if (raw === null || !Number.isFinite(at) || at < 0 || at > 86400)
-					throw new RequestError(400, "Invalid still time")
-				const formatted = at.toFixed(3)
 				const { mtimeMs, size } = await stat(media)
-				const key = JSON.stringify([media, mtimeMs, size, formatted])
+				const sourceKey = JSON.stringify([media, mtimeMs, size])
+				if (pathname === "/api/frames") {
+					if (indexedSource?.key !== sourceKey) {
+						const pending = { key: sourceKey, frames: frameTimes(media) }
+						indexedSource = pending
+						void pending.frames.catch(() => {
+							if (indexedSource === pending) indexedSource = undefined
+						})
+					}
+					return json(response, await indexedSource.frames)
+				}
+				const frameNumber = searchParams.get("frame")
+				const at = searchParams.get("at")
+				let still: Still
+				if (
+					frameNumber !== null &&
+					/^\d{1,8}$/.test(frameNumber) &&
+					Number(frameNumber) <= 10_000_000
+				) {
+					still = { frame: Number(frameNumber) }
+				} else if (
+					frameNumber === null &&
+					at !== null &&
+					Number.isFinite(Number(at)) &&
+					Number(at) >= 0 &&
+					Number(at) <= 86400
+				) {
+					still = Number(at)
+				} else throw new RequestError(400, "Invalid still position")
+				const key = JSON.stringify([sourceKey, still])
 				let frame = stills.get(key)
 				if (!frame) {
-					frame = ffmpeg([
-						"-ss",
-						formatted,
-						"-i",
-						media,
-						"-frames:v",
-						"1",
-						"-vf",
-						"scale=640:-2,setsar=1",
-						"-c:v",
-						"mjpeg",
-						"-q:v",
-						"3",
-						"-f",
-						"image2pipe",
-						"pipe:1",
-					])
+					frame = sourceStill(media, still)
 					stills.set(key, frame)
+					void frame.catch(() => stills.delete(key))
 					if (stills.size > 36) stills.delete(stills.keys().next().value!)
 				}
 				const jpeg = await frame
-				if (!jpeg.length) throw new RequestError(404, "No frame at this time")
+				if (!jpeg.length)
+					throw new RequestError(404, "No frame at this position")
 				response.writeHead(200, {
 					"Content-Type": "image/jpeg",
 					"Cache-Control": "no-cache",
@@ -399,6 +481,7 @@ export async function serve(root: string, artifacts: string, port: number) {
 		if (
 			path === title?.source ||
 			path === title?.subtitles.source ||
+			cacheSource?.project.fonts?.some((font) => font.source === path) ||
 			artworkChanged
 		)
 			schedule()

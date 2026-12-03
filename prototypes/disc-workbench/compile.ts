@@ -11,21 +11,30 @@ import {
 	writeFile,
 } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { crc32, deflateSync } from "node:zlib"
 
 import {
+	defaultSubtitleStyle,
 	dvdHeight,
 	dvdWidth,
 	menuScene,
 	stillAt,
+	stillKey,
 	validateProject,
 	xml,
 } from "./project.ts"
 import type { Action, BuildProgress, Layer, Menu, Project } from "./project.ts"
 import { digestFile, ffmpeg, mediaPath, readArtwork, run } from "./tools.ts"
+import {
+	projectFont,
+	sourceStill,
+	subpicture,
+	svgPng,
+} from "./authoring-media.ts"
+import type { RasterFont } from "./authoring-media.ts"
+import { parseCues, subtitleBitmap } from "./subtitle-authoring.ts"
 
 type Button = Extract<Layer, { kind: "button" }>
-type RGBA = [number, number, number, number]
+
 export type DiscBuild = {
 	disc: string
 	iso: string
@@ -49,57 +58,10 @@ const exists = (path: string) =>
 		() => false,
 	)
 
-function pngChunk(name: string, data: Buffer) {
-	const header = Buffer.alloc(8)
-	header.writeUInt32BE(data.length)
-	header.write(name, 4)
-	const crc = Buffer.alloc(4)
-	crc.writeUInt32BE(crc32(data, crc32(name)))
-	return Buffer.concat([header, data, crc])
-}
-
-// DVD subpictures use up to four indexed colors, including transparent.
-function subpicture(
-	width: number,
-	height: number,
-	palette: RGBA[],
-	pixel: (x: number, y: number) => number,
-) {
-	const header = Buffer.alloc(13)
-	header.writeUInt32BE(width)
-	header.writeUInt32BE(height, 4)
-	header[8] = 8
-	header[9] = 3
-	const raw = Buffer.alloc((width + 1) * height)
-	for (let y = 0; y < height; y++) {
-		for (let x = 0; x < width; x++) raw[y * (width + 1) + x + 1] = pixel(x, y)
-	}
-	return Buffer.concat([
-		Buffer.from("89504e470d0a1a0a", "hex"),
-		pngChunk("IHDR", header),
-		pngChunk("PLTE", Buffer.from(palette.flatMap(([r, g, b]) => [r, g, b]))),
-		pngChunk("tRNS", Buffer.from(palette.map((entry) => entry[3]))),
-		pngChunk("IDAT", deflateSync(raw)),
-		pngChunk("IEND", Buffer.alloc(0)),
-	])
-}
-
 function dvdTime(time: number) {
 	const millis = Math.round(time * 1000)
 	const seconds = (millis % 60_000) / 1000
 	return `${Math.floor(millis / 3_600_000)}:${String(Math.floor(millis / 60_000) % 60).padStart(2, "0")}:${seconds.toFixed(3).padStart(6, "0")}`
-}
-
-async function svgPng(
-	directory: string,
-	content: string,
-	signal?: AbortSignal,
-) {
-	const svg = join(directory, "render.svg")
-	const png = join(directory, "render.png")
-	await writeFile(svg, content)
-	await run("rsvg-convert", ["-o", png, svg], { signal })
-	return png
 }
 
 function pictureXml(content: string) {
@@ -111,76 +73,27 @@ async function subtitleMux(
 	encoded: string,
 	title: Project["title"],
 	directory: string,
+	font: RasterFont | undefined,
 	signal?: AbortSignal,
 ) {
-	const srt = (await readFile(source, "utf8"))
-		.replace(/^\uFEFF/, "")
-		.replaceAll("\r", "")
-		.trim()
 	const clips: string[] = []
-	const parseTime = (h: string, m: string, s: string, ms: string) =>
-		Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(ms) / 1000
-	for (const block of srt.split(/\n[ \t]*\n/)) {
-		const lines = block.split("\n")
-		const index = lines.findIndex((line) => line.includes("-->"))
-		const times = lines[index]?.match(
-			/^(\d+):(\d\d):(\d\d)[,.](\d{3})\s+-->\s+(\d+):(\d\d):(\d\d)[,.](\d{3})/,
-		)
-		if (!times || lines.length <= index + 1)
-			throw new Error("Invalid SRT cue in the title subtitle source")
-		const start = Math.max(
-			0,
-			parseTime(times[1]!, times[2]!, times[3]!, times[4]!) - title.in,
-		)
-		const end = Math.min(
-			title.out - title.in,
-			parseTime(times[5]!, times[6]!, times[7]!, times[8]!) - title.in,
-		)
+	for (const cue of parseCues(await readFile(source, "utf8"))) {
+		const start = Math.max(0, cue.start - title.in)
+		const end = Math.min(title.out - title.in, cue.end - title.in)
 		if (end - start < 0.07) continue
-		const text = lines.slice(index + 1)
-		if (text.length > 2 || text.some((line) => line.length > 62))
-			throw new Error("Subtitle cues can have up to two lines of 62 characters")
-		const png = await svgPng(
-			directory,
-			`<svg width="720" height="64" xmlns="http://www.w3.org/2000/svg">
-<rect x="28" y="2" width="664" height="${text.length * 25 + 9}" rx="4" fill="#181522"/>
-<g fill="#f6eddb" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="bold">${text.map((line, row) => `<text x="360" y="${25 + row * 25}">${xml(line)}</text>`).join("")}</g></svg>`,
-			signal,
-		)
-		const rgba = await ffmpeg(
-			[
-				"-i",
-				png,
-				"-frames:v",
-				"1",
-				"-f",
-				"rawvideo",
-				"-pix_fmt",
-				"rgba",
-				"pipe:1",
-			],
-			signal,
-		)
 		const image = join(directory, `subtitle-${clips.length}.png`)
 		await writeFile(
 			image,
-			subpicture(
-				720,
-				64,
-				[
-					[0, 0, 0, 0],
-					[24, 21, 34, 215],
-					[246, 237, 219, 255],
-				],
-				(x, y) => {
-					const at = (y * 720 + x) * 4
-					if (rgba[at + 3]! < 100) return 0
-					return rgba[at]! > 140 ? 2 : 1
-				},
+			await subtitleBitmap(
+				directory,
+				cue,
+				title.subtitles.style ?? defaultSubtitleStyle,
+				font,
+				signal,
 			),
 		)
 		clips.push(
-			`<spu start="${dvdTime(start)}" end="${dvdTime(end)}" image="${xml(image)}" xoffset="0" yoffset="390"/>`,
+			`<spu start="${dvdTime(start)}" end="${dvdTime(end)}" image="${xml(image)}" xoffset="0" yoffset="0"/>`,
 		)
 	}
 	if (!clips.length)
@@ -225,10 +138,11 @@ async function renderMenu(
 	source: string,
 	root: string,
 	directory: string,
+	font: RasterFont | undefined,
 	signal?: AbortSignal,
 ) {
 	await mkdir(directory)
-	const stills = new Map<number, string>()
+	const stills = new Map<string, string>()
 	const artwork = new Map<string, string>()
 	for (const layer of menu.layers) {
 		if (layer.kind === "art" && layer.source && !artwork.has(layer.source)) {
@@ -239,39 +153,25 @@ async function renderMenu(
 			)
 		}
 		const at = stillAt(layer)
-		if (at === undefined || stills.has(at)) continue
-		const frame = await ffmpeg(
-			[
-				"-ss",
-				String(at),
-				"-i",
-				source,
-				"-frames:v",
-				"1",
-				"-vf",
-				"scale=640:-2,setsar=1",
-				"-c:v",
-				"mjpeg",
-				"-q:v",
-				"3",
-				"-f",
-				"image2pipe",
-				"pipe:1",
-			],
-			signal,
-		)
+		if (at === undefined || stills.has(stillKey(at))) continue
+		const frame = await sourceStill(source, at, signal)
 		if (!frame.length)
-			throw new Error(`${menu.name}: no source frame at ${at.toFixed(2)}s`)
-		stills.set(at, `data:image/jpeg;base64,${frame.toString("base64")}`)
+			throw new Error(`${menu.name}: no source frame for ${stillKey(at)}`)
+		stills.set(
+			stillKey(at),
+			`data:image/jpeg;base64,${frame.toString("base64")}`,
+		)
 	}
 	const png = await svgPng(
 		directory,
 		`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480">${menuScene(
 			menu,
-			(at) => stills.get(at)!,
+			(at) => stills.get(stillKey(at))!,
 			(path) => artwork.get(path)!,
+			font?.family,
 		)}</svg>`,
 		signal,
+		font?.env,
 	)
 	const video = join(directory, "menu.mpg")
 	await ffmpeg(
@@ -456,7 +356,10 @@ export async function compileDisc(options: {
 		throw new Error(`Playback out exceeds the ${duration.toFixed(2)}s source`)
 	if (
 		project.menus.some(({ layers }) =>
-			layers.some((layer) => (stillAt(layer) ?? -1) >= duration),
+			layers.some((layer) => {
+				const at = stillAt(layer)
+				return typeof at === "number" && at >= duration
+			}),
 		)
 	) {
 		throw new Error(
@@ -474,14 +377,38 @@ export async function compileDisc(options: {
 			]),
 		)
 		.digest("hex")
+	const subtitleFont = project.fonts?.find(
+		({ id }) => id === title.subtitles.style?.font,
+	)
+	const menuFont = project.fonts?.find(({ id }) => id === project.menuFont)
+	const subtitleFontHash = subtitleFont
+		? await digestFile(await mediaPath(root, subtitleFont.source), signal)
+		: undefined
 	const subtitleKey = createHash("sha256")
-		.update(JSON.stringify(["disc-cues-1", footageKey, subtitleHash]))
+		.update(
+			JSON.stringify([
+				"disc-cues-2",
+				footageKey,
+				subtitleHash,
+				title.subtitles.style,
+				subtitleFontHash,
+			]),
+		)
 		.digest("hex")
 	await mkdir(cache, { recursive: true })
 	await mkdir(destination)
 	let completed = false
 	let cacheStage: string | undefined
+	let titleRasterFont: RasterFont | undefined
+	let menuRasterFont: RasterFont | undefined
 	try {
+		if (subtitleFont)
+			titleRasterFont = await projectFont(root, subtitleFont, signal)
+		if (menuFont)
+			menuRasterFont =
+				menuFont.id === subtitleFont?.id
+					? titleRasterFont
+					: await projectFont(root, menuFont, signal)
 		cacheStage = await mkdtemp(join(cache, ".pending-"))
 		async function store(input: string, target: string) {
 			const staging = join(cacheStage!, "title.mpg")
@@ -533,7 +460,14 @@ export async function compileDisc(options: {
 		if (!(await exists(titleMpg))) {
 			progress?.({ stage: "Multiplexing subtitles", encoded })
 			await store(
-				await subtitleMux(subtitles, footage, title, work, signal),
+				await subtitleMux(
+					subtitles,
+					footage,
+					title,
+					work,
+					titleRasterFont,
+					signal,
+				),
 				titleMpg,
 			)
 		}
@@ -541,7 +475,14 @@ export async function compileDisc(options: {
 		const menuVideos: string[] = []
 		for (const menu of project.menus) {
 			menuVideos.push(
-				await renderMenu(menu, source, root, join(work, menu.id), signal),
+				await renderMenu(
+					menu,
+					source,
+					root,
+					join(work, menu.id),
+					menuRasterFont,
+					signal,
+				),
 			)
 		}
 		progress?.({ stage: "Authoring DVD navigation", encoded })
@@ -560,6 +501,8 @@ export async function compileDisc(options: {
 		completed = true
 		return { disc, iso, encoded, footageKey }
 	} finally {
+		await menuRasterFont?.close()
+		if (titleRasterFont !== menuRasterFont) await titleRasterFont?.close()
 		if (cacheStage) await rm(cacheStage, { recursive: true, force: true })
 		if (!completed) await rm(destination, { recursive: true, force: true })
 	}

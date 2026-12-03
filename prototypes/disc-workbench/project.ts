@@ -7,27 +7,54 @@ export type Action =
 	| { kind: "title" }
 	| { kind: "chapter"; chapter: string }
 
+export type Still = number | { frame: number }
+export type ProjectFont = { id: string; source: string }
+export type SubtitleStyle = {
+	font?: string
+	size: number
+	fill: string
+	outline: string
+	outlineWidth: number
+	background: string
+	backgroundOpacity: number
+	y: number
+	align: "left" | "center" | "right"
+}
+export const defaultSubtitleStyle: SubtitleStyle = {
+	size: 20,
+	fill: "#f6eddb",
+	outline: "#181522",
+	outlineWidth: 0,
+	background: "#181522",
+	backgroundOpacity: 0.85,
+	y: 390,
+	align: "center",
+}
+
 type LayerBase = { id: string; box: Rect }
 export type Layer =
-	| (LayerBase & { kind: "art"; still: number; source?: never })
+	| (LayerBase & { kind: "art"; still: Still; source?: never })
 	| (LayerBase & { kind: "art"; source: string; still?: never })
 	| (LayerBase & { kind: "label"; text: string })
+	| (LayerBase & { kind: "rect"; fill: string })
 	| (LayerBase & {
 			kind: "button"
 			text: string
-			still?: number
+			still?: Still
 			action: Action
 	  })
 export type Menu = { id: string; name: string; layers: Layer[] }
 export type Project = {
 	version: 1
 	name: string
+	fonts?: ProjectFont[]
+	menuFont?: string
 	title: {
 		source: string
 		in: number
 		out: number
 		chapters: { id: string; name: string; at: number }[]
-		subtitles: { language: string; source: string }
+		subtitles: { language: string; source: string; style?: SubtitleStyle }
 	}
 	menus: Menu[]
 }
@@ -143,13 +170,75 @@ function action(value: unknown, at: string): Action {
 	}
 }
 
+function color(value: unknown, at: string) {
+	if (typeof value !== "string" || !/^#[a-f\d]{6}$/i.test(value))
+		throw new Error(`${at} needs a #RRGGBB color`)
+	return value.toLowerCase()
+}
+
+export function subtitleStyle(
+	value: unknown,
+	fonts: ProjectFont[],
+): SubtitleStyle {
+	const input = { ...defaultSubtitleStyle, ...object(value, "Subtitle style") }
+	const font = fontReference(input.font, fonts, "Subtitle font")
+	const size = number(input.size, "Subtitle size", 12, 34)
+	const align = input.align
+	if (align !== "left" && align !== "center" && align !== "right")
+		throw new Error("Subtitle alignment must be left, center, or right")
+	return {
+		...(font === undefined ? {} : { font }),
+		size,
+		fill: color(input.fill, "Subtitle text color"),
+		outline: color(input.outline, "Subtitle outline color"),
+		outlineWidth: number(input.outlineWidth, "Subtitle outline width", 0, 4),
+		background: color(input.background, "Subtitle background"),
+		backgroundOpacity: number(
+			input.backgroundOpacity,
+			"Subtitle background opacity",
+			0,
+			1,
+		),
+		y:
+			Math.round(
+				number(
+					input.y,
+					"Subtitle vertical position",
+					0,
+					Math.floor((dvdHeight - Math.ceil(2.5 * size + 11)) / 2) * 2,
+				) / 2,
+			) * 2,
+		align,
+	}
+}
+
+function fontReference(value: unknown, fonts: ProjectFont[], at: string) {
+	if (value === undefined) return undefined
+	const name = id(value, at)
+	if (!fonts.some((font) => font.id === name))
+		throw new Error(`${at} refers to an undeclared font: ${name}`)
+	return name
+}
+
 function layer(value: unknown, at: string): Layer {
 	const input = object(value, at)
 	const base = {
 		id: id(input.id, `${at}.id`),
 		box: box(input.box, `${at}.box`),
 	}
-	const still = () => number(input.still, `${at}.still`, 0, 86400)
+	const still = (): Still => {
+		if (typeof input.still === "number")
+			return number(input.still, `${at}.still`, 0, 86400)
+		const frame = number(
+			object(input.still, `${at}.still`).frame,
+			`${at}.still.frame`,
+			0,
+			10_000_000,
+		)
+		if (!Number.isInteger(frame))
+			throw new Error(`${at}.still.frame needs a whole frame number`)
+		return { frame }
+	}
 	switch (input.kind) {
 		case "art": {
 			if (input.source === undefined)
@@ -161,6 +250,8 @@ function layer(value: unknown, at: string): Layer {
 				throw new Error(`${at} needs PNG or JPEG artwork`)
 			return { ...base, kind: "art", source: path }
 		}
+		case "rect":
+			return { ...base, kind: "rect", fill: color(input.fill, `${at}.fill`) }
 		case "label":
 			return { ...base, kind: "label", text: string(input.text, `${at}.text`) }
 		case "button": {
@@ -176,13 +267,27 @@ function layer(value: unknown, at: string): Layer {
 			}
 		}
 		default:
-			throw new Error(`${at} must be artwork, a label, or a button`)
+			throw new Error(
+				`${at} must be artwork, a rectangle, a label, or a button`,
+			)
 	}
 }
 
 export function validateProject(value: unknown): Project {
 	const input = object(value, "Project")
 	if (input.version !== 1) throw new Error("Expected disc project version 1")
+	const fonts =
+		input.fonts === undefined
+			? []
+			: list(input.fonts, "Project fonts", 24).map((entry) => {
+					const font = object(entry, "Font")
+					const file = source(font.source, "Font source")
+					if (!/\.(ttf|otf)$/i.test(file))
+						throw new Error("Project fonts must be TTF or OTF files")
+					return { id: id(font.id, "Font ID"), source: file }
+				})
+	unique(fonts, "Project fonts")
+	const menuFont = fontReference(input.menuFont, fonts, "Menu font")
 	const title = object(input.title, "Title")
 	const start = number(title.in, "Title in", 0, 86400)
 	const end = number(title.out, "Title out", start + 1, 86400)
@@ -248,6 +353,8 @@ export function validateProject(value: unknown): Project {
 		version: 1,
 		name: string(input.name, "Project name"),
 		menus,
+		...(input.fonts === undefined ? {} : { fonts }),
+		...(menuFont === undefined ? {} : { menuFont }),
 		title: {
 			source: source(title.source, "Title source"),
 			in: start,
@@ -256,13 +363,22 @@ export function validateProject(value: unknown): Project {
 			subtitles: {
 				language,
 				source: source(subtitles.source, "Subtitle source"),
+				...(subtitles.style === undefined
+					? {}
+					: { style: subtitleStyle(subtitles.style, fonts) }),
 			},
 		},
 	}
 }
 
-export function stillAt(layer: Layer): number | undefined {
-	return layer.kind === "label" ? undefined : layer.still
+export function stillAt(layer: Layer): Still | undefined {
+	return layer.kind === "art" || layer.kind === "button"
+		? layer.still
+		: undefined
+}
+
+export function stillKey(still: Still) {
+	return typeof still === "number" ? `at=${still}` : `frame=${still.frame}`
 }
 
 export function xml(value: string): string {
@@ -277,11 +393,14 @@ export function xml(value: string): string {
 /** The editor and the rasterized DVD background use the same scene. */
 export function menuScene(
 	menu: Menu,
-	stillUrl: (at: number) => string,
+	stillUrl: (at: Still) => string,
 	artworkUrl: (path: string) => string,
+	fontFamily = "DejaVu Sans, sans-serif",
 ): string {
 	const layers = menu.layers.map((layer) => {
 		const { x, y, width, height } = layer.box
+		if (layer.kind === "rect")
+			return `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${layer.fill}"/>`
 		const at = stillAt(layer)
 		const asset =
 			layer.kind === "art" && layer.source
@@ -302,5 +421,5 @@ export function menuScene(
 		const textY = at === undefined ? y + height / 2 + 6 : y + height - 10
 		return `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="#222239" stroke="#737087" stroke-width="2"/>${image}${bounds}<text clip-path="url(#${clip})" x="${x + 11}" y="${textY}" fill="#f6eddb" font-size="17" font-weight="700">${xml(layer.text)}</text>`
 	})
-	return `<g font-family="DejaVu Sans, sans-serif"><rect width="720" height="480" fill="#151426"/><path d="M0 438H720 M0 442H720" stroke="#332b4b"/>${layers.join("")}</g>`
+	return `<g font-family="${xml(fontFamily)}"><rect width="720" height="480" fill="#151426"/><path d="M0 438H720 M0 442H720" stroke="#332b4b"/>${layers.join("")}</g>`
 }

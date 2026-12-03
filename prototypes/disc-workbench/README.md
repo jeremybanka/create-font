@@ -11,13 +11,13 @@ sends remote commands back to the player.
 Use Node 24 or newer on Linux. The authoring tools are FFmpeg with FFprobe,
 DVDAuthor with Spumux, Genisoimage, and `rsvg-convert`. The preview also needs a
 C11 compiler, pkg-config, LibVLC 3 development files and its DVDNav plugin, and
-libjpeg-turbo development files. Install DejaVu Sans for matching menu text in
-the browser and compiler.
+libjpeg-turbo development files. Install Fontconfig (`fc-scan`) for project
+fonts and DejaVu Sans for the default text style.
 
 On NixOS, enter a temporary tool shell before running the commands below.
 
 ```sh
-nix-shell -p nodejs_24 ffmpeg-headless dvdauthor cdrkit librsvg dejavu_fonts vlc libjpeg pkg-config
+nix-shell -p nodejs_24 ffmpeg-headless dvdauthor cdrkit librsvg dejavu_fonts fontconfig vlc libjpeg pkg-config
 ```
 
 From the repository root, generate the sample once, then start the workspace.
@@ -30,23 +30,54 @@ node prototypes/disc-workbench/cli.ts serve artifacts/disc-workbench/project art
 Open [the workspace](http://127.0.0.1:3111/). On a remote checkout, forward port
 3111 to your machine. The server listens on loopback.
 
-1. Choose **Scene selection** in the editor. Drag an episode card to move it or
-   drag its lower-right handle to resize it.
-2. Open **Source & playback range**, scrub the source, and choose **Use frame on
-   layer**. Set the card's **Playback target** to a menu, the start of the title,
-   or a chapter. An artwork layer can use a source frame or a project-relative
-   PNG or JPEG path.
-3. When the build becomes **Ready**, focus the live DVD. Use arrows and Enter
-   to navigate, Escape for the root menu, Page Up and Page Down for chapters,
-   and S to toggle subtitles during title playback. The onscreen remote has
-   equivalent controls. Click **Sound off** to hear the decoded disc audio.
-4. **Download ISO** exports the currently playable revision. Its folder lives
-   beside the ISO in `live/revisions/<build>/disc/VIDEO_TS`.
+## Code-first walkthrough
 
-Edits save on commit. The server watches referenced media and source JSON for
-external changes. Changing a menu reuses encoded title footage. A new revision
-replaces playback when LibVLC renders its first frame. A failed build leaves
-the previous player and ISO available for the running session.
+1. **Assemble the files.** Put your video, PNG or JPEG artwork, SRT cues, and
+   any TTF or OTF fonts below one project folder. The fixture command creates
+   a working video, artwork, SRT, and disc description to start from.
+2. **Describe the disc.** Write or generate `disc.json` in that folder. Its
+   relative paths link the assets. `title` declares the playback range,
+   chapters, and subtitle track. Each menu's ordered `layers` contains text
+   (`label`), images or video thumbnails (`art`), rectangles (`rect`), and
+   navigation targets (`button`). The first menu is the root menu. A button
+   can play the title, jump to a chapter, or open another menu.
+3. **Fine-tune the menu.** Open **Menus → Scene selection**. Use the canvas to
+   move or resize a layer and **Layers** to add or reorder elements. The
+   **Properties** panel controls coordinates, text, fill, and navigation.
+   For a thumbnail, select a layer and open **Source & playback range**. Use
+   the slider to find a moment, step with **‹** and **›**, or enter a
+   zero-based frame number. Choose **Use frame on layer** to save that exact
+   frame. Set **Menu font** to any font declared in the project.
+4. **Style the track.** Open **Subtitles**, choose a cue, and change its
+   track's font, size, alignment, position, text color, outline, or background.
+   The styling canvas shows the same indexed bitmap the compiler uses, over
+   a source frame from the cue. The SRT file owns the cue text and timing.
+5. **Play and export.** When the build becomes **Ready**, focus the live DVD
+   and use arrows and Enter. Press **S** during the title to toggle
+   subtitles. Select **Download ISO** to save the current playable build,
+   or run the headless build below. The disc folder is beside the ISO in
+   `live/revisions/<build>/disc/VIDEO_TS`.
+
+For a declared font, put the following entries at the top level of
+`disc.json` and place the corresponding file in `fonts/`.
+
+```json
+{
+	"fonts": [{ "id": "demo-serif", "source": "fonts/display.ttf" }],
+	"menuFont": "demo-serif"
+}
+```
+
+A thumbnail's `still` can use `{ "frame": 391 }` for a decoded frame in
+presentation order. Existing descriptions can still use a number of source
+seconds. The same source frame is read for the picker and the disc build.
+
+Edits save to the same `disc.json` the CLI reads. The server watches the
+description and referenced media for external changes. Menu edits reuse the
+encoded title footage, and subtitle style edits rebuild the subtitle track
+and remultiplex it with the existing footage. A new revision replaces
+playback when LibVLC renders its first frame. If a build fails, the previous
+player and ISO stay available for the running session.
 
 ## Build headlessly
 
@@ -61,7 +92,7 @@ node prototypes/disc-workbench/cli.ts build artifacts/disc-workbench/project art
 TypeScript callers can use `validateProject` from `project.ts` and
 `compileDisc({ root, project, destination, cache })` from `compile.ts`. The
 browser scrubs a browser-compatible MP4. Chapter and still times are in source
-seconds. Chapter entry lands on a DVD GOP boundary. A chapter trimmed before In
+seconds unless a still names a frame ordinal. Chapter entry lands on a DVD GOP boundary. A chapter trimmed before In
 links to the beginning of the trimmed title. Move Out past any chapter used by
 a button, or rewire that button. Keep at least one subtitle cue in the range.
 
@@ -71,12 +102,27 @@ This slice has a single title, still menus, and one selectable SRT subtitle
 track. The local workspace shares one player across browser tabs. The player
 starts at the root menu when a revision is published, while responsive layout
 changes keep the current editor selection and player state. Authored revisions
-and the title cache accumulate in the artifact directory. Preview video uses
-JPEG frames and local PCM audio. Physical players and optical burning have not
+and the title cache accumulate in the artifact directory. LibVLC preview video uses JPEG frames and local PCM audio. Exact-frame selection
+indexes the first video stream and decodes from the beginning for an ordinal
+request, which can take longer on full-length media. Physical players and optical burning have not
 been tested.
 
 For Blu-ray, the intended progression is HDMV animated menus followed by a
 reusable BD-J Xlet for the live scrubber.
+
+## Verify the authoring round trip
+
+The walkthrough test starts with the standard generated fixture and a
+hand-edited `disc.json`. It expects a linked `demo-serif` menu font and a
+`rect` layer in Scene selection. With both demo assets in place, it steps from
+frame 390 to 391, saves that frame on the second card, moves the card,
+retargets it to chapter 3, and changes the subtitle style. It then plays the
+compiled disc in webdvd and checks the authored subtitle pixels and ISO route.
+Run it against a disposable project because it saves its edits.
+
+```sh
+node prototypes/disc-workbench/tests/authoring.ts http://127.0.0.1:3113 "$CHROMIUM" "$test_root/authoring-screenshots"
+```
 
 ## Verify the LibVLC baseline
 

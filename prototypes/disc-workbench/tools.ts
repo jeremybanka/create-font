@@ -8,6 +8,7 @@ type RunOptions = {
 	input?: string
 	output?: string
 	signal?: AbortSignal | undefined
+	env?: NodeJS.ProcessEnv | undefined
 }
 
 export async function run(
@@ -25,6 +26,7 @@ export async function run(
 			return await new Promise<Buffer>((resolve, reject) => {
 				const child = spawn(command, args, {
 					signal: options.signal,
+					env: options.env,
 					stdio: [input?.fd ?? "ignore", output?.fd ?? "pipe", "pipe"],
 				})
 				const chunks: Buffer[] = []

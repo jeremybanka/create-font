@@ -1,8 +1,10 @@
 import {
+	defaultSubtitleStyle,
 	dvdHeight,
 	dvdWidth,
 	menuScene,
 	stillAt,
+	stillKey,
 	validateProject,
 	xml,
 } from "./project.ts"
@@ -11,6 +13,8 @@ import type {
 	Layer,
 	Project,
 	Rect,
+	Still,
+	SubtitleStyle,
 	WorkspaceStatus,
 } from "./project.ts"
 import { startRemote } from "./remote.ts"
@@ -43,6 +47,16 @@ let saveTimer: number | undefined
 let localError: string | undefined
 let buildError: string | undefined
 let media = ""
+let frames: number[] = []
+let currentFrame = 0
+let framePreviewTimer: number | undefined
+let mode: "menu" | "subtitle" = "menu"
+let cues: { start: number; end: number; lines: string[] }[] = []
+let cueSource: string | undefined
+let cueIndex = 0
+let menuFontFace: FontFace | undefined
+let menuFontKey = ""
+let viewBuild = ""
 
 const stage = element<SVGSVGElement>("stage")
 const menuSelect = element<HTMLSelectElement>("menu-select")
@@ -52,6 +66,21 @@ const target = element<HTMLSelectElement>("target")
 const artwork = element<HTMLInputElement>("artwork-path")
 const layerText = element<HTMLInputElement>("layer-text")
 const sourceVideo = element<HTMLVideoElement>("source-video")
+const exactStill = element<HTMLImageElement>("source-still")
+const frameNumber = element<HTMLInputElement>("frame-number")
+const menuFont = element<HTMLSelectElement>("menu-font")
+const subtitleFont = element<HTMLSelectElement>("subtitle-font")
+const cueSelect = element<HTMLSelectElement>("subtitle-cue")
+const subtitleFields = [
+	"size",
+	"fill",
+	"outline",
+	"outlineWidth",
+	"background",
+	"backgroundOpacity",
+	"y",
+	"align",
+] as const
 const scrub = element<HTMLInputElement>("scrub")
 const useFrame = element<HTMLButtonElement>("use-frame")
 const removeLayer = element<HTMLButtonElement>("remove-layer")
@@ -61,7 +90,10 @@ const coordinates = ["x", "y", "width", "height"] as const
 const canvasMenu = () => project?.menus.find(({ id }) => id === menuId)
 const selectedLayer = () =>
 	canvasMenu()?.layers.find(({ id }) => id === layerId)
-const isFrameLayer = (layer?: Layer) => layer && layer.kind !== "label"
+const isFrameLayer = (
+	layer?: Layer,
+): layer is Extract<Layer, { kind: "art" | "button" }> =>
+	layer?.kind === "art" || layer?.kind === "button"
 const range = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value))
 const even = (value: number) => Math.round(value / 2) * 2
@@ -94,16 +126,64 @@ function actionValue(action: Action) {
 }
 
 function layerName(layer: Layer) {
+	if (layer.kind === "rect") return `Rectangle · ${layer.fill}`
 	if (layer.kind !== "art") return layer.text
-	return layer.source ?? `Artwork · ${layer.still.toFixed(2)} s`
+	if (layer.source !== undefined) return layer.source
+	return typeof layer.still === "number"
+		? `Thumbnail · ${layer.still.toFixed(2)} s`
+		: `Thumbnail · Frame ${layer.still.frame}`
+}
+
+function stillUrl(still: Still) {
+	return `/api/still?${stillKey(still)}&rev=${snapshot?.revision ?? ""}&build=${viewBuild}`
+}
+
+function loadMenuFont() {
+	const id = project?.menuFont
+	const key = id
+		? `${id}:${viewBuild}:${project?.fonts?.find((font) => font.id === id)?.source}`
+		: ""
+	if (key === menuFontKey) return
+	menuFontKey = key
+	if (menuFontFace) document.fonts.delete(menuFontFace)
+	menuFontFace = undefined
+	if (!id) return
+	const face = new FontFace(
+		"Disc project font",
+		`url(/api/font?id=${encodeURIComponent(id)}&build=${viewBuild})`,
+		{ weight: "700" },
+	)
+	void face
+		.load()
+		.then(() => {
+			if (menuFontKey !== key) return
+			document.fonts.add(face)
+			menuFontFace = face
+			draw()
+		})
+		.catch(() => {
+			if (menuFontKey === key) {
+				localError = `Could not load project font ${id}`
+				showErrors()
+			}
+		})
+}
+
+function fontOptions(select: HTMLSelectElement, selected?: string) {
+	options(
+		select,
+		[
+			["", "DejaVu Sans"],
+			...(project?.fonts ?? []).map(({ id }): [string, string] => [id, id]),
+		],
+		selected ?? "",
+	)
 }
 
 function draw() {
 	const menu = canvasMenu()
 	const selection = selectedLayer()
 	if (!menu) return
-	const point = (at: number) =>
-		`/api/still?at=${at.toFixed(3)}&rev=${snapshot?.revision ?? ""}`
 	const hitAreas = menu.layers.map(
 		({ id, box }) =>
 			`<rect class="hit" data-layer="${xml(id)}" x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}"/>`,
@@ -114,7 +194,15 @@ function draw() {
 		: ""
 	const artUrl = (source: string) =>
 		`/api/artwork?source=${encodeURIComponent(source)}&rev=${snapshot?.revision ?? ""}`
-	stage.innerHTML = menuScene(menu, point, artUrl) + hitAreas.join("") + handle
+	stage.innerHTML =
+		menuScene(
+			menu,
+			stillUrl,
+			artUrl,
+			menuFontFace ? "Disc project font" : undefined,
+		) +
+		hitAreas.join("") +
+		handle
 }
 
 function showGeometry() {
@@ -138,21 +226,32 @@ function render() {
 	)
 	options(
 		layerSelect,
-		menu.layers.map((entry) => [entry.id, layerName(entry)]),
+		menu.layers.toReversed().map((entry) => [entry.id, layerName(entry)]),
 		layer?.id,
 	)
+	fontOptions(menuFont, project.menuFont)
+	loadMenuFont()
 	draw()
+	const layerIndex = menu.layers.findIndex(({ id }) => id === layerId)
+	element<HTMLButtonElement>("layer-front").disabled =
+		layerIndex < 0 || layerIndex >= menu.layers.length - 1
+	element<HTMLButtonElement>("layer-back").disabled = layerIndex <= 0
 	element("layer-settings").hidden = !layer
 	element("artwork-row").hidden = layer?.kind !== "art"
 	if (layer?.kind === "art") artwork.value = layer.source ?? ""
-	element("text-row").hidden = !layer || layer.kind === "art"
+	element("text-row").hidden =
+		layer?.kind !== "button" && layer?.kind !== "label"
+	element("fill-row").hidden = layer?.kind !== "rect"
+	if (layer?.kind === "rect")
+		element<HTMLInputElement>("layer-fill").value = layer.fill
 	element("target-row").hidden = layer?.kind !== "button"
 	useFrame.disabled = !isFrameLayer(layer)
 	removeLayer.disabled =
 		!layer ||
 		(layer.kind === "button" &&
 			menu.layers.filter((entry) => entry.kind === "button").length <= 1)
-	if (layer && layer.kind !== "art") layerText.value = layer.text
+	if (layer?.kind === "label" || layer?.kind === "button")
+		layerText.value = layer.text
 	if (layer?.kind === "button") {
 		options(
 			target,
@@ -184,8 +283,16 @@ function render() {
 	)
 	if (project.title.source !== media) {
 		media = project.title.source
+		frames = []
+		exactStill.hidden = true
+		updateFrames()
 		scrub.max = String(project.title.out)
 		sourceVideo.src = "/api/source"
+		loadFrames()
+	}
+	if (mode === "subtitle") {
+		showSubtitleFields()
+		loadCues()
 	}
 }
 
@@ -223,7 +330,10 @@ async function save() {
 			body: JSON.stringify({ revision: snapshot.revision, project: validated }),
 		})
 		snapshot = next
-		if (!pending && !drag) draw()
+		if (!pending && !drag) {
+			draw()
+			if (mode === "subtitle") paintCue()
+		}
 	} catch (error) {
 		localError = error instanceof Error ? error.message : String(error)
 		showErrors()
@@ -239,11 +349,239 @@ function edit(change: () => void) {
 	changed()
 }
 
+function updateFrames() {
+	frameNumber.disabled = !frames.length
+	element<HTMLButtonElement>("frame-prev").disabled =
+		!frames.length || currentFrame <= 0
+	element<HTMLButtonElement>("frame-next").disabled =
+		!frames.length || currentFrame + 1 >= frames.length
+	if (frames.length) {
+		frameNumber.value = String(currentFrame)
+		frameNumber.max = String(frames.length - 1)
+	}
+}
+
+function showFrame(index: number) {
+	if (!frames.length) return
+	currentFrame = range(Math.round(index), 0, frames.length - 1)
+	const at = frames[currentFrame]!
+	scrub.value = String(at)
+	element("frame-time").textContent = `${at.toFixed(3)} s`
+	updateFrames()
+	clearTimeout(framePreviewTimer)
+	framePreviewTimer = window.setTimeout(() => {
+		exactStill.src = stillUrl({ frame: currentFrame })
+	}, 85)
+}
+
 function seek(at: number) {
 	at = range(at, 0, Number(scrub.max))
+	if (frames.length) {
+		let low = 0
+		let high = frames.length - 1
+		while (low < high) {
+			const mid = Math.ceil((low + high) / 2)
+			if (frames[mid]! <= at) low = mid
+			else high = mid - 1
+		}
+		const closest =
+			frames[low + 1] !== undefined && frames[low + 1]! - at < at - frames[low]!
+				? low + 1
+				: low
+		showFrame(closest)
+		return
+	}
 	scrub.value = String(at)
 	element("frame-time").textContent = `${at.toFixed(2)} s`
 	if (sourceVideo.readyState >= 1) sourceVideo.currentTime = at
+}
+
+function loadFrames() {
+	const requested = media
+	void request<number[]>("/api/frames")
+		.then((values) => {
+			if (media !== requested) return
+			frames = values
+			scrub.max = String(frames.at(-1)!)
+			selectLayerFrame()
+		})
+		.catch((error: Error) => {
+			if (requested === media)
+				setMessage(element("frame-index-error"), error.message)
+		})
+}
+
+function selectLayerFrame() {
+	const layer = selectedLayer()
+	const at = layer && stillAt(layer)
+	if (typeof at === "object") showFrame(at.frame)
+	else seek(at ?? Number(scrub.value))
+}
+
+const selectedStill = (): Still =>
+	frames.length ? { frame: currentFrame } : Number(scrub.value)
+exactStill.addEventListener("load", () => {
+	exactStill.hidden = false
+})
+frameNumber.addEventListener("change", () => {
+	if (Number.isFinite(frameNumber.valueAsNumber))
+		showFrame(frameNumber.valueAsNumber)
+})
+element("frame-prev").addEventListener("click", () =>
+	showFrame(currentFrame - 1),
+)
+element("frame-next").addEventListener("click", () =>
+	showFrame(currentFrame + 1),
+)
+
+menuFont.addEventListener("change", () => {
+	if (!project) return
+	edit(() => {
+		if (menuFont.value) project!.menuFont = menuFont.value
+		else delete project!.menuFont
+	})
+})
+element("layer-fill").addEventListener("change", (event) => {
+	const layer = selectedLayer()
+	if (layer?.kind === "rect")
+		edit(() => {
+			layer.fill = (event.target as HTMLInputElement).value
+		})
+})
+for (const [control, direction] of [
+	["layer-front", 1],
+	["layer-back", -1],
+] as const) {
+	element(control).addEventListener("click", () => {
+		const menu = canvasMenu()
+		const layer = selectedLayer()
+		if (!menu || !layer) return
+		const index = menu.layers.indexOf(layer)
+		edit(() => {
+			menu.layers.splice(index, 1)
+			menu.layers.splice(index + direction, 0, layer)
+		})
+	})
+}
+
+function showSubtitleFields() {
+	const style = project?.title.subtitles.style ?? defaultSubtitleStyle
+	fontOptions(subtitleFont, style.font)
+	for (const name of subtitleFields) {
+		const field = element<HTMLInputElement | HTMLSelectElement>(
+			`subtitle-${name}`,
+		)
+		field.value = String(style[name])
+	}
+	element<HTMLInputElement>("subtitle-y").max = String(
+		Math.floor((dvdHeight - Math.ceil(2.5 * style.size + 11)) / 2) * 2,
+	)
+}
+
+function paintCue() {
+	const cue = cues[cueIndex]
+	if (!cue || mode !== "subtitle") return
+	element("subtitle-cue-text").textContent = cue.lines.join(" ")
+	element<HTMLImageElement>("subtitle-video-frame").src = stillUrl(
+		(cue.start + cue.end) / 2,
+	)
+	element<HTMLImageElement>("subtitle-bitmap").src =
+		`/api/subtitle-bitmap?cue=${cueIndex}&rev=${snapshot?.revision ?? ""}&build=${viewBuild}`
+}
+
+function loadCues() {
+	const source = project?.title.subtitles.source
+	const key = `${source}:${viewBuild}`
+	if (!source || key === cueSource) return
+	cueSource = key
+	void request<typeof cues>("/api/cues")
+		.then((result) => {
+			if (cueSource !== key) return
+			setMessage(element("subtitle-error"))
+			cues = result
+			cueIndex = range(cueIndex, 0, cues.length - 1)
+			options(
+				cueSelect,
+				cues.map((cue, i) => [
+					String(i),
+					`${cue.start.toFixed(2)} s · ${cue.lines.join(" ").slice(0, 35)}`,
+				]),
+				String(cueIndex),
+			)
+			paintCue()
+		})
+		.catch((error: Error) => {
+			if (cueSource === key)
+				setMessage(element("subtitle-error"), error.message)
+		})
+}
+
+function changeSubtitle(change: (style: SubtitleStyle) => void) {
+	if (!project) return
+	edit(() => {
+		const track = project!.title.subtitles
+		const style = { ...defaultSubtitleStyle, ...track.style }
+		change(style)
+		style.y = Math.min(
+			style.y,
+			Math.floor((dvdHeight - Math.ceil(2.5 * style.size + 11)) / 2) * 2,
+		)
+		track.style = style
+	})
+}
+
+for (const name of subtitleFields) {
+	const field = element<HTMLInputElement | HTMLSelectElement>(
+		`subtitle-${name}`,
+	)
+	field.addEventListener("change", () =>
+		changeSubtitle((style) => {
+			if (name === "align") style.align = field.value as SubtitleStyle["align"]
+			else if (name === "fill" || name === "outline" || name === "background")
+				style[name] = field.value
+			else if (
+				field instanceof HTMLInputElement &&
+				Number.isFinite(field.valueAsNumber)
+			)
+				style[name] = field.valueAsNumber
+		}),
+	)
+}
+subtitleFont.addEventListener("change", () =>
+	changeSubtitle((style) => {
+		if (subtitleFont.value) style.font = subtitleFont.value
+		else delete style.font
+	}),
+)
+cueSelect.addEventListener("change", () => {
+	cueIndex = Number(cueSelect.value)
+	paintCue()
+})
+element("subtitle-bitmap").addEventListener("error", () =>
+	setMessage(
+		element("subtitle-error"),
+		"The DVD preview could not render this cue. Check the selected font and style.",
+	),
+)
+element("subtitle-bitmap").addEventListener("load", () =>
+	setMessage(element("subtitle-error")),
+)
+
+for (const name of ["menu", "subtitle"] as const) {
+	element(`${name}-mode`).addEventListener("click", () => {
+		mode = name
+		element("menu-mode").setAttribute("aria-pressed", String(mode === "menu"))
+		element("subtitle-mode").setAttribute(
+			"aria-pressed",
+			String(mode === "subtitle"),
+		)
+		element("menu-authoring").hidden = mode !== "menu"
+		element("subtitle-authoring").hidden = mode !== "subtitle"
+		element("editor-heading").textContent =
+			mode === "menu" ? "Menu editor" : "Subtitle editor"
+		render()
+		paintCue()
+	})
 }
 
 menuSelect.addEventListener("change", () => {
@@ -260,12 +598,14 @@ addLayer.addEventListener("change", () => {
 	const menu = canvasMenu()
 	const kind = addLayer.value
 	addLayer.value = ""
-	if (!menu || !["art", "label", "button"].includes(kind)) return
+	if (!menu || !["art", "rect", "label", "button"].includes(kind)) return
 	edit(() => {
 		const id = `layer-${crypto.randomUUID().slice(0, 8)}`
 		const box = { x: 80, y: 330, width: 210, height: 62 }
 		if (kind === "art")
-			menu.layers.push({ id, box, kind, still: Number(scrub.value) })
+			menu.layers.push({ id, box, kind, still: selectedStill() })
+		else if (kind === "rect")
+			menu.layers.push({ id, box, kind, fill: "#534476" })
 		else if (kind === "label")
 			menu.layers.push({ id, box, kind, text: "New label" })
 		else
@@ -297,13 +637,13 @@ artwork.addEventListener("change", () => {
 			layer.source = path
 		} else {
 			delete layer.source
-			layer.still = Number(scrub.value)
+			layer.still = selectedStill()
 		}
 	})
 })
 layerText.addEventListener("change", () => {
 	const layer = selectedLayer()
-	if (layer && layer.kind !== "art")
+	if (layer?.kind === "label" || layer?.kind === "button")
 		edit(() => {
 			layer.text = layerText.value
 		})
@@ -318,21 +658,18 @@ target.addEventListener("change", () => {
 		else layer.action = { kind: "title" }
 	})
 })
-layerSelect.addEventListener("change", () => {
-	const layer = selectedLayer()
-	const at = layer && stillAt(layer)
-	if (at !== undefined) seek(at)
-})
+layerSelect.addEventListener("change", selectLayerFrame)
 scrub.addEventListener("input", () => seek(Number(scrub.value)))
 sourceVideo.addEventListener("loadedmetadata", () => {
-	scrub.max = String(Math.max(0, sourceVideo.duration - 0.035))
+	if (!frames.length)
+		scrub.max = String(Math.max(0, sourceVideo.duration - 0.035))
 	seek(Number(scrub.value))
 })
 useFrame.addEventListener("click", () => {
 	const layer = selectedLayer()
-	if (layer && layer.kind !== "label")
+	if (isFrameLayer(layer))
 		edit(() => {
-			layer.still = Number(scrub.value)
+			layer.still = selectedStill()
 			if (layer.kind === "button") {
 				layer.box.height = Math.max(38, layer.box.height)
 				layer.box = constrain(layer, layer.box)
@@ -487,6 +824,11 @@ async function refresh() {
 		buildError = status.error
 		playback.report(status.playerError)
 		webDvd(status.webDvd === true, status.playable?.build)
+		if (status.playable && status.playable.build !== viewBuild) {
+			viewBuild = status.playable.build
+			loadMenuFont()
+			if (mode === "subtitle") loadCues()
+		}
 		showErrors()
 		if (
 			(!snapshot ||

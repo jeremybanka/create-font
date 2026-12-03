@@ -141,7 +141,10 @@ await withChromium(
 		const source = await (await fetch(url + "/api/project")).json()
 		const second = source.project.menus[1].layers[2]
 		assert.deepEqual(second.box, { x: 280, y: 178, width: 192, height: 152 })
-		assert.ok(Math.abs(second.still - 13) < 0.04)
+		const frameTimes = (await (
+			await fetch(url + "/api/frames")
+		).json()) as number[]
+		assert.ok(Math.abs(frameTimes[second.still.frame]! - 13) < 0.04)
 		assert.deepEqual(second.action, {
 			kind: "chapter",
 			chapter: "night-transit",

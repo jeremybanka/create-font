@@ -25,23 +25,38 @@
 		<main data-tab="editor" aria-label="Disc workspace">
 			<section class="pane" id="editor" aria-labelledby="editor-heading">
 				<div class="pane-head">
-					<div><span class="pane-kicker">Composition</span><h1 id="editor-heading">Menu editor</h1></div>
-					<label class="menu-control">Menu <select id="menu-select" aria-label="Menu"></select></label>
+					<h1 id="editor-heading">Menu editor</h1>
+					<div class="editor-modes" role="group" aria-label="Authoring workspace">
+						<button type="button" id="menu-mode" aria-pressed="true">Menus</button>
+						<button type="button" id="subtitle-mode" aria-pressed="false">Subtitles</button>
+					</div>
 				</div>
-				<div class="pane-body">
+				<div class="pane-body" id="menu-authoring">
+					<div class="document-controls">
+						<label class="menu-control">Menu <select id="menu-select" aria-label="Menu"></select></label>
+						<label class="menu-control">Menu font <select id="menu-font"></select></label>
+					</div>
 					<div class="screen edit-screen">
 						<svg id="stage" viewBox="0 0 720 480" preserveAspectRatio="none" aria-label="Editable DVD menu"></svg>
 					</div>
-					<div class="editor-tools">
-						<label for="layer-select">Layer</label><select id="layer-select"></select>
-						<label class="visually-hidden" for="add-layer">Add layer</label>
-						<select id="add-layer"><option value="">+ Add</option><option value="art">Artwork</option><option value="label">Label</option><option value="button">Button</option></select>
-						<button type="button" id="remove-layer" aria-label="Remove selected layer" title="Remove selected layer">×</button>
-					</div>
-					<div class="inspector">
+					<div class="menu-panels">
+						<div class="layer-panel">
+							<label for="layer-select">Layers</label>
+							<select id="layer-select" size="5"></select>
+							<div class="layer-actions">
+								<label class="visually-hidden" for="add-layer">Add layer</label>
+								<select id="add-layer"><option value="">+ Add layer</option><option value="art">Image / thumbnail</option><option value="rect">Rectangle</option><option value="label">Text</option><option value="button">Button</option></select>
+								<button type="button" id="layer-front" aria-label="Bring layer forward" title="Bring layer forward">↑</button>
+								<button type="button" id="layer-back" aria-label="Send layer backward" title="Send layer backward">↓</button>
+								<button type="button" id="remove-layer" aria-label="Remove selected layer" title="Remove selected layer">×</button>
+							</div>
+						</div>
+						<div class="inspector">
+							<h2 class="field-heading">Properties</h2>
 						<div id="layer-settings">
 							<label id="text-row">Label <input id="layer-text" maxlength="70" /></label>
 							<label id="artwork-row">Artwork path <input id="artwork-path" placeholder="assets/image.png" /></label>
+							<label id="fill-row">Fill <input type="color" id="layer-fill" /></label>
 							<label id="target-row">Playback target <select id="target"></select></label>
 							<div class="coordinates">
 								<label>X <input type="number" id="x" step="2" /></label>
@@ -53,11 +68,20 @@
 						<details id="source-settings">
 							<summary>Source &amp; playback range</summary>
 							<div class="source-row">
-								<video id="source-video" muted playsinline preload="metadata" aria-label="Source frame"></video>
+								<div class="source-thumbnail">
+									<video id="source-video" muted playsinline preload="metadata" aria-label="Source video"></video>
+									<img id="source-still" alt="Exact source frame" hidden />
+								</div>
 								<div>
 									<label for="scrub">Source frame <output id="frame-time" for="scrub">0.00 s</output></label>
 									<input type="range" id="scrub" min="0" max="18" step="0.0333333" value="0" />
+									<div class="frame-controls">
+										<button type="button" id="frame-prev" aria-label="Previous source frame" title="Previous source frame">‹</button>
+										<label>Frame <input type="number" id="frame-number" min="0" step="1" disabled /></label>
+										<button type="button" id="frame-next" aria-label="Next source frame" title="Next source frame">›</button>
+									</div>
 									<button type="button" id="use-frame">Use frame on layer</button>
+									<output id="frame-index-error" role="alert" hidden></output>
 								</div>
 							</div>
 							<div class="play-range">
@@ -66,6 +90,32 @@
 							</div>
 							<div class="chapter-list" id="chapter-list" aria-label="Chapter points"></div>
 						</details>
+						</div>
+					</div>
+				</div>
+				<div class="pane-body" id="subtitle-authoring" hidden>
+					<div class="document-controls">
+						<label class="menu-control">Cue <select id="subtitle-cue"></select></label>
+					</div>
+					<div class="screen subtitle-canvas">
+						<img id="subtitle-video-frame" alt="Source video at the selected cue" />
+						<img id="subtitle-bitmap" alt="DVD subtitle appearance" />
+					</div>
+					<div class="inspector subtitle-properties">
+						<h2 class="field-heading">Track appearance</h2>
+						<output id="subtitle-cue-text"></output>
+						<div class="subtitle-fields">
+							<label>Font <select id="subtitle-font"></select></label>
+							<label>Size <input type="number" id="subtitle-size" min="12" max="34" /></label>
+							<label>Alignment <select id="subtitle-align"><option>left</option><option>center</option><option>right</option></select></label>
+							<label>Vertical position <input type="number" id="subtitle-y" min="0" step="2" /></label>
+							<label>Text color <input type="color" id="subtitle-fill" /></label>
+							<label>Outline color <input type="color" id="subtitle-outline" /></label>
+							<label>Outline width <input type="number" id="subtitle-outlineWidth" min="0" max="4" step="0.5" /></label>
+							<label>Background <input type="color" id="subtitle-background" /></label>
+							<label>Background opacity <input type="number" id="subtitle-backgroundOpacity" min="0" max="1" step="0.05" /></label>
+						</div>
+						<output id="subtitle-error" role="alert" hidden></output>
 					</div>
 				</div>
 			</section>
