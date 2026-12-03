@@ -118,9 +118,11 @@ function validateAxis(
 		const minimum = quantizeFixed16Dot16(axis.min)
 		const defaultValue = quantizeFixed16Dot16(axis.default)
 		const maximum = quantizeFixed16Dot16(axis.max)
-		if (
-			!(minimum < maximum && minimum <= defaultValue && defaultValue <= maximum)
-		) {
+		if (!(
+			minimum < maximum &&
+			minimum <= defaultValue &&
+			defaultValue <= maximum
+		)) {
 			errors.push(
 				issue(
 					"variation.axis.invalid",
