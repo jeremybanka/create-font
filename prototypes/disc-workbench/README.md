@@ -112,10 +112,13 @@ in-flight encode. The ISO check opens the headless export directly in LibVLC.
 LibVLC remains the default and supports selectable DVD subtitles. The opt-in
 webdvd player runs libdvdnav and libdvdread in browser WebAssembly. It reads
 the IFOs, VOB navigation packs, and menu subpictures from the Workbench's
-compiled revision. The experimental player currently supports the Workbench's
-single-title discs. Title subtitle rendering and stream switching remain
-upstream gaps. Select **LibVLC** in the same preview pane for the authored
-subtitle track.
+compiled revision. During title playback, press **S** or select **Subtitles** to
+toggle the compiled disc's bitmap subtitle track. The preview reads its
+subpicture packets and title palette from the published VOBs and IFO. Cue
+display times follow the DVD presentation clock at the current playback
+segment, including when opening a chapter. The experiment supports the
+Workbench's single title and one subtitle track. Select **LibVLC** in the same
+preview pane for fallback playback.
 
 Keep the webdvd checkout separate. In addition to the regular Workbench tools,
 install Emscripten for the WASM build and npm for the upstream browser build.
@@ -129,6 +132,7 @@ git clone https://github.com/benjaminpjones/webdvd.git "$upstream"
 git -C "$upstream" checkout acf0b48190d8e2fd671eb571e599fa65e991f8f3
 git -C "$upstream" submodule update --init --recursive
 git -C "$upstream" apply --unidiff-zero "$workbench/webdvd/title-navigation.patch"
+git -C "$upstream" apply --unidiff-zero "$workbench/webdvd/title-subtitles.patch"
 (cd "$upstream" && ./wasm/build.sh)
 (cd "$upstream/player" && npm ci --ignore-scripts && npm run build -- --base=/webdvd/)
 ```
@@ -143,9 +147,9 @@ DISC_WEBDVD_DIST="$upstream/player/dist" node "$workbench/cli.ts" serve artifact
 
 The embedded app and its WASM come from the separate checkout. Both the
 repository prototype and upstream webdvd use AGPL-3.0-or-later. The preview
-links to the pinned upstream source and the local compatibility patch. The
-patch lets the browser VM read sparse title NAV packets at the end of the
-video so it executes the disc's actual post-command. If distributing or
+links to the pinned upstream source and the two local patches. They let the
+browser VM read title NAV packets to execute the disc's actual post-command
+and draw the selected title's subpictures over the video. If distributing or
 hosting a modified build, review the AGPL's corresponding-source obligations.
 The fixture, authoring source and external browser bundle are separate.
 
@@ -157,7 +161,9 @@ the new revision. The browser keeps the current player loaded while a candidate
 revision opens and displays its first authored menu.
 
 Use a fresh, disposable generated fixture for the webdvd browser check. Start it
-with the same opt-in environment and point the test at that workspace.
+with the same opt-in environment and point the test at that workspace. The
+test jumps to the retargeted chapter, checks the subtitle overlay pixels with
+the track on and off, and checks that playback continues while switching.
 
 ```sh
 node "$workbench/tests/webdvd.ts" http://127.0.0.1:3113 "$CHROMIUM" "$test_root/webdvd-screenshots"

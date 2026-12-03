@@ -1,0 +1,263 @@
+diff --git a/player/src/main.ts b/player/src/main.ts
+index 2128aa2..7c5d6c8 100644
+--- a/player/src/main.ts
++++ b/player/src/main.ts
+@@ -4,0 +5,3 @@ import { MenuOverlay } from "./overlay";
++import { TitleSubtitles } from "./title-subtitles";
++
++let titleSubtitles: TitleSubtitles | undefined;
+@@ -339,0 +343,3 @@ async function openDisc(slug: string) {
++  const authoredTitleNav = new URLSearchParams(location.search).has("authoredTitleNav");
++  const subtitles = authoredTitleNav ? new TitleSubtitles(video, remoteEl) : undefined;
++  titleSubtitles = subtitles;
+@@ -350,0 +357,4 @@ async function openDisc(slug: string) {
++      authoredTitleNav,
++      onPlaybackSource: (url, offset) => {
++        void subtitles?.setSegment(url, offset);
++      },
+@@ -351,0 +362 @@ async function openDisc(slug: string) {
++        subtitles?.setPlaying(state === "playing");
+@@ -403,0 +415,2 @@ async function route() {
++  titleSubtitles?.close();
++  titleSubtitles = undefined;
+diff --git a/player/src/overlay.ts b/player/src/overlay.ts
+index 828c523..b0352a4 100644
+--- a/player/src/overlay.ts
++++ b/player/src/overlay.ts
+@@ -9,0 +10 @@ import type { MenuState } from "./session";
++import type { SpuImage } from "./spu-decode";
+@@ -30 +31 @@ export class MenuOverlay {
+-      this.renderSpu(menu);
++      this.renderBitmap(menu.spuImage, menu.clut, menu);
+@@ -34,3 +35 @@ export class MenuOverlay {
+-  private renderSpu(menu: MenuState): void {
+-    const spu = menu.spuImage!;
+-    const clut = menu.clut;
++  renderBitmap(spu: SpuImage, clut: number[], menu?: MenuState): void {
+@@ -52,2 +51,2 @@ export class MenuOverlay {
+-    const selectedButton = menu.currentButton;
+-    const btnOverrides = menu.buttonColors ? buildButtonOverrides(menu, clut) : null;
++    const selectedButton = menu?.currentButton ?? 0;
++    const btnOverrides = menu?.buttonColors ? buildButtonOverrides(menu, clut) : null;
+@@ -66 +65 @@ export class MenuOverlay {
+-          for (const btn of menu.buttons) {
++          for (const btn of menu!.buttons) {
+diff --git a/player/src/session.ts b/player/src/session.ts
+index e079a1f..1d7d907 100644
+--- a/player/src/session.ts
++++ b/player/src/session.ts
+@@ -106,0 +107,2 @@ export class SessionManager {
++  private onPlaybackSource?: (url: string, offset: number) => void;
++  private readonly authoredTitleNav: boolean;
+@@ -115,0 +118,2 @@ export class SessionManager {
++      onPlaybackSource?: (url: string, offset: number) => void;
++      authoredTitleNav?: boolean;
+@@ -120,0 +125,2 @@ export class SessionManager {
++    this.onPlaybackSource = opts?.onPlaybackSource;
++    this.authoredTitleNav = opts?.authoredTitleNav ?? false;
+@@ -509,0 +516 @@ export class SessionManager {
++            this.onPlaybackSource?.(url, 0);
+@@ -513,0 +521 @@ export class SessionManager {
++        this.onPlaybackSource?.(url, opts.timestampOffsetSec ?? 0);
+@@ -519,0 +528 @@ export class SessionManager {
++    this.onPlaybackSource?.(url, 0);
+@@ -1233,2 +1242 @@ export class SessionManager {
+-      const acceptTitles = !new URLSearchParams(location.search).has("authoredTitleNav");
+-      const nextTarget = await this.driveVM(acceptTitles);
++      const nextTarget = await this.driveVM(!this.authoredTitleNav);
+diff --git a/player/src/style.css b/player/src/style.css
+index fd24d27..52b5eb8 100644
+--- a/player/src/style.css
++++ b/player/src/style.css
+@@ -350,0 +351,26 @@ body {
++
++#title-subpicture {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  pointer-events: none;
++}
++
++[data-action="subtitles"][aria-pressed="true"] {
++  border-color: #c4a6ff;
++  background: #513b82;
++}
++
++[data-action="subtitles"]:disabled {
++  opacity: 0.55;
++  cursor: default;
++}
++
++.subtitle-notice {
++  font-size: 12px;
++}
++
++.subtitle-notice:empty {
++  display: none;
++}
+diff --git a/player/src/title-subtitles.ts b/player/src/title-subtitles.ts
+new file mode 100644
+index 0000000..eee5e39
+--- /dev/null
++++ b/player/src/title-subtitles.ts
+@@ -0,0 +1,159 @@
++import { MenuOverlay } from "./overlay";
++import { decodeSpuPacket } from "./spu-decode";
++
++type Cue = { start: number; end: number; packet: string };
++type Track = { origin: number; palette: number[]; cues: Cue[] };
++
++export class TitleSubtitles {
++  private readonly renderer: MenuOverlay;
++  private readonly video: HTMLVideoElement;
++  private readonly button = document.createElement("button");
++  private readonly notice = document.createElement("span");
++  private readonly listeners = new AbortController();
++  private request?: AbortController;
++  private frame?: number;
++  private url = "";
++  private offset = 0;
++  private track?: Track;
++  private drawn?: Cue;
++  private enabled = false;
++  private playing = false;
++
++  constructor(video: HTMLVideoElement, remote: HTMLElement) {
++    this.video = video;
++    const canvas = document.createElement("canvas");
++    canvas.id = "title-subpicture";
++    canvas.setAttribute("aria-hidden", "true");
++    video.parentElement!.append(canvas);
++    this.renderer = new MenuOverlay(canvas);
++
++    this.button.type = "button";
++    this.button.className = "remote-menu-btn";
++    this.button.dataset.action = "subtitles";
++    this.button.textContent = "Subtitles";
++    this.button.setAttribute("aria-pressed", "false");
++    this.button.disabled = true;
++    this.button.title = "Available during title playback";
++    this.notice.className = "subtitle-notice";
++    this.notice.setAttribute("role", "status");
++    remote.append(this.button, this.notice);
++
++    const options = { signal: this.listeners.signal };
++    this.button.addEventListener("click", this.toggle, options);
++    document.addEventListener(
++      "keydown",
++      (event) => {
++        if (
++          event.key.toLowerCase() !== "s" ||
++          event.repeat ||
++          event.altKey ||
++          event.ctrlKey ||
++          event.metaKey ||
++          event.shiftKey ||
++          this.button.disabled
++        )
++          return;
++        event.preventDefault();
++        this.toggle();
++      },
++      options,
++    );
++    for (const event of ["timeupdate", "seeked", "loadeddata", "emptied"]) {
++      video.addEventListener(event, this.render, options);
++    }
++    video.addEventListener("playing", this.scheduleFrame, options);
++  }
++
++  setPlaying(playing: boolean) {
++    this.playing = playing;
++    this.updateButton();
++    this.render();
++  }
++
++  async setSegment(url: string, offset: number) {
++    const endpoint = new URL(url, location.href);
++    const title = /\/transcode\/(\d+)$/.exec(endpoint.pathname);
++    if (!title) {
++      this.request?.abort();
++      this.url = "";
++      this.track = undefined;
++      this.notice.textContent = "";
++      this.updateButton();
++      this.render();
++      return;
++    }
++    endpoint.pathname = endpoint.pathname.replace(/\/transcode\//, "/title-subtitles/");
++    const next = endpoint.href;
++    this.offset = offset;
++    if (this.url === next) {
++      this.render();
++      return;
++    }
++
++    this.request?.abort();
++    const request = new AbortController();
++    this.request = request;
++    this.url = next;
++    this.track = undefined;
++    this.notice.textContent = "";
++    this.updateButton();
++    this.render();
++    try {
++      const response = await fetch(endpoint, { signal: request.signal });
++      if (!response.ok) throw new Error(`DVD subpicture request failed (${response.status})`);
++      const track = (await response.json()) as Track;
++      if (request.signal.aborted) return;
++      this.track = track;
++    } catch (error) {
++      if (request.signal.aborted) return;
++      console.warn("webdvd title subpicture:", error);
++      this.notice.textContent = "Subtitles unavailable. Try LibVLC.";
++    }
++    this.updateButton();
++    this.render();
++  }
++
++  private updateButton() {
++    this.button.disabled = !this.playing || !this.track?.cues.length;
++    this.button.title = this.button.disabled
++      ? "Available during title playback"
++      : "Toggle DVD subtitles (S)";
++  }
++
++  private toggle = () => {
++    this.enabled = !this.enabled;
++    this.button.setAttribute("aria-pressed", String(this.enabled));
++    this.render();
++  };
++
++  private scheduleFrame = () => {
++    if (!this.video.requestVideoFrameCallback || this.frame !== undefined) return;
++    this.frame = this.video.requestVideoFrameCallback(() => {
++      this.frame = undefined;
++      this.render();
++      if (!this.video.paused && !this.video.ended) this.scheduleFrame();
++    });
++  };
++
++  private render = () => {
++    const track = this.track;
++    let cue: Cue | undefined;
++    if (this.playing && this.enabled && track && this.video.readyState >= 2) {
++      const ticks = track.origin + (this.video.currentTime - this.offset) * 90_000;
++      cue = track.cues.find(({ start, end }) => start <= ticks && ticks < end);
++    }
++    if (cue === this.drawn) return;
++    this.drawn = cue;
++    this.renderer.clear();
++    if (!cue || !track) return;
++    const packet = Uint8Array.from(atob(cue.packet), (byte) => byte.charCodeAt(0));
++    const image = decodeSpuPacket(packet);
++    if (image) this.renderer.renderBitmap(image, track.palette);
++  };
++
++  close() {
++    this.listeners.abort();
++    this.request?.abort();
++    if (this.frame !== undefined) this.video.cancelVideoFrameCallback(this.frame);
++  }
++}

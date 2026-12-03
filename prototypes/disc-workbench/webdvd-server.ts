@@ -15,6 +15,7 @@ import { Readable } from "node:stream"
 import { pipeline } from "node:stream/promises"
 
 import { ffmpeg } from "./tools.ts"
+import { readTitleSubpictures } from "./webdvd/subpictures.ts"
 
 const sectorSize = 2048
 const discFile = /^(?:VIDEO_TS|VTS_\d{2}_0)\.(?:IFO|BUP)$/
@@ -50,6 +51,14 @@ function integer(params: URLSearchParams, name: string, fallback: number) {
 		: -1
 }
 
+function isNavigationSector(buffer: Buffer, start: number) {
+	return (
+		buffer.readUInt32BE(start) === 0x000001ba &&
+		buffer.readUInt32BE(start + 0x26) === 0x000001bf &&
+		buffer.readUInt32BE(start + 0x400) === 0x000001bf
+	)
+}
+
 /** DVD navigation sectors contain both PCI and DSI private-stream packets. */
 async function* navigationSectors(path: string) {
 	let offset = 0
@@ -60,12 +69,7 @@ async function* navigationSectors(path: string) {
 		const buffer = remaining.length ? Buffer.concat([remaining, chunk]) : chunk
 		let start = 0
 		for (; start + sectorSize <= buffer.length; start += sectorSize, offset++) {
-			if (
-				buffer.readUInt32BE(start) !== 0x000001ba ||
-				buffer.readUInt32BE(start + 0x26) !== 0x000001bf ||
-				buffer.readUInt32BE(start + 0x400) !== 0x000001bf
-			)
-				continue
+			if (!isNavigationSector(buffer, start)) continue
 			const sector = Buffer.alloc(4 + sectorSize)
 			sector.writeUInt32LE(offset)
 			buffer.copy(sector, 4, start, start + sectorSize)
@@ -89,6 +93,21 @@ async function* vobSlice(parts: Vob[], start: number, end: number) {
 	}
 }
 
+/** Resolve the playback segment's start to the first VOBU's PCI presentation clock. */
+async function subtitleOrigin(parts: Vob[], sector: number) {
+	const start = sector * sectorSize
+	const chunks: Buffer[] = []
+	for await (const chunk of vobSlice(parts, start, start + sectorSize - 1))
+		chunks.push(chunk)
+	const bytes = Buffer.concat(chunks)
+	if (bytes.length !== sectorSize || !isNavigationSector(bytes, 0)) {
+		throw new Error(
+			"The title segment does not begin at a DVD navigation sector",
+		)
+	}
+	return bytes.readUInt32BE(0x39)
+}
+
 export async function createWebDvd(
 	distInput: string,
 	revisions: string,
@@ -102,6 +121,39 @@ export async function createWebDvd(
 	)
 	const published = new Set<string>()
 	const pending = new Map<string, Promise<string>>()
+	const subtitleTracks = new Map<
+		string,
+		ReturnType<typeof readTitleSubpictures>
+	>()
+
+	async function titleSubpictures(ifo: string, parts: Vob[], cache: string) {
+		const existing = subtitleTracks.get(ifo)
+		if (existing) return existing
+		const track = (async () => {
+			if (parts.length === 1) return readTitleSubpictures(ifo, parts[0]!.path)
+			const directory = await mkdtemp(join(cache, "subpictures-"))
+			try {
+				const input = join(directory, "title.vob")
+				const last = parts.reduce((sum, part) => sum + part.size, 0) - 1
+				await pipeline(
+					Readable.from(vobSlice(parts, 0, last)),
+					createWriteStream(input),
+				)
+				return await readTitleSubpictures(ifo, input)
+			} finally {
+				await rm(directory, { recursive: true, force: true })
+			}
+		})()
+		subtitleTracks.set(ifo, track)
+		if (subtitleTracks.size > 12)
+			subtitleTracks.delete(subtitleTracks.keys().next().value!)
+		try {
+			return await track
+		} catch (error) {
+			if (subtitleTracks.get(ifo) === track) subtitleTracks.delete(ifo)
+			throw error
+		}
+	}
 
 	async function transcode(
 		destination: string,
@@ -271,7 +323,9 @@ export async function createWebDvd(
 				reply(response, 200, Buffer.concat(bytes), "application/octet-stream")
 			}
 		} else if (
-			(operation === "transcode-menu" || operation === "transcode") &&
+			(operation === "transcode-menu" ||
+				operation === "transcode" ||
+				operation === "title-subtitles") &&
 			/^\d{1,2}$/.test(argument)
 		) {
 			const isMenu = operation === "transcode-menu"
@@ -307,6 +361,14 @@ export async function createWebDvd(
 			else {
 				const cache = join(output, "webdvd")
 				await mkdir(cache, { recursive: true })
+				if (operation === "title-subtitles") {
+					const [track, origin] = await Promise.all([
+						titleSubpictures(join(folder, `${prefix}0.IFO`), parts, cache),
+						subtitleOrigin(parts, first),
+					])
+					json(response, { origin, ...track })
+					return true
+				}
 				const destination = join(
 					cache,
 					`${operation}-${argument}-${first}-${last}.mp4`,

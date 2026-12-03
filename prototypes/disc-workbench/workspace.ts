@@ -208,10 +208,12 @@ export async function serve(root: string, artifacts: string, port: number) {
 		const { pathname, searchParams } = url
 		const method = request.method
 		if (method === "GET" || method === "HEAD") {
-			if (webDvd && pathname === "/webdvd/title-navigation.patch") {
-				const patch = await readFile(
-					new URL("./webdvd/title-navigation.patch", import.meta.url),
-				)
+			if (
+				webDvd &&
+				(pathname === "/webdvd/title-navigation.patch" ||
+					pathname === "/webdvd/title-subtitles.patch")
+			) {
+				const patch = await readFile(new URL(`.${pathname}`, import.meta.url))
 				response.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" })
 				return response.end(patch)
 			}

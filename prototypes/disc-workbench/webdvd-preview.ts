@@ -6,7 +6,7 @@ html, body { display: block; margin: 0; background: #151426; overflow: hidden; }
 #app > .back-btn, #controls { display: none; }
 #app > #player-container { width: 100%; max-width: none; aspect-ratio: 16 / 9; margin: 0; }
 #app > #player-container video { width: 100%; height: 100%; display: block; }
-#app > #remote { flex-direction: row; margin: 0; padding: 4px; gap: 12px; }
+#app > #remote { flex-flow: row wrap; justify-content: center; margin: 0; padding: 4px; gap: 8px; }
 #remote .remote-nav button { width: 36px; height: 29px; }
 `
 
@@ -39,6 +39,8 @@ export function createWebDvdPreview() {
 	const section = document.querySelector<HTMLElement>("#webdvd-preview")!
 	const screen = document.querySelector<HTMLElement>("#webdvd-screen")!
 	const info = document.querySelector<HTMLOutputElement>("#webdvd-info")!
+	const subtitleNote =
+		section.querySelector<HTMLParagraphElement>(".subtitle-note")!
 	const stopSound = document.querySelector<HTMLButtonElement>("#sound")!
 
 	let requested: string | undefined
@@ -138,6 +140,13 @@ export function createWebDvdPreview() {
 					active.element.removeAttribute("aria-hidden")
 					active.element.tabIndex = 0
 					screen.dataset.build = active.build
+					const subtitleControl = active.element.contentDocument?.querySelector(
+						'[data-action="subtitles"]',
+					)
+					subtitleNote.textContent = subtitleControl
+						? "Press S to toggle DVD subtitles during title playback."
+						: "Rebuild the local webdvd bundle with the subtitle patch or choose LibVLC."
+					subtitleNote.hidden = false
 					if (containedFocus) active.element.focus()
 				} else if (performance.now() - candidate.started > 16_000) {
 					throw new Error(

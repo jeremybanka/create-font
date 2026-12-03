@@ -143,7 +143,52 @@ await withChromium(
 	})()`),
 			"the decoded DVD video displays Night Transit",
 		)
-		await capture("webdvd-chapter")
+		const subtitleButton = 'doc.querySelector("[data-action=subtitles]")'
+		const subtitleInk = () =>
+			child<number>(`(() => {
+			const canvas = doc.querySelector("#title-subpicture");
+			const pixels = canvas.getContext("2d").getImageData(180, 390, 360, 44).data;
+			let count = 0;
+			for (let i = 0; i < pixels.length; i += 4) {
+				if (pixels[i + 3] > 245 && pixels[i] > 160 && pixels[i + 1] > 155) count++;
+			}
+			return count;
+		})()`)
+		const subtitlePressed = () =>
+			child<string>(`${subtitleButton}.getAttribute("aria-pressed")`)
+		await until(
+			() => child<boolean>(`${subtitleButton}?.disabled === false`),
+			"compiled subtitle track is available in chapter 3",
+		)
+		assert.equal(await subtitlePressed(), "false")
+		assert.equal(await subtitleInk(), 0)
+		const segment = await child<{ source: string; at: number }>(
+			"({ source: video.currentSrc, at: video.currentTime })",
+		)
+		await child(`${subtitleButton}.click()`)
+		assert.equal(await subtitlePressed(), "true")
+		await until(
+			async () => (await subtitleInk()) > 90,
+			"actual DVD subtitle bitmap over Night Transit",
+		)
+		await capture("webdvd-chapter-subtitles-on")
+		await focusFrame()
+		await key("s")
+		await until(
+			async () => (await subtitlePressed()) === "false",
+			"keyboard turns subtitles off",
+		)
+		assert.equal(await subtitleInk(), 0)
+		assert.equal(await child("video.currentSrc"), segment.source)
+		assert.ok((await child<number>("video.currentTime")) > segment.at)
+		await capture("webdvd-chapter-subtitles-off")
+		await child(`${subtitleButton}.click()`)
+		await until(
+			async () => (await subtitleInk()) > 90,
+			"same DVD cue is visible again when re-enabled",
+		)
+		assert.equal(await child("video.currentSrc"), segment.source)
+
 		try {
 			await until(
 				async () => (await frameText()) === "Menu" && (await focus(448, 181)),
@@ -200,7 +245,7 @@ await withChromium(
 			"LibVLC selectable subtitles from the same disc",
 		)
 		console.log(
-			"PASS browser WASM menus, authored highlight pixels, arrows and Enter, retargeted chapter video, title and remote return, revision replacement and retention, and LibVLC subtitle fallback",
+			"PASS browser WASM menus, authored highlight pixels, arrows and Enter, retargeted chapter video, disc subtitle pixels on and off without reopening playback, title and remote return, revision replacement and retention, and LibVLC subtitle fallback",
 		)
 	},
 )
