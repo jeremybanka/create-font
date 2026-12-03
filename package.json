@@ -47,7 +47,7 @@
 		"agents.yaml": "0.3.0",
 		"create-design": "workspace:*",
 		"create-font": "workspace:*",
-		"dprint": "0.66.0",
+		"dprint": "0.66.1",
 		"dprint-plugin-fea": "workspace:*",
 		"dprint-plugin-malva": "0.16.1",
 		"dprint-plugin-yaml": "0.6.0",
