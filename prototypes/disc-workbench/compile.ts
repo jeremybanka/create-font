@@ -387,7 +387,7 @@ export async function compileDisc(options: {
 	const subtitleKey = createHash("sha256")
 		.update(
 			JSON.stringify([
-				"disc-cues-2",
+				"disc-cues-3",
 				footageKey,
 				subtitleHash,
 				title.subtitles.style,

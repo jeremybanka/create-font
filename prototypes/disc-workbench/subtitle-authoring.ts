@@ -1,8 +1,11 @@
-import { dvdHeight, dvdWidth, xml } from "./project.ts"
+import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises"
+import { join } from "node:path"
+
+import { dvdHeight, dvdWidth } from "./project.ts"
 import type { SubtitleStyle } from "./project.ts"
-import { subpicture, svgPng } from "./authoring-media.ts"
+import { subpicture } from "./authoring-media.ts"
 import type { RasterFont, RGBA } from "./authoring-media.ts"
-import { ffmpeg } from "./tools.ts"
+import { ffmpeg, run } from "./tools.ts"
 
 export type SubtitleCue = { start: number; end: number; lines: string[] }
 
@@ -49,7 +52,98 @@ function rgb(hex: string, opacity: number): RGBA {
 	]
 }
 
-/** Both the styling canvas and the compiler request these exact indexed bitmap pixels. */
+let defaultFontPath: string | undefined
+
+async function defaultSubtitleFont(signal?: AbortSignal) {
+	if (defaultFontPath) return defaultFontPath
+	const path = (
+		await run("fc-match", ["--format", "%{file}", "DejaVu Sans:style=Bold"], {
+			signal,
+		})
+	).toString()
+	if (!path)
+		throw new Error("Could not find DejaVu Sans Bold for DVD subtitles")
+	return (defaultFontPath = path)
+}
+
+async function subtitleInk(
+	directory: string,
+	cue: SubtitleCue,
+	style: SubtitleStyle,
+	font: RasterFont | undefined,
+	signal: AbortSignal | undefined,
+) {
+	const scratch = await mkdtemp(join(directory, "subtitle-"))
+	try {
+		// Fixed relative filenames keep cue text and asset paths out of FFmpeg filter syntax.
+		await symlink(
+			font?.file ?? (await defaultSubtitleFont(signal)),
+			join(scratch, "font.otf"),
+		)
+		const scale = 2
+		const { align, outlineWidth, size, y } = style
+		const x =
+			align === "left"
+				? String(36 * scale)
+				: align === "right"
+					? `w-${44 * scale}-tw`
+					: "(w-tw)/2"
+		const filters = await Promise.all(
+			cue.lines.map(async (line, row) => {
+				const file = `line-${row}.txt`
+				await writeFile(join(scratch, file), line)
+				const baseline = Math.round((y + size * 1.25 * (row + 1)) * scale)
+				return [
+					"drawtext=fontfile=font.otf",
+					`textfile=${file}`,
+					"expansion=none",
+					"fontcolor=blue",
+					"bordercolor=lime",
+					`borderw=${Math.round(outlineWidth * scale)}`,
+					`fontsize=${size * scale}`,
+					"y_align=baseline",
+					`y=${baseline}`,
+					`x=${x}`,
+				].join(":")
+			}),
+		)
+		filters.push(`scale=${dvdWidth}:${dvdHeight}:flags=area`)
+		return await ffmpeg(
+			[
+				"-f",
+				"lavfi",
+				"-i",
+				`color=black:s=${dvdWidth * scale}x${dvdHeight * scale},format=rgb24`,
+				"-vf",
+				filters.join(","),
+				"-frames:v",
+				"1",
+				"-f",
+				"rawvideo",
+				"-pix_fmt",
+				"rgb24",
+				"pipe:1",
+			],
+			signal,
+			scratch,
+		)
+	} finally {
+		await rm(scratch, { recursive: true, force: true })
+	}
+}
+
+function inPlate(x: number, y: number, top: number, height: number) {
+	const radius = 4
+	const dx = Math.max(28 + radius - (x + 0.5), x + 0.5 - (692 - radius), 0)
+	const dy = Math.max(
+		top + radius - (y + 0.5),
+		y + 0.5 - (top + height - radius),
+		0,
+	)
+	return dx * dx + dy * dy <= radius * radius
+}
+
+/** Both the styling canvas and the compiler use HarfBuzz-shaped, indexed bitmaps. */
 export async function subtitleBitmap(
 	directory: string,
 	cue: SubtitleCue,
@@ -57,47 +151,9 @@ export async function subtitleBitmap(
 	font?: RasterFont,
 	signal?: AbortSignal,
 ) {
-	const { y, size, align, backgroundOpacity, outlineWidth } = style
-	const x = align === "center" ? 360 : align === "left" ? 44 : 676
-	const anchor =
-		align === "center" ? "middle" : align === "left" ? "start" : "end"
+	const ink = await subtitleInk(directory, cue, style, font, signal)
+	const { y, backgroundOpacity, size } = style
 	const plateHeight = Math.ceil(cue.lines.length * size * 1.25 + 9)
-	const plate =
-		backgroundOpacity > 0
-			? `<rect x="28" y="${y + 2}" width="664" height="${plateHeight}" rx="4" fill="#ff0000"/>`
-			: ""
-	const rows = cue.lines
-		.map(
-			(line, row) =>
-				`<text x="${x}" y="${y + size * (1.25 + 1.25 * row)}">${xml(line)}</text>`,
-		)
-		.join("")
-	const stroke = outlineWidth
-		? ` stroke="#00ff00" stroke-width="${outlineWidth * 2}" paint-order="stroke" stroke-linejoin="round"`
-		: ""
-	const png = await svgPng(
-		directory,
-		`<svg width="720" height="480" xmlns="http://www.w3.org/2000/svg">
-${plate}<defs><clipPath id="subtitle-bounds"><rect x="30" width="660" height="480"/></clipPath></defs>
-<g clip-path="url(#subtitle-bounds)" fill="#0000ff"${stroke} text-anchor="${anchor}"
-font-family="${xml(font?.family ?? "DejaVu Sans, sans-serif")}" font-size="${size}" font-weight="bold">${rows}</g></svg>`,
-		signal,
-		font?.env,
-	)
-	const rgba = await ffmpeg(
-		[
-			"-i",
-			png,
-			"-frames:v",
-			"1",
-			"-f",
-			"rawvideo",
-			"-pix_fmt",
-			"rgba",
-			"pipe:1",
-		],
-		signal,
-	)
 	return subpicture(
 		dvdWidth,
 		dvdHeight,
@@ -107,11 +163,15 @@ font-family="${xml(font?.family ?? "DejaVu Sans, sans-serif")}" font-size="${siz
 			rgb(style.outline, 1),
 			rgb(style.fill, 1),
 		],
-		(x, y) => {
-			const at = (y * dvdWidth + x) * 4
-			if (rgba[at + 3]! < 128) return 0
-			const [r, g, b] = [rgba[at]!, rgba[at + 1]!, rgba[at + 2]!]
-			return b >= g && b >= r ? 3 : g >= r ? 2 : 1
+		(x, row) => {
+			const at = (row * dvdWidth + x) * 3
+			const green = ink[at + 1]!
+			const blue = ink[at + 2]!
+			if (x >= 30 && x < 690 && Math.max(green, blue) >= 128)
+				return blue >= green ? 3 : 2
+			return backgroundOpacity > 0 && inPlate(x, row, y + 2, plateHeight)
+				? 1
+				: 0
 		},
 	)
 }

@@ -9,6 +9,7 @@ type RunOptions = {
 	output?: string
 	signal?: AbortSignal | undefined
 	env?: NodeJS.ProcessEnv | undefined
+	cwd?: string | undefined
 }
 
 export async function run(
@@ -27,6 +28,7 @@ export async function run(
 				const child = spawn(command, args, {
 					signal: options.signal,
 					env: options.env,
+					cwd: options.cwd,
 					stdio: [input?.fd ?? "ignore", output?.fd ?? "pipe", "pipe"],
 				})
 				const chunks: Buffer[] = []
@@ -57,7 +59,7 @@ export async function run(
 	}
 }
 
-export function ffmpeg(args: string[], signal?: AbortSignal) {
+export function ffmpeg(args: string[], signal?: AbortSignal, cwd?: string) {
 	return run(
 		"ffmpeg",
 		[
@@ -70,7 +72,7 @@ export function ffmpeg(args: string[], signal?: AbortSignal) {
 			"2",
 			...args,
 		],
-		{ signal },
+		{ signal, cwd },
 	)
 }
 

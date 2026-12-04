@@ -74,6 +74,7 @@ export async function frameTimes(source: string) {
 }
 
 export type RasterFont = {
+	file: string
 	family: string
 	env: NodeJS.ProcessEnv
 	close: () => Promise<void>
@@ -104,7 +105,12 @@ export async function projectFont(
 			config,
 			`<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd"><fontconfig><dir>${xml(fonts)}</dir><cachedir>${xml(directory)}</cachedir></fontconfig>`,
 		)
-		return { family, env: { ...process.env, FONTCONFIG_FILE: config }, close }
+		return {
+			file: input,
+			family,
+			env: { ...process.env, FONTCONFIG_FILE: config },
+			close,
+		}
 	} catch (error) {
 		await close()
 		throw error

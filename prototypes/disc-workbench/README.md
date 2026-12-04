@@ -8,7 +8,7 @@ sends remote commands back to the player.
 
 ## Run locally
 
-Use Node 24 or newer on Linux. The authoring tools are FFmpeg with FFprobe,
+Use Node 24 or newer on Linux. The authoring tools are FFmpeg with FFprobe and the HarfBuzz-enabled `drawtext` filter,
 DVDAuthor with Spumux, Genisoimage, and `rsvg-convert`. The preview also needs a
 C11 compiler, pkg-config, LibVLC 3 development files and its DVDNav plugin, and
 libjpeg-turbo development files. Install Fontconfig (`fc-scan`) for project
@@ -53,7 +53,8 @@ Open [the workspace](http://127.0.0.1:3111/). On a remote checkout, forward port
 4. **Style the track.** Open **Subtitles**, choose a cue, and change its
    track's font, size, alignment, position, text color, outline, or background.
    The styling canvas shows the same indexed bitmap the compiler uses, over
-   a source frame from the cue. The SRT file owns the cue text and timing.
+   a source frame from the cue. Standard OpenType ligatures are shaped before
+   rasterization. The SRT file owns the cue text and timing.
 5. **Play and export.** When the build becomes **Ready**, focus the live DVD
    and use arrows and Enter. Press **S** during the title to toggle
    subtitles. Select **Download ISO** to save the current playable build,
@@ -141,6 +142,7 @@ compiled disc in webdvd and checks the authored subtitle pixels and ISO route.
 Run it against a disposable project because it saves its edits.
 
 ```sh
+node prototypes/disc-workbench/tests/subtitle-ligatures.ts
 node prototypes/disc-workbench/tests/authoring.ts http://127.0.0.1:3113 "$CHROMIUM" "$test_root/authoring-screenshots"
 ```
 
