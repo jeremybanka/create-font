@@ -37,19 +37,18 @@ const state = createEditorState()
 const {
 	silo,
 	projectAtom,
-	projectTimeline,
-	revisionAtom,
+	projectHistoryTimeline,
+	savedRevisionAtom,
 	sourceFramesAtom,
-	cueTrackAtom,
-	statusAtom,
-	localErrorAtom,
-	connectionErrorAtom,
-	menuSelector,
-	layerSelector,
-	previewMenuSelector,
+	subtitleCuesAtom,
+	buildStatusAtom,
+	editorErrorAtom,
+	activeMenuSelector,
+	selectedLayerSelector,
+	menuWithGestureSelector,
 	selectionAtom,
-	gestureAtom,
-	modeAtom,
+	geometryGestureAtom,
+	editorModeAtom,
 } = state
 renderSpa(
 	() => jsx(DiscWorkbench, { state, seekSource: seek }),
@@ -59,14 +58,13 @@ renderSpa(
 	},
 ).flush()
 const getFrames = () => silo.getState(sourceFramesAtom)
-const getCueTrack = () => silo.getState(cueTrackAtom)
+const getCueTrack = () => silo.getState(subtitleCuesAtom)
 const getProject = () => silo.getState(projectAtom)
-const getMode = () => silo.getState(modeAtom)
-const getGesture = () => silo.getState(gestureAtom)
-const getBuild = () => silo.getState(statusAtom).playable?.build ?? ""
-const getRevision = () => silo.getState(revisionAtom)
-const reportEditError = (message: string | null) =>
-	silo.setState(localErrorAtom, message)
+const getMode = () => silo.getState(editorModeAtom)
+const getGesture = () => silo.getState(geometryGestureAtom)
+const getBuild = () => silo.getState(buildStatusAtom).playable?.build ?? ""
+const getRevision = () => silo.getState(savedRevisionAtom)
+const reportEditError = state.reportEditorError
 let adoptingProject = false
 let pending = false
 let saving = false
@@ -103,8 +101,8 @@ const removeLayer = element<HTMLButtonElement>("remove-layer")
 const inPoint = element<HTMLInputElement>("in-point")
 const outPoint = element<HTMLInputElement>("out-point")
 const coordinates = ["x", "y", "width", "height"] as const
-const canvasMenu = () => silo.getState(menuSelector)
-const selectedLayer = () => silo.getState(layerSelector)
+const canvasMenu = () => silo.getState(activeMenuSelector)
+const selectedLayer = () => silo.getState(selectedLayerSelector)
 const isFrameLayer = (
 	layer?: Layer,
 ): layer is Extract<Layer, { kind: "art" | "button" }> =>
@@ -156,7 +154,7 @@ function loadMenuFont() {
 }
 
 function draw() {
-	const menu = silo.getState(previewMenuSelector)
+	const menu = silo.getState(menuWithGestureSelector)
 	const selectedId = selectedLayer()?.id
 	if (!menu) return
 	const selection = menu.layers.find(({ id }) => id === selectedId)
@@ -206,9 +204,9 @@ function syncMedia() {
 function adopt(value: Snapshot) {
 	adoptingProject = true
 	try {
-		silo.setState(revisionAtom, value.revision)
+		silo.setState(savedRevisionAtom, value.revision)
 		silo.setState(projectAtom, value.project)
-		silo.clearTimeline(projectTimeline)
+		silo.clearTimeline(projectHistoryTimeline)
 	} finally {
 		adoptingProject = false
 	}
@@ -235,7 +233,7 @@ async function save() {
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ revision, project: validateProject(committed) }),
 		})
-		silo.setState(revisionAtom, next.revision)
+		silo.setState(savedRevisionAtom, next.revision)
 		if (!pending && !getGesture()) {
 			draw()
 		}
@@ -373,12 +371,12 @@ function loadCues() {
 	const key = `${source}:${getBuild()}`
 	const track = getCueTrack()
 	if (!source || key === track.key) return
-	silo.setState(cueTrackAtom, { ...track, key })
+	silo.setState(subtitleCuesAtom, { ...track, key })
 	void request<typeof track.cues>("/api/cues")
 		.then((cues) => {
 			const current = getCueTrack()
 			if (current.key === key)
-				silo.setState(cueTrackAtom, {
+				silo.setState(subtitleCuesAtom, {
 					key,
 					cues,
 					index: range(current.index, 0, cues.length - 1),
@@ -388,7 +386,7 @@ function loadCues() {
 		.catch((error: Error) => {
 			const current = getCueTrack()
 			if (current.key === key)
-				silo.setState(cueTrackAtom, { ...current, error: error.message })
+				silo.setState(subtitleCuesAtom, { ...current, error: error.message })
 		})
 }
 
@@ -569,7 +567,7 @@ stage.addEventListener("pointerdown", (event) => {
 	if (!menu || !layer) return
 	stage.setPointerCapture(event.pointerId)
 	silo.setState(selectionAtom, { menuId: menu.id, layerId: layer.id })
-	silo.setState(gestureAtom, {
+	silo.setState(geometryGestureAtom, {
 		menuId: menu.id,
 		layerId: layer.id,
 		start: layer.box,
@@ -598,16 +596,16 @@ stage.addEventListener("pointermove", (event) => {
 					y: range(start.y + dy, 0, dvdHeight - start.height),
 				},
 	)
-	silo.setState(gestureAtom, { ...gesture, box })
+	silo.setState(geometryGestureAtom, { ...gesture, box })
 })
 stage.addEventListener("pointercancel", (event) => {
 	if (getGesture()?.pointer === event.pointerId)
-		silo.setState(gestureAtom, null)
+		silo.setState(geometryGestureAtom, null)
 })
 stage.addEventListener("lostpointercapture", (event) => {
 	const gesture = getGesture()
 	if (!gesture || gesture.pointer !== event.pointerId) return
-	silo.setState(gestureAtom, null)
+	silo.setState(geometryGestureAtom, null)
 	if (coordinates.some((key) => gesture.start[key] !== gesture.box[key]))
 		edit((_project, menu) => {
 			const layer =
@@ -618,15 +616,15 @@ stage.addEventListener("lostpointercapture", (event) => {
 		})
 })
 
-silo.subscribe(gestureAtom, draw)
+silo.subscribe(geometryGestureAtom, draw)
 silo.subscribe(selectionAtom, draw)
-silo.subscribe(modeAtom, ({ newValue }) => {
+silo.subscribe(editorModeAtom, ({ newValue }) => {
 	if (newValue === "subtitle") loadCues()
 })
 silo.subscribe(projectAtom, ({ oldValue, newValue }) => {
 	const gesture = getGesture()
 	if (gesture) {
-		silo.setState(gestureAtom, null)
+		silo.setState(geometryGestureAtom, null)
 		if (stage.hasPointerCapture(gesture.pointer))
 			stage.releasePointerCapture(gesture.pointer)
 	}
@@ -658,10 +656,7 @@ async function refresh() {
 	try {
 		const status = await request<WorkspaceStatus>("/api/status")
 		const oldBuild = getBuild()
-		silo.setState(statusAtom, (previous) =>
-			JSON.stringify(previous) === JSON.stringify(status) ? previous : status,
-		)
-		silo.setState(connectionErrorAtom, null)
+		state.publishBuildStatus(status)
 		playback.report(status.playerError)
 		webDvd(status.webDvd === true, status.playable?.build)
 		if (status.playable && status.playable.build !== oldBuild) {
@@ -675,7 +670,7 @@ async function refresh() {
 			!pending &&
 			!saving &&
 			!getGesture() &&
-			!silo.getState(localErrorAtom)
+			!silo.getState(editorErrorAtom)
 		) {
 			const next = await request<Snapshot>("/api/project")
 			if (
@@ -687,9 +682,9 @@ async function refresh() {
 			)
 				adopt(next)
 		}
+		state.reportConnectionError(null)
 	} catch (error) {
-		silo.setState(
-			connectionErrorAtom,
+		state.reportConnectionError(
 			error instanceof Error ? error.message : String(error),
 		)
 	} finally {

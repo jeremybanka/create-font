@@ -191,7 +191,7 @@ await withChromium(
 		await until(
 			() =>
 				evalJs(
-					`["project", "selection", "geometry-gesture", "source-frames", "subtitle-cues"].every(key =>
+					`["project", "selection", "geometryGesture", "sourceFrames", "subtitleCues"].every(key =>
 						document.querySelector("#state-inspector [data-testid=state-" + key + "]")?.getBoundingClientRect().width > 0)`,
 				),
 			"inspector exposes the project and editor atoms",
@@ -200,7 +200,7 @@ await withChromium(
 		await until(
 			() =>
 				evalJs(
-					'document.querySelector("#state-inspector [data-testid=timeline-project-history]")?.getBoundingClientRect().width > 0',
+					'document.querySelector("#state-inspector [data-testid=timeline-projectHistory]")?.getBoundingClientRect().width > 0',
 				),
 			"inspector exposes the project timeline",
 		)

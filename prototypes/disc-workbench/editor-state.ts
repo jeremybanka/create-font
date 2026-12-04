@@ -58,81 +58,82 @@ export function createEditorState() {
 		key: "project",
 		default: null,
 	})
-	const revisionAtom = silo.atom<string | null>({
-		key: "saved-revision",
+	const savedRevisionAtom = silo.atom<string | null>({
+		key: "savedRevision",
 		default: null,
 	})
-	const statusAtom = silo.atom<WorkspaceStatus>({
-		key: "build-status",
+	const buildStatusAtom = silo.atom<Omit<WorkspaceStatus, "error">>({
+		key: "buildStatus",
 		default: { revision: null, playable: null, stage: "Opening workspace" },
 	})
-	const localErrorAtom = silo.atom<string | null>({
-		key: "editor-error",
+	const buildErrorAtom = silo.atom<string | null>({
+		key: "buildError",
+		default: null,
+	})
+	const editorErrorAtom = silo.atom<string | null>({
+		key: "editorError",
 		default: null,
 	})
 	const connectionErrorAtom = silo.atom<string | null>({
-		key: "connection-error",
+		key: "connectionError",
 		default: null,
 	})
 	const workspaceErrorSelector = silo.selector<string | null>({
-		key: "workspace-error",
+		key: "workspaceError",
 		get: ({ get }) =>
-			get(localErrorAtom) ??
-			get(connectionErrorAtom) ??
-			get(statusAtom).error ??
-			null,
+			get(editorErrorAtom) ?? get(connectionErrorAtom) ?? get(buildErrorAtom),
 	})
 	const selectionAtom = silo.atom<Selection | null>({
 		key: "selection",
 		default: null,
 	})
 	const sourceFramesAtom = silo.atom<SourceFrames>({
-		key: "source-frames",
+		key: "sourceFrames",
 		default: { source: "", times: [], index: 0, time: 0, max: 18, error: null },
 	})
-	const cueTrackAtom = silo.atom<CueTrack>({
-		key: "subtitle-cues",
+	const subtitleCuesAtom = silo.atom<CueTrack>({
+		key: "subtitleCues",
 		default: { key: "", cues: [], index: 0, error: null },
 	})
-	const cueSelector = silo.selector<SubtitleCue | null>({
-		key: "selected-cue",
+	const selectedCueSelector = silo.selector<SubtitleCue | null>({
+		key: "selectedCue",
 		get: ({ get }) => {
-			const { cues, index } = get(cueTrackAtom)
+			const { cues, index } = get(subtitleCuesAtom)
 			return cues[index] ?? null
 		},
 	})
-	const gestureAtom = silo.atom<Gesture | null>({
-		key: "geometry-gesture",
+	const geometryGestureAtom = silo.atom<Gesture | null>({
+		key: "geometryGesture",
 		default: null,
 	})
-	const modeAtom = silo.atom<"menu" | "subtitle">({
-		key: "editor-mode",
+	const editorModeAtom = silo.atom<"menu" | "subtitle">({
+		key: "editorMode",
 		default: "menu",
 	})
-	const paneAtom = silo.atom<"editor" | "preview">({
-		key: "active-pane",
+	const activePaneAtom = silo.atom<"editor" | "preview">({
+		key: "activePane",
 		default: "editor",
 	})
 
-	const menuSelector = silo.selector<Menu | null>({
-		key: "active-menu",
+	const activeMenuSelector = silo.selector<Menu | null>({
+		key: "activeMenu",
 		get: ({ get }) => {
 			const project = get(projectAtom)
 			return project ? findMenu(project, get(selectionAtom)) : null
 		},
 	})
-	const layerSelector = silo.selector<Layer | null>({
-		key: "selected-layer",
+	const selectedLayerSelector = silo.selector<Layer | null>({
+		key: "selectedLayer",
 		get: ({ get }) => {
-			const menu = get(menuSelector)
+			const menu = get(activeMenuSelector)
 			return menu ? (findLayer(menu, get(selectionAtom)) ?? null) : null
 		},
 	})
-	const previewMenuSelector = silo.selector<Menu | null>({
-		key: "menu-with-gesture",
+	const menuWithGestureSelector = silo.selector<Menu | null>({
+		key: "menuWithGesture",
 		get: ({ get }) => {
-			const menu = get(menuSelector)
-			const gesture = get(gestureAtom)
+			const menu = get(activeMenuSelector)
+			const gesture = get(geometryGestureAtom)
 			if (!menu || gesture?.menuId !== menu.id) return menu
 			return {
 				...menu,
@@ -143,8 +144,8 @@ export function createEditorState() {
 		},
 	})
 
-	const projectTimeline = silo.timeline({
-		key: "project-history",
+	const projectHistoryTimeline = silo.timeline({
+		key: "projectHistory",
 		scope: [projectAtom],
 		effects: [
 			({ onRecord, cullUndoSteps }) => {
@@ -152,46 +153,69 @@ export function createEditorState() {
 			},
 		],
 	})
-	const editProject = silo.runTransaction(
-		silo.transaction<(change: EditProject) => boolean>({
-			key: "edit-project",
-			do: ({ get, set }, change) => {
-				const current = get(projectAtom)
-				if (!current) return false
-				const draft = structuredClone(current)
-				const selection = get(selectionAtom)
-				const menu = findMenu(draft, selection)
-				const layerId = change(draft, menu, findLayer(menu, selection))
-				const next = validateProject(draft)
-				if (JSON.stringify(current) === JSON.stringify(next)) return false
-				set(projectAtom, next)
-				if (layerId !== undefined)
-					set(selectionAtom, { menuId: menu.id, layerId })
-				return true
-			},
-		}),
-	)
+	const editProjectTransaction = silo.transaction<
+		(change: EditProject) => boolean
+	>({
+		key: "editProject",
+		do: ({ get, set }, change) => {
+			const current = get(projectAtom)
+			if (!current) return false
+			const draft = structuredClone(current)
+			const selection = get(selectionAtom)
+			const menu = findMenu(draft, selection)
+			const layerId = change(draft, menu, findLayer(menu, selection))
+			const next = validateProject(draft)
+			if (JSON.stringify(current) === JSON.stringify(next)) return false
+			set(projectAtom, next)
+			if (layerId !== undefined)
+				set(selectionAtom, { menuId: menu.id, layerId })
+			return true
+		},
+	})
+
+	function publishBuildStatus({ error, ...status }: WorkspaceStatus) {
+		if (
+			JSON.stringify(silo.getState(buildStatusAtom)) !== JSON.stringify(status)
+		)
+			silo.setState(buildStatusAtom, status)
+		const message = error ?? null
+		if (silo.getState(buildErrorAtom) !== message)
+			silo.setState(buildErrorAtom, message)
+	}
+
+	function reportConnectionError(message: string | null) {
+		if (silo.getState(connectionErrorAtom) !== message)
+			silo.setState(connectionErrorAtom, message)
+	}
+
+	function reportEditorError(message: string | null) {
+		if (silo.getState(editorErrorAtom) !== message)
+			silo.setState(editorErrorAtom, message)
+	}
 
 	return {
 		silo,
 		projectAtom,
-		projectTimeline,
-		revisionAtom,
-		statusAtom,
-		localErrorAtom,
-		connectionErrorAtom,
+		projectHistoryTimeline,
+		savedRevisionAtom,
+		buildStatusAtom,
+		buildErrorAtom,
+		editorErrorAtom,
 		workspaceErrorSelector,
 		selectionAtom,
 		sourceFramesAtom,
-		cueTrackAtom,
-		cueSelector,
-		gestureAtom,
-		menuSelector,
-		layerSelector,
-		previewMenuSelector,
-		modeAtom,
-		paneAtom,
-		editProject,
+		subtitleCuesAtom,
+		selectedCueSelector,
+		geometryGestureAtom,
+		activeMenuSelector,
+		selectedLayerSelector,
+		menuWithGestureSelector,
+		editorModeAtom,
+		activePaneAtom,
+		editProject: silo.runTransaction(editProjectTransaction),
+		publishBuildStatus,
+		reportConnectionError,
+		reportEditorError,
 	}
 }
 

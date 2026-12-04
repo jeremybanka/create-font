@@ -73,12 +73,13 @@ export function DiscWorkbench({
 	seekSource: (at: number) => void
 }) {
 	const getProject = useGetter(state.projectAtom)
-	const getStatus = useGetter(state.statusAtom)
-	const getRevision = useGetter(state.revisionAtom)
+	const getStatus = useGetter(state.buildStatusAtom)
+	const getBuildError = useGetter(state.buildErrorAtom)
+	const getRevision = useGetter(state.savedRevisionAtom)
 	const getFrames = useGetter(state.sourceFramesAtom)
-	const getCueTrack = useGetter(state.cueTrackAtom)
-	const setCueTrack = useSetter(state.cueTrackAtom)
-	const getCue = useGetter(state.cueSelector)
+	const getCueTrack = useGetter(state.subtitleCuesAtom)
+	const setCueTrack = useSetter(state.subtitleCuesAtom)
+	const getCue = useGetter(state.selectedCueSelector)
 	const cueParams = () =>
 		`rev=${getRevision() ?? ""}&build=${getStatus().playable?.build ?? ""}`
 	const cueStillUrl = () => {
@@ -95,8 +96,8 @@ export function DiscWorkbench({
 		setCueTrack((track) =>
 			track.error === error ? track : { ...track, error },
 		)
-	const getMenu = useGetter(state.menuSelector)
-	const getLayer = useGetter(state.layerSelector)
+	const getMenu = useGetter(state.activeMenuSelector)
+	const getLayer = useGetter(state.selectedLayerSelector)
 	const getBox = () => getGesture()?.box ?? getLayer()?.box
 	const getLayerIndex = () =>
 		getMenu()?.layers.findIndex(({ id }) => id === getLayer()?.id) ?? -1
@@ -138,12 +139,12 @@ export function DiscWorkbench({
 		)),
 	]
 	const getError = useGetter(state.workspaceErrorSelector)
-	const getGesture = useGetter(state.gestureAtom)
-	const getMode = useGetter(state.modeAtom)
-	const setMode = useSetter(state.modeAtom)
-	const getPane = useGetter(state.paneAtom)
-	const setPane = useSetter(state.paneAtom)
-	const history = useTimeline(state.projectTimeline)
+	const getGesture = useGetter(state.geometryGestureAtom)
+	const getMode = useGetter(state.editorModeAtom)
+	const setMode = useSetter(state.editorModeAtom)
+	const getPane = useGetter(state.activePaneAtom)
+	const setPane = useSetter(state.activePaneAtom)
+	const history = useTimeline(state.projectHistoryTimeline)
 	const canUndo = () => !getGesture() && history.getCursor() > 0
 	const canRedo = () =>
 		!getGesture() && history.getCursor() < history.getLength()
@@ -233,7 +234,7 @@ export function DiscWorkbench({
 					<output
 						id="build-status"
 						data-stage={
-							getStatus().error
+							getBuildError()
 								? "error"
 								: getStatus().stage === "Ready"
 									? "ready"
