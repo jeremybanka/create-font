@@ -90,6 +90,8 @@ const subtitleFields = [
 	"fill",
 	"outline",
 	"outlineWidth",
+	"shadowX",
+	"shadowY",
 	"background",
 	"backgroundOpacity",
 	"y",

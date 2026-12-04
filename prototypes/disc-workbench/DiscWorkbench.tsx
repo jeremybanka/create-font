@@ -11,7 +11,11 @@ import type { JSX } from "@atom.io/spa/jsx-runtime"
 
 import css from "./DiscWorkbench.module.css"
 import type { EditorState } from "./editor-state.ts"
-import { defaultSubtitleStyle, dvdHeight } from "./project.ts"
+import {
+	defaultSubtitleStyle,
+	dvdHeight,
+	subtitleShadowLimit,
+} from "./project.ts"
 import type { Action, Layer } from "./project.ts"
 
 function actionValue(action: Action) {
@@ -743,7 +747,7 @@ export function DiscWorkbench({
 										/>
 									</label>
 									<label>
-										Outline color{" "}
+										Outline &amp; shadow color{" "}
 										<CommittedInput
 											type="color"
 											id="subtitle-outline"
@@ -759,6 +763,28 @@ export function DiscWorkbench({
 											min={0}
 											max={4}
 											step={0.5}
+										/>
+									</label>
+									<label>
+										Shadow X{" "}
+										<CommittedInput
+											type="number"
+											id="subtitle-shadowX"
+											value={getStyle().shadowX ?? 0}
+											min={-subtitleShadowLimit}
+											max={subtitleShadowLimit}
+											step={1}
+										/>
+									</label>
+									<label>
+										Shadow Y{" "}
+										<CommittedInput
+											type="number"
+											id="subtitle-shadowY"
+											value={getStyle().shadowY ?? 0}
+											min={-subtitleShadowLimit}
+											max={subtitleShadowLimit}
+											step={1}
 										/>
 									</label>
 									<label>

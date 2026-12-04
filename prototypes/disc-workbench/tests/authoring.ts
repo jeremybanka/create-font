@@ -94,7 +94,10 @@ await withChromium(
 		await change("#subtitle-font", "demo-serif")
 		await change("#subtitle-size", "24")
 		await change("#subtitle-fill", "#64ebdc")
-		await change("#subtitle-outlineWidth", "2")
+		await change("#subtitle-outlineWidth", "0")
+		await change("#subtitle-shadowX", "3")
+		await change("#subtitle-shadowY", "3")
+		await change("#subtitle-backgroundOpacity", "0")
 		await change("#subtitle-y", "356")
 		const styled = await until(async () => {
 			const value = await status()
@@ -104,16 +107,31 @@ await withChromium(
 		assert.equal(styled.encoded, false)
 		const style = (await read()).project.title.subtitles.style
 		assert.deepEqual(
-			[style.font, style.size, style.fill, style.outlineWidth, style.y],
-			["demo-serif", 24, "#64ebdc", 2, 356],
+			[
+				style.font,
+				style.size,
+				style.fill,
+				style.shadowX,
+				style.shadowY,
+				style.backgroundOpacity,
+				style.y,
+			],
+			["demo-serif", 24, "#64ebdc", 3, 3, 0, 356],
 		)
 		const tealTest = `((canvas) => {
 		const data = canvas.getContext("2d").getImageData(100, 354, 520, 55).data;
-		let count = 0;
-		for (let i = 0; i < data.length; i += 4) {
-			if (data[i] < 155 && data[i + 1] > 175 && data[i + 2] > 155 && data[i + 3] > 235) count++;
+		const teal = (i) => data[i] < 155 && data[i + 1] > 175 && data[i + 2] > 155 && data[i + 3] > 235;
+		let text = 0;
+		let shadow = 0;
+		for (let y = 3; y < 55; y++) {
+			for (let x = 3; x < 520; x++) {
+				const i = (y * 520 + x) * 4;
+				if (teal(i)) text++;
+				if (data[i] < 65 && data[i + 1] < 65 && data[i + 2] < 65 && data[i + 3] > 235
+					&& teal(((y - 3) * 520 + x - 3) * 4)) shadow++;
+			}
 		}
-		return count > 100;
+		return text > 100 && shadow > 40 && data[3] === 0;
 	})`
 		await until(
 			() =>
@@ -126,7 +144,7 @@ await withChromium(
 		canvas.getContext("2d").drawImage(image, 0, 0);
 		return ${tealTest}(canvas);
 	})()`),
-			"the styling canvas shows the authored color and position",
+			"the styling canvas shows the authored color and offset shadow over transparency",
 		)
 
 		const child = <T = unknown>(expression: string) =>
@@ -161,7 +179,7 @@ await withChromium(
 		await key("s")
 		await until(
 			() => child(`${tealTest}(doc.querySelector("#title-subpicture"))`),
-			"compiled DVD track has the edited style",
+			"compiled DVD track has the edited style and offset shadow",
 		)
 		await capture("02-subtitle-editor-and-disc")
 		await key("s")

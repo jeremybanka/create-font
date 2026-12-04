@@ -51,7 +51,10 @@ Open [the workspace](http://127.0.0.1:3111/). On a remote checkout, forward port
    zero-based frame number. Choose **Use frame on layer** to save that exact
    frame. Set **Menu font** to any font declared in the project.
 4. **Style the track.** Open **Subtitles**, choose a cue, and change its
-   track's font, size, alignment, position, text color, outline, or background.
+   track's font, size, alignment, position, text color, outline, shadow, or
+   background. For an offset shadow, set **Shadow X** and **Shadow Y** in DVD
+   pixels. The shadow and outline share one DVD palette color. Set
+   **Background opacity** to zero to show the shadow directly over the picture.
    The styling canvas shows the same indexed bitmap the compiler uses, over
    a source frame from the cue. Standard OpenType ligatures are shaped before
    rasterization. The SRT file owns the cue text and timing.

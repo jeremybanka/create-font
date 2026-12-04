@@ -1,5 +1,6 @@
 export const dvdWidth = 720
 export const dvdHeight = 480
+export const subtitleShadowLimit = 8
 
 export type Rect = { x: number; y: number; width: number; height: number }
 export type Action =
@@ -15,6 +16,8 @@ export type SubtitleStyle = {
 	fill: string
 	outline: string
 	outlineWidth: number
+	shadowX?: number
+	shadowY?: number
 	background: string
 	backgroundOpacity: number
 	y: number
@@ -183,6 +186,22 @@ export function subtitleStyle(
 	const input = { ...defaultSubtitleStyle, ...object(value, "Subtitle style") }
 	const font = fontReference(input.font, fonts, "Subtitle font")
 	const size = number(input.size, "Subtitle size", 12, 34)
+	const shadowX = Math.round(
+		number(
+			input.shadowX ?? 0,
+			"Subtitle shadow X",
+			-subtitleShadowLimit,
+			subtitleShadowLimit,
+		),
+	)
+	const shadowY = Math.round(
+		number(
+			input.shadowY ?? 0,
+			"Subtitle shadow Y",
+			-subtitleShadowLimit,
+			subtitleShadowLimit,
+		),
+	)
 	const align = input.align
 	if (align !== "left" && align !== "center" && align !== "right")
 		throw new Error("Subtitle alignment must be left, center, or right")
@@ -192,6 +211,8 @@ export function subtitleStyle(
 		fill: color(input.fill, "Subtitle text color"),
 		outline: color(input.outline, "Subtitle outline color"),
 		outlineWidth: number(input.outlineWidth, "Subtitle outline width", 0, 4),
+		...(shadowX === 0 ? {} : { shadowX }),
+		...(shadowY === 0 ? {} : { shadowY }),
 		background: color(input.background, "Subtitle background"),
 		backgroundOpacity: number(
 			input.backgroundOpacity,

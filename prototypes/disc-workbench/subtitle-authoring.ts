@@ -81,7 +81,7 @@ async function subtitleInk(
 			join(scratch, "font.otf"),
 		)
 		const scale = 2
-		const { align, outlineWidth, size, y } = style
+		const { align, outlineWidth, shadowX = 0, shadowY = 0, size, y } = style
 		const x =
 			align === "left"
 				? String(36 * scale)
@@ -100,6 +100,9 @@ async function subtitleInk(
 					"fontcolor=blue",
 					"bordercolor=lime",
 					`borderw=${Math.round(outlineWidth * scale)}`,
+					"shadowcolor=lime",
+					`shadowx=${shadowX * scale}`,
+					`shadowy=${shadowY * scale}`,
 					`fontsize=${size * scale}`,
 					"y_align=baseline",
 					`y=${baseline}`,
