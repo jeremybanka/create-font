@@ -128,9 +128,9 @@ dependencies = [
 
 [[package]]
 name = "dprint-core"
-version = "0.80.0"
+version = "0.80.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d31250911dedf56082847981509921fb0d019f60de9097ed4f986107aa83b3d"
+checksum = "5c4d2e881a30b56f9662f76f2c807ba312d10bb22c32167eb9dd53a7645bf01f"
 dependencies = [
  "bumpalo",
  "hashbrown 0.15.5",
