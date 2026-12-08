@@ -1,5 +1,11 @@
 # @create-design/model
 
+## 0.2.22
+
+### Patch Changes
+
+- @create-design/source@0.4.22
+
 ## 0.2.21
 
 ### Patch Changes

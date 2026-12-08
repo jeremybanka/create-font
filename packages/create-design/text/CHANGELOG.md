@@ -1,5 +1,11 @@
 # @create-design/text
 
+## 0.0.23
+
+### Patch Changes
+
+- @create-design/source@0.4.22
+
 ## 0.0.22
 
 ### Patch Changes
