@@ -1,5 +1,12 @@
 # @create-font/source
 
+## 0.2.33
+
+### Patch Changes
+
+- Updated dependencies [2e9c8da]
+  - @create-art/source-format@0.2.20
+
 ## 0.2.32
 
 ### Patch Changes
