@@ -26,6 +26,7 @@ export default {
 		},
 		"apps/create-design": {
 			entry: [
+				"public/index.tsx!",
 				"src/server.ts!",
 				"src/source-service.ts!",
 				"src/create-design-cli.ts!",
@@ -44,6 +45,7 @@ export default {
 		},
 		"apps/create-font": {
 			entry: [
+				"public/index.tsx!",
 				"src/server.ts!",
 				"src/rpc.ts!",
 				"src/rpc-client.ts!",
