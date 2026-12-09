@@ -17,12 +17,14 @@ import type {
 	EditorGlyphLayerSource,
 	EditorGlyphSource,
 	EditorKerningSide,
+	EditorMetricsKeys,
 	GlyphId,
 	MasterId,
 	PointId,
 } from "@create-font/states"
 import { isKerningGroupRef } from "@create-font/states"
 
+import { canonicalJson } from "./canonical-json.ts"
 import {
 	writeBackFontInfo,
 	type ImportedFontInfo,
@@ -159,18 +161,6 @@ export interface GlyphsInterchange {
 // ---------------------------------------------------------------------------
 // Fingerprints
 
-/** Deterministic JSON with sorted keys. */
-function canonicalJson(value: unknown): string {
-	if (value === null || typeof value !== "object") return JSON.stringify(value)
-	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`
-	const record = value as Record<string, unknown>
-	return `{${Object.keys(record)
-		.filter((key) => record[key] !== undefined)
-		.toSorted()
-		.map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
-		.join(",")}}`
-}
-
 /** 53-bit string hash (cyrb53), rendered as hex. */
 function fingerprint(text: string): string {
 	let h1 = 0xdeadbeef
@@ -200,6 +190,7 @@ export function glyphFingerprint(
 			export: glyph.export,
 			note: glyph.note,
 			kerningGroups: glyph.kerningGroups,
+			metricsKeys: glyph.metricsKeys,
 			codePoints,
 			layers: glyph.layers.map(
 				({ leftSideBearing: _derived, ...layer }) => layer,
@@ -465,8 +456,21 @@ function nativeLayerEntries(
 				? undefined
 				: plistList(anchors.map(anchorDictionary)),
 		],
+		...metricsKeyEntries(layer.metricsKeys),
 		["shapes", shapes.length === 0 ? undefined : plistList(shapes)],
 		["width", plistNumber(layer.advanceWidth)],
+	]
+}
+
+function metricsKeyEntries(
+	keys: EditorMetricsKeys | undefined,
+): (readonly [string, GlyphsPlistNode | undefined])[] {
+	const node = (key: string | undefined) =>
+		key === undefined ? undefined : plistString(key)
+	return [
+		["metricLeft", node(keys?.left)],
+		["metricRight", node(keys?.right)],
+		["metricWidth", node(keys?.width)],
 	]
 }
 
@@ -581,6 +585,7 @@ export function writeGlyphDictionary(
 				: plistString(glyph.kerningGroups.right),
 		],
 		["layers", plistList(layers)],
+		...metricsKeyEntries(glyph.metricsKeys),
 		["note", glyph.note === undefined ? undefined : plistString(glyph.note)],
 		...(glyph.export
 			? ([["unicode", unicodeNode(codePoints, format)]] as const)

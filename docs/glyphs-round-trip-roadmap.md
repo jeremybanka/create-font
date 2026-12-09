@@ -71,9 +71,13 @@ Not done:
 - **Automatic features beyond Glyphs imports.** Native projects do not get
   them. The editor previews regenerated code for the saved glyphs, so unsaved
   glyph edits show in the preview after they are saved.
-- **Automatic alignment and metrics keys** (phase 3). Anchors propagate for
-  layout, and the editor shows propagated anchors with a dashed outline, but
-  they are not stored or editable.
+- **Automatic alignment** (phase 3). Anchors propagate for layout, and the
+  editor shows propagated anchors with a dashed outline, but they are not
+  stored or editable.
+- **Metrics keys with several glyphs or a measuring height.** Keys such as
+  `=H+n` or `=H@200` are kept and exported but not applied; "Update metrics"
+  reports them. Keys on non-master layers stay with those Glyphs-only
+  layers.
 - **Writing back derived font info.** Kerning, the family name, version,
   vertical metrics, axes, masters, and instances are written back. Fields
   import derives (Windows metrics, line gap, name records other than the
@@ -252,11 +256,12 @@ This is what makes diacritics maintainable rather than merely representable.
   lookup through nested components, ligature anchors such as `top_1`, and
   mark-to-mark stacking. Build a corpus of Glyphs-computed positions and test
   against it.
-- **Metrics keys.** `metricLeft`, `metricRight`, and `metricWidth` (v2:
-  `leftMetricsKey` and friends) link a sidebearing to another glyph or a
-  formula such as `=n+10`. Model the reference and the formula. The v4 spec
-  does not define the formula syntax, so it has to be taken from the handbook
-  and from fixtures.
+- **Metrics keys** (done). `metricLeft`, `metricRight`, and `metricWidth`
+  (v2: `leftMetricsKey` and friends) on glyphs and master layers are native
+  `metricsKeys`, edited in the glyph inspector. "Update metrics" applies
+  them, references first: a glyph name, `=|` for the opposite side, a number,
+  and one arithmetic step. A layer's own key takes precedence over the
+  glyph's, and a width key over the right side.
 - **Glyph recipes.** Glyphs builds `aacute` from `a + acutecomb` using its
   glyph database. create-font needs its own recipe source (an AGL-derived
   table plus per-project overrides) to offer "add missing composites". This is

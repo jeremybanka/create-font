@@ -153,6 +153,45 @@ describe("@create-font/source", () => {
 		).toBe(true)
 	})
 
+	test("round trips glyph and layer metrics keys", () => {
+		const original = makeGeometricOEditorFont()
+		const source: EditorFontSource = {
+			...original,
+			glyphs: original.glyphs.map((glyph, glyphIndex) =>
+				glyphIndex !== 1
+					? glyph
+					: {
+							...glyph,
+							metricsKeys: { left: "H", right: "=|n+10" },
+							layers: glyph.layers.map((layer, layerIndex) =>
+								layerIndex === 0
+									? { ...layer, metricsKeys: { width: "=600" } }
+									: layer,
+							),
+						},
+			),
+		}
+		const encoded = encodeEditorFontSource(source)
+		expect(encoded.ok).toBe(true)
+		if (!encoded.ok) return
+		const decoded = decodeEditorFontSource(encoded.value)
+		expect(decoded.ok).toBe(true)
+		if (!decoded.ok) return
+		expect(decoded.value.glyphs[1]?.metricsKeys).toEqual({
+			left: "H",
+			right: "=|n+10",
+		})
+		expect(decoded.value.glyphs[1]?.layers[0]?.metricsKeys).toEqual({
+			width: "=600",
+		})
+		const file = toEditorFontFile(source)
+		if (!file.ok) throw new Error("fixture did not convert")
+		const unit = mutableFile(file.value).glyphs[1]!
+		expect(validateSourceUnit("glyph", unit, "glyphs/o.json").ok).toBe(true)
+		unit.metricsKeys = { left: " " }
+		expect(validateSourceUnit("glyph", unit, "glyphs/o.json").ok).toBe(false)
+	})
+
 	test("rejects live-corner metadata on soft nodes", () => {
 		const file = toEditorFontFile(makeGeometricOEditorFont())
 		if (!file.ok) throw new Error("fixture did not convert")

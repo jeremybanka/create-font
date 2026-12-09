@@ -17,6 +17,7 @@ import type {
 	EditorHandleVectorSource,
 	EditorInstanceSource,
 	EditorKerningGroups,
+	EditorMetricsKeys,
 	EditorKerningPairSource,
 	EditorKerningSide,
 	EditorLayerPointSource,
@@ -1201,12 +1202,13 @@ function parseLayer(
 			"leftSideBearing",
 			"contours",
 			...(editorVersion > CONTOUR_ONLY_EDITOR_VERSION
-				? ["components", "anchors"]
+				? ["components", "anchors", "metricsKeys"]
 				: []),
 		],
 		path,
 		context,
 	)
+	const metricsKeys = parseMetricsKeys(record, path, context)
 	const contours = requiredArray(record, "contours", path, context)
 	const components = Object.hasOwn(record, "components")
 		? requiredArray(record, "components", path, context)
@@ -1242,7 +1244,37 @@ function parseLayer(
 						parseAnchor(anchor, `${path}.anchors[${index}]`, context),
 					),
 				}),
+		...(metricsKeys === undefined || Object.keys(metricsKeys).length === 0
+			? {}
+			: { metricsKeys }),
 	}
+}
+
+/** Optional `metricsKeys`: nonempty text for `left`, `right`, and `width`. */
+function parseMetricsKeys(
+	record: Readonly<Record<string, unknown>>,
+	path: string,
+	context: ValidationContext,
+): EditorMetricsKeys | undefined {
+	if (!Object.hasOwn(record, "metricsKeys")) return undefined
+	const keysPath = propertyPath(path, "metricsKeys")
+	const keys = objectValue(record.metricsKeys, keysPath, context)
+	if (keys === null) return undefined
+	checkShape(keys, ["left", "right", "width"], keysPath, context)
+	const result: Record<string, string> = {}
+	for (const side of ["left", "right", "width"] as const) {
+		const key = optionalString(keys, side, keysPath, context)
+		if (key === undefined) continue
+		if (key.trim() === "")
+			add(
+				context,
+				"source.schema",
+				propertyPath(keysPath, side),
+				"Expected a nonempty metrics key.",
+			)
+		result[side] = key
+	}
+	return result
 }
 
 function parseLegacyLayer(
@@ -1313,6 +1345,7 @@ function parseGlyph(
 			"export",
 			"category",
 			"kerningGroups",
+			"metricsKeys",
 			"note",
 			"color",
 			"overlap",
@@ -1327,6 +1360,7 @@ function parseGlyph(
 	const color = optionalString(record, "color", path, context)
 	const overlap = optionalBoolean(record, "overlap", path, context)
 	const category = optionalString(record, "category", path, context)
+	const metricsKeys = parseMetricsKeys(record, path, context)
 	let kerningGroups: EditorKerningGroups | undefined
 	if (Object.hasOwn(record, "kerningGroups")) {
 		const groupsPath = propertyPath(path, "kerningGroups")
@@ -1475,6 +1509,9 @@ function parseGlyph(
 			? {}
 			: { category: category as EditorGlyphCategory }),
 		...(kerningGroups === undefined ? {} : { kerningGroups }),
+		...(metricsKeys === undefined || Object.keys(metricsKeys).length === 0
+			? {}
+			: { metricsKeys }),
 		...(note === undefined ? {} : { note }),
 		...(color === undefined ? {} : { color }),
 		...(overlap === undefined ? {} : { overlap }),
@@ -2154,6 +2191,10 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 				Object.keys(glyph.kerningGroups).length === 0
 					? {}
 					: { kerningGroups: glyph.kerningGroups }),
+				...(glyph.metricsKeys === undefined ||
+				Object.keys(glyph.metricsKeys).length === 0
+					? {}
+					: { metricsKeys: glyph.metricsKeys }),
 				...(glyph.note === undefined || glyph.note.length === 0
 					? {}
 					: { note: glyph.note }),
@@ -2224,6 +2265,10 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 									y: anchor.y,
 								})),
 							}),
+					...(layer.metricsKeys === undefined ||
+					Object.keys(layer.metricsKeys).length === 0
+						? {}
+						: { metricsKeys: layer.metricsKeys }),
 				})),
 			}
 		}),

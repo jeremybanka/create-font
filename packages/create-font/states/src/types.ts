@@ -231,6 +231,8 @@ export interface EditorGlyphLayerSource {
 	readonly components?: readonly EditorComponentSource[]
 	/** Named anchors; names are unique within a layer. */
 	readonly anchors?: readonly EditorAnchorSource[]
+	/** Metrics keys of this master only, per side, over the glyph's keys. */
+	readonly metricsKeys?: EditorMetricsKeys
 }
 
 /** A glyph-scoped, editor-only oriented measuring line. */
@@ -270,6 +272,8 @@ export interface EditorGlyphSource {
 	 * `right` kerns against glyphs after it.
 	 */
 	readonly kerningGroups?: EditorKerningGroups
+	/** Metrics keys shared by every master; a layer's own keys take precedence. */
+	readonly metricsKeys?: EditorMetricsKeys
 	/** Editor-only measuring guides, shared by every master of this glyph. */
 	readonly rules?: readonly EditorRuleSource[]
 	/** At most one independently authored layer per master. */
@@ -279,6 +283,17 @@ export interface EditorGlyphSource {
 export interface EditorCmapEntrySource {
 	readonly codePoint: number
 	readonly glyphId: GlyphId
+}
+
+/**
+ * Glyphs metrics keys: formulas that set a side bearing or the advance width
+ * from another glyph, such as `H`, `=|n`, `=o+10`, or `=600`. They apply when
+ * metrics are updated, as in Glyphs, not on every edit.
+ */
+export interface EditorMetricsKeys {
+	readonly left?: string
+	readonly right?: string
+	readonly width?: string
 }
 
 export interface EditorKerningGroups {

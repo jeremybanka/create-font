@@ -19,6 +19,7 @@ import {
 	type EditorGlyphSource,
 	type EditorInstanceSource,
 	type EditorKerningGroups,
+	type EditorMetricsKeys,
 	type EditorKerningPairSource,
 	type EditorKerningSide,
 	type EditorMasterSource,
@@ -586,6 +587,35 @@ function kerningGroupsOf(glyph: PlistDictionary): {
 	return Object.keys(kerningGroups).length === 0 ? {} : { kerningGroups }
 }
 
+/**
+ * Metrics keys of a glyph or layer: `metricLeft`, `metricRight`, and
+ * `metricWidth`, or format 2's `leftMetricsKey`, `rightMetricsKey`, and
+ * `widthMetricsKey`.
+ */
+function metricsKeysOf(record: PlistDictionary): {
+	metricsKeys?: EditorMetricsKeys
+} {
+	const keys: Record<string, string> = {}
+	for (const [side, key, legacy] of [
+		["left", "metricLeft", "leftMetricsKey"],
+		["right", "metricRight", "rightMetricsKey"],
+		["width", "metricWidth", "widthMetricsKey"],
+	] as const) {
+		const value = string(record[key] ?? record[legacy])
+		if (value !== undefined && value.trim() !== "") keys[side] = value
+	}
+	return Object.keys(keys).length === 0 ? {} : { metricsKeys: keys }
+}
+
+const METRICS_KEY_PROPERTIES = [
+	"metricLeft",
+	"metricRight",
+	"metricWidth",
+	"leftMetricsKey",
+	"rightMetricsKey",
+	"widthMetricsKey",
+]
+
 /** Glyph properties native create-font glyph data supplies. */
 const NATIVE_GLYPH_KEYS = new Set([
 	"glyphname",
@@ -596,6 +626,7 @@ const NATIVE_GLYPH_KEYS = new Set([
 	"kernRight",
 	"leftKerningGroup",
 	"rightKerningGroup",
+	...METRICS_KEY_PROPERTIES,
 ])
 /** Master-layer properties native create-font layers supply. */
 const NATIVE_LAYER_KEYS = new Set([
@@ -604,6 +635,7 @@ const NATIVE_LAYER_KEYS = new Set([
 	"anchors",
 	"paths",
 	"components",
+	...METRICS_KEY_PROPERTIES,
 ])
 /** Root properties held natively or in their own interchange records. */
 const SEPARATE_ROOT_KEYS = new Set([
@@ -1119,6 +1151,7 @@ export function lowerGlyphsSource(
 				contours,
 				...(components.length === 0 ? {} : { components }),
 				...(anchors.length === 0 ? {} : { anchors }),
+				...metricsKeysOf(layer),
 			})
 		}
 		draft.smoothNodes.push(
@@ -1138,6 +1171,7 @@ export function lowerGlyphsSource(
 			export: glyphExports,
 			...(nonspacingMark ? { category: "nonspacing-mark" as const } : {}),
 			...kerningGroupsOf(glyph),
+			...metricsKeysOf(glyph),
 			...(note === undefined ? {} : { note }),
 			layers,
 		})

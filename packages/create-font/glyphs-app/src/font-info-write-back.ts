@@ -16,6 +16,7 @@ import type {
 	MasterId,
 } from "@create-font/states"
 
+import { canonicalJson } from "./canonical-json.ts"
 import {
 	plistDictionary,
 	plistList,
@@ -58,8 +59,9 @@ export interface FontInfoWriteBack {
 	readonly unwritten: readonly string[]
 }
 
+/** Equal values, whatever their key order. */
 const same = (left: unknown, right: unknown): boolean =>
-	JSON.stringify(left) === JSON.stringify(right)
+	canonicalJson(left) === canonicalJson(right)
 
 function entry(
 	dictionary: GlyphsPlistDictionary,

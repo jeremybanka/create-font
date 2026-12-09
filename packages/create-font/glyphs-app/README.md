@@ -55,6 +55,7 @@ The lowering boundary maps Glyphs data to editor v6 like this:
 | glyph names, export state, notes, widths, and Unicode values              | converted to native glyph/layer/cmap data; U+00A0 maps to `space` when no glyph claims it, as in Glyphs exports                                                   |
 | glyph category                                                            | nonspacing marks, from Glyphs' category keys or else from Unicode data and `comb` names, become `category: "nonspacing-mark"` and compile with zero advance width |
 | kerning groups and kerning                                                | `kernLeft`/`kernRight` become native glyph `kerningGroups`; every master's pairs stay group pairs with per-master `values`; builds compile variable `kern`        |
+| metrics keys                                                              | `metricLeft`/`metricRight`/`metricWidth` on glyphs and master layers become native `metricsKeys`; "Update metrics" applies them                                   |
 | classes, prefixes, and features                                           | written to `features/glyphs.fea` when the complete result passes create-font semantic analysis; otherwise kept for Glyphs export only, with a warning             |
 | guides, backgrounds, special layers, per-master metrics, instance details | kept for Glyphs export with property-path warnings because editor v6 has no corresponding field                                                                   |
 

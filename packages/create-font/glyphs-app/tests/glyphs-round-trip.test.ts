@@ -651,6 +651,44 @@ describe("Glyphs round trip", () => {
 		)
 	})
 
+	it("keeps metrics keys natively and writes edits to them back", () => {
+		const keyed = compiledFeatureFixture.replace(
+			"ref = acutecomb;\n}\n);\nwidth = 640;\n}\n);",
+			'ref = acutecomb;\n}\n);\nmetricWidth = "=640";\nwidth = 640;\n}\n);\nmetricLeft = A;\nmetricRight = "=|A";',
+		)
+		expect(keyed).not.toBe(compiledFeatureFixture)
+		const project = throughProjectFiles(importOk(keyed))
+		const Aacute = project.source.glyphs.find((item) => item.name === "Aacute")!
+		expect(Aacute.metricsKeys).toEqual({ left: "A", right: "=|A" })
+		expect(Aacute.layers.map((layer) => layer.metricsKeys)).toEqual([
+			undefined,
+			{ width: "=640" },
+		])
+		expect(exportGlyphsSource(project).text).toBe(keyed)
+
+		const source: EditorFontSource = {
+			...project.source,
+			glyphs: project.source.glyphs.map((item) =>
+				item === Aacute
+					? {
+							...item,
+							metricsKeys: { left: "=A+10" },
+							layers: item.layers.map((layer) => {
+								const { metricsKeys: _removed, ...rest } = layer
+								return rest
+							}),
+						}
+					: item,
+			),
+		}
+		expect(exportGlyphsSource({ ...project, source }).text).toBe(
+			compiledFeatureFixture.replace(
+				"ref = acutecomb;\n}\n);\nwidth = 640;\n}\n);",
+				'ref = acutecomb;\n}\n);\nwidth = 640;\n}\n);\nmetricLeft = "=A+10";',
+			),
+		)
+	})
+
 	it("writes kerning edits back to Glyphs", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const source: EditorFontSource = {
@@ -758,6 +796,16 @@ A = 15;
 				"instances = (\n{\naxesValues = (\n450\n);\nname = Book;\n},\n{\naxesValues = (\n700\n);\nname = Black;\n}\n);",
 			)
 		expect(exported.text).toBe(expected)
+	})
+
+	it("does not mistake reordered font info for an edit", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const style = Object.fromEntries(
+			Object.entries(project.source.style).toReversed(),
+		) as EditorFontSource["style"]
+		const source: EditorFontSource = { ...project.source, style }
+		expect(Object.keys(style)).not.toEqual(Object.keys(project.source.style))
+		expect(exportGlyphsSource({ ...project, source }).warnings).toEqual([])
 	})
 
 	it("reports font-level edits that have no Glyphs counterpart", () => {

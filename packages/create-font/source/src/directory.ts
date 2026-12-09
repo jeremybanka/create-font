@@ -245,6 +245,14 @@ const anchorSchema = z
 	})
 	.strict()
 	.meta({ title: "create-font anchor" })
+const metricsKeysSchema = z
+	.object({
+		left: z.string().regex(/\S/u).optional(),
+		right: z.string().regex(/\S/u).optional(),
+		width: z.string().regex(/\S/u).optional(),
+	})
+	.strict()
+	.meta({ title: "create-font metrics keys" })
 const glyphLayerSchema = z
 	.object({
 		masterId: masterIdSchema,
@@ -253,6 +261,7 @@ const glyphLayerSchema = z
 		contours: z.array(contourSchema),
 		components: z.array(componentSchema).optional(),
 		anchors: z.array(anchorSchema).optional(),
+		metricsKeys: metricsKeysSchema.optional(),
 	})
 	.strict()
 const ruleSchema = z
@@ -281,6 +290,7 @@ const currentGlyphFileSchema = z
 			})
 			.strict()
 			.optional(),
+		metricsKeys: metricsKeysSchema.optional(),
 		rules: z.array(ruleSchema).optional(),
 		layers: z.array(glyphLayerSchema),
 	})
