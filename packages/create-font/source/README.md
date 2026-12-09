@@ -51,6 +51,14 @@ cmap/
   declares the editor snapshot format/version it assembles.
 - `metadata.json`, `names.json`, `metrics.json`, and `style.json` correspond
   directly to the state graph's compact singleton atoms.
+- an optional `package.json` makes the font an npm package, so release tools
+  such as changesets can version it. Its `version` is the font's semantic
+  version; create-font reads it and never writes the file. With a version,
+  builds derive `head.fontRevision` (minor × 10 + patch in three decimals,
+  so 0.4.0 is 0.040), the version string, and the unique ID, and
+  `metadata.json` and `names.json` leave those fields out.
+  `"versionInFamilyName": true` in `names.json` adds the version to the
+  family, so Theia 0.4.0 installs as "Theia 0.4.0" beside other releases.
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.

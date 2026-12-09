@@ -63,7 +63,7 @@ export const projectFileSchema = z
 export const metadataFileSchema = z
 	.object({
 		unitsPerEm: finiteNumberSchema,
-		fontRevision: finiteNumberSchema,
+		fontRevision: finiteNumberSchema.optional(),
 		vendorId: z.string(),
 		lowestPpem: finiteNumberSchema,
 		createdAt: canonicalBigintSchema.optional(),
@@ -76,15 +76,27 @@ export const namesFileSchema = z
 	.object({
 		family: z.string(),
 		subfamily: z.string(),
-		uniqueId: z.string(),
+		uniqueId: z.string().optional(),
 		fullName: z.string(),
-		version: z.string(),
+		version: z.string().optional(),
 		postScriptName: z.string(),
 		typographicFamily: z.string(),
 		typographicSubfamily: z.string(),
+		versionInFamilyName: z.boolean().optional(),
 	})
 	.strict()
 	.meta({ title: "create-font font names" })
+
+/**
+ * A font directory may also be an npm package, so release tools such as
+ * changesets can version it. create-font reads only its `version`, the font's
+ * semantic version, and never writes the file.
+ */
+const packageFileSchema = z
+	.looseObject({
+		version: z.string().optional(),
+	})
+	.meta({ title: "npm package manifest" })
 
 export const metricsFileSchema = z
 	.object({
@@ -518,6 +530,7 @@ export type ProjectFile = z.infer<typeof projectFileSchema>
 export type MetadataFile = z.infer<typeof metadataFileSchema>
 export type NamesFile = z.infer<typeof namesFileSchema>
 export type MetricsFile = z.infer<typeof metricsFileSchema>
+type PackageFile = z.infer<typeof packageFileSchema>
 export type StyleFile = z.infer<typeof styleFileSchema>
 export type AxisIndexFile = z.infer<typeof axisIndexFileSchema>
 export type AxisFile = z.infer<typeof axisFileSchema>
@@ -536,6 +549,7 @@ export type SourceUnitKind =
 	| "project"
 	| "metadata"
 	| "names"
+	| "package"
 	| "metrics"
 	| "style"
 	| "axis-index"
@@ -590,6 +604,12 @@ export const sourceUnitDescriptors = {
 		kind: "names",
 		path: "names.json",
 		schema: namesFileSchema,
+	},
+	package: {
+		cardinality: "singleton",
+		kind: "package",
+		path: "package.json",
+		schema: packageFileSchema,
 	},
 	metrics: {
 		cardinality: "singleton",
@@ -690,6 +710,7 @@ type SourceUnitValueByKind = {
 	readonly project: ProjectFile
 	readonly metadata: MetadataFile
 	readonly names: NamesFile
+	readonly package: PackageFile
 	readonly metrics: MetricsFile
 	readonly style: StyleFile
 	readonly "axis-index": AxisIndexFile
@@ -712,6 +733,7 @@ const descriptorByKind: {
 	project: sourceUnitDescriptors.project,
 	metadata: sourceUnitDescriptors.metadata,
 	names: sourceUnitDescriptors.names,
+	package: sourceUnitDescriptors.package,
 	metrics: sourceUnitDescriptors.metrics,
 	style: sourceUnitDescriptors.style,
 	"axis-index": sourceUnitDescriptors.axisIndex,
@@ -1178,6 +1200,7 @@ export function assembleEditorFontSource(
 		sourceUnitDescriptors.project.path,
 		sourceUnitDescriptors.metadata.path,
 		sourceUnitDescriptors.names.path,
+		sourceUnitDescriptors.package.path,
 		sourceUnitDescriptors.metrics.path,
 		sourceUnitDescriptors.style.path,
 		sourceUnitDescriptors.axisIndex.path,
@@ -1368,9 +1391,19 @@ export function assembleEditorFontSource(
 			)
 		: success([] as KerningFile)
 	if (!kerning.ok) return failure(kerning.errors)
+	const packageFile = Object.hasOwn(files, sourceUnitDescriptors.package.path)
+		? validateSourceUnit(
+				"package",
+				files[sourceUnitDescriptors.package.path],
+				sourceUnitDescriptors.package.path,
+			)
+		: success({} as PackageFile)
+	if (!packageFile.ok) return failure(packageFile.errors)
+	const version = packageFile.value.version
 	const assembled = {
 		format: project.value.editorFormat,
 		editorVersion: project.value.editorVersion,
+		...(version === undefined ? {} : { version }),
 		metadata: metadata.value,
 		names: names.value,
 		metrics: metrics.value,

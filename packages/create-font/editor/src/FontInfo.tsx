@@ -25,6 +25,12 @@ export function FontInfo({ workspace }: FontInfoProps) {
 	const metrics =
 		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
 	const style = useValue(workspace.font.atoms.style) ?? workspace.document.style
+	// A font with a semantic version (from its package.json) derives the
+	// revision, version string, and unique ID from it at build time.
+	const version =
+		useValue(workspace.font.atoms.fontVersion) ??
+		workspace.document.version ??
+		null
 	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
 	const masters = useValue(workspace.font.selectors.editorMastersSource) ?? []
 	const instances =
@@ -126,16 +132,30 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							value={names.postScriptName}
 							onInput={(value) => setNames("postScriptName", value)}
 						/>
-						<TextField
-							label="Unique ID"
-							value={names.uniqueId}
-							onInput={(value) => setNames("uniqueId", value)}
-						/>
-						<TextField
-							label="Version string"
-							value={names.version}
-							onInput={(value) => setNames("version", value)}
-						/>
+						{version === null ? (
+							<>
+								<TextField
+									label="Unique ID"
+									value={names.uniqueId ?? ""}
+									onInput={(value) => setNames("uniqueId", value)}
+								/>
+								<TextField
+									label="Version string"
+									value={names.version ?? ""}
+									onInput={(value) => setNames("version", value)}
+								/>
+							</>
+						) : (
+							<TextField
+								label="Version (package.json)"
+								value={
+									names.versionInFamilyName === true
+										? `${version}, added to the family name`
+										: version
+								}
+								readOnly
+							/>
+						)}
 					</field-grid>
 				</info-section>
 
@@ -152,12 +172,14 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							value={metadata.unitsPerEm}
 							onInput={(value) => setMetadata("unitsPerEm", value)}
 						/>
-						<NumberField
-							label="Font revision"
-							step={0.001}
-							value={metadata.fontRevision}
-							onInput={(value) => setMetadata("fontRevision", value)}
-						/>
+						{version === null ? (
+							<NumberField
+								label="Font revision"
+								step={0.001}
+								value={metadata.fontRevision ?? 0}
+								onInput={(value) => setMetadata("fontRevision", value)}
+							/>
+						) : null}
 						<TextField
 							label="Vendor ID"
 							value={metadata.vendorId}
@@ -349,10 +371,12 @@ export function FontInfo({ workspace }: FontInfoProps) {
 function TextField({
 	label,
 	onInput,
+	readOnly = false,
 	value,
 }: {
 	readonly label: string
-	readonly onInput: (value: string) => void
+	readonly onInput?: (value: string) => void
+	readonly readOnly?: boolean
 	readonly value: string
 }) {
 	return (
@@ -362,7 +386,8 @@ function TextField({
 				<input
 					type="text"
 					value={value}
-					onInput={(event) => onInput(event.currentTarget.value)}
+					readOnly={readOnly}
+					onInput={(event) => onInput?.(event.currentTarget.value)}
 				/>
 			</label>
 		</text-field>

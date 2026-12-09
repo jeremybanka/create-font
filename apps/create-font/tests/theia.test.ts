@@ -193,6 +193,14 @@ describe(`Theia`, () => {
 		const importedRoot = join(workspace, `fonts/theia`)
 		const expected = await projectFiles(theiaRoot)
 		const actual = await projectFiles(importedRoot)
+		// The import writes its own package.json for the version, which the
+		// Glyphs file carries in its userData.
+		const packageVersion = (text: string | undefined) =>
+			(JSON.parse(text ?? `{}`) as { version?: string }).version
+		expect(packageVersion(actual.get(`package.json`))).toBe(`0.4.0`)
+		expect(packageVersion(expected.get(`package.json`))).toBe(`0.4.0`)
+		expected.delete(`package.json`)
+		actual.delete(`package.json`)
 		expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort())
 		for (const [path, value] of expected)
 			expect(actual.get(path) === value, path).toBe(true)
@@ -215,7 +223,7 @@ describe(`Theia`, () => {
 		// Browsers agree on line placement when hhea and the OS/2 typographic
 		// metrics match (jeremybanka/create-font#1041).
 		const font = await readFile(
-			join(workspace, `artifacts/theia/Theia03-Medium.ttf`),
+			join(workspace, `artifacts/theia/Theia040-Medium.ttf`),
 		)
 		expect(verticalMetrics(font)).toEqual({
 			unitsPerEm: 1728,
@@ -227,22 +235,25 @@ describe(`Theia`, () => {
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
 		expect(namedInstances(font)).toEqual([
-			{ name: `Thin`, wght: 100, postScriptName: `Theia03-Thin` },
-			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia03-ExtraLight` },
-			{ name: `Light`, wght: 300, postScriptName: `Theia03-Light` },
-			{ name: `Regular`, wght: 400, postScriptName: `Theia03-Regular` },
-			{ name: `Medium`, wght: 500, postScriptName: `Theia03-Medium` },
+			{ name: `Thin`, wght: 100, postScriptName: `Theia040-Thin` },
+			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia040-ExtraLight` },
+			{ name: `Light`, wght: 300, postScriptName: `Theia040-Light` },
+			{ name: `Regular`, wght: 400, postScriptName: `Theia040-Regular` },
+			{ name: `Medium`, wght: 500, postScriptName: `Theia040-Medium` },
 		])
 		expect(postVersion(font)).toBe(2)
 		// Legacy names link Regular/Italic/Bold/Bold Italic, so Medium moves into
-		// the legacy family; the typographic names keep the style.
+		// the legacy family; the typographic names keep the style. The version in
+		// package.json joins the family, and sets the unique ID and version string.
 		const names = nameStrings(font)
-		expect([1, 2, 4, 6, 16, 17].map((id) => names.get(id))).toEqual([
-			`Theia 0.3 Medium`,
+		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
+			`Theia 0.4.0 Medium`,
 			`Regular`,
-			`Theia 0.3 Medium`,
-			`Theia03-Medium`,
-			`Theia 0.3`,
+			`0.4.0;NONE;Theia040-Medium`,
+			`Theia 0.4.0 Medium`,
+			`Version 0.040; 0.4.0`,
+			`Theia040-Medium`,
+			`Theia 0.4.0`,
 			`Medium`,
 		])
 		// Masters sit at stem widths 30 and 140; users see weights 100–500, and

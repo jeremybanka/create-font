@@ -10,7 +10,9 @@
 
 import {
 	designToUser,
+	fontRevisionOf,
 	legacyFontNames,
+	parseFontVersion,
 	type EditorAxisSource,
 	type EditorFontSource,
 	type EditorInstanceSource,
@@ -28,6 +30,7 @@ import {
 	type GlyphsPlistEntry,
 	type GlyphsPlistNode,
 } from "./glyphs-plist.ts"
+import { postScriptFamilyName } from "./postscript-names.ts"
 
 /** Native font-level data as imported, compared field by field on export. */
 export type ImportedFontInfo = Pick<
@@ -40,10 +43,18 @@ export type ImportedFontInfo = Pick<
 	| "masters"
 	| "defaultMasterId"
 	| "instances"
+	| "version"
 >
+
+/**
+ * The root userData key holding create-font settings that Glyphs has no field
+ * for: the font's semantic version and whether it goes in the family name.
+ */
+export const CREATE_FONT_USER_DATA_KEY = "create-font"
 
 export function importedFontInfo(source: EditorFontSource): ImportedFontInfo {
 	return {
+		...(source.version === undefined ? {} : { version: source.version }),
 		metadata: source.metadata,
 		names: source.names,
 		metrics: source.metrics,
@@ -70,6 +81,39 @@ function entry(
 	key: string,
 ): GlyphsPlistNode | undefined {
 	return dictionary.entries.find((item) => item.key === key)?.value
+}
+
+/** The revision Glyphs stores: from the semantic version when there is one. */
+function revisionOf(
+	version: string | undefined,
+	fontRevision: number | undefined,
+): number | undefined {
+	if (version === undefined) return fontRevision
+	const parsed = parseFontVersion(version)
+	return parsed.ok ? fontRevisionOf(parsed.value) : undefined
+}
+
+/**
+ * Sets the create-font entry in the font's userData, keeping any other
+ * entries; an empty entry removes it, and an empty userData goes with it.
+ */
+function withCreateFontUserData(
+	root: GlyphsPlistDictionary,
+	value: GlyphsPlistDictionary,
+): GlyphsPlistDictionary {
+	const current = entry(root, "userData")
+	const userData = setEntries(
+		current?.kind === "dictionary" ? current : plistDictionary([]),
+		[
+			[
+				CREATE_FONT_USER_DATA_KEY,
+				value.entries.length === 0 ? undefined : value,
+			],
+		],
+	)
+	return setEntries(root, [
+		["userData", userData.entries.length === 0 ? undefined : userData],
+	])
 }
 
 /** Sets or removes keys, keeping Glyphs' sorted key order. */
@@ -257,15 +301,47 @@ export function writeBackFontInfo(
 		root = setEntries(root, [
 			["familyName", plistString(names.typographicFamily)],
 		])
-	const legacy = legacyFontNames(
-		names.typographicFamily,
-		names.typographicSubfamily,
+	// Glyphs derives these from the family name and the default style, so a
+	// value that matches what it would derive is written by familyName.
+	const derived: Partial<Record<keyof typeof names, string>> = {
+		...legacyFontNames(names.typographicFamily, names.typographicSubfamily),
+		fullName: `${names.typographicFamily} ${names.typographicSubfamily}`,
+		postScriptName: `${postScriptFamilyName(names.typographicFamily)}-${postScriptFamilyName(names.typographicSubfamily)}`,
+	}
+	// With a semantic version, Glyphs derives the version string and unique ID
+	// from versionMajor and versionMinor, as the build does. The version itself
+	// and versionInFamilyName go in the font's userData.
+	const version =
+		source.version === undefined ? null : parseFontVersion(source.version)
+	const versionInFamilyName = names.versionInFamilyName === true
+	if (
+		source.version !== imported.version ||
+		versionInFamilyName !== (imported.names.versionInFamilyName === true)
 	)
+		root = withCreateFontUserData(
+			root,
+			plistDictionary([
+				[
+					"version",
+					source.version === undefined
+						? undefined
+						: plistString(source.version),
+				],
+				[
+					"versionInFamilyName",
+					versionInFamilyName ? plistNumber(1) : undefined,
+				],
+			]),
+		)
 	for (const key of Object.keys(names) as (keyof typeof names)[]) {
-		if (key === "typographicFamily" || names[key] === imported.names[key])
+		if (
+			key === "typographicFamily" ||
+			key === "versionInFamilyName" ||
+			names[key] === imported.names[key]
+		)
 			continue
-		if ((key === "family" || key === "subfamily") && names[key] === legacy[key])
-			continue
+		if (version !== null && (key === "version" || key === "uniqueId")) continue
+		if (derived[key] !== undefined && names[key] === derived[key]) continue
 		unwritten.push(`names.${key}`)
 	}
 
@@ -273,9 +349,15 @@ export function writeBackFontInfo(
 	const { metadata } = source
 	if (metadata.unitsPerEm !== imported.metadata.unitsPerEm)
 		root = setEntries(root, [["unitsPerEm", plistNumber(metadata.unitsPerEm)]])
-	if (metadata.fontRevision !== imported.metadata.fontRevision) {
-		const major = Math.floor(metadata.fontRevision)
-		const minor = Math.round((metadata.fontRevision - major) * 1000)
+	const fontRevision = revisionOf(source.version, metadata.fontRevision)
+	if (version !== null && !version.ok) unwritten.push("version")
+	if (
+		fontRevision !== undefined &&
+		fontRevision !==
+			revisionOf(imported.version, imported.metadata.fontRevision)
+	) {
+		const major = Math.floor(fontRevision)
+		const minor = Math.round((fontRevision - major) * 1000)
 		root = setEntries(root, [
 			["versionMajor", plistNumber(major)],
 			["versionMinor", plistNumber(minor)],

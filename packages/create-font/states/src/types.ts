@@ -358,11 +358,43 @@ export type EditorKerningPairSource = Readonly<{
  * Entity arrays preserve author order while stable IDs allow atom families to
  * address individual entities independently of that order.
  */
+/**
+ * Font metadata as authored. `fontRevision` is absent when the font has a
+ * semantic `version`, which the build turns into the revision instead.
+ */
+export type EditorFontMetadataSource = Omit<
+	FontMetadataSource,
+	"fontRevision"
+> & {
+	readonly fontRevision?: number
+}
+
+/**
+ * Font names as authored. `version` (name ID 5) and `uniqueId` (name ID 3)
+ * are absent when the font has a semantic `version`, which the build derives
+ * them from. With `versionInFamilyName`, the build adds the version to the
+ * family names, so "Theia" ships as "Theia 0.4.0".
+ */
+export type EditorFontNamesSource = Omit<
+	FontNamesSource,
+	"uniqueId" | "version"
+> & {
+	readonly uniqueId?: string
+	readonly version?: string
+	readonly versionInFamilyName?: boolean
+}
+
 export interface EditorFontSource {
 	readonly format: typeof CREATE_FONT_EDITOR_FORMAT
 	readonly editorVersion: typeof CREATE_FONT_EDITOR_VERSION
-	readonly metadata: FontMetadataSource
-	readonly names: FontNamesSource
+	/**
+	 * The font's semantic version, such as `0.4.0`. In a source directory it
+	 * comes from the `version` in the font's package.json, so release tools
+	 * such as changesets can bump it.
+	 */
+	readonly version?: string
+	readonly metadata: EditorFontMetadataSource
+	readonly names: EditorFontNamesSource
 	readonly metrics: EditorFontMetricsSource
 	readonly style: FontStyleSource
 	readonly axes: readonly EditorAxisSource[]

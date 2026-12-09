@@ -102,6 +102,7 @@ const paths = {
 	cmapIndex: "cmap/index.json",
 	featureIndex: "features/index.json",
 	kerning: "kerning.json",
+	package: "package.json",
 } as const
 
 function encodePathSegment(value: string): string {
@@ -705,9 +706,17 @@ export function assembleEditorFontSource(
 		}
 	}
 
+	const packageFile = files[paths.package]
+	const version =
+		typeof packageFile === "object" &&
+		packageFile !== null &&
+		"version" in packageFile
+			? packageFile.version
+			: undefined
 	const assembled = {
 		format: CREATE_FONT_EDITOR_FORMAT,
 		editorVersion: projectRecord.value.editorVersion,
+		...(version === undefined ? {} : { version }),
 		metadata: metadata.value,
 		names: names.value,
 		metrics: metrics.value,

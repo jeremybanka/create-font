@@ -45,6 +45,12 @@ import {
 import { expandKerning, isKerningGroupRef, kerningPairKey } from "./kerning.ts"
 import { fvarInstances } from "./fvar-instances.ts"
 import {
+	type FontVersion,
+	fontRevisionOf,
+	parseFontVersion,
+} from "./font-version.ts"
+import { authoredVersionField, projectFontNames } from "./version-projection.ts"
+import {
 	axisUserMapIssues,
 	userAxisSource,
 	userInstanceSource,
@@ -1441,6 +1447,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		key: "names",
 		default: null,
 	})
+	const fontVersionAtom = silo.atom<string | null>({
+		key: "fontVersion",
+		default: null,
+	})
 	const metricsAtom = silo.atom<EditorFontSource["metrics"] | null>({
 		key: "metrics",
 		default: null,
@@ -1761,6 +1771,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 	const coreOwnedAtomTokens = new Set<RegularAtomToken<unknown>>([
 		metadataAtom,
 		namesAtom,
+		fontVersionAtom,
 		metricsAtom,
 		styleAtom,
 		documentRevisionAtom,
@@ -4425,6 +4436,22 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		},
 	})
 
+	const fontVersionSelector = silo.selector<
+		ProjectionResult<FontVersion | null>
+	>({
+		key: "fontVersionSource",
+		get: ({ get }) => {
+			const text = get(fontVersionAtom)
+			if (text === null) return projectionSuccess(null)
+			const parsed = parseFontVersion(text)
+			return parsed.ok
+				? projectionSuccess(parsed.value)
+				: projectionFailure([
+						projectionError("font.version", "$.version", parsed.message),
+					])
+		},
+	})
+
 	const metadataSourceSelector = silo.selector<
 		ProjectionResult<VariableFontSource["metadata"]>
 	>({
@@ -4440,6 +4467,16 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					),
 				])
 			}
+			const version = get(fontVersionSelector)
+			if (!version.ok) return projectionFailure(version.errors)
+			const authoredRevision = authoredVersionField(
+				version.value,
+				metadata.fontRevision,
+				"$.metadata.fontRevision",
+				"head.fontRevision",
+			)
+			if (!authoredRevision.ok)
+				return projectionFailure(authoredRevision.errors)
 			const unitsPerEm = projectRoundedInteger(
 				metadata.unitsPerEm,
 				0,
@@ -4447,8 +4484,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				"$.metadata.unitsPerEm",
 			)
 			const revision = projectFixed(
-				metadata.fontRevision,
-				"$.metadata.fontRevision",
+				version.value === null
+					? (authoredRevision.value ?? 0)
+					: fontRevisionOf(version.value),
+				version.value === null ? "$.metadata.fontRevision" : "$.version",
 			)
 			const lowestPpem = projectRoundedInteger(
 				metadata.lowestPpem,
@@ -4470,10 +4509,16 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			}
 			return projectionSuccess(
 				{
-					...metadata,
 					unitsPerEm: unitsPerEm.value,
 					fontRevision: revision.value,
+					vendorId: metadata.vendorId,
 					lowestPpem: lowestPpem.value,
+					...(metadata.createdAt === undefined
+						? {}
+						: { createdAt: metadata.createdAt }),
+					...(metadata.modifiedAt === undefined
+						? {}
+						: { modifiedAt: metadata.modifiedAt }),
 				},
 				warnings,
 			)
@@ -4639,15 +4684,19 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		key: "namesSource",
 		get: ({ get }) => {
 			const names = get(namesAtom)
-			return names === null
-				? projectionFailure([
-						projectionError(
-							"document.missing_section",
-							"$.names",
-							"Font names are missing.",
-						),
-					])
-				: projectionSuccess(names)
+			if (names === null) {
+				return projectionFailure([
+					projectionError(
+						"document.missing_section",
+						"$.names",
+						"Font names are missing.",
+					),
+				])
+			}
+			const version = get(fontVersionSelector)
+			if (!version.ok) return projectionFailure(version.errors)
+			const metadata = get(metadataAtom)
+			return projectFontNames(names, version.value, metadata?.vendorId ?? "")
 		},
 	})
 
@@ -5190,6 +5239,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			if (!silo.getState(editorStructureSelector).ok) return null
 			const metadata = silo.getState(metadataAtom)
 			const names = silo.getState(namesAtom)
+			const version = silo.getState(fontVersionAtom)
 			const metrics = silo.getState(metricsAtom)
 			const style = silo.getState(styleAtom)
 			const defaultMasterId = silo.getState(defaultMasterIdAtom)
@@ -5223,6 +5273,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			return deepFreeze({
 				format: CREATE_FONT_EDITOR_FORMAT,
 				editorVersion: CREATE_FONT_EDITOR_VERSION,
+				...(version === null ? {} : { version }),
 				metadata,
 				names,
 				metrics,
@@ -5636,6 +5687,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 
 			set(metadataAtom, deepFreeze({ ...source.metadata }))
 			set(namesAtom, deepFreeze({ ...source.names }))
+			set(fontVersionAtom, source.version ?? null)
 			set(metricsAtom, deepFreeze({ ...source.metrics }))
 			set(styleAtom, deepFreeze({ ...source.style }))
 			set(axisIdsAtom, deepFreeze(source.axes.map((axis) => axis.id)))
@@ -9689,6 +9741,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			documentRevision: documentRevisionAtom,
 			metadata: metadataAtom,
 			names: namesAtom,
+			fontVersion: fontVersionAtom,
 			metrics: metricsAtom,
 			style: styleAtom,
 			axisIds: axisIdsAtom,

@@ -7,7 +7,9 @@ import {
 	createFontEditorState,
 	designToUser,
 	kerningGroupRef,
+	fontRevisionOf,
 	legacyFontNames,
+	parseFontVersion,
 	kerningPairKey,
 	transformPoint,
 	type AnchorId,
@@ -32,7 +34,11 @@ import {
 } from "@create-font/states"
 
 import { automaticFeatureGlyphs } from "./automatic-features.ts"
-import { importedFontInfo } from "./font-info-write-back.ts"
+import {
+	CREATE_FONT_USER_DATA_KEY,
+	importedFontInfo,
+} from "./font-info-write-back.ts"
+import { postScriptFamilyName } from "./postscript-names.ts"
 import {
 	kerningFingerprint,
 	hasAutomaticGlyphsFeatures,
@@ -615,10 +621,6 @@ function isComponentShape(shape: PlistDictionary): boolean {
 	return (
 		shape.nodes === undefined && string(shape.ref ?? shape.name) !== undefined
 	)
-}
-
-function postScriptFamilyName(name: string): string {
-	return name.normalize("NFKD").replace(/[^A-Za-z0-9]/gu, "") || "ImportedFont"
 }
 
 /** A glyph's kerning groups: `kernLeft` / `kernRight`, or format 2's names. */
@@ -1563,6 +1565,31 @@ export function lowerGlyphsSource(
 	const major = number(root.versionMajor) ?? 1
 	const minor = number(root.versionMinor) ?? 0
 	const revision = major + minor / 1000
+	// create-font settings Glyphs has no field for, kept in the font's userData.
+	const createFontData = dictionary(
+		dictionary(root.userData)?.[CREATE_FONT_USER_DATA_KEY],
+	)
+	const versionText = string(createFontData?.version)
+	const parsedVersion =
+		versionText === undefined ? undefined : parseFontVersion(versionText)
+	if (parsedVersion !== undefined && !parsedVersion.ok)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: `$.userData.${CREATE_FONT_USER_DATA_KEY}.version`,
+			message: `The create-font version was ignored: ${parsedVersion.message}`,
+		})
+	const version = parsedVersion?.ok === true ? parsedVersion.value : undefined
+	if (version !== undefined && fontRevisionOf(version) !== revision)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.versionMinor",
+			message: `Glyphs' version ${major}.${String(minor).padStart(3, "0")} differs from the create-font version ${version.text}; the font uses ${version.text}.`,
+		})
+	const versionInFamilyName =
+		createFontData !== undefined &&
+		enabled(createFontData.versionInFamilyName, false)
 	const ascender = defaultMetrics?.ascender?.pos ?? 800
 	const descender = defaultMetrics?.descender?.pos ?? -200
 	const xHeight = defaultMetrics?.xHeight?.pos ?? Math.round(ascender * 0.625)
@@ -1700,17 +1727,23 @@ export function lowerGlyphsSource(
 	const source: EditorFontSource = {
 		format: "create-font.editor",
 		editorVersion: 6,
+		...(version === undefined ? {} : { version: version.text }),
 		metadata: {
 			unitsPerEm: number(root.unitsPerEm) ?? 1000,
-			fontRevision: revision,
+			...(version === undefined ? { fontRevision: revision } : {}),
 			vendorId: string(parameters.get("vendorID")) ?? "NONE",
 			lowestPpem: number(parameters.get("lowestRecPPEM")) ?? 8,
 		},
 		names: {
 			...legacyFontNames(family, subfamily),
-			uniqueId: `${family}:${subfamily}:${revision.toFixed(3)}`,
+			...(version === undefined
+				? {
+						uniqueId: `${family}:${subfamily}:${revision.toFixed(3)}`,
+						version: `Version ${revision.toFixed(3)}`,
+					}
+				: {}),
+			...(versionInFamilyName ? { versionInFamilyName } : {}),
 			fullName: `${family} ${subfamily}`,
-			version: `Version ${revision.toFixed(3)}`,
 			postScriptName: `${postScriptFamilyName(family)}-${postScriptFamilyName(subfamily)}`,
 			typographicFamily: family,
 			typographicSubfamily: subfamily,

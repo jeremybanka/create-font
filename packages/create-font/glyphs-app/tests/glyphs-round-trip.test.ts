@@ -429,6 +429,16 @@ function throughProjectFiles(imported: ImportedGlyphsSource): ProjectState {
 			imported.featureFile === undefined
 				? []
 				: [{ path: imported.featureFile.path }],
+		// As create-font --from does, a versioned font gets a package.json.
+		...(imported.source.version === undefined
+			? {}
+			: {
+					"package.json": {
+						name: "imported-font",
+						version: imported.source.version,
+						private: true,
+					},
+				}),
 	}
 	const files: Record<string, unknown> = {}
 	for (const [path, value] of Object.entries(units)) {
@@ -977,6 +987,49 @@ A = 15;
 			},
 		})
 		expect(cleared.text).not.toContain("Axis Location")
+	})
+
+	it("keeps a semantic version and versionInFamilyName in userData", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		expect(project.source.version).toBeUndefined()
+		const { fontRevision: _revision, ...metadata } = project.source.metadata
+		const {
+			uniqueId: _uniqueId,
+			version: _version,
+			...names
+		} = project.source.names
+		const source: EditorFontSource = {
+			...project.source,
+			version: "0.4.1-beta.2",
+			metadata,
+			names: { ...names, versionInFamilyName: true },
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.warnings).toEqual([])
+		// Glyphs gets the revision the build writes, 0.041.
+		expect(exported.text).toContain(`versionMajor = 0;\nversionMinor = 41;`)
+		expect(exported.text).toContain(
+			`"create-font" = {\nversion = "0.4.1-beta.2";\nversionInFamilyName = 1;\n};`,
+		)
+
+		const reimported = importOk(exported.text)
+		expect(reimported.source.version).toBe("0.4.1-beta.2")
+		expect(reimported.source.names.versionInFamilyName).toBe(true)
+		expect(reimported.source.metadata).not.toHaveProperty("fontRevision")
+		expect(reimported.source.names).not.toHaveProperty("version")
+		expect(reimported.source.names).not.toHaveProperty("uniqueId")
+		const roundTripped = throughProjectFiles(reimported)
+		expect(exportGlyphsSource(roundTripped).text).toBe(exported.text)
+
+		// Glyphs' own version, edited apart from the create-font one, is reported.
+		const edited = importGlyphsSource(
+			exported.text.replace(`versionMinor = 41;`, `versionMinor = 50;`),
+		)
+		if (!edited.ok) throw new Error("import failed")
+		expect(edited.value.source.version).toBe("0.4.1-beta.2")
+		expect(JSON.stringify(edited.value.warnings)).toContain(
+			"differs from the create-font version",
+		)
 	})
 
 	it("reports hhea metrics that differ from the typographic metrics", () => {

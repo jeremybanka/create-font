@@ -452,6 +452,8 @@ importers:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(yaml@2.9.1)'
 
+  fonts/theia: {}
+
   packages/create-art/editor:
     dependencies:
       '@create-art/ui-layout':

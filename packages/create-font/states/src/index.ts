@@ -15,6 +15,15 @@ export * from "./component-alignment.ts"
 export * from "./curve-geometry.ts"
 export * from "./kerning.ts"
 export { legacyFontNames } from "./legacy-names.ts"
+export {
+	type FontVersion,
+	type FontVersionResult,
+	fontRevisionOf,
+	parseFontVersion,
+	uniqueIdOf,
+	versionedFontNames,
+	versionStringOf,
+} from "./font-version.ts"
 export * from "./metrics-keys.ts"
 export * from "./state.ts"
 export * from "./types.ts"

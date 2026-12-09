@@ -748,7 +748,7 @@
 		],
 		"axes": [{ "name": "Weight", "tag": "wght" }],
 		"date": "2020-04-20 16:01:04 +0000",
-		"familyName": "Theia 0.3",
+		"familyName": "Theia",
 		"fontMaster": [
 			{
 				"axesValues": [140],
@@ -985,10 +985,11 @@
 					"oV": 147,
 					"tH": 90
 				}
-			}
+			},
+			"create-font": { "version": "0.4.0", "versionInFamilyName": 1 }
 		},
-		"versionMajor": 1,
-		"versionMinor": 0
+		"versionMajor": 0,
+		"versionMinor": 40
 	},
 	"featurePath": "features/glyphs.fea",
 	"features": [
@@ -2020,12 +2021,7 @@
 				"support": { "kind": "non-intermediate" }
 			}
 		],
-		"metadata": {
-			"fontRevision": 1,
-			"lowestPpem": 8,
-			"unitsPerEm": 1728,
-			"vendorId": "NONE"
-		},
+		"metadata": { "lowestPpem": 8, "unitsPerEm": 1728, "vendorId": "NONE" },
 		"metrics": {
 			"ascender": 1152,
 			"capHeight": 1044,
@@ -2050,14 +2046,13 @@
 			"xHeight": 864
 		},
 		"names": {
-			"family": "Theia 0.3 Medium",
-			"fullName": "Theia 0.3 Medium",
-			"postScriptName": "Theia03-Medium",
+			"family": "Theia Medium",
+			"fullName": "Theia Medium",
+			"postScriptName": "Theia-Medium",
 			"subfamily": "Regular",
-			"typographicFamily": "Theia 0.3",
+			"typographicFamily": "Theia",
 			"typographicSubfamily": "Medium",
-			"uniqueId": "Theia 0.3:Medium:1.000",
-			"version": "Version 1.000"
+			"versionInFamilyName": true
 		},
 		"style": {
 			"bold": false,
@@ -2066,7 +2061,8 @@
 			"oblique": false,
 			"weightClass": 500,
 			"widthClass": 5
-		}
+		},
+		"version": "0.4.0"
 	},
 	"kerningFingerprint": "15202279b28c9e",
 	"masters": {

@@ -447,7 +447,7 @@ function parseMetadata(
 ): EditorFontSource["metadata"] {
 	const record = objectValue(value, path, context)
 	if (record === null) {
-		return { unitsPerEm: 0, fontRevision: 0, vendorId: "", lowestPpem: 0 }
+		return { unitsPerEm: 0, vendorId: "", lowestPpem: 0 }
 	}
 	checkShape(
 		record,
@@ -470,9 +470,10 @@ function parseMetadata(
 		mode,
 		context,
 	)
+	const fontRevision = optionalNumber(record, "fontRevision", path, context)
 	return {
 		unitsPerEm: requiredNumber(record, "unitsPerEm", path, context),
-		fontRevision: requiredNumber(record, "fontRevision", path, context),
+		...(fontRevision === undefined ? {} : { fontRevision }),
 		vendorId: requiredString(record, "vendorId", path, context),
 		lowestPpem: requiredNumber(record, "lowestPpem", path, context),
 		...(createdAt === undefined ? {} : { createdAt }),
@@ -490,9 +491,7 @@ function parseNames(
 		return {
 			family: "",
 			subfamily: "",
-			uniqueId: "",
 			fullName: "",
-			version: "",
 			postScriptName: "",
 			typographicFamily: "",
 			typographicSubfamily: "",
@@ -509,16 +508,26 @@ function parseNames(
 			"postScriptName",
 			"typographicFamily",
 			"typographicSubfamily",
+			"versionInFamilyName",
 		],
+		path,
+		context,
+	)
+	const uniqueId = optionalString(record, "uniqueId", path, context)
+	const version = optionalString(record, "version", path, context)
+	const versionInFamilyName = optionalBoolean(
+		record,
+		"versionInFamilyName",
 		path,
 		context,
 	)
 	return {
 		family: requiredString(record, "family", path, context),
 		subfamily: requiredString(record, "subfamily", path, context),
-		uniqueId: requiredString(record, "uniqueId", path, context),
+		...(uniqueId === undefined ? {} : { uniqueId }),
 		fullName: requiredString(record, "fullName", path, context),
-		version: requiredString(record, "version", path, context),
+		...(version === undefined ? {} : { version }),
+		...(versionInFamilyName === undefined ? {} : { versionInFamilyName }),
 		postScriptName: requiredString(record, "postScriptName", path, context),
 		typographicFamily: requiredString(
 			record,
@@ -1647,16 +1656,13 @@ function parseRoot(
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
 			metadata: {
 				unitsPerEm: 0,
-				fontRevision: 0,
 				vendorId: "",
 				lowestPpem: 0,
 			},
 			names: {
 				family: "",
 				subfamily: "",
-				uniqueId: "",
 				fullName: "",
-				version: "",
 				postScriptName: "",
 				typographicFamily: "",
 				typographicSubfamily: "",
@@ -1704,6 +1710,7 @@ function parseRoot(
 		[
 			"format",
 			"editorVersion",
+			"version",
 			"metadata",
 			"names",
 			"metrics",
@@ -1743,6 +1750,7 @@ function parseRoot(
 		)
 	}
 
+	const version = optionalString(record, "version", "$", context)
 	const metadata = requiredField(record, "metadata", "$", context)
 	const names = requiredField(record, "names", "$", context)
 	const metrics = requiredField(record, "metrics", "$", context)
@@ -1765,6 +1773,7 @@ function parseRoot(
 	return {
 		format: CREATE_FONT_EDITOR_FORMAT,
 		editorVersion: CREATE_FONT_EDITOR_VERSION,
+		...(version === undefined ? {} : { version }),
 		metadata: parseMetadata(
 			metadata === ABSENT ? {} : metadata,
 			"$.metadata",

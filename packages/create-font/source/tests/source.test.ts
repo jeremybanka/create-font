@@ -386,6 +386,41 @@ describe("@create-font/source", () => {
 		})
 	})
 
+	test("reads the font's version from package.json without owning the file", () => {
+		const base = makeGeometricOEditorFont()
+		const { fontRevision: _revision, ...metadata } = base.metadata
+		const { uniqueId: _uniqueId, version: _version, ...names } = base.names
+		const source: EditorFontSource = {
+			...base,
+			version: "0.4.0",
+			metadata,
+			names: { ...names, versionInFamilyName: true },
+		}
+		const packageFile = {
+			name: "@fonts/geometric-o",
+			version: "0.4.0",
+			private: true,
+			scripts: { build: "font build" },
+		}
+		for (const [split, assemble] of [
+			[splitEditorFontSource, assembleEditorFontSource],
+			[splitBrowserEditorFontSource, assembleBrowserEditorFontSource],
+		] as const) {
+			const files = split(source)
+			if (!files.ok) throw new Error("fixture did not split")
+			// Release tools own package.json, so the editor never writes it.
+			expect(files.value).not.toHaveProperty("package.json")
+			expect(
+				assemble({ ...files.value, "package.json": packageFile }),
+			).toMatchObject({ ok: true, value: source })
+			const unversioned = assemble({
+				...files.value,
+				"package.json": { name: "@fonts/geometric-o" },
+			})
+			expect(unversioned.ok && unversioned.value.version).toBe(undefined)
+		}
+	})
+
 	test("keeps glyph identity independent from its indexed file path", () => {
 		const source = makeGeometricOEditorFont()
 		const split = splitEditorFontSource(source, {

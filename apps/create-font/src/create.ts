@@ -232,6 +232,14 @@ async function createFontFiles(
 							)
 						return { ...result.value }
 					})()
+		// A versioned font is also an npm package, so release tools such as
+		// changesets can bump its version.
+		if (imported?.source.version !== undefined)
+			files["package.json"] = {
+				name: `${name}-font`,
+				version: imported.source.version,
+				private: true,
+			}
 		if (imported !== undefined)
 			files["features/index.json"] =
 				imported.featureFile === undefined
