@@ -61,6 +61,11 @@ export interface AnalyzeFeaProjectInput {
 	readonly glyphs: readonly FeaProjectGlyph[]
 	/** Every available feature source, including include-only files. */
 	readonly sources: ReadonlyMap<string, string>
+	/**
+	 * Paths compiled before the entries, in this order, such as generated
+	 * automatic features. Entries compile after them, sorted by path.
+	 */
+	readonly prelude?: readonly string[]
 }
 
 const emptyRange: FeaSourceRange = {
@@ -311,7 +316,13 @@ export function analyzeFeaProjectWithParser(
 		active.pop()
 	}
 
-	const entries = [...new Set(input.entries)].toSorted()
+	const prelude = [...new Set(input.prelude ?? [])]
+	const entries = [
+		...prelude,
+		...[...new Set(input.entries)]
+			.filter((entry) => !prelude.includes(entry))
+			.toSorted(),
+	]
 	for (const entry of entries) analyze(entry)
 	// Compile every document that parsed; a broken include or syntax error
 	// elsewhere still leaves the other files' semantic diagnostics useful.
@@ -368,4 +379,49 @@ export function feaSyntaxTokensAtOffset(
 		(token) =>
 			token.range.start <= encodedBefore && encodedBefore <= token.range.end,
 	)
+}
+
+/** What a project's feature files define, so generated code can leave it to them. */
+export interface FeaProjectDefinitions {
+	/** Feature tags with a `feature` block. */
+	readonly features: ReadonlySet<string>
+	/** Glyph and mark class names, with their `@`. */
+	readonly classes: ReadonlySet<string>
+	/** `languagesystem` statements in written order, as `script language`. */
+	readonly languageSystems: readonly string[]
+}
+
+export function feaProjectDefinitions(
+	analysis: Pick<FeaProjectAnalysis, "documents">,
+): FeaProjectDefinitions {
+	const features = new Set<string>()
+	const classes = new Set<string>()
+	const languageSystems: string[] = []
+	for (const document of analysis.documents)
+		for (const node of nodes(document.syntax.root)) {
+			const named = tokens(node)
+			switch (node.kind) {
+				case "FeatureNode": {
+					const tag = named.find((token) => token.kind === "Tag")
+					if (tag !== undefined) features.add(tag.text)
+					break
+				}
+				case "GlyphClassDefNode":
+				case "MarkClassNode": {
+					const name = named.filter((token) => token.kind === "NamedGlyphClass")
+					const defined = node.kind === "MarkClassNode" ? name.at(-1) : name[0]
+					if (defined !== undefined) classes.add(defined.text)
+					break
+				}
+				case "LanguageSystemNode": {
+					const tags = named.filter((token) => token.kind === "Tag")
+					if (tags.length === 2) {
+						const system = `${tags[0]!.text} ${tags[1]!.text}`
+						if (!languageSystems.includes(system)) languageSystems.push(system)
+					}
+					break
+				}
+			}
+		}
+	return { features, classes, languageSystems }
 }

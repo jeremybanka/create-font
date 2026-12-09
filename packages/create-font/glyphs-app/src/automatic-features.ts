@@ -9,11 +9,15 @@
  * Glyphs 3 versions write it, so a project imported from Glyphs keeps its
  * automatic features up to date as glyphs are added, renamed, or removed.
  */
-import { analyzeFeaProject } from "@create-font/source"
+import {
+	analyzeFeaProject,
+	type FeaProjectDefinitions,
+} from "@create-font/source"
 import type {
 	EditorFontSource,
 	GsubLookup,
 	LayoutTable,
+	OpenTypeLayout,
 } from "@create-font/states"
 
 export type AutomaticFeatureKind = "class" | "prefix" | "feature"
@@ -69,6 +73,54 @@ export function automaticFeatureKey(
 ): string {
 	return `${kind}:${name}`
 }
+
+/** Glyphs' usual feature order, for placing newly generated features. */
+export const GLYPHS_FEATURE_ORDER: readonly string[] = [
+	"aalt",
+	"ccmp",
+	"locl",
+	"subs",
+	"sinf",
+	"sups",
+	"numr",
+	"dnom",
+	"frac",
+	"ordn",
+	"lnum",
+	"pnum",
+	"tnum",
+	"onum",
+	"case",
+	"c2sc",
+	"smcp",
+	"c2pc",
+	"pcap",
+	"liga",
+	"dlig",
+	"hlig",
+	"rlig",
+	"calt",
+	"salt",
+	...Array.from(
+		{ length: 20 },
+		(_, index) => `ss${String(index + 1).padStart(2, "0")}`,
+	),
+	...Array.from(
+		{ length: 99 },
+		(_, index) => `cv${String(index + 1).padStart(2, "0")}`,
+	),
+	"swsh",
+	"titl",
+	"hist",
+	"init",
+	"medi",
+	"fina",
+	"isol",
+	"zero",
+	"fwid",
+	"hwid",
+	"ital",
+]
 
 const FIGURES = [
 	"zero",
@@ -777,4 +829,97 @@ export function generateGlyphsAlternatesFeature(
 	return referenced.length === 0
 		? undefined
 		: referenced.map((section) => `feature ${section.name};\n`).join("")
+}
+
+/**
+ * Automatic feature code for a project that was not imported from Glyphs,
+ * generated from glyph names as Glyphs would, to compile ahead of the
+ * project's own feature files. Features and classes the project defines
+ * itself are left to it, as a manual feature replaces an automatic one in
+ * Glyphs. `aalt` also references the project's own one-to-one features.
+ * Undefined when there is nothing to generate.
+ */
+export function generateProjectAutomaticFeatures(
+	glyphs: readonly AutomaticFeatureGlyph[],
+	defined: FeaProjectDefinitions,
+	/** The project's own compiled layout, to find its one-to-one features. */
+	projectLayout: OpenTypeLayout,
+): string | undefined {
+	let generated = generateGlyphsAutomaticFeatures(glyphs, {
+		uppercaseClass: true,
+	})
+	const uppercaseKey = automaticFeatureKey("class", "Uppercase")
+	const hasUppercase =
+		defined.classes.has("@Uppercase") || generated.has(uppercaseKey)
+	if (!hasUppercase)
+		generated = generateGlyphsAutomaticFeatures(glyphs, {
+			uppercaseClass: false,
+		})
+	const sections: AutomaticFeatureSection[] = []
+	for (const [key, code] of generated) {
+		const [kind, name] = key.split(/:(.*)/su) as [AutomaticFeatureKind, string]
+		if (kind === "class" && defined.classes.has(`@${name}`)) continue
+		if (kind === "feature" && defined.features.has(name)) continue
+		if (kind === "prefix") continue
+		sections.push({ kind, name, code })
+	}
+	const rank = (name: string) => {
+		const index = GLYPHS_FEATURE_ORDER.indexOf(name)
+		return index < 0 ? GLYPHS_FEATURE_ORDER.length : index
+	}
+	const features = sections
+		.filter((section) => section.kind === "feature")
+		.toSorted((left, right) => rank(left.name) - rank(right.name))
+	const classes = sections.filter((section) => section.kind === "class")
+
+	const references: string[] = []
+	if (!defined.features.has("aalt")) {
+		const own = generateGlyphsAlternatesFeature(glyphs, [
+			...classes,
+			...features,
+		])
+		for (const match of (own ?? "").matchAll(/feature (\S+);/gu))
+			references.push(match[1]!)
+		const gsub = projectLayout.gsub
+		if (gsub !== undefined)
+			for (const tag of new Set(gsub.features.map((feature) => feature.tag)))
+				if (
+					!NOT_ALTERNATES.has(tag) &&
+					!references.includes(tag) &&
+					substitutesSingles(
+						gsub,
+						gsub.features
+							.filter((feature) => feature.tag === tag)
+							.flatMap((feature) => feature.lookups),
+					)
+				)
+					references.push(tag)
+	}
+	if (features.length === 0 && classes.length === 0 && references.length === 0)
+		return undefined
+
+	// Language systems go first, merging the project's own with those the
+	// generated `locl` needs, so every feature registers under all of them.
+	const systems: string[] = ["DFLT dflt"]
+	const prefix = generated.get(automaticFeatureKey("prefix", "Languagesystems"))
+	for (const match of (prefix ?? "").matchAll(/languagesystem (\S+) (\S+);/gu))
+		if (!systems.includes(`${match[1]} ${match[2]}`))
+			systems.push(`${match[1]} ${match[2]}`)
+	for (const system of defined.languageSystems)
+		if (!systems.includes(system)) systems.push(system)
+
+	return [
+		"# Generated from glyph names; a feature or class defined in the project replaces its generated version.\n",
+		...systems.map((system) => `languagesystem ${system};\n`),
+		...classes.map((section) => `@${section.name} = [${section.code}];\n`),
+		...(references.length === 0
+			? []
+			: [
+					`feature aalt {\n${references.map((tag) => `feature ${tag};\n`).join("")}} aalt;\n`,
+				]),
+		...features.map(
+			(section) =>
+				`feature ${section.name} {\n${section.code.replace(/\n?$/u, "\n")}} ${section.name};\n`,
+		),
+	].join("")
 }

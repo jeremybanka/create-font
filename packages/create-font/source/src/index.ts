@@ -4,13 +4,18 @@ export {
 	parseFea,
 	parseFeaSyntax,
 } from "./fea.ts"
-export { FeaLineIndex, feaSyntaxTokensAtOffset } from "./fea-analysis.ts"
+export {
+	FeaLineIndex,
+	feaProjectDefinitions,
+	feaSyntaxTokensAtOffset,
+} from "./fea-analysis.ts"
 export type {
 	AnalyzeFeaProjectInput,
 	FeaAnalysisDiagnostic,
 	FeaAnalysisDocument,
 	FeaAnalysisParser,
 	FeaProjectAnalysis,
+	FeaProjectDefinitions,
 	FeaProjectGlyph,
 } from "./fea-analysis.ts"
 export type {

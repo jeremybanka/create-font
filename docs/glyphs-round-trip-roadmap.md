@@ -42,6 +42,11 @@ Done:
     anchors propagated through components, with variable positions.
   - Automatic features regenerate from glyph names at build and export, as in
     Glyphs. The generator reproduces Theia's ten automatic entries exactly.
+  - Projects not imported from Glyphs get the same automatic features,
+    generated at every build from glyph names and compiled ahead of the
+    project's own feature files. A feature or class the project defines
+    replaces its generated version, and the generated `aalt` also references
+    the project's own one-to-one features.
 - **Group kerning** (phase 4 kerning). Glyphs' `kernLeft` and `kernRight`
   import as glyph `kerningGroups`, and every master's kerning imports as
   pairs whose sides are glyphs or `@group`s, with a value per master. Builds
@@ -78,9 +83,12 @@ Not done:
 - **Cursive attachment from `entry` and `exit` anchors.** Feature code can
   write `pos cursive`, but `curs` is not generated from anchors yet. None of
   the samples has these anchors.
-- **Automatic features beyond Glyphs imports.** Native projects do not get
-  them. The editor previews regenerated code for the saved glyphs, so unsaved
-  glyph edits show in the preview after they are saved.
+- **Previewing optional generated features.** Projects not imported from
+  Glyphs compile their generated automatic features in builds, checks, the
+  feature language server, and the editor's preview analysis, but the
+  preview's feature switch turns all optional features on or off together.
+  The preview regenerates automatic code for the saved glyphs, so unsaved
+  glyph edits show in it after they are saved.
 - **Editing anchors and components.** Anchors propagate for layout, and the
   editor shows them, but neither anchors nor components can be edited on the
   canvas yet. Automatic alignment follows sidebearing, width, and metrics-key

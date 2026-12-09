@@ -7,7 +7,10 @@ import {
 	automaticFeatureGlyphs,
 	generateGlyphsAlternatesFeature,
 	generateGlyphsAutomaticFeatures,
+	generateProjectAutomaticFeatures,
 } from "../src/automatic-features.ts"
+import { analyzeFeaProject, feaProjectDefinitions } from "@create-font/source"
+
 import { importGlyphsSource } from "../src/index.ts"
 
 /**
@@ -319,4 +322,88 @@ describe.skipIf(theiaFiles.length === 0)("Theia automatic features", () => {
 		},
 		60_000,
 	)
+})
+
+describe("automatic features for projects not imported from Glyphs", () => {
+	const glyphs = [
+		["A", 0x41],
+		["a", 0x61],
+		"a.ss01",
+		"b.ss02",
+		["b", 0x62],
+		["f", 0x66],
+		["i", 0x69],
+		"f_i",
+	] as const
+	const generate = (code: string) => {
+		const source = sourceOf(glyphs)
+		const path = "features/own.fea"
+		const own = analyzeFeaProject({
+			entries: [path],
+			glyphs: source.glyphs.map((glyph, id) => ({ id, name: glyph.name })),
+			sources: new Map([[path, code]]),
+		})
+		return generateProjectAutomaticFeatures(
+			automaticFeatureGlyphs(source),
+			feaProjectDefinitions(own),
+			own.layout,
+		)
+	}
+
+	it("generates features from glyph names, in Glyphs' order", () => {
+		expect(generate("")).toBe(
+			[
+				"# Generated from glyph names; a feature or class defined in the project replaces its generated version.",
+				"languagesystem DFLT dflt;",
+				"@Uppercase = [A];",
+				"feature aalt {",
+				"feature salt;",
+				"feature ss01;",
+				"feature ss02;",
+				"} aalt;",
+				"feature liga {",
+				"lookupflag IgnoreMarks;",
+				"sub f i by f_i;",
+				"} liga;",
+				"feature salt {",
+				"sub a by a.ss01;",
+				"} salt;",
+				"feature ss01 {",
+				"sub a by a.ss01;",
+				"} ss01;",
+				"feature ss02 {",
+				"sub b by b.ss02;",
+				"} ss02;",
+				"",
+			].join("\n"),
+		)
+	})
+
+	it("leaves features, classes, and language systems to the project's own code", () => {
+		const code = generate(`
+			languagesystem DFLT dflt;
+			languagesystem grek dflt;
+			@Uppercase = [A a];
+			feature ss01 { sub b by b.ss02; } ss01;
+			feature liga {} liga;
+		`)!
+		expect(code).toContain("languagesystem grek dflt;")
+		expect(code).not.toContain("@Uppercase =")
+		expect(code).not.toContain("feature ss01 {")
+		expect(code).not.toContain("feature liga {")
+		// The project's own ss01 still belongs in aalt.
+		expect(code).toContain("feature ss01;")
+		expect(code).toContain("feature ss02 {")
+	})
+
+	it("generates nothing without glyphs that name features", () => {
+		const source = sourceOf(["space", ["a", 0x61]])
+		expect(
+			generateProjectAutomaticFeatures(
+				automaticFeatureGlyphs(source),
+				{ features: new Set(), classes: new Set(), languageSystems: [] },
+				{},
+			),
+		).toBeUndefined()
+	})
 })

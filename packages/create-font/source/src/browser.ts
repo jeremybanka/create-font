@@ -7,12 +7,17 @@ export {
 	parseFea,
 	parseFeaSyntax,
 } from "./fea-browser.ts"
-export { FeaLineIndex, feaSyntaxTokensAtOffset } from "./fea-analysis.ts"
+export {
+	FeaLineIndex,
+	feaProjectDefinitions,
+	feaSyntaxTokensAtOffset,
+} from "./fea-analysis.ts"
 export type {
 	AnalyzeFeaProjectInput,
 	FeaAnalysisDiagnostic,
 	FeaAnalysisDocument,
 	FeaProjectAnalysis,
+	FeaProjectDefinitions,
 	FeaProjectGlyph,
 } from "./fea-analysis.ts"
 export type {

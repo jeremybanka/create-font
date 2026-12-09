@@ -89,11 +89,13 @@ export type CommitSourceUnitsResult = Readonly<{
 /**
  * Feature files as builds compile them, where that differs from the files
  * themselves: a Glyphs import's automatic code regenerated from the current
- * glyphs. `revision` is the source manifest revision they were derived from.
+ * glyphs, or a native project's generated automatic features. `revision` is the source manifest revision they were derived from.
  */
 export type CompiledFeatureSources = Readonly<{
 	revision: string
 	sources: Readonly<Record<string, string>>
+	/** Paths among `sources` that compile before the feature entries, in order. */
+	prelude?: readonly string[]
 }>
 
 export interface CreateFontSourceService extends SourceService {

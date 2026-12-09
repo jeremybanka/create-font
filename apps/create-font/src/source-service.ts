@@ -42,7 +42,11 @@ import {
 	glyphsAutomaticFeatureOverrides,
 	readGlyphsProjectFont,
 } from "./glyphs-features.ts"
-import { analyzeFontSourceFeatures } from "./fea-project.ts"
+import {
+	AUTOMATIC_FEATURES_PATH,
+	analyzeFontSourceFeatures,
+	sourceAutomaticFeatures,
+} from "./fea-project.ts"
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
 import { createSourceVersionControl } from "./source-version-control.ts"
 
@@ -678,9 +682,20 @@ export async function createFileSystemSourceService(
 					projectRoot,
 					project.source,
 				)
+				const automatic =
+					(await readGlyphsProjectFont(projectRoot)) === undefined
+						? sourceAutomaticFeatures(project.values, project.source)
+						: undefined
 				return {
 					revision: project.manifest.revision,
-					sources: Object.fromEntries(overrides),
+					sources: Object.fromEntries(
+						automatic === undefined
+							? overrides
+							: [...overrides, [AUTOMATIC_FEATURES_PATH, automatic]],
+					),
+					...(automatic === undefined
+						? {}
+						: { prelude: [AUTOMATIC_FEATURES_PATH] }),
 				}
 			}),
 		readManifest: () =>

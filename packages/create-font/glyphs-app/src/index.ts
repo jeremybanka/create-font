@@ -1,4 +1,9 @@
 export * from "./parser.ts"
+export {
+	automaticFeatureGlyphs,
+	generateProjectAutomaticFeatures,
+	type AutomaticFeatureGlyph,
+} from "./automatic-features.ts"
 export { importGlyphsSource } from "./import-glyphs.ts"
 export {
 	GLYPHS_FEATURE_PATH,

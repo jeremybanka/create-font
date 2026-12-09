@@ -41,6 +41,25 @@ function tableTags(bytes: Uint8Array): readonly string[] {
 	})
 }
 
+/** Distinct feature tags in a font's GSUB FeatureList. */
+function gsubFeatureTags(bytes: Uint8Array): readonly string[] {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		if (String.fromCharCode(...bytes.slice(record, record + 4)) !== `GSUB`)
+			continue
+		const table = view.getUint32(record + 8)
+		const list = table + view.getUint16(table + 6)
+		const tags = Array.from({ length: view.getUint16(list) }, (_, feature) =>
+			String.fromCharCode(
+				...bytes.slice(list + 2 + feature * 6, list + 6 + feature * 6),
+			),
+		)
+		return [...new Set(tags)]
+	}
+	return []
+}
+
 function checksum(bytes: Uint8Array): number {
 	let sum = 0
 	for (let offset = 0; offset < bytes.length; offset += 4) {
@@ -84,6 +103,33 @@ describe(`buildProject`, () => {
 		expect(tableTags(bytes)).toContain(`GSUB`)
 		expect(checksum(bytes)).toBe(0xb1b0_afba)
 	})
+	it(`generates automatic features from glyph names in native projects`, async () => {
+		const root = await copyWorkbenchSans()
+		const indexPath = resolve(root, `glyphs`, `index.json`)
+		const index = JSON.parse(await readFile(indexPath, `utf8`)) as {
+			id: string
+			path: string
+		}[]
+		const a = index.find((entry) => entry.id === `glyph:a`)!
+		const glyph = JSON.parse(
+			await readFile(resolve(root, a.path), `utf8`),
+		) as Record<string, unknown>
+		const path = `glyphs/glyph%3Aa.ss01.json`
+		await writeFile(
+			resolve(root, path),
+			`${JSON.stringify({ ...glyph, id: `glyph:a.ss01`, name: `a.ss01` }, null, `\t`)}\n`,
+		)
+		index.push({ id: `glyph:a.ss01`, path })
+		await writeFile(indexPath, `${JSON.stringify(index, null, `\t`)}\n`)
+
+		const result = await buildProject(root)
+		expect(result.ok).toBe(true)
+		if (!result.ok) return
+		const bytes = new Uint8Array(await readFile(result.outputs[0]!))
+		// The project's own liga stays; ss01, salt and aalt are generated.
+		expect(gsubFeatureTags(bytes)).toEqual([`aalt`, `liga`, `salt`, `ss01`])
+	})
+
 	it(`builds Workbench Sans deterministically through the complete pipeline`, async () => {
 		const root = await copyWorkbenchSans()
 		const first = await buildProject(root)

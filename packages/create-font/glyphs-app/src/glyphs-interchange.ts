@@ -35,6 +35,7 @@ import {
 	automaticFeatureKey,
 	generateGlyphsAlternatesFeature,
 	generateGlyphsAutomaticFeatures,
+	GLYPHS_FEATURE_ORDER as FEATURE_ORDER,
 	type AutomaticFeatureGlyph,
 } from "./automatic-features.ts"
 import {
@@ -818,54 +819,6 @@ function importedSections(font: GlyphsInterchangeFont): GlyphsFeatureSection[] {
 			: [{ kind: entry.kind, name: entry.name, code: entry.importedCode }],
 	)
 }
-
-/** Glyphs' usual feature order, for placing newly generated features. */
-const FEATURE_ORDER = [
-	"aalt",
-	"ccmp",
-	"locl",
-	"subs",
-	"sinf",
-	"sups",
-	"numr",
-	"dnom",
-	"frac",
-	"ordn",
-	"lnum",
-	"pnum",
-	"tnum",
-	"onum",
-	"case",
-	"c2sc",
-	"smcp",
-	"c2pc",
-	"pcap",
-	"liga",
-	"dlig",
-	"hlig",
-	"rlig",
-	"calt",
-	"salt",
-	...Array.from(
-		{ length: 20 },
-		(_, index) => `ss${String(index + 1).padStart(2, "0")}`,
-	),
-	...Array.from(
-		{ length: 99 },
-		(_, index) => `cv${String(index + 1).padStart(2, "0")}`,
-	),
-	"swsh",
-	"titl",
-	"hist",
-	"init",
-	"medi",
-	"fina",
-	"isol",
-	"zero",
-	"fwid",
-	"hwid",
-	"ital",
-]
 
 /** Where a newly generated section goes among the existing ones. */
 function insertionIndex(

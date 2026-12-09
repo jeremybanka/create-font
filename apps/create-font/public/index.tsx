@@ -452,6 +452,7 @@ async function showSource(
 	features?: Readonly<{
 		entries: readonly string[]
 		sources: ReadonlyMap<string, string>
+		prelude?: readonly string[]
 	}>,
 ): Promise<void> {
 	if (sourceEventsDisposed) return
@@ -470,6 +471,7 @@ async function showSource(
 				name: glyph.name,
 			})),
 			sources: features.sources,
+			...(features.prelude === undefined ? {} : { prelude: features.prelude }),
 		})
 		if (!analysis.ok)
 			throw new Error(
@@ -527,21 +529,29 @@ async function showSource(
 
 /**
  * Feature text as builds compile it, so the preview matches the built font:
- * a Glyphs import's automatic code regenerated from the saved glyphs. Empty
- * when nothing is regenerated or the server has moved to another revision.
+ * a Glyphs import's automatic code regenerated from the saved glyphs, or a
+ * native project's generated automatic features. Empty when nothing is
+ * generated or the server has moved to another revision.
  */
-async function readCompiledFeatures(
-	revision: string,
-): Promise<ReadonlyMap<string, string>> {
+async function readCompiledFeatures(revision: string): Promise<
+	Readonly<{
+		sources: ReadonlyMap<string, string>
+		prelude: readonly string[]
+	}>
+> {
+	const none = { sources: new Map<string, string>(), prelude: [] }
 	try {
 		const response = await rpcClient.api.source.features.compiled.get()
-		if (response.error !== null || response.data === null) return new Map()
+		if (response.error !== null || response.data === null) return none
 		const compiled = response.data as CompiledFeatureSources
 		return compiled.revision === revision
-			? new Map(Object.entries(compiled.sources))
-			: new Map()
+			? {
+					sources: new Map(Object.entries(compiled.sources)),
+					prelude: compiled.prelude ?? [],
+				}
+			: none
 	} catch {
-		return new Map()
+		return none
 	}
 }
 
@@ -564,7 +574,11 @@ async function showSourceState(state: SourceSyncState): Promise<void> {
 	if (sourceEventsDisposed) return
 	await showSource(rendered, validation, {
 		entries: assembled.featureEntries,
-		sources: new Map([...assembled.featureSources, ...compiledFeatures]),
+		sources: new Map([
+			...assembled.featureSources,
+			...compiledFeatures.sources,
+		]),
+		prelude: compiledFeatures.prelude,
 	})
 }
 
