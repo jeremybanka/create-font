@@ -264,6 +264,12 @@ export interface EditorGlyphSource {
 	/** Editor-only color label expressed as a CSS color string. */
 	readonly color?: string
 	readonly overlap?: boolean
+	/**
+	 * Kerning groups, as Glyphs' `kernLeft` and `kernRight`. `left` is the
+	 * group of the glyph's left side, which kerns against glyphs before it;
+	 * `right` kerns against glyphs after it.
+	 */
+	readonly kerningGroups?: EditorKerningGroups
 	/** Editor-only measuring guides, shared by every master of this glyph. */
 	readonly rules?: readonly EditorRuleSource[]
 	/** At most one independently authored layer per master. */
@@ -275,12 +281,40 @@ export interface EditorCmapEntrySource {
 	readonly glyphId: GlyphId
 }
 
-/** A stable glyph-ID pair and its horizontal advance adjustment. */
-export interface EditorKerningPairSource {
-	readonly left: GlyphId
-	readonly right: GlyphId
-	readonly value: number
+export interface EditorKerningGroups {
+	readonly left?: string
+	readonly right?: string
 }
+
+/** A kerning group named in a pair: `@name`. */
+export type KerningGroupRef = `@${string}`
+
+/**
+ * One side of a kerning pair: a glyph, or a group. A group on the left side
+ * names glyphs' `kerningGroups.right`; on the right side, their
+ * `kerningGroups.left`.
+ */
+export type EditorKerningSide = GlyphId | KerningGroupRef
+
+/**
+ * A horizontal advance adjustment between two sides. `value` applies at every
+ * master; `values` gives the value per master, and a master without one does
+ * not have this pair, so a less specific pair applies there.
+ *
+ * Where several pairs match two glyphs, the most specific one wins: glyph and
+ * glyph, then glyph and group, then group and glyph, then group and group.
+ */
+export type EditorKerningPairSource = Readonly<{
+	left: EditorKerningSide
+	right: EditorKerningSide
+}> &
+	(
+		| Readonly<{ value: number; values?: never }>
+		| Readonly<{
+				value?: never
+				values: Readonly<Partial<Record<MasterId, number>>>
+		  }>
+	)
 
 /**
  * Serializable high-level source for one variable-font editor document.

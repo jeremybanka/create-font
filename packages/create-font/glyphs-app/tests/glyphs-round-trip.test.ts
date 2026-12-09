@@ -632,6 +632,25 @@ describe("Glyphs round trip", () => {
 		expect(exported.text).toBe(expected)
 	})
 
+	it("writes kerning group edits back to Glyphs", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const source: EditorFontSource = {
+			...project.source,
+			glyphs: project.source.glyphs.map((item) =>
+				item.name === "Aacute"
+					? { ...item, kerningGroups: { left: "A", right: "A" } }
+					: item,
+			),
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.text).toBe(
+			compiledFeatureFixture.replace(
+				"glyphname = Aacute;\n",
+				"glyphname = Aacute;\nkernLeft = A;\nkernRight = A;\n",
+			),
+		)
+	})
+
 	it("keeps Glyphs feature code when the feature file is reformatted", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const [path, text] = [...project.featureFiles][0]!

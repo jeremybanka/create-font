@@ -129,6 +129,56 @@ describe("generated mark layout", () => {
 		})
 	})
 
+	it("builds variable kerning through groups, and default kerning for previews", () => {
+		const base = font()
+		const editor = createFontEditorState({ key: "mark-layout/kerning" })
+		editor.actions.load({
+			...base,
+			glyphs: base.glyphs.map((item) =>
+				item.id === A.id || item.id === Aacute.id
+					? { ...item, kerningGroups: { right: "A" } }
+					: item,
+			),
+			kerning: [
+				{
+					left: "@A",
+					right: A.id,
+					values: { [razorMasterId]: -40, [blackMasterId]: -100 },
+				},
+				// Black has no exception, so the group pair applies there.
+				{ left: Aacute.id, right: A.id, values: { [razorMasterId]: -10 } },
+			],
+		})
+		const compilation = editor.read.compilation()
+		if (!compilation.ok) throw new Error("compilation failed")
+		const names = compilation.font.glyphs.map((item) => String(item.name))
+		const index = (name: string) => names.indexOf(name)
+		expect(
+			compilation.font.kerning.map((pair) => [
+				names[Number(pair.left)],
+				names[Number(pair.right)],
+				Number(pair.value),
+			]),
+		).toEqual([
+			["A", "A", -40],
+			["Aacute", "A", -10],
+		])
+		expect(editor.read.generatedLayout()?.kerning).toEqual([
+			{
+				left: index("A"),
+				right: index("A"),
+				xAdvance: -40,
+				xAdvanceDeltas: [-60],
+			},
+			{
+				left: index("Aacute"),
+				right: index("A"),
+				xAdvance: -10,
+				xAdvanceDeltas: [-90],
+			},
+		])
+	})
+
 	it("builds mark, mkmk, and GDEF classes with variable anchors", () => {
 		const editor = createFontEditorState({ key: "mark-layout/build" })
 		editor.actions.load(font())

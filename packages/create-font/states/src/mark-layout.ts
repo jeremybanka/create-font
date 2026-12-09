@@ -14,9 +14,11 @@ import type {
 	GlyphClass,
 	GposLookup,
 	LayoutAnchor,
+	LayoutKerningPair,
 	VariationRegionSource,
 } from "@create-font/target"
 
+import { expandKerning } from "./kerning.ts"
 import {
 	componentTransform,
 	transformPoint,
@@ -297,7 +299,32 @@ export function buildGeneratedLayout(
 		}
 	}
 
+	const kerning: LayoutKerningPair[] = []
+	if ((source.kerning?.length ?? 0) > 0) {
+		const nondefault = model?.masterIds ?? []
+		for (const pair of expandKerning(source.glyphs, source.kerning ?? [], [
+			source.defaultMasterId,
+			...nondefault,
+		])) {
+			const left = compiled.get(pair.left)
+			const right = compiled.get(pair.right)
+			if (left === undefined || right === undefined) continue
+			const xAdvance = pair.values[0]!
+			const raw = pair.values.slice(1).map((value) => value - xAdvance)
+			const solved =
+				model === undefined || raw.every((delta) => delta === 0)
+					? undefined
+					: solveMasterDeltaVectors(model.scalarMatrix, [raw])
+			kerning.push(
+				solved?.ok === true
+					? { left, right, xAdvance, xAdvanceDeltas: solved.value[0]! }
+					: { left, right, xAdvance },
+			)
+		}
+	}
+
 	return {
+		...((source.kerning?.length ?? 0) > 0 ? { kerning } : {}),
 		gposFeatures: [
 			...(markLookups.length === 0
 				? []

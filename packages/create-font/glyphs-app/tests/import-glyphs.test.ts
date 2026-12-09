@@ -269,9 +269,9 @@ describe("Glyphs.app import", () => {
 			expect.objectContaining({ glyphId: "glyph:base", x: 25, y: 10 }),
 		])
 		expect(source.kerning).toContainEqual({
-			left: "glyph:base",
-			right: "glyph:base",
-			value: -25,
+			left: "@base",
+			right: "@base",
+			values: { "master:regular": -25 },
 		})
 		expect(result.value.featureFile?.text).toContain("feature salt {")
 		expect(result.value.warnings).not.toContainEqual(
@@ -279,13 +279,8 @@ describe("Glyphs.app import", () => {
 				message: expect.stringContaining("expanded to contours"),
 			}),
 		)
-		expect(result.value.warnings).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: "glyphs.unsupported_kerning",
-					message: expect.stringContaining("Only default-master kerning"),
-				}),
-			]),
+		expect(result.value.warnings).not.toContainEqual(
+			expect.objectContaining({ code: "glyphs.unsupported_kerning" }),
 		)
 	})
 
@@ -365,11 +360,26 @@ describe("Glyphs.app import", () => {
 				{ codePoint: 241, glyphId: "glyph:nested" },
 			]),
 		)
-		expect(source.kerning).toContainEqual({
-			left: "glyph:base",
-			right: "glyph:composed",
-			value: -30,
-		})
+		// Groups stay groups, and each master keeps its own kerning.
+		expect(source.kerning).toEqual([
+			{
+				left: "glyph:base",
+				right: "glyph:composed",
+				values: { "master:bold": -30 },
+			},
+			{
+				left: "@base",
+				right: "glyph:composed",
+				values: { "master:bold": -20 },
+			},
+			{ left: "@base", right: "@base", values: { "master:bold": -10 } },
+		])
+		expect(
+			source.glyphs.find((glyph) => glyph.name === "base")?.kerningGroups,
+		).toEqual({ right: "base" })
+		expect(
+			source.glyphs.find((glyph) => glyph.name === "composed")?.kerningGroups,
+		).toEqual({ left: "base" })
 		expect(result.value.featureFile?.text).toContain("feature salt {")
 	})
 

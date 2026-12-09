@@ -40,6 +40,12 @@ export function KerningTile({
 							<dd>{pair.left.slice(6)}</dd>
 							<dt>Right</dt>
 							<dd>{pair.right.slice(6)}</dd>
+							<dt>{pair.explicit ? "Kerned as" : "New pair"}</dt>
+							<dd>
+								{pair.sides
+									.map((side) => (side.startsWith("@") ? side : side.slice(6)))
+									.join(" / ")}
+							</dd>
 							<dt>Status</dt>
 							<dd role="status">
 								Kerning: {pair.value === null ? "Absent" : "Explicit"}

@@ -45,18 +45,18 @@ else {
 
 The lowering boundary maps Glyphs data to editor v6 like this:
 
-| Glyphs data                                                                       | Import behavior                                                                                                                                                   |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| family/version, UPM, master metrics and style                                     | default-master values become native metrics/style; Windows metrics conservatively cover every master's outline and control bounds                                 |
-| axes, masters, and instances                                                      | converted to stable native entities and design locations                                                                                                          |
-| line and cubic path nodes                                                         | converted to master-local contours with relative handles and smooth/hard modes                                                                                    |
-| components                                                                        | native per-layer components with position, scale, slant, rotation, and alignment; builds compile them into outlines                                               |
-| anchors                                                                           | native per-layer anchors                                                                                                                                          |
-| glyph names, export state, notes, widths, and Unicode values                      | converted to native glyph/layer/cmap data; U+00A0 maps to `space` when no glyph claims it, as in Glyphs exports                                                   |
-| glyph category                                                                    | nonspacing marks, from Glyphs' category keys or else from Unicode data and `comb` names, become `category: "nonspacing-mark"` and compile with zero advance width |
-| default-master glyph and class kerning                                            | classes expanded to explicit native glyph pairs                                                                                                                   |
-| classes, prefixes, and features                                                   | written to `features/glyphs.fea` when the complete result passes create-font semantic analysis; otherwise kept for Glyphs export only, with a warning             |
-| guides, backgrounds, special layers, per-master metrics/kerning, instance details | kept for Glyphs export with property-path warnings because editor v6 has no corresponding field                                                                   |
+| Glyphs data                                                               | Import behavior                                                                                                                                                   |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| family/version, UPM, master metrics and style                             | default-master values become native metrics/style; Windows metrics conservatively cover every master's outline and control bounds                                 |
+| axes, masters, and instances                                              | converted to stable native entities and design locations                                                                                                          |
+| line and cubic path nodes                                                 | converted to master-local contours with relative handles and smooth/hard modes                                                                                    |
+| components                                                                | native per-layer components with position, scale, slant, rotation, and alignment; builds compile them into outlines                                               |
+| anchors                                                                   | native per-layer anchors                                                                                                                                          |
+| glyph names, export state, notes, widths, and Unicode values              | converted to native glyph/layer/cmap data; U+00A0 maps to `space` when no glyph claims it, as in Glyphs exports                                                   |
+| glyph category                                                            | nonspacing marks, from Glyphs' category keys or else from Unicode data and `comb` names, become `category: "nonspacing-mark"` and compile with zero advance width |
+| kerning groups and kerning                                                | `kernLeft`/`kernRight` become native glyph `kerningGroups`; every master's pairs stay group pairs with per-master `values`; builds compile variable `kern`        |
+| classes, prefixes, and features                                           | written to `features/glyphs.fea` when the complete result passes create-font semantic analysis; otherwise kept for Glyphs export only, with a warning             |
+| guides, backgrounds, special layers, per-master metrics, instance details | kept for Glyphs export with property-path warnings because editor v6 has no corresponding field                                                                   |
 
 Missing component references, cycles, invalid transforms/nodes, quadratic
 curves, and invalid resulting editor state are errors. Nesting beyond 64

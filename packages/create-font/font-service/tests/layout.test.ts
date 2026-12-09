@@ -28,7 +28,7 @@ const idotaccent = 8
 const Aalt = 9
 const Balt = 10
 
-function fixtureFont() {
+function fixtureFont(extraGlyphs = 0) {
 	const source = makeGeometricOFont()
 	const template = source.glyphs[1]!
 	const glyph = (name: string, advanceWidth: number) => ({
@@ -57,6 +57,9 @@ function fixtureFont() {
 			glyph("idotaccent", 240),
 			glyph("A.alt", 720),
 			glyph("B.alt", 690),
+			...Array.from({ length: extraGlyphs }, (_, index) =>
+				glyph(`extra${index}`, 500),
+			),
 		],
 		cmap: [
 			{ codePoint: 0x4f, glyph: O },
@@ -154,9 +157,9 @@ function fixtureLayout(extraCalt: readonly GsubLookup[] = []): OpenTypeLayout {
 	}
 }
 
-function register(layout: OpenTypeLayout) {
+function register(layout: OpenTypeLayout, extraGlyphs = 0) {
 	const bytes = serializeVariableFont(
-		withVariableFontLayout(fixtureFont(), layout),
+		withVariableFontLayout(fixtureFont(extraGlyphs), layout),
 	)
 	const service = createFontService()
 	const result = service.registerFont(descriptor, bytes)
@@ -223,6 +226,54 @@ describe("compiled OpenType layout", () => {
 			expect(mark!.x + mark!.xOffset + 100 - base!.x - base!.xOffset).toBe(x)
 			expect(mark!.yOffset + 700 - base!.yOffset).toBe(y)
 			expect(mark!.xAdvance).toBe(0)
+		}
+	})
+
+	test("kerns with values that vary with weight", () => {
+		const { shape } = register({
+			...fixtureLayout(),
+			// Replaces the font's static B/O pair.
+			kerning: [
+				{ left: A, right: O, xAdvance: -40, xAdvanceDeltas: [-60] },
+				{ left: B, right: O, xAdvance: -30 },
+			],
+		})
+		for (const [wght, kern] of [
+			[100, -40],
+			[500, -70],
+			[900, -100],
+		] as const) {
+			const [a] = shape("AO", { variations: { wght } })
+			expect(a!.xAdvance).toBe(700 + kern)
+			const [b] = shape("BO", { variations: { wght } })
+			expect(b!.xAdvance).toBe(680 - 30)
+		}
+	})
+
+	test("splits large kerning into subtables", () => {
+		// 300 × 300 varying pairs are about a megabyte, far past what one
+		// subtable's 16-bit offsets reach.
+		const first = Balt + 1
+		const glyphs = [
+			O,
+			A,
+			B,
+			...Array.from({ length: 297 }, (_, index) => first + index),
+		]
+		const kerning = glyphs.flatMap((left) =>
+			glyphs.map((right) => ({
+				left,
+				right,
+				xAdvance: -(left % 50),
+				xAdvanceDeltas: [-(right % 40)],
+			})),
+		)
+		const { shape } = register({ ...fixtureLayout(), kerning }, 297)
+		for (const wght of [100, 900]) {
+			const [o] = shape("OB", { variations: { wght } })
+			expect(o!.xAdvance).toBe(1_000 - O - (wght === 900 ? B : 0))
+			const [b] = shape("BA", { variations: { wght } })
+			expect(b!.xAdvance).toBe(680 - B - (wght === 900 ? A : 0))
 		}
 	})
 

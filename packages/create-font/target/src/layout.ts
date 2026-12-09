@@ -82,15 +82,22 @@ export interface LayoutMarkAttachment {
 	}[]
 }
 
+/**
+ * A glyph pair's advance adjustment. Deltas, when present, align with
+ * `OpenTypeLayout.variationRegions`.
+ */
+export interface LayoutKerningPair {
+	readonly left: number
+	readonly right: number
+	readonly xAdvance: number
+	readonly xAdvanceDeltas?: readonly number[]
+}
+
 export type GposLookup = LayoutLookupFlags &
 	(
 		| {
 				readonly type: "pair"
-				readonly pairs: readonly {
-					readonly left: number
-					readonly right: number
-					readonly xAdvance: number
-				}[]
+				readonly pairs: readonly LayoutKerningPair[]
 		  }
 		| ({ readonly type: "markToBase" } & LayoutMarkAttachment)
 		| ({ readonly type: "markToMark" } & LayoutMarkAttachment)
@@ -135,10 +142,16 @@ export interface OpenTypeLayout {
 	readonly markFilteringSets?: readonly LayoutGlyphSet[]
 	/** Regions that anchor deltas refer to, in delta order. */
 	readonly variationRegions?: readonly VariationRegionSource[]
+	/**
+	 * Kerning registered as `kern`. When present it replaces the font's
+	 * static kerning pairs.
+	 */
+	readonly kerning?: readonly LayoutKerningPair[]
 }
 
 /** Layout produced from glyph data rather than written feature code. */
 export interface GeneratedLayout {
+	readonly kerning?: readonly LayoutKerningPair[]
 	readonly gposFeatures?: readonly {
 		readonly tag: string
 		readonly lookups: readonly GposLookup[]
@@ -230,6 +243,7 @@ export function withGeneratedLayout(
 		...(generated.variationRegions === undefined
 			? {}
 			: { variationRegions: generated.variationRegions }),
+		...(generated.kerning === undefined ? {} : { kerning: generated.kerning }),
 	}
 }
 
@@ -884,34 +898,70 @@ function markAttachmentSubtable(
 		.offset16(baseArray)
 }
 
-function pairSubtable(
-	pairs: readonly {
-		readonly left: number
-		readonly right: number
-		readonly xAdvance: number
-	}[],
-): OTTable {
-	const grouped = new Map<number, Map<number, number>>()
+/** Keeps each subtable's 16-bit offsets in range. */
+const PAIR_SUBTABLE_BUDGET = 48_000
+
+/**
+ * PairPos format 1 subtables, split by first glyph so each stays small.
+ * Pairs with deltas carry an XAdvDevice VariationIndex table. Its offset
+ * counts from the PairSet, as HarfBuzz and fontTools read it.
+ */
+function pairSubtables(
+	pairs: readonly LayoutKerningPair[],
+	store: ItemVariationStoreBuilder,
+): OTTable[] {
+	const grouped = new Map<number, Map<number, LayoutKerningPair>>()
 	for (const pair of pairs) {
-		const group = grouped.get(pair.left) ?? new Map<number, number>()
-		group.set(pair.right, pair.xAdvance)
+		const group = grouped.get(pair.left) ?? new Map<number, LayoutKerningPair>()
+		group.set(pair.right, pair)
 		grouped.set(pair.left, group)
 	}
-	const lefts = sortedUnique(grouped.keys())
-	const table = new OTTable()
-		.u16(1)
-		.offset16(coverageTable(lefts))
-		.u16(0x0004)
-		.u16(0)
-		.u16(lefts.length)
-	for (const left of lefts) {
-		const group = grouped.get(left)!
-		const set = new OTTable().u16(group.size)
-		for (const right of sortedUnique(group.keys()))
-			set.u16(right).i16(Math.round(group.get(right)!))
-		table.offset16(set)
+	const varies = (pair: LayoutKerningPair) =>
+		pair.xAdvanceDeltas?.some((delta) => Math.round(delta) !== 0) === true
+	const chunks: number[][] = []
+	let chunk: number[] = []
+	let size = 0
+	for (const left of sortedUnique(grouped.keys())) {
+		const group = [...grouped.get(left)!.values()]
+		const cost =
+			6 + group.reduce((total, pair) => total + (varies(pair) ? 12 : 4), 0)
+		if (chunk.length > 0 && size + cost > PAIR_SUBTABLE_BUDGET) {
+			chunks.push(chunk)
+			chunk = []
+			size = 0
+		}
+		chunk.push(left)
+		size += cost
 	}
-	return table
+	if (chunk.length > 0) chunks.push(chunk)
+	return chunks.map((lefts) => {
+		const withDevices = lefts.some((left) =>
+			[...grouped.get(left)!.values()].some(varies),
+		)
+		const table = new OTTable()
+			.u16(1)
+			.offset16(coverageTable(lefts))
+			.u16(withDevices ? 0x0044 : 0x0004)
+			.u16(0)
+			.u16(lefts.length)
+		for (const left of lefts) {
+			const group = grouped.get(left)!
+			const set = new OTTable().u16(group.size)
+			for (const right of sortedUnique(group.keys())) {
+				const pair = group.get(right)!
+				set.u16(right).i16(Math.round(pair.xAdvance))
+				if (!withDevices) continue
+				if (!varies(pair)) {
+					set.u16(0)
+					continue
+				}
+				const { outer, inner } = store.add(pair.xAdvanceDeltas!)
+				set.offset16(new OTTable().u16(outer).u16(inner).u16(0x8000))
+			}
+			table.offset16(set)
+		}
+		return table
+	})
 }
 
 function checkGposLookup(
@@ -933,6 +983,13 @@ function checkGposLookup(
 		for (const pair of lookup.pairs) {
 			glyph(pair.left)
 			glyph(pair.right)
+			if (
+				pair.xAdvanceDeltas !== undefined &&
+				pair.xAdvanceDeltas.length !== context.regionCount
+			)
+				throw new RangeError(
+					`${path}: kerning deltas do not match the variation regions.`,
+				)
 		}
 		return
 	}
@@ -974,7 +1031,7 @@ function serializeGposTable(
 			const ext = extension ? 9 : undefined
 			switch (lookup.type) {
 				case "pair":
-					return lookupTable(2, lookup, [pairSubtable(lookup.pairs)], ext)
+					return lookupTable(2, lookup, pairSubtables(lookup.pairs, store), ext)
 				case "markToBase":
 					return lookupTable(
 						4,
@@ -1069,21 +1126,18 @@ export function serializeLayout(
 	}
 	const store = new ItemVariationStoreBuilder(regionCount)
 	let gpos = layout.gpos
-	if ((context.kerning?.length ?? 0) > 0)
+	const kerning: readonly LayoutKerningPair[] =
+		layout.kerning ??
+		(context.kerning ?? []).map((pair) => ({
+			left: pair.left,
+			right: pair.right,
+			xAdvance: pair.value,
+		}))
+	if (kerning.length > 0)
 		gpos = addLayoutFeature(
 			gpos,
 			"kern",
-			[
-				{
-					type: "pair",
-					flags: 0,
-					pairs: context.kerning!.map((pair) => ({
-						left: pair.left,
-						right: pair.right,
-						xAdvance: pair.value,
-					})),
-				},
-			],
+			[{ type: "pair", flags: 0, pairs: kerning }],
 			layout.languageSystems,
 		)
 	const result: { GDEF?: Uint8Array; GPOS?: Uint8Array; GSUB?: Uint8Array } = {}

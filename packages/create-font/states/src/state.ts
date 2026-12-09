@@ -42,6 +42,7 @@ import {
 	splitCubicCurve,
 	straightSegmentHandles,
 } from "./curve-geometry.ts"
+import { expandKerning, isKerningGroupRef, kerningPairKey } from "./kerning.ts"
 import { buildGeneratedLayout } from "./mark-layout.ts"
 
 import {
@@ -68,7 +69,9 @@ import {
 	type EditorGlyphSource,
 	type EditorHandleKind,
 	type EditorHandleVectorSource,
+	type EditorKerningGroups,
 	type EditorKerningPairSource,
+	type EditorKerningSide,
 	type EditorMasterSource,
 	type EditorNodeMode,
 	type EditorPointSource,
@@ -268,8 +271,14 @@ export type CurveSegmentKey = readonly [
 ]
 
 export interface SetKerningPairInput {
-	readonly left: GlyphId
-	readonly right: GlyphId
+	readonly left: EditorKerningSide
+	readonly right: EditorKerningSide
+	/**
+	 * Sets the value at this master only. Without it, the value applies at
+	 * every master.
+	 */
+	readonly masterId?: MasterId
+	/** `null` removes the pair, or its value at `masterId`. */
 	readonly value: number | null
 }
 
@@ -372,6 +381,7 @@ interface GlyphState {
 	readonly export: boolean
 	readonly overlap: boolean
 	readonly category: EditorGlyphCategory | null
+	readonly kerningGroups: EditorKerningGroups | null
 }
 
 interface GlyphEditorState {
@@ -1296,14 +1306,29 @@ function validateEditorSourceStructure(source: EditorFontSource): void {
 			)
 		}
 	}
+	for (const glyph of source.glyphs)
+		for (const name of [glyph.kerningGroups?.left, glyph.kerningGroups?.right])
+			if (name !== undefined && name.length === 0)
+				throw new TypeError(`Glyph ${glyph.id} has an empty kerning group.`)
+	const isKerningValue = (value: number) =>
+		Number.isInteger(value) && value >= MIN_INT16 && value <= MAX_INT16
 	for (const pair of source.kerning ?? []) {
-		if (!glyphIds.has(pair.left) || !glyphIds.has(pair.right))
-			throw new TypeError("Kerning pairs must refer to known glyphs.")
-		if (
-			!Number.isInteger(pair.value) ||
-			pair.value < MIN_INT16 ||
-			pair.value > MAX_INT16
-		)
+		for (const side of [pair.left, pair.right])
+			if (isKerningGroupRef(side) ? side.length < 2 : !glyphIds.has(side))
+				throw new TypeError(
+					"Kerning pairs must refer to known glyphs or named groups.",
+				)
+		const values =
+			pair.values === undefined
+				? [pair.value]
+				: Object.entries(pair.values).map(([masterId, value]) => {
+						if (!masterIds.has(masterId as MasterId))
+							throw new TypeError(
+								`Kerning values refer to unknown master ${masterId}.`,
+							)
+						return value
+					})
+		if (!values.every((value) => value !== undefined && isKerningValue(value)))
 			throw new TypeError("Kerning values must be signed 16-bit integers.")
 	}
 }
@@ -4632,6 +4657,11 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				const instances = get(instancesSourceSelector)
 				const glyphs = get(glyphsSelector)
 				const cmap = get(cmapSourceSelector)
+				const kerningGlyphs = (glyphIds: readonly GlyphId[]) =>
+					glyphIds.map((id) => {
+						const kerningGroups = get(glyphAtoms, id)?.kerningGroups
+						return kerningGroups == null ? { id } : { id, kerningGroups }
+					})
 				const results = [
 					structure,
 					metadata,
@@ -4645,9 +4675,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				] as const
 				const errors: ProjectionError[] = []
 				const warnings: ProjectionWarning[] = []
+				// Large fonts can have more warnings than a spread call takes.
 				for (const result of results) {
-					warnings.push(...result.warnings)
-					if (!result.ok) errors.push(...result.errors)
+					for (const warning of result.warnings) warnings.push(warning)
+					if (!result.ok) for (const error of result.errors) errors.push(error)
 				}
 				if (errors.length > 0) return projectionFailure(errors, warnings)
 				if (
@@ -4675,15 +4706,27 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						instances: instances.value,
 						glyphs: glyphs.value,
 						cmap: cmap.value,
-						kerning: get(kerningAtom).flatMap((pair) => {
+						// The default master's kerning; builds add the other masters.
+						kerning: (() => {
 							const exported = get(exportedGlyphIdsSelector)
 							const exportedIds = exported.ok ? exported.value : []
-							const left = exportedIds.indexOf(pair.left)
-							const right = exportedIds.indexOf(pair.right)
-							return left < 0 || right < 0
-								? []
-								: [{ left, right, value: pair.value }]
-						}),
+							const indexOf = new Map(
+								exportedIds.map((glyphId, index) => [glyphId, index]),
+							)
+							const defaultMasterId = get(defaultMasterIdAtom)
+							if (defaultMasterId === null) return []
+							return expandKerning(
+								kerningGlyphs(exportedIds),
+								get(kerningAtom),
+								[defaultMasterId],
+							).flatMap((pair) => {
+								const left = indexOf.get(pair.left)
+								const right = indexOf.get(pair.right)
+								return left === undefined || right === undefined
+									? []
+									: [{ left, right, value: pair.values[0]! }]
+							})
+						})(),
 					},
 					warnings,
 				)
@@ -4981,6 +5024,9 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					name: glyph.name,
 					export: glyph.export,
 					...(glyph.category === null ? {} : { category: glyph.category }),
+					...(glyph.kerningGroups === null
+						? {}
+						: { kerningGroups: glyph.kerningGroups }),
 					...(glyphEditor.note.length === 0 ? {} : { note: glyphEditor.note }),
 					...(glyphEditor.color === null ? {} : { color: glyphEditor.color }),
 					...(glyph.overlap ? { overlap: true } : {}),
@@ -5239,6 +5285,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						export: glyph.export,
 						overlap: glyph.overlap ?? false,
 						category: glyph.category ?? null,
+						kerningGroups: glyph.kerningGroups ?? null,
 					}),
 				)
 				set(
@@ -8846,11 +8893,13 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 	>({
 		key: "setKerningPair",
 		do: ({ get, set }, input) => {
-			if (
-				!get(glyphIdsAtom).includes(input.left) ||
-				!get(glyphIdsAtom).includes(input.right)
-			)
-				throw new TypeError("Kerning pairs require known glyphs.")
+			for (const side of [input.left, input.right])
+				if (
+					isKerningGroupRef(side)
+						? side.length < 2
+						: !get(glyphIdsAtom).includes(side)
+				)
+					throw new TypeError("Kerning pairs require known glyphs or groups.")
 			if (
 				input.value !== null &&
 				(!Number.isInteger(input.value) ||
@@ -8858,12 +8907,48 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					input.value > MAX_INT16)
 			)
 				throw new TypeError("Kerning values must be signed 16-bit integers.")
-			const pairs = get(kerningAtom).filter(
-				(pair) => pair.left !== input.left || pair.right !== input.right,
+			const masterIds = get(masterIdsAtom)
+			if (input.masterId !== undefined && !masterIds.includes(input.masterId))
+				throw new TypeError(`Unknown master ${input.masterId}.`)
+			const pairs = get(kerningAtom)
+			const key = kerningPairKey(input.left, input.right)
+			const index = pairs.findIndex(
+				(pair) => kerningPairKey(pair.left, pair.right) === key,
 			)
-			if (input.value !== null && input.value !== 0)
-				pairs.push({ left: input.left, right: input.right, value: input.value })
-			set(kerningAtom, deepFreeze(pairs))
+			const existing = index < 0 ? undefined : pairs[index]
+			let next: EditorKerningPairSource | null
+			if (input.masterId === undefined)
+				next =
+					input.value === null
+						? null
+						: { left: input.left, right: input.right, value: input.value }
+			else {
+				const values: Partial<Record<MasterId, number>> =
+					existing === undefined
+						? {}
+						: existing.values === undefined
+							? Object.fromEntries(
+									masterIds.map((masterId) => [masterId, existing.value]),
+								)
+							: { ...existing.values }
+				if (input.value === null) delete values[input.masterId]
+				else values[input.masterId] = input.value
+				next =
+					Object.keys(values).length === 0
+						? null
+						: { left: input.left, right: input.right, values }
+			}
+			const result =
+				index < 0
+					? next === null
+						? pairs
+						: [...pairs, next]
+					: next === null
+						? pairs.filter((_pair, pairIndex) => pairIndex !== index)
+						: pairs.map((pair, pairIndex) =>
+								pairIndex === index ? next : pair,
+							)
+			set(kerningAtom, deepFreeze([...result]))
 		},
 	})
 

@@ -190,6 +190,7 @@ export function glyphFingerprint(
 			name: glyph.name,
 			export: glyph.export,
 			note: glyph.note,
+			kerningGroups: glyph.kerningGroups,
 			codePoints,
 			layers: glyph.layers.map(
 				({ leftSideBearing: _derived, ...layer }) => layer,
@@ -528,6 +529,18 @@ export function writeGlyphDictionary(
 	return withEntries(residual, [
 		["export", glyph.export ? undefined : plistNumber(0)],
 		["glyphname", plistString(glyph.name)],
+		[
+			"kernLeft",
+			glyph.kerningGroups?.left === undefined
+				? undefined
+				: plistString(glyph.kerningGroups.left),
+		],
+		[
+			"kernRight",
+			glyph.kerningGroups?.right === undefined
+				? undefined
+				: plistString(glyph.kerningGroups.right),
+		],
 		["layers", plistList(layers)],
 		["note", glyph.note === undefined ? undefined : plistString(glyph.note)],
 		...(glyph.export

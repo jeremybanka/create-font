@@ -274,6 +274,13 @@ const currentGlyphFileSchema = z
 		note: z.string().optional(),
 		color: z.string().optional(),
 		overlap: z.boolean().optional(),
+		kerningGroups: z
+			.object({
+				left: z.string().min(1).optional(),
+				right: z.string().min(1).optional(),
+			})
+			.strict()
+			.optional(),
 		rules: z.array(ruleSchema).optional(),
 		layers: z.array(glyphLayerSchema),
 	})
@@ -369,15 +376,29 @@ export const cmapEntryFileSchema = z
 	.strict()
 	.meta({ title: "create-font character mapping" })
 
+const kerningValueSchema = finiteNumberSchema.int().min(-32_768).max(32_767)
+const kerningSideSchema = z.union([
+	glyphIdSchema,
+	z.templateLiteral(["@", z.string().min(1)]),
+])
 const kerningFileSchema = z
 	.array(
-		z
-			.object({
-				left: glyphIdSchema,
-				right: glyphIdSchema,
-				value: finiteNumberSchema.int().min(-32_768).max(32_767),
-			})
-			.strict(),
+		z.union([
+			z
+				.object({
+					left: kerningSideSchema,
+					right: kerningSideSchema,
+					value: kerningValueSchema,
+				})
+				.strict(),
+			z
+				.object({
+					left: kerningSideSchema,
+					right: kerningSideSchema,
+					values: z.record(masterIdSchema, kerningValueSchema),
+				})
+				.strict(),
+		]),
 	)
 	.meta({ title: "create-font kerning pairs" })
 

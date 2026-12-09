@@ -37,6 +37,15 @@ Done:
     anchors propagated through components, with variable positions.
   - Automatic features regenerate from glyph names at build and export, as in
     Glyphs. The generator reproduces Theia's ten automatic entries exactly.
+- **Group kerning** (phase 4 kerning). Glyphs' `kernLeft` and `kernRight`
+  import as glyph `kerningGroups`, and every master's kerning imports as
+  pairs whose sides are glyphs or `@group`s, with a value per master. Builds
+  resolve exceptions as Glyphs and UFO do (glyph and glyph, then glyph and
+  group, then group and glyph, then group and group) at each master, and
+  compile variable `kern` values. The editor previews kerning at the preview
+  location and edits the pair that applies at the active master. Brahmin
+  Roman imports its 982 kerning values in 5 masters, but does not build yet:
+  its intermediate masters solve to non-integer outline deltas.
 - **Glyphs' export conventions.**
   - A glyph `category`: nonspacing marks compile with zero advance, as in
     Glyphs.
@@ -261,7 +270,10 @@ Both are currently flattened on import and would corrupt a file on export.
   for stems and numbers. Numbers are referenced from feature code as tokens.
 - Kerning groups on glyphs (`kernLeft`, `kernRight`, `kernTop`,
   `kernBottom`) and group-to-group, group-to-glyph, and exception pairs, per
-  master. The build expands; the source must not.
+  master. The build expands; the source must not. Done for `kernLeft` and
+  `kernRight`: glyphs carry `kerningGroups`, pairs name a group as `@name`
+  and hold a value per master, and the build compiles variable `kern`.
+  Vertical groups stay in passthrough.
 - `kerningRTL` and `kerningVertical` as separate tables.
 - v4 `kerningContext`: carry it in passthrough. The spec lists the key without
   explaining what a context is.
@@ -313,8 +325,8 @@ Level 3. This can proceed in parallel after phase 2.
 - Composite `glyf` records with component deltas in `gvar`, falling back to
   flattening when a transform cannot be expressed.
 - GPOS `mark` and `mkmk` from anchors, `kern` from group kerning, and a GDEF
-  with glyph classes. Done except `kern` from group kerning, which is still
-  expanded to glyph pairs.
+  with glyph classes. Done. `kern` expands groups to glyph pairs with
+  per-master values in the build; the source keeps the groups.
 - Sparse `gvar` and feature variations, for phase 5.
 - A comparison harness: build the same source with create-font and with fontc
   or a Glyphs export, then diff glyph outlines, advances, and shaped sample

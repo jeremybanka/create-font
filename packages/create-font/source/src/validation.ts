@@ -16,7 +16,9 @@ import type {
 	EditorGlyphSource,
 	EditorHandleVectorSource,
 	EditorInstanceSource,
+	EditorKerningGroups,
 	EditorKerningPairSource,
+	EditorKerningSide,
 	EditorLayerPointSource,
 	EditorLocationSource,
 	EditorMasterSource,
@@ -1310,6 +1312,7 @@ function parseGlyph(
 			"name",
 			"export",
 			"category",
+			"kerningGroups",
 			"note",
 			"color",
 			"overlap",
@@ -1324,6 +1327,31 @@ function parseGlyph(
 	const color = optionalString(record, "color", path, context)
 	const overlap = optionalBoolean(record, "overlap", path, context)
 	const category = optionalString(record, "category", path, context)
+	let kerningGroups: EditorKerningGroups | undefined
+	if (Object.hasOwn(record, "kerningGroups")) {
+		const groupsPath = propertyPath(path, "kerningGroups")
+		const groups = objectValue(record.kerningGroups, groupsPath, context)
+		if (groups !== null) {
+			checkShape(groups, ["left", "right"], groupsPath, context)
+			const left = optionalString(groups, "left", groupsPath, context)
+			const right = optionalString(groups, "right", groupsPath, context)
+			for (const [key, name] of [
+				["left", left],
+				["right", right],
+			] as const)
+				if (name === "")
+					add(
+						context,
+						"source.schema",
+						propertyPath(groupsPath, key),
+						"Expected a nonempty kerning group name.",
+					)
+			kerningGroups = {
+				...(left === undefined ? {} : { left }),
+				...(right === undefined ? {} : { right }),
+			}
+		}
+	}
 	if (category !== undefined && !GLYPH_CATEGORIES.has(category))
 		add(
 			context,
@@ -1446,6 +1474,7 @@ function parseGlyph(
 		...(category === undefined
 			? {}
 			: { category: category as EditorGlyphCategory }),
+		...(kerningGroups === undefined ? {} : { kerningGroups }),
 		...(note === undefined ? {} : { note }),
 		...(color === undefined ? {} : { color }),
 		...(overlap === undefined ? {} : { overlap }),
@@ -1484,12 +1513,56 @@ function parseKerningPair(
 ): EditorKerningPairSource {
 	const record = objectValue(value, path, context)
 	if (record === null) return { left: "glyph:", right: "glyph:", value: 0 }
-	checkShape(record, ["left", "right", "value"], path, context)
-	return {
-		left: requiredId<GlyphId>(record, "left", "glyph:", path, context),
-		right: requiredId<GlyphId>(record, "right", "glyph:", path, context),
-		value: requiredNumber(record, "value", path, context),
+	checkShape(record, ["left", "right", "value", "values"], path, context)
+	const side = (key: string): EditorKerningSide => {
+		const value = requiredString(record, key, path, context)
+		if (
+			(value.startsWith("glyph:") || value.startsWith("@")) &&
+			value.length > (value.startsWith("@") ? 1 : 6)
+		)
+			return value as EditorKerningSide
+		add(
+			context,
+			"source.schema",
+			propertyPath(path, key),
+			'Expected a glyph ID or a kerning group such as "@O".',
+		)
+		return "glyph:"
 	}
+	const left = side("left")
+	const right = side("right")
+	if (!Object.hasOwn(record, "values"))
+		return {
+			left,
+			right,
+			value: requiredNumber(record, "value", path, context),
+		}
+	if (Object.hasOwn(record, "value"))
+		add(
+			context,
+			"source.schema",
+			path,
+			'A kerning pair has either "value" or "values", not both.',
+		)
+	const valuesPath = propertyPath(path, "values")
+	const valuesRecord = objectValue(record.values, valuesPath, context)
+	const values: Partial<Record<MasterId, number>> = {}
+	for (const masterId of Object.keys(valuesRecord ?? {})) {
+		if (!masterId.startsWith("master:"))
+			add(
+				context,
+				"source.schema",
+				propertyPath(valuesPath, masterId),
+				"Expected a master ID.",
+			)
+		values[masterId as MasterId] = requiredNumber(
+			valuesRecord!,
+			masterId,
+			valuesPath,
+			context,
+		)
+	}
+	return { left, right, values }
 }
 
 function parseRoot(
@@ -2005,21 +2078,37 @@ function diagnoseStructure(
 		const pair = source.kerning?.[index]
 		if (pair === undefined) continue
 		for (const side of ["left", "right"] as const) {
-			if (!glyphIds.has(pair[side]))
+			const value = pair[side]
+			if (!value.startsWith("@") && !glyphIds.has(value as GlyphId))
 				add(
 					context,
 					"source.reference",
 					`$.kerning[${index}].${side}`,
-					`Unknown glyph reference ${JSON.stringify(pair[side])}.`,
+					`Unknown glyph reference ${JSON.stringify(value)}.`,
 				)
 		}
-		if (!Number.isInteger(pair.value))
-			add(
-				context,
-				"source.number",
-				`$.kerning[${index}].value`,
-				"Kerning values must be integer font units.",
-			)
+		const values =
+			pair.values === undefined
+				? [["value", pair.value] as const]
+				: Object.entries(pair.values).map(
+						([masterId, value]) => [`values.${masterId}`, value] as const,
+					)
+		for (const [key, value] of values)
+			if (!Number.isInteger(value))
+				add(
+					context,
+					"source.number",
+					`$.kerning[${index}].${key}`,
+					"Kerning values must be integer font units.",
+				)
+		for (const masterId of Object.keys(pair.values ?? {}))
+			if (!masterIds.has(masterId as MasterId))
+				add(
+					context,
+					"source.reference",
+					`$.kerning[${index}].values.${masterId}`,
+					`Unknown master reference ${JSON.stringify(masterId)}.`,
+				)
 		const key = `${pair.left}/${pair.right}`
 		if (pairKeys.has(key))
 			add(
@@ -2061,6 +2150,10 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 				name: glyph.name,
 				export: glyph.export,
 				...(glyph.category === undefined ? {} : { category: glyph.category }),
+				...(glyph.kerningGroups === undefined ||
+				Object.keys(glyph.kerningGroups).length === 0
+					? {}
+					: { kerningGroups: glyph.kerningGroups }),
 				...(glyph.note === undefined || glyph.note.length === 0
 					? {}
 					: { note: glyph.note }),

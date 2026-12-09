@@ -5,6 +5,8 @@ import {
 import {
 	componentTransform,
 	createFontEditorState,
+	kerningGroupRef,
+	kerningPairKey,
 	transformPoint,
 	type AnchorId,
 	type ComponentId,
@@ -16,6 +18,9 @@ import {
 	type EditorGlyphLayerSource,
 	type EditorGlyphSource,
 	type EditorInstanceSource,
+	type EditorKerningGroups,
+	type EditorKerningPairSource,
+	type EditorKerningSide,
 	type EditorMasterSource,
 	type GlyphId,
 	type MasterId,
@@ -567,8 +572,30 @@ function postScriptFamilyName(name: string): string {
 	return name.normalize("NFKD").replace(/[^A-Za-z0-9]/gu, "") || "ImportedFont"
 }
 
+/** A glyph's kerning groups: `kernLeft` / `kernRight`, or format 2's names. */
+function kerningGroupsOf(glyph: PlistDictionary): {
+	kerningGroups?: EditorKerningGroups
+} {
+	const left = string(glyph.kernLeft ?? glyph.leftKerningGroup)
+	const right = string(glyph.kernRight ?? glyph.rightKerningGroup)
+	const kerningGroups = {
+		...(left === undefined || left === "" ? {} : { left }),
+		...(right === undefined || right === "" ? {} : { right }),
+	}
+	return Object.keys(kerningGroups).length === 0 ? {} : { kerningGroups }
+}
+
 /** Glyph properties native create-font glyph data supplies. */
-const NATIVE_GLYPH_KEYS = new Set(["glyphname", "layers", "export", "note"])
+const NATIVE_GLYPH_KEYS = new Set([
+	"glyphname",
+	"layers",
+	"export",
+	"note",
+	"kernLeft",
+	"kernRight",
+	"leftKerningGroup",
+	"rightKerningGroup",
+])
 /** Master-layer properties native create-font layers supply. */
 const NATIVE_LAYER_KEYS = new Set([
 	"width",
@@ -1109,6 +1136,7 @@ export function lowerGlyphsSource(
 			name,
 			export: glyphExports,
 			...(nonspacingMark ? { category: "nonspacing-mark" as const } : {}),
+			...kerningGroupsOf(glyph),
 			...(note === undefined ? {} : { note }),
 			layers,
 		})
@@ -1277,99 +1305,71 @@ export function lowerGlyphsSource(
 	// Font-level data
 
 	const defaultMaster = rawMasters[defaultMasterIndex] as PlistDictionary
-	const defaultMasterId = string(defaultMaster.id) ?? ""
-	const kerning: NonNullable<EditorFontSource["kerning"]>[number][] = []
+	const kerning: EditorKerningPairSource[] = []
 	const kerningSource = dictionary(root.kerningLTR ?? root.kerning)
-	const defaultKerning = dictionary(kerningSource?.[defaultMasterId])
-	const kerningMasters = Object.keys(kerningSource ?? {})
-	if (kerningMasters.some((masterId) => masterId !== defaultMasterId))
-		warnings.push({
-			severity: "warning",
-			code: "glyphs.unsupported_kerning",
-			path: "$.kerning",
-			message:
-				"Only default-master kerning is represented by create-font; other masters were omitted.",
-		})
-	if (defaultKerning !== undefined) {
-		const glyphIdOfName = new Map(glyphs.map((glyph) => [glyph.name, glyph.id]))
-		const leftGroups = new Map<string, string[]>()
-		const rightGroups = new Map<string, string[]>()
-		for (const glyph of rawGlyphs) {
-			const name = string(glyph.glyphname ?? glyph.glyphName)
-			const id = name === undefined ? undefined : glyphIdOfName.get(name)
-			if (id === undefined) continue
-			const left = string(glyph.kernLeft ?? glyph.leftKerningGroup)
-			const right = string(glyph.kernRight ?? glyph.rightKerningGroup)
-			if (left !== undefined)
-				leftGroups.set(left, [...(leftGroups.get(left) ?? []), id])
-			if (right !== undefined)
-				rightGroups.set(right, [...(rightGroups.get(right) ?? []), id])
+	const kerningKey = root.kerningLTR === undefined ? "kerning" : "kerningLTR"
+	const masterIdOfGlyphsId = new Map(
+		rawMasters.map((master, index) => [
+			string(master.id) ?? "",
+			masterIds[index]!,
+		]),
+	)
+	const glyphIdOfName = new Map(glyphs.map((glyph) => [glyph.name, glyph.id]))
+	const kerningSide = (key: string): EditorKerningSide | undefined => {
+		const match = /^@MMK_[LR]_(.+)$/u.exec(key)
+		if (match !== null) return kerningGroupRef(match[1]!)
+		return glyphIdOfName.get(key)
+	}
+	const pairIndex = new Map<string, number>()
+	for (const [glyphsMasterId, masterKerning] of Object.entries(
+		kerningSource ?? {},
+	)) {
+		const masterId = masterIdOfGlyphsId.get(glyphsMasterId)
+		const path = `$.${kerningKey}[${JSON.stringify(glyphsMasterId)}]`
+		if (masterId === undefined) {
+			warnings.push({
+				severity: "warning",
+				code: "glyphs.unsupported_kerning",
+				path,
+				message: "Kerning for an unknown master was omitted.",
+			})
+			continue
 		}
-		const operands = (
-			key: string,
-			side: "left" | "right",
-		): readonly string[] => {
-			const direct = glyphIdOfName.get(key)
-			if (direct !== undefined) return [direct]
-			const match = /^@MMK_[LR]_(.*)$/u.exec(key)
-			if (match === null) return []
-			return (
-				(side === "left" ? rightGroups : leftGroups).get(match[1] ?? "") ?? []
-			)
-		}
-		const pairs = new Map<string, (typeof kerning)[number]>()
-		const pairPriorities = new Map<string, number>()
-		for (const [leftKey, rightValue] of Object.entries(defaultKerning)) {
-			const rightRecord = dictionary(rightValue)
-			if (rightRecord === undefined) continue
-			for (const [rightKey, rawValue] of Object.entries(rightRecord)) {
+		for (const [leftKey, rightValue] of Object.entries(
+			dictionary(masterKerning) ?? {},
+		)) {
+			for (const [rightKey, rawValue] of Object.entries(
+				dictionary(rightValue) ?? {},
+			)) {
 				const amount = number(rawValue)
-				const leftIds = operands(leftKey, "left")
-				const rightIds = operands(rightKey, "right")
-				if (
-					amount === undefined ||
-					leftIds.length === 0 ||
-					rightIds.length === 0
-				) {
+				const left = kerningSide(leftKey)
+				const right = kerningSide(rightKey)
+				if (amount === undefined || left === undefined || right === undefined) {
 					warnings.push({
 						severity: "warning",
 						code: "glyphs.unsupported_kerning",
-						path: `$.kerning[${JSON.stringify(defaultMasterId)}][${JSON.stringify(leftKey)}][${JSON.stringify(rightKey)}]`,
+						path: `${path}[${JSON.stringify(leftKey)}][${JSON.stringify(rightKey)}]`,
 						message:
-							"Kerning with an unknown glyph/group or non-numeric value was omitted.",
+							"Kerning with an unknown glyph or a non-numeric value was omitted.",
 					})
 					continue
 				}
-				for (const left of leftIds) {
-					for (const right of rightIds) {
-						const value = Math.max(
-							-32_768,
-							Math.min(32_767, Math.round(amount)),
-						)
-						const pairKey = `${left}\0${right}`
-						const priority =
-							(glyphIdOfName.has(leftKey) ? 1 : 0) +
-							(glyphIdOfName.has(rightKey) ? 1 : 0)
-						if ((pairPriorities.get(pairKey) ?? -1) > priority) continue
-						pairPriorities.set(pairKey, priority)
-						pairs.set(pairKey, {
-							left: left as GlyphId,
-							right: right as GlyphId,
-							value,
-						})
+				const value = Math.max(-32_768, Math.min(32_767, Math.round(amount)))
+				const key = kerningPairKey(left, right)
+				const index = pairIndex.get(key)
+				if (index === undefined) {
+					pairIndex.set(key, kerning.length)
+					kerning.push({ left, right, values: { [masterId]: value } })
+				} else {
+					const pair = kerning[index]!
+					kerning[index] = {
+						left,
+						right,
+						values: { ...pair.values, [masterId]: value },
 					}
 				}
 			}
 		}
-		kerning.push(...pairs.values())
-		if (leftGroups.size > 0 || rightGroups.size > 0)
-			warnings.push({
-				severity: "warning",
-				code: "glyphs.unsupported_kerning",
-				path: `$.kerning[${JSON.stringify(defaultMasterId)}]`,
-				message:
-					"Kerning classes were expanded to explicit pairs; class editability is not represented by create-font.",
-			})
 	}
 
 	const instances: EditorInstanceSource[] = rawInstances.map(

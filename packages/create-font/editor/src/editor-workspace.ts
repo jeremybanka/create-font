@@ -1,10 +1,16 @@
 import {
 	createFontEditorState,
+	createKerningResolver,
+	kerningAtLocation,
+	kerningPairKey,
+	normalizeEditorLocation,
 	propagateAnchors,
 	type AxisId,
 	type ContourId,
 	type EditorFontSource,
 	type EditorGlyphSource,
+	type EditorKerningSide,
+	type KerningResolver,
 	type FontLoadCoWrite,
 	type EditorLayerNode,
 	type EditorLocationSource,
@@ -483,7 +489,30 @@ export function createEditorWorkspace(
 			)
 			const fallbackId = fallback ?? firstExported
 			if (fallbackId === undefined) return []
-			const kerning = font.silo.getState(font.atoms.kerning)
+			const kerningPairs = font.silo.getState(font.atoms.kerning)
+			let kerning: KerningResolver | undefined
+			const kerningResolver = () =>
+				(kerning ??= createKerningResolver(
+					glyphIds.map((id, index) => {
+						const kerningGroups = glyphMetadata[index]?.kerningGroups
+						return kerningGroups == null ? { id } : { id, kerningGroups }
+					}),
+					kerningPairs,
+				))
+			const kerningModel = font.silo.getState(font.selectors.variationModel)
+			const kerningLocation = normalizeEditorLocation(axes, location)
+			const kerningMasterId = font.silo.getState(font.atoms.defaultMasterId)
+			const kerningBetween = (left: GlyphId, right: GlyphId): number =>
+				kerningMasterId === null || kerningPairs.length === 0
+					? 0
+					: kerningAtLocation(
+							kerningResolver(),
+							left,
+							right,
+							kerningMasterId,
+							kerningModel.ok ? kerningModel.value : undefined,
+							kerningLocation.ok ? kerningLocation.value : {},
+						)
 			const fontFeaturesEnabled = get(fontFeaturesEnabledAtom)
 			const featureSubstitutions = get(featureSubstitutionsAtom)
 			const readGlyphSource = (glyphId: GlyphId) =>
@@ -528,7 +557,9 @@ export function createEditorWorkspace(
 				...[...byCodePoint].flat(),
 				glyphIds,
 				...glyphMetadata,
-				kerning,
+				kerningPairs,
+				kerningModel,
+				kerningMasterId,
 				fontFeaturesEnabled,
 				featureSubstitutions,
 				...[...glyphSourceById].flat(),
@@ -570,10 +601,7 @@ export function createEditorWorkspace(
 					kerningBefore:
 						previousGlyphId === null
 							? 0
-							: (kerning.find(
-									(pair) =>
-										pair.left === previousGlyphId && pair.right === glyphId,
-								)?.value ?? 0),
+							: kerningBetween(previousGlyphId, glyphId),
 					glyph: result?.ok
 						? resolveVariableGlyph(glyphId, result.value, axes, location)
 						: null,
@@ -719,7 +747,15 @@ export function createEditorWorkspace(
 	const activeKerningPairSelector = font.silo.selector<Readonly<{
 		left: GlyphId
 		right: GlyphId
+		/** The kerning at the active master; null when no pair applies. */
 		value: number | null
+		/**
+		 * The pair that edits change: the one that applies, or else the most
+		 * general one these glyphs' kerning groups allow.
+		 */
+		sides: readonly [EditorKerningSide, EditorKerningSide]
+		/** Whether `sides` is a pair that applies now. */
+		explicit: boolean
 	}> | null>({
 		key: "activeKerningPair",
 		get: ({ get }) => {
@@ -732,13 +768,33 @@ export function createEditorWorkspace(
 			const left = glyphs.find((item) => item.textEnd === caret)
 			const right = glyphs.find((item) => item.textStart === caret)
 			if (left === undefined || right === undefined) return null
-			const pair = get(font.atoms.kerning).find(
-				(pair) => pair.left === left.glyphId && pair.right === right.glyphId,
+			get(font.atoms.documentRevision)
+			const groupsOf = (id: GlyphId) => {
+				const kerningGroups = font.silo.getState(
+					font.atoms.glyph,
+					id,
+				)?.kerningGroups
+				return kerningGroups == null ? { id } : { id, kerningGroups }
+			}
+			const resolver = createKerningResolver(
+				[groupsOf(left.glyphId), groupsOf(right.glyphId)],
+				get(font.atoms.kerning),
+			)
+			const match = resolver.match(
+				left.glyphId,
+				right.glyphId,
+				get(activeMasterIdAtom),
 			)
 			return Object.freeze({
 				left: left.glyphId,
 				right: right.glyphId,
-				value: pair?.value ?? null,
+				value: match?.value ?? null,
+				sides: Object.freeze(
+					match === null
+						? resolver.sides(left.glyphId, right.glyphId).at(-1)!
+						: ([match.pair.left, match.pair.right] as const),
+				),
+				explicit: match !== null,
 			})
 		},
 	})
@@ -1208,14 +1264,33 @@ export function createEditorWorkspace(
 			restoreTextCanvasFocus(): void {
 				queueMicrotask(() => restoreTextCanvasFocus?.())
 			},
+			/**
+			 * Sets the active pair's kerning, or removes it with `null`. A pair
+			 * with per-master values, or a new pair in a font whose kerning is
+			 * per master, changes at the active master only; other pairs have
+			 * one value for every master.
+			 */
 			setActiveKerning(value: number | null): void {
 				const pair = font.silo.getState(activeKerningPairSelector)
-				if (pair !== null)
-					font.actions.setKerningPair({
-						left: pair.left,
-						right: pair.right,
-						value,
-					})
+				if (pair === null || (value === null && !pair.explicit)) return
+				const pairs = font.silo.getState(font.atoms.kerning)
+				const key = kerningPairKey(pair.sides[0], pair.sides[1])
+				const existing = pairs.find(
+					(candidate) =>
+						kerningPairKey(candidate.left, candidate.right) === key,
+				)
+				const perMaster =
+					existing === undefined
+						? pairs.some((candidate) => candidate.values !== undefined)
+						: existing.values !== undefined
+				font.actions.setKerningPair({
+					left: pair.sides[0],
+					right: pair.sides[1],
+					...(perMaster
+						? { masterId: font.silo.getState(activeMasterIdAtom) }
+						: {}),
+					value,
+				})
 			},
 			setFeatureSubstitutions(
 				substitutions: readonly EditorFeatureSubstitution[],
