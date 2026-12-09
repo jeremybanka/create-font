@@ -92,6 +92,16 @@ export function propagateAnchors(
 	glyphIds: Iterable<GlyphId> = source.glyphs.map((glyph) => glyph.id),
 ): ReadonlyMap<GlyphId, ReadonlyMap<string, Point>> {
 	const glyphs = new Map(source.glyphs.map((glyph) => [glyph.id, glyph]))
+	return propagateAnchorsWith((id) => glyphs.get(id), masterId, glyphIds)
+}
+
+/** {@link propagateAnchors} over a glyph lookup, for callers without a font. */
+export function propagateAnchorsWith(
+	glyphOf: (glyphId: GlyphId) => EditorGlyphSource | undefined,
+	masterId: MasterId,
+	glyphIds: Iterable<GlyphId>,
+): Map<GlyphId, ReadonlyMap<string, Point>> {
+	const glyphs = { get: glyphOf }
 	const done = new Map<GlyphId, AnchorMap>()
 	const visiting = new Set<GlyphId>()
 	const anchorsOf = (glyphId: GlyphId): AnchorMap => {

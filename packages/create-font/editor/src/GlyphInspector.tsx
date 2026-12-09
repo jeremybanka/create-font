@@ -21,6 +21,8 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 	const validation = useValue(workspace.ui.validation)
 	const location = useValue(workspace.ui.previewLocation)
 	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
+	// Alignment membership is not an atom; the revision re-reads it.
+	useValue(workspace.font.atoms.documentRevision)
 	const sourceLayer = glyph?.layers.find(
 		(candidate) => candidate.masterId === activeMasterId,
 	)
@@ -113,6 +115,20 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 					<dd>{layer?.contours.length ?? sourceLayer?.contours.length ?? 0}</dd>
 					<dt>Points</dt>
 					<dd>{pointIds.length}</dd>
+					{activeGlyphId === null ||
+					(sourceLayer?.components ?? []).length === 0 ? null : (
+						<>
+							<dt>Components</dt>
+							<dd>
+								{componentAlignmentLabel(
+									workspace.font.read.componentAlignment(
+										activeMasterId,
+										activeGlyphId,
+									),
+								)}
+							</dd>
+						</>
+					)}
 				</dl>
 				{layer === null ? null : (
 					<metric-fields>
@@ -315,4 +331,12 @@ function metricsSummary(
 		(issue) => issue.reason === "unsupported",
 	).length
 	return `${changed} ${result.issues.length} key${result.issues.length === 1 ? "" : "s"} could not be applied${unsupported === 0 ? "" : `, ${unsupported} in syntax create-font does not evaluate`}.`
+}
+
+function componentAlignmentLabel(alignment: {
+	positions: boolean
+	width: boolean
+}): string {
+	if (!alignment.positions) return "Placed by hand"
+	return alignment.width ? "Aligned" : "Aligned, own width"
 }

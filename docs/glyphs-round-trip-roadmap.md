@@ -71,9 +71,10 @@ Not done:
 - **Automatic features beyond Glyphs imports.** Native projects do not get
   them. The editor previews regenerated code for the saved glyphs, so unsaved
   glyph edits show in the preview after they are saved.
-- **Automatic alignment** (phase 3). Anchors propagate for layout, and the
-  editor shows propagated anchors with a dashed outline, but they are not
-  stored or editable.
+- **Editing anchors and components.** Anchors propagate for layout, and the
+  editor shows them, but neither anchors nor components can be edited on the
+  canvas yet. Automatic alignment follows sidebearing, width, and metrics-key
+  edits; it will follow anchor edits once they exist.
 - **Metrics keys with several glyphs or a measuring height.** Keys such as
   `=H+n` or `=H@200` are kept and exported but not applied; "Update metrics"
   reports them. Keys on non-master layers stay with those Glyphs-only
@@ -248,14 +249,17 @@ This is the core change and needs editor source v6.
 
 This is what makes diacritics maintainable rather than merely representable.
 
-- **Automatic alignment.** An aligned component's position is derived, not
-  authored: the mark's `_top` snaps to the base's `top`, and the composite
-  takes its advance and sidebearings from the base. 541 Brahmin Roman
-  components carry an alignment value. Store the mode; derive the position.
-- **Matching Glyphs' algorithm is the main fidelity risk.** It involves anchor
-  lookup through nested components, ligature anchors such as `top_1`, and
-  mark-to-mark stacking. Build a corpus of Glyphs-computed positions and test
-  against it.
+- **Automatic alignment** (done). The base sits at the origin and gives the
+  width; each later component attaches its `_name` anchor to the latest
+  `name` anchor before it, so marks stack; unattached components keep their
+  place, except in ligatures, which are set side by side. Against the Theia,
+  Brahmin Roman, and manufab corpus, every multi-component layer whose base
+  sits at the origin matches Glyphs' saved positions. Glyphs does not flag
+  the layers it leaves alone (raised numerators, a rotated `n`), so a layer
+  counts as aligned while it matches, and edits keep matching layers
+  matched. Widths follow only where they matched too; composites widened by
+  metrics keys or by hand keep theirs. Respacing a base moves its outlines,
+  components, and anchors together.
 - **Metrics keys** (done). `metricLeft`, `metricRight`, and `metricWidth`
   (v2: `leftMetricsKey` and friends) on glyphs and master layers are native
   `metricsKeys`, edited in the glyph inspector. "Update metrics" applies

@@ -43,7 +43,8 @@ import {
 	straightSegmentHandles,
 } from "./curve-geometry.ts"
 import { expandKerning, isKerningGroupRef, kerningPairKey } from "./kerning.ts"
-import { buildGeneratedLayout } from "./mark-layout.ts"
+import { alignLayerComponents } from "./component-alignment.ts"
+import { buildGeneratedLayout, propagateAnchorsWith } from "./mark-layout.ts"
 import {
 	evaluateMetricsKey,
 	layerMetricsKeys,
@@ -1451,6 +1452,8 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		TransactionOptions<F> &
 			Readonly<{
 				shouldRevise?: (result: ReturnType<F>) => boolean
+				/** False for writes that must not realign components, such as loads. */
+				realign?: boolean
 			}>
 	const revisionedTransaction = <F extends EditorTransactionFunction>(
 		options: RevisionedTransactionOptions<F>,
@@ -1461,17 +1464,21 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				// Explicit early-return no-ops should not invalidate aggregate projections.
 				// Observe public toolkit writes without coupling to atom.io internals.
 				let wroteState = false
+				const alignment = createAlignmentWrites()
 				const trackedToolkit = new Proxy(toolkit, {
 					get: (target, property, receiver) => {
 						if (property !== "set")
 							return Reflect.get(target, property, receiver)
 						return (...setParameters: unknown[]) => {
 							wroteState = true
+							if (options.realign !== false)
+								noteAlignmentWrite(toolkit, alignment, setParameters)
 							return Reflect.apply(target.set, target, setParameters)
 						}
 					},
 				})
 				const result = options.do(trackedToolkit, ...parameters)
+				if (alignment.touched.size > 0) realignComponents(toolkit, alignment)
 				if (wroteState && (options.shouldRevise?.(result) ?? true)) {
 					toolkit.set(documentRevisionAtom, (revision) => revision + 1)
 				}
@@ -2330,35 +2337,30 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 							"The resulting advance width must be from 0 through 65535.",
 						)
 					}
+					// Outlines, components, and anchors move together, as in Glyphs.
 					const contourIds =
 						get(glyphContourIdsAtoms, [masterId, glyphId]) ?? []
-					const pointIds = contourIds.flatMap(
+					const hasPoints = contourIds.some(
 						(contourId) =>
-							get(contourPointIdsAtoms, [masterId, glyphId, contourId]) ?? [],
+							(get(contourPointIdsAtoms, [masterId, glyphId, contourId]) ?? [])
+								.length > 0,
 					)
-					if (pointIds.length === 0) {
+					const hasComponents =
+						(get(layerComponentsAtoms, [masterId, glyphId]) ?? []).length > 0
+					if (!hasPoints && !hasComponents) {
 						throw new TypeError(
 							"An empty glyph's left side bearing is always zero.",
 						)
 					}
-					for (const pointId of pointIds) {
-						const key: LayerPointKey = [masterId, glyphId, pointId]
-						const position = get(pointPositionValueAtoms, key)
-						if (position === null) {
-							throw new TypeError(
-								`Point ${pointId} has no position in layer ${masterId}.`,
-							)
-						}
-						set(
-							pointPositionValueAtoms,
-							key,
-							deepFreeze({
-								x: position.x + delta,
-								y: position.y,
-							}),
-						)
-					}
+					shiftLayer(get, set, [masterId, glyphId], delta)
+					// Respacing a composite by hand takes it out of alignment.
+					alignedPositions.delete(layerKeyText([masterId, glyphId]))
+					alignedWidths.delete(layerKeyText([masterId, glyphId]))
 					set(advanceWidthValueAtoms, [masterId, glyphId], nextAdvanceWidth)
+					realignComponents(
+						{ get, set },
+						{ touched: new Set([glyphId]), componentsBefore: new Map() },
+					)
 					set(documentRevisionAtom, (revision) => revision + 1)
 				},
 		},
@@ -2402,6 +2404,11 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				const key: LayerKey = [masterId, glyphId]
 				if (readAdvanceWidth(get, key) === advanceWidth) return
 				writeAdvanceWidth(get, set, key, advanceWidth)
+				alignedWidths.delete(layerKeyText(key))
+				realignComponents(
+					{ get, set },
+					{ touched: new Set([glyphId]), componentsBefore: new Map() },
+				)
 				set(documentRevisionAtom, (revision) => revision + 1)
 			},
 	})
@@ -5189,10 +5196,317 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		livePreviewFontSourceSelector,
 	)
 
+	// -----------------------------------------------------------------------
+	// Automatic component alignment
+	//
+	// A layer whose automatic components sit where Glyphs' alignment puts
+	// them is aligned, and edits keep it so: when a component's anchors or
+	// width change, or components are added or removed, aligned layers are
+	// realigned. Positions and width are tracked apart, because many
+	// composites take their width from metrics keys or by hand. A layer that
+	// does not match, such as a raised numerator, keeps its authored
+	// positions. Membership is derived from the document on load, which
+	// stays consistent because aligned layers are kept matching.
+
+	const alignedPositions = new Set<string>()
+	const alignedWidths = new Set<string>()
+	const layerKeyText = ([masterId, glyphId]: LayerKey) =>
+		`${masterId}\0${glyphId}`
+	const ALIGNMENT_FAMILY_KEYS = new Set([
+		"layerAnchors",
+		"layerComponents",
+		"advanceWidthValue",
+		"glyphLayerMasterIds",
+	])
+	interface AlignmentWrites {
+		readonly touched: Set<GlyphId>
+		/** Layers whose width the edit set directly. */
+		readonly widthEdited?: Set<string>
+		readonly componentsBefore: Map<
+			string,
+			Readonly<{ key: LayerKey; before: readonly EditorComponentSource[] }>
+		>
+	}
+	function createAlignmentWrites(): AlignmentWrites {
+		return {
+			touched: new Set(),
+			widthEdited: new Set(),
+			componentsBefore: new Map(),
+		}
+	}
+	function noteAlignmentWrite(
+		toolkit: Pick<WriterToolkit, "get">,
+		writes: AlignmentWrites,
+		parameters: readonly unknown[],
+	): void {
+		if (parameters.length !== 3) return
+		const [token, key] = parameters as [{ key?: unknown }, unknown]
+		if (typeof token?.key !== "string" || !ALIGNMENT_FAMILY_KEYS.has(token.key))
+			return
+		const glyphId = (Array.isArray(key) ? key[1] : key) as GlyphId
+		writes.touched.add(glyphId)
+		if (token.key === "advanceWidthValue")
+			writes.widthEdited?.add(layerKeyText(key as LayerKey))
+		if (token.key !== "layerComponents") return
+		const layerKey = key as LayerKey
+		const text = layerKeyText(layerKey)
+		if (!writes.componentsBefore.has(text))
+			writes.componentsBefore.set(text, {
+				key: layerKey,
+				before: toolkit.get(layerComponentsAtoms, layerKey) ?? [],
+			})
+	}
+
+	const componentUsersSelector = silo.selector<
+		ReadonlyMap<GlyphId, readonly GlyphId[]>
+	>({
+		key: "componentUsers",
+		get: ({ get }) => {
+			const users = new Map<GlyphId, GlyphId[]>()
+			for (const glyphId of get(glyphIdsAtom))
+				for (const masterId of get(glyphLayerMasterIdsAtoms, glyphId) ?? [])
+					for (const component of get(layerComponentsAtoms, [
+						masterId,
+						glyphId,
+					]) ?? []) {
+						const list = users.get(component.glyphId) ?? []
+						if (!list.includes(glyphId)) list.push(glyphId)
+						users.set(component.glyphId, list)
+					}
+			return users
+		},
+	})
+
+	/**
+	 * The parts of a glyph alignment reads, straight from atoms. Selectors
+	 * read here would be cached before the realignment writes that change
+	 * them, so alignment never reads them.
+	 */
+	function alignmentGlyph(
+		get: ReaderToolkit["get"],
+		glyphId: GlyphId,
+	): EditorGlyphSource | undefined {
+		const glyph = get(glyphAtoms, glyphId)
+		if (glyph === null) return undefined
+		return {
+			id: glyphId,
+			name: glyph.name,
+			export: glyph.export,
+			...(glyph.category === null ? {} : { category: glyph.category }),
+			layers: (get(glyphLayerMasterIdsAtoms, glyphId) ?? []).map(
+				(masterId) => ({
+					masterId,
+					advanceWidth: readAdvanceWidth(get, [masterId, glyphId]) ?? 0,
+					leftSideBearing: 0,
+					// Alignment only asks whether a layer has outlines.
+					contours: (get(glyphContourIdsAtoms, [masterId, glyphId]) ?? []).map(
+						(id) => ({ id, closed: true, points: [] }),
+					),
+					components: get(layerComponentsAtoms, [masterId, glyphId]) ?? [],
+					anchors: get(layerAnchorsAtoms, [masterId, glyphId]) ?? [],
+				}),
+			),
+		}
+	}
+
+	/** Whether a layer's components and width match their alignment. */
+	function alignmentMatch(
+		get: ReaderToolkit["get"],
+		[masterId, glyphId]: LayerKey,
+		tolerance: number,
+		anchorsOf?: (glyphId: GlyphId) => ReadonlyMap<string, Vector2>,
+		glyphOf: (glyphId: GlyphId) => EditorGlyphSource | undefined = (id) =>
+			alignmentGlyph(get, id),
+	): { positions: boolean; width: boolean } {
+		const aligned = alignLayerComponents(glyphOf, masterId, glyphId, anchorsOf)
+		if (aligned === null) return { positions: false, width: false }
+		const components = get(layerComponentsAtoms, [masterId, glyphId]) ?? []
+		const near = (a: number, b: number) => Math.abs(a - b) <= tolerance
+		return {
+			positions: aligned.components.every(
+				(position, index) =>
+					near(position.x, components[index]?.x ?? Number.NaN) &&
+					near(position.y, components[index]?.y ?? Number.NaN),
+			),
+			width: near(
+				aligned.advanceWidth,
+				readAdvanceWidth(get, [masterId, glyphId]) ?? Number.NaN,
+			),
+		}
+	}
+
+	function setMembership(
+		key: LayerKey,
+		match: { positions: boolean; width: boolean },
+	): void {
+		const text = layerKeyText(key)
+		if (match.positions) alignedPositions.add(text)
+		else alignedPositions.delete(text)
+		// Glyphs gives a layer its base's width only when it aligns the layer.
+		if (match.width && match.positions) alignedWidths.add(text)
+		else alignedWidths.delete(text)
+	}
+
+	/** Recomputes which layers are aligned; Glyphs rounds positions it saves. */
+	function refreshAlignment(glyphIds?: readonly GlyphId[]): void {
+		const get = ((...parameters: unknown[]) =>
+			Reflect.apply(silo.getState, silo, parameters)) as ReaderToolkit["get"]
+		const all = silo.getState(glyphIdsAtom)
+		if (glyphIds === undefined) {
+			alignedPositions.clear()
+			alignedWidths.clear()
+		}
+		const views = new Map<GlyphId, EditorGlyphSource | undefined>()
+		const glyphOf = (id: GlyphId) => {
+			if (!views.has(id)) views.set(id, alignmentGlyph(get, id))
+			return views.get(id)
+		}
+		for (const masterId of silo.getState(masterIdsAtom)) {
+			const anchors = new Map<GlyphId, ReadonlyMap<string, Vector2>>()
+			const anchorsOf = (id: GlyphId) => {
+				let found = anchors.get(id)
+				if (found === undefined) {
+					found =
+						propagateAnchorsWith(glyphOf, masterId, [id]).get(id) ?? new Map()
+					anchors.set(id, found)
+				}
+				return found
+			}
+			for (const glyphId of glyphIds ?? all) {
+				if (
+					!(silo.getState(glyphLayerMasterIdsAtoms, glyphId) ?? []).includes(
+						masterId,
+					)
+				)
+					continue
+				if (
+					(silo.getState(layerComponentsAtoms, [masterId, glyphId]) ?? [])
+						.length === 0
+				) {
+					setMembership([masterId, glyphId], { positions: false, width: false })
+					continue
+				}
+				setMembership(
+					[masterId, glyphId],
+					alignmentMatch(get, [masterId, glyphId], 0.5, anchorsOf, glyphOf),
+				)
+			}
+		}
+	}
+
+	function realignComponents(
+		toolkit: Pick<WriterToolkit, "get" | "set">,
+		writes: AlignmentWrites,
+	): void {
+		const { get, set } = toolkit
+		// A width set directly is the layer's own from then on.
+		for (const text of writes.widthEdited ?? []) alignedWidths.delete(text)
+		// Components edited in place: adding, removing, or swapping keeps an
+		// aligned layer aligned (and aligns a new composite); moving them by
+		// hand keeps it aligned only while it still matches.
+		for (const [text, { key, before }] of writes.componentsBefore) {
+			const after = get(layerComponentsAtoms, key) ?? []
+			const structural =
+				before.length !== after.length ||
+				before.some(
+					(component, index) =>
+						component.glyphId !== after[index]?.glyphId ||
+						component.alignment !== after[index]?.alignment ||
+						component.anchor !== after[index]?.anchor,
+				)
+			if (structural) {
+				if (before.length === 0 || alignedPositions.has(text))
+					alignedPositions.add(text)
+				if (
+					before.length === 0 ||
+					(alignedWidths.has(text) && alignedPositions.has(text))
+				)
+					alignedWidths.add(text)
+			} else if (alignedPositions.has(text) || alignedWidths.has(text)) {
+				const match = alignmentMatch(get, key, 1e-9)
+				if (!match.positions) {
+					alignedPositions.delete(text)
+					alignedWidths.delete(text)
+				}
+			}
+		}
+		// Bases before the composites that use them.
+		const users = get(componentUsersSelector)
+		const order: GlyphId[] = []
+		const seen = new Set<GlyphId>()
+		const visit = (glyphId: GlyphId): void => {
+			if (seen.has(glyphId)) return
+			seen.add(glyphId)
+			for (const user of users.get(glyphId) ?? []) visit(user)
+			order.push(glyphId)
+		}
+		for (const glyphId of writes.touched) visit(glyphId)
+		order.reverse()
+		const glyphOf = (id: GlyphId) => alignmentGlyph(get, id)
+		for (const glyphId of order)
+			for (const masterId of get(glyphLayerMasterIdsAtoms, glyphId) ?? []) {
+				const key: LayerKey = [masterId, glyphId]
+				const text = layerKeyText(key)
+				const positions = alignedPositions.has(text)
+				const width = alignedWidths.has(text)
+				if (!positions && !width) continue
+				const aligned = alignLayerComponents(glyphOf, masterId, glyphId)
+				if (aligned === null) {
+					alignedPositions.delete(text)
+					alignedWidths.delete(text)
+					continue
+				}
+				const components = get(layerComponentsAtoms, key) ?? []
+				if (
+					positions &&
+					aligned.components.some(
+						(position, index) =>
+							position.x !== components[index]?.x ||
+							position.y !== components[index]?.y,
+					)
+				)
+					set(
+						layerComponentsAtoms,
+						key,
+						deepFreeze(
+							components.map((component, index) => {
+								const position = aligned.components[index]!
+								return position.x === component.x && position.y === component.y
+									? component
+									: { ...component, x: position.x, y: position.y }
+							}),
+						),
+					)
+				if (
+					width &&
+					aligned.advanceWidth >= 0 &&
+					aligned.advanceWidth <= MAX_UINT16 &&
+					readAdvanceWidth(get, key) !== aligned.advanceWidth
+				)
+					writeAdvanceWidth(get, set, key, aligned.advanceWidth)
+			}
+	}
+
+	/** Realigns users of glyphs whose history was undone or redone. */
+	const syncAlignmentTransaction = revisionedTransaction<
+		(glyphIds: readonly GlyphId[]) => void
+	>({
+		key: "syncComponentAlignment",
+		realign: false,
+		do: (toolkit, glyphIds) => {
+			realignComponents(toolkit, {
+				touched: new Set(glyphIds),
+				componentsBefore: new Map(),
+			})
+		},
+	})
+	const runSyncAlignment = silo.runTransaction(syncAlignmentTransaction)
+
 	const replaceFontTransaction = revisionedTransaction<
 		(source: EditorFontSource, coWrites?: ErasedFontLoadCoWrites) => void
 	>({
 		key: "replaceFont",
+		realign: false,
 		do: ({ get, set }, source, coWrites) => {
 			validateEditorSourceStructure(source)
 			for (const coWrite of coWrites ?? []) {
@@ -9461,6 +9775,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			): void {
 				const previousGlyphIds = silo.getState(glyphIdsAtom)
 				runReplaceFont(source, coWrites)
+				refreshAlignment()
 				const nextGlyphIds = silo.getState(glyphIdsAtom)
 				const nextGlyphIdSet = new Set(nextGlyphIds)
 				for (const glyphId of previousGlyphIds) {
@@ -9566,6 +9881,14 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		read: {
 			editorSource: (): EditorFontSource | null =>
 				silo.getState(editorSourceSelector),
+			/** Whether a layer's component positions and width follow alignment. */
+			componentAlignment: (masterId: MasterId, glyphId: GlyphId) => {
+				const text = layerKeyText([masterId, glyphId])
+				return {
+					positions: alignedPositions.has(text),
+					width: alignedWidths.has(text),
+				}
+			},
 			glyphLayer: (masterId: MasterId, glyphId: GlyphId) =>
 				silo.getState(glyphLayerSelectors, [masterId, glyphId]),
 			glyphCompatibility: (
@@ -9605,11 +9928,15 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		undo: (glyphId: GlyphId): void => {
 			assertKnownGlyphHistory(glyphId)
 			silo.undo(glyphHistoryTimelines, glyphId)
+			refreshAlignment([glyphId])
+			runSyncAlignment([glyphId])
 			markDocumentChanged()
 		},
 		redo: (glyphId: GlyphId): void => {
 			assertKnownGlyphHistory(glyphId)
 			silo.redo(glyphHistoryTimelines, glyphId)
+			refreshAlignment([glyphId])
+			runSyncAlignment([glyphId])
 			markDocumentChanged()
 		},
 		clearHistory: (glyphId?: GlyphId): void => {

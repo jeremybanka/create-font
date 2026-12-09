@@ -1,6 +1,11 @@
 export * from "./remote.ts"
 export * from "./components.ts"
-export { buildGeneratedLayout, propagateAnchors } from "./mark-layout.ts"
+export {
+	buildGeneratedLayout,
+	propagateAnchors,
+	propagateAnchorsWith,
+} from "./mark-layout.ts"
+export * from "./component-alignment.ts"
 export * from "./curve-geometry.ts"
 export * from "./kerning.ts"
 export * from "./metrics-keys.ts"
