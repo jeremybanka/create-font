@@ -1,10 +1,8 @@
 import {
 	ActionHotbar,
 	assignPaletteCommandToHotbar,
-	canvasScale,
 	canvasToolCursor,
 	CommandPalette,
-	type CurvatureSide,
 	parseTilingLayout,
 	TilingWorkspace,
 	UiLayoutControl,
@@ -34,7 +32,6 @@ import {
 	type VectorEditIntent,
 	type VectorSnapGuide,
 	type VectorTransformHandle,
-	type TileCommandRequest,
 	type HotbarSlots,
 	type TilingWorkspaceStatus,
 	type TilingLayout,
@@ -43,7 +40,6 @@ import {
 } from "@create-art/editor"
 import {
 	Group,
-	Image as CanvasImage,
 	type KonvaEventObject,
 	Layer,
 	Line,
@@ -56,37 +52,34 @@ import {
 	Cross2Icon,
 	MagnifyingGlassIcon,
 	QuestionMarkCircledIcon,
-} from "@radix-ui/react-icons"
+	installUiStates,
+	styleString,
+	type StageProps,
+} from "@create-art/editor"
+import type { Children, SpaElement } from "@atom.io/spa"
 import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useMemo,
+	onCleanup,
+	onCommit,
+	onMount,
+	Root,
+	useGetter,
 	useRef,
-	useState,
-} from "react"
-import type {
-	CSSProperties,
-	ReactNode,
-	ComponentProps,
-	KeyboardEvent as ReactKeyboardEvent,
-} from "react"
-import { StoreProvider, useO, useTL } from "@atom.io/react"
+	useTimeline,
+} from "@atom.io/spa"
+import type { TargetedEvent } from "@atom.io/spa/jsx-runtime"
+
+import { designEditorUiStates } from "./ui-states.ts"
 
 import {
-	defaultDesignAppearance,
 	setDesignAppearancePaint,
-	summarizeDesignAppearance,
 	swapDesignAppearancePaints,
 	updateDesignStroke,
-	validDesignAppearance,
 	type AppearancePaintTarget,
 } from "./appearance.ts"
-import { createDesignCurvatureComb } from "./design-curvature-comb.ts"
+
 import {
 	activeDesignArtboard,
 	copyDesignBlendSelection,
-	designBlendBounds,
 	pasteDesignBlendSelection,
 	resolveDesignBlend,
 } from "@create-design/model"
@@ -111,7 +104,6 @@ import { canvasToDocumentPoint } from "@create-design/model"
 import { useDesignCanvasTheme } from "./design-canvas-theme.ts"
 import {
 	canvasDimmerPercent,
-	canvasDimmerTokens,
 	browserPrefersLightColorScheme,
 	normalizeCanvasDimmer,
 	readCanvasDimmerPreference,
@@ -119,7 +111,7 @@ import {
 	subscribeToPreferredColorScheme,
 	writeCanvasDimmerPreference,
 } from "./canvas-dimmer.ts"
-import { designLayerUiColorCss } from "./design-layer-ui-color.ts"
+
 import {
 	createInitialDocument,
 	DESIGN_STORAGE_KEY,
@@ -137,10 +129,6 @@ import {
 } from "./persistence.ts"
 import {
 	captureDesignPointer,
-	DESIGN_MAX_ZOOM,
-	DESIGN_MIN_ZOOM,
-	DEFAULT_DESIGN_SNAP_SETTINGS,
-	designBaseScale,
 	initialDesignCanvasView,
 	nearestDesignObject,
 	releaseDesignPointer,
@@ -159,7 +147,6 @@ import {
 	deleteDesignGuide,
 	DESIGN_GUIDES_VISIBLE_STORAGE_KEY,
 	designGuideAngle,
-	designRulerTicks,
 	setDesignGuidesLocked,
 	translateDesignGuide,
 	updateDesignGuide,
@@ -169,6 +156,10 @@ import {
 	type DesignEditorState,
 } from "./design-editor-state.ts"
 import {
+	effectiveStateReason,
+	type DesignMoveCopyPlan,
+} from "./design-editor-ui-state.ts"
+import {
 	alignDesignObjects,
 	distributeDesignObjects,
 	transformDesignSelection,
@@ -177,15 +168,12 @@ import {
 } from "./design-arrangement.ts"
 import {
 	appendDesignHierarchyObjects,
-	defaultDesignHierarchyScope,
 	designGroupSelectionUnit,
 	designHierarchySelectionBounds,
 	designLayerIdForObject,
 	designParentGroupId,
 	designSelectInteraction,
-	designSelectionUnits,
 	designSelectionUnitAtObject,
-	designSelectionUnitForIds,
 	groupDesignSelection,
 	makeDesignClippingMask,
 	moveDesignHierarchyNode,
@@ -194,7 +182,6 @@ import {
 	stackDesignSelection,
 	ungroupDesignSelection,
 	releaseDesignClippingMask,
-	type DesignHierarchyScope,
 	type DesignStackCommand,
 } from "./design-hierarchy.ts"
 import { designStackShortcutCommand } from "./design-stack-shortcut.ts"
@@ -219,9 +206,7 @@ import {
 	createDesignPenObject,
 	DESIGN_PEN_DRAG_THRESHOLD_PIXELS,
 	DESIGN_VECTOR_GESTURE_POLICY,
-	type DesignPenPoint,
 	resolveDesignPenProspectiveSegment,
-	type DesignPenProspectiveSegment,
 } from "./design-pen.ts"
 import { placeDesignImage } from "./placed-images.ts"
 import { placeDesignLinkedArtboard } from "./linked-artboards.ts"
@@ -258,22 +243,13 @@ import css from "./DesignApplication.module.css"
 import {
 	IDENTITY_DESIGN_TRANSFORM,
 	designObjectFillRule,
-	objectBounds,
-	projectDesignObjectCornerResolutions,
-	projectDesignObjectContours,
-	projectDesignEffectiveHierarchy,
-	projectDesignOutput,
-	resolveDesignArtboardLinks,
 	rotateObject,
 	scaleObject,
 	translateObject,
 	type Bounds,
 	type DesignEffectiveHierarchyEntry,
 } from "@create-design/model"
-import {
-	expandDesignShape,
-	shapeExpansionEligibility,
-} from "./shape-expansion.ts"
+import { expandDesignShape } from "./shape-expansion.ts"
 import {
 	applyDesignPathCommand,
 	designPathCommandEligibility,
@@ -287,12 +263,8 @@ import {
 import {
 	isDesignPartitionPathfinderCommand,
 	type DesignPartitionPathfinderCommand,
-	type PathfinderWorkerProgress,
 } from "./pathfinder-worker-protocol.ts"
-import {
-	expandDesignStroke,
-	strokeExpansionEligibility,
-} from "./stroke-expansion.ts"
+import { expandDesignStroke } from "./stroke-expansion.ts"
 import {
 	applyDesignVectorIntent,
 	createDesignVectorAdapter,
@@ -301,13 +273,11 @@ import {
 	projectDesignVectorObject,
 	projectDesignVectorRenderObject,
 } from "./design-vector-adapter.ts"
-import { createPdfDownloadManager } from "./pdf-download.ts"
-import { createSvgDownloadManager } from "./svg-download.ts"
+
 import { createPngDownloadManager } from "./png-download.ts"
 import type { PngExportRequest } from "@create-design/png"
 import {
 	DESIGN_BLEND_MIME,
-	designBlendEligibility,
 	expandDesignBlend,
 	makeDesignBlend,
 	reverseDesignBlendEndpoint,
@@ -357,6 +327,7 @@ import type {
 	DesignTextTypography,
 	DesignTool,
 } from "./types.ts"
+import { DesignCanvasObject } from "./DesignCanvasObject.tsx"
 import { TextEditingSurface } from "./TextEditingSurface.tsx"
 import {
 	createDesignTextObject,
@@ -365,9 +336,6 @@ import {
 	designTextBrowserFontFamily,
 	designTextCssFontFamily,
 	designTextFamilyId,
-	designObjectInteractionBounds,
-	designTextKonvaTransform,
-	estimateDesignTextLayout,
 	scaleDesignTextObject,
 	updateDesignAreaTextFrame,
 	updateDesignText,
@@ -377,7 +345,6 @@ import {
 	bakePerspectiveObjects,
 	perspectiveHandlePoint,
 	perspectiveQuadFromBounds,
-	perspectiveTransformEligibility,
 	isPerspectiveCornerHandle,
 	resolvePerspectiveCornerAcquisition,
 	resolvePerspectiveQuad,
@@ -399,19 +366,13 @@ const MOD_KEY_LABEL = MAC_LIKE ? "⌘" : "Ctrl"
 const ALT_KEY_LABEL = MAC_LIKE ? "⌥" : "Alt"
 
 /* eslint-disable lasertag/render-tag-with-own-name -- This renderer guard must return the shared Konva Stage rather than a DOM custom element. */
-function MeasuredStage({
-	width,
-	height,
-	...props
-}: ComponentProps<typeof Stage>) {
-	if (
-		width === undefined ||
-		height === undefined ||
-		!(width > 0) ||
-		!(height > 0)
-	)
-		return null
-	return <Stage {...props} width={width} height={height} />
+function MeasuredStage(props: StageProps): Children {
+	const measured = (): boolean =>
+		props.width !== undefined &&
+		props.height !== undefined &&
+		props.width > 0 &&
+		props.height > 0
+	return <>{measured() ? <Stage {...props} /> : null}</>
 }
 /* eslint-enable lasertag/render-tag-with-own-name */
 
@@ -512,12 +473,6 @@ type DesignObjectGesture = Extract<
 	CanvasGesture,
 	{ readonly kind: "move" | "transform" }
 >
-
-interface DesignMoveCopyPlan {
-	readonly document: DesignDocument
-	readonly selection: readonly string[]
-	readonly originals: readonly DesignObject[]
-}
 
 const GROUP_DOUBLE_CLICK_MS = 500
 const GROUP_DOUBLE_CLICK_SLOP_PIXELS = 8
@@ -890,14 +845,7 @@ const PERSPECTIVE_HANDLE_LABELS: Readonly<Record<PerspectiveHandle, string>> = {
 }
 
 /* eslint-disable lasertag/render-tag-with-own-name -- This component returns a Konva Group, not a DOM custom element. */
-function PerspectiveSelectionCage({
-	quad,
-	inverseScale,
-	color,
-	onHandlePointerDown,
-	onHandlePointerEnter,
-	onHandlePointerLeave,
-}: {
+function PerspectiveSelectionCage(props: {
 	readonly quad: PerspectiveQuad
 	readonly inverseScale: number
 	readonly color: string
@@ -907,37 +855,37 @@ function PerspectiveSelectionCage({
 	) => void
 	readonly onHandlePointerEnter: (handle: PerspectiveHandle) => void
 	readonly onHandlePointerLeave: () => void
-}) {
+}): SpaElement {
 	return (
 		<Group name="perspective-transform-cage">
 			<Line
 				name="perspective-cage-outline"
-				points={quad.flatMap(({ x, y }) => [x, y])}
+				points={props.quad.flatMap(({ x, y }) => [x, y])}
 				closed
-				fill={color}
+				fill={props.color}
 				opacity={0.06}
-				stroke={color}
-				strokeWidth={1.5 * inverseScale}
+				stroke={props.color}
+				strokeWidth={1.5 * props.inverseScale}
 				listening={false}
 			/>
 			{DESIGN_PERSPECTIVE_HANDLES.map((handle) => {
-				const point = perspectiveHandlePoint(quad, handle)
+				const point = perspectiveHandlePoint(props.quad, handle)
 				return (
 					<Rect
 						key={handle}
 						name={`perspective-handle perspective-handle-${handle}`}
 						x={point.x}
 						y={point.y}
-						width={(handle.length === 1 ? 12 : 10) * inverseScale}
-						height={(handle.length === 1 ? 7 : 10) * inverseScale}
-						offsetX={(handle.length === 1 ? 6 : 5) * inverseScale}
-						offsetY={(handle.length === 1 ? 3.5 : 5) * inverseScale}
+						width={(handle.length === 1 ? 12 : 10) * props.inverseScale}
+						height={(handle.length === 1 ? 7 : 10) * props.inverseScale}
+						offsetX={(handle.length === 1 ? 6 : 5) * props.inverseScale}
+						offsetY={(handle.length === 1 ? 3.5 : 5) * props.inverseScale}
 						fill="#fff"
-						stroke={color}
-						strokeWidth={1.5 * inverseScale}
-						onPointerDown={(event) => onHandlePointerDown(handle, event)}
-						onMouseEnter={() => onHandlePointerEnter(handle)}
-						onMouseLeave={onHandlePointerLeave}
+						stroke={props.color}
+						strokeWidth={1.5 * props.inverseScale}
+						onPointerDown={(event) => props.onHandlePointerDown(handle, event)}
+						onMouseEnter={() => props.onHandlePointerEnter(handle)}
+						onMouseLeave={() => props.onHandlePointerLeave()}
 					/>
 				)
 			})}
@@ -945,6 +893,26 @@ function PerspectiveSelectionCage({
 	)
 }
 /* eslint-enable lasertag/render-tag-with-own-name */
+
+/** The shared canvas cursor that stands for a design tool over empty canvas. */
+function stageCursorTool(
+	tool: DesignTool,
+): Parameters<typeof canvasToolCursor>[0] {
+	switch (tool) {
+		case "direct":
+		case "text":
+			return "select"
+		case "artboard":
+		case "area-text":
+			return "rect"
+		case "perspective":
+			return "transform"
+		case "guide":
+			return "pen"
+		default:
+			return tool
+	}
+}
 
 function designTransformHandleCursor(
 	handle: VectorTransformHandle,
@@ -1006,143 +974,55 @@ function registerDesignTextFontResources(
 	return { resources: registered, errors }
 }
 
-function useDesignCanvasImages(
+/** The effect behind the canvas image map: decode, publish, and release. */
+function loadDesignCanvasImages(
 	document: DesignDocument,
 	resources: readonly DesignImageResource[],
-): ReadonlyMap<string, HTMLImageElement> {
-	const [images, setImages] = useState<ReadonlyMap<string, HTMLImageElement>>(
-		new Map(),
+	setImages: (images: ReadonlyMap<string, HTMLImageElement>) => void,
+): () => void {
+	const next = new Map<string, HTMLImageElement>()
+	const urls: string[] = []
+	let active = true
+	const resourcesById = new Map(
+		resources.map((resource) => [resource.id, resource]),
 	)
-	useEffect(() => {
-		const next = new Map<string, HTMLImageElement>()
-		const urls: string[] = []
-		let active = true
-		const resourcesById = new Map(
-			resources.map((resource) => [resource.id, resource]),
-		)
-		const sources = new Map(
-			document.objects.flatMap((object) =>
-				object.geometry.kind === "image"
-					? [[object.geometry.source.id, object.geometry.source] as const]
-					: [],
-			),
-		)
-		for (const [id, source] of sources) {
-			const resource = resourcesById.get(id)
-			const url =
-				resource === undefined
-					? source.kind === "linked"
-						? source.href
-						: null
-					: URL.createObjectURL(
-							new Blob([resource.bytes.slice().buffer], {
-								type: resource.mediaType,
-							}),
-						)
-			if (url === null) continue
-			if (resource !== undefined) urls.push(url)
-			const image = new globalThis.Image()
-			image.onload = () => {
-				if (!active) return
-				next.set(id, image)
-				setImages(new Map(next))
-			}
-			image.src = url
+	const sources = new Map(
+		document.objects.flatMap((object) =>
+			object.geometry.kind === "image"
+				? [[object.geometry.source.id, object.geometry.source] as const]
+				: [],
+		),
+	)
+	for (const [id, source] of sources) {
+		const resource = resourcesById.get(id)
+		const url =
+			resource === undefined
+				? source.kind === "linked"
+					? source.href
+					: null
+				: URL.createObjectURL(
+						new Blob([resource.bytes.slice().buffer], {
+							type: resource.mediaType,
+						}),
+					)
+		if (url === null) continue
+		if (resource !== undefined) urls.push(url)
+		const image = new globalThis.Image()
+		image.onload = () => {
+			if (!active) return
+			next.set(id, image)
+			setImages(new Map(next))
 		}
-		return () => {
-			active = false
-			for (const url of urls) URL.revokeObjectURL(url)
-		}
-	}, [document, resources])
-	return images
-}
-
-function imageTransform(object: DesignObject): Readonly<{
-	x: number
-	y: number
-	rotation: number
-	scaleX: number
-	scaleY: number
-	skewX: number
-}> {
-	const { a, b, c, d, e, f } = object.transform
-	const scaleX = Math.hypot(a, b) || 1
-	const determinant = a * d - b * c
-	return {
-		x: e,
-		y: f,
-		rotation: (Math.atan2(b, a) * 180) / Math.PI,
-		scaleX,
-		scaleY: determinant / scaleX,
-		skewX: (Math.atan2(a * c + b * d, scaleX * scaleX) * 180) / Math.PI,
+		image.src = url
+	}
+	return () => {
+		active = false
+		for (const url of urls) URL.revokeObjectURL(url)
 	}
 }
 
-/* eslint-disable lasertag/render-tag-with-own-name -- Konva clipping groups must remain renderer nodes rather than DOM custom elements. */
-function DesignCanvasMasks({
-	children,
-	masks,
-	index = 0,
-}: Readonly<{
-	children: ReactNode
-	masks: readonly DesignObject[]
-	index?: number
-}>) {
-	const mask = masks[index]
-	if (mask === undefined) return children
-	return (
-		<Group
-			clipFunc={(context) => {
-				context.beginPath()
-				for (const contour of projectDesignObjectContours(mask)) {
-					const first = contour.points[0]
-					if (first === undefined) continue
-					context.moveTo(first.x, first.y)
-					const segment = (
-						from: (typeof contour.points)[number],
-						to: (typeof contour.points)[number],
-					) => {
-						if (from.outgoing === undefined && to.incoming === undefined)
-							context.lineTo(to.x, to.y)
-						else {
-							const outgoing = from.outgoing ?? { x: 0, y: 0 }
-							const incoming = to.incoming ?? { x: 0, y: 0 }
-							context.bezierCurveTo(
-								from.x + outgoing.x,
-								from.y + outgoing.y,
-								to.x + incoming.x,
-								to.y + incoming.y,
-								to.x,
-								to.y,
-							)
-						}
-					}
-					for (
-						let pointIndex = 1;
-						pointIndex < contour.points.length;
-						pointIndex += 1
-					)
-						segment(
-							contour.points[pointIndex - 1]!,
-							contour.points[pointIndex]!,
-						)
-					if (contour.closed) {
-						segment(contour.points.at(-1)!, first)
-						context.closePath()
-					}
-				}
-			}}
-		>
-			<DesignCanvasMasks masks={masks} index={index + 1}>
-				{children}
-			</DesignCanvasMasks>
-		</Group>
-	)
-}
-/* eslint-enable lasertag/render-tag-with-own-name */
-
 export type DesignApplicationProps = Readonly<{
-	children?: ReactNode
+	children?: Children
 	imageResources?: readonly DesignImageResource[]
 	initialDocument?: DesignDocument
 	pathfinderWorkerClient?: PathfinderWorkerClient
@@ -1154,13 +1034,6 @@ export type DesignApplicationProps = Readonly<{
 type InitialDesignLoad = Readonly<{
 	document: DesignDocument
 	preserveInvalidStorage: boolean
-}>
-
-type ActivePathfinderOperation = Readonly<{
-	cancellationRequested: boolean
-	command: DesignPartitionPathfinderCommand
-	label: string
-	progress: PathfinderWorkerProgress | null
 }>
 
 function pathfinderOperationLabel(
@@ -1197,40 +1070,71 @@ const sameDirectSelection = (
 			directSelectionKey(value) === directSelectionKey(right[index]!),
 	)
 
-function effectiveStateReason(
-	entry: DesignEffectiveHierarchyEntry,
-	action: string,
-): string | null {
-	const blocker = entry.hiddenBy ?? entry.lockedBy
-	if (blocker === null) return null
-	const subject =
-		blocker.kind === "layer" ? `${blocker.name} layer` : blocker.name
-	return `${entry.hiddenBy === blocker ? "Show" : "Unlock"} ${subject} before ${action}.`
-}
-
-export function DesignApplication(props: DesignApplicationProps) {
-	const [initialLoad] = useState(() => initialDesignLoad(props.initialDocument))
-	const [textRuntime] = useState(() => {
+export function DesignApplication(props: DesignApplicationProps): SpaElement {
+	const initialLoad = initialDesignLoad(props.initialDocument)
+	const textRuntime = ((): Readonly<{
+		service: DesignTextService
+		registration: ReturnType<typeof registerDesignTextFontResources>
+	}> => {
 		const service = props.textService ?? createDesignTextService()
 		const registration = registerDesignTextFontResources(
 			service,
 			props.sourceSession?.fonts ?? [],
 		)
 		return { service, registration }
-	})
-	const [editorState] = useState(() =>
-		createDesignEditorState({
-			document: initialLoad.document,
-			persistence: initialDesignPersistence(
-				props.initialDocument,
-				props.sourceSession,
-			),
-		}),
+	})()
+	const persistence = initialDesignPersistence(
+		props.initialDocument,
+		props.sourceSession,
 	)
+	const storage = browserLocalStorage()
+	const browserFontLoadingSupported =
+		typeof globalThis.FontFace !== "undefined" &&
+		globalThis.document?.fonts !== undefined
+	const initialTextFonts = uniqueTextFonts(
+		textRuntime.registration.resources.map(({ reference }) => reference),
+	)
+	const editorState = createDesignEditorState({
+		document: initialLoad.document,
+		persistence,
+		textService: textRuntime.service,
+		ui: {
+			// Browser faces load asynchronously; fonts become available as they do.
+			activeTextFontId: browserFontLoadingSupported
+				? null
+				: (initialTextFonts[0]?.id ?? null),
+			alternateHotbarSlots:
+				parseHotbarSlots(
+					storage?.getItem(DESIGN_ALTERNATE_HOTBAR_STORAGE_KEY) ?? null,
+				) ?? DEFAULT_DESIGN_ALTERNATE_HOTBAR_SLOTS,
+			announcement: persistenceLabel(persistence),
+			availableTextFonts: browserFontLoadingSupported ? [] : initialTextFonts,
+			canvasDimmerPreference: readCanvasDimmerPreference(storage),
+			guidesVisible: initialDesignGuidesVisible(),
+			hotbarSlots:
+				parseHotbarSlots(storage?.getItem(DESIGN_HOTBAR_STORAGE_KEY) ?? null) ??
+				DEFAULT_DESIGN_HOTBAR_SLOTS,
+			imageResources: props.imageResources ?? props.sourceSession?.images ?? [],
+			linkedArtboards: props.sourceSession?.linkedArtboards ?? [],
+			moveArtworkWithArtboard: initialMoveArtworkWithArtboard(),
+			prefersLightColorScheme: browserPrefersLightColorScheme(),
+			...(props.sourceSession?.projectId === undefined
+				? {}
+				: { sourceProjectId: props.sourceSession.projectId }),
+			status: `Ready — draw a shape or press ${MOD_KEY_LABEL}+Shift+P for commands.`,
+			textFontResources: textRuntime.registration.resources,
+			tilingLayout:
+				(parseTilingLayout(
+					storage?.getItem(`${DESIGN_TILING_STORAGE_KEY}:draft:v1`) ?? null,
+				) as TilingLayout<DesignTileKind> | null) ??
+				DEFAULT_DESIGN_TILING_LAYOUT,
+		},
+	})
+	installUiStates(editorState.silo, designEditorUiStates)
 	return (
-		// The provider is an implementation wrapper; the child owns the custom root.
+		// The boundary is an implementation wrapper; the child owns the custom root.
 		// eslint-disable-next-line lasertag/render-tag-with-own-name
-		<StoreProvider store={editorState.silo.store}>
+		<Root store={editorState.silo.store}>
 			<DesignApplicationContent
 				{...props}
 				editorState={editorState}
@@ -1238,7 +1142,7 @@ export function DesignApplication(props: DesignApplicationProps) {
 				initialTextFontRegistration={textRuntime.registration}
 				textService={textRuntime.service}
 			/>
-		</StoreProvider>
+		</Root>
 	)
 }
 
@@ -1255,202 +1159,261 @@ type DesignApplicationContentProps = Omit<
 		textService: DesignTextService
 	}>
 
-function DesignApplicationContent(props: DesignApplicationContentProps) {
-	const { pathfinderWorkerClient, sourceSession } = props
-	const [canvasDimmerPreference, setCanvasDimmerPreference] = useState(() =>
-		readCanvasDimmerPreference(browserLocalStorage()),
-	)
-	const [prefersLightColorScheme, setPrefersLightColorScheme] = useState(
-		browserPrefersLightColorScheme,
-	)
-	const canvasDimmer = resolveCanvasDimmer(
-		canvasDimmerPreference,
-		prefersLightColorScheme,
-	)
-	const [applicationElement, setApplicationElement] =
-		useState<HTMLElement | null>(null)
-	const dimmerTokens = useMemo(
-		() => canvasDimmerTokens(canvasDimmer),
-		[canvasDimmer],
-	)
-	const canvasTheme = useDesignCanvasTheme(applicationElement, canvasDimmer)
-	const projectStorage = browserLocalStorage(
-		sourceSession?.projectId === undefined
-			? undefined
-			: `${sourceSession.workspaceId ?? "legacy-workspace"}:${sourceSession.projectId}`,
+function DesignApplicationContent(
+	props: DesignApplicationContentProps,
+): Children {
+	const ui = props.editorState.ui.states
+	const {
+		setCanvasDimmerPreference,
+		setPrefersLightColorScheme,
+
+		setCanvasImages,
+		setTool,
+		setSelection,
+		setKeyObjectId,
+		setAlignmentTargetState,
+		setImageResources,
+		setLinkedArtboards,
+		setSelectedBlendId,
+		setEditingTextId,
+		setTextSelectionRange,
+		setGroupScope,
+		setSelectedLayerId,
+		setActiveArtboardId,
+		setDirectSelection,
+		setMoveArtworkWithArtboardState,
+		setPreviewArtboardDocument,
+		setCurrentAppearance,
+		setAppearanceTarget,
+		setSelectedSwatchId,
+		setPaletteOpen,
+		setHotbarSlots,
+		setAlternateHotbarSlots,
+		setTilingLayout,
+		setHelpOpen,
+		setCurvatureCombEnabled,
+		setCurvatureCombSize,
+		setCurvatureCombIntensity,
+		setCurvatureCombSide,
+		setTransformCursor,
+		setTileCommandRequest,
+		setTilingStatus,
+		setStatus,
+		setActivePathfinder,
+		setAnnouncement,
+		setPreviewObjects,
+		setGesturePreview,
+		setPerspectiveCage,
+		setCommittedPerspectiveCage,
+		setPenPoints,
+		setPenProspectiveSegment,
+		setCanvasViewport,
+		setCanvasView,
+		setActiveSnapGuides,
+		setSnapSettings,
+		setSelectedGuideId,
+		setGuidesVisible,
+		setGuidePreview,
+		setGuidePlot,
+		setTextFontResources,
+		setAvailableTextFonts,
+		setActiveTextFontId,
+		setTextFontRevision,
+		setMoveCopyPlan,
+		setCreatingArtboardId,
+		setPanning,
+	} = props.editorState.ui.actions
+	const getCanvasDimmerPreference = useGetter(ui.canvasDimmerPreferenceAtom)
+	const getPrefersLightColorScheme = useGetter(ui.prefersLightColorSchemeAtom)
+	const getApplicationElement = useGetter(ui.applicationElementAtom)
+	const applicationElementRef = useRef(ui.applicationElementAtom)
+	const getCanvasTheme = useDesignCanvasTheme(getApplicationElement, () =>
+		resolveCanvasDimmer(
+			getCanvasDimmerPreference(),
+			getPrefersLightColorScheme(),
+		),
 	)
 	const { editorState, initialLoad } = props
-	const versionControl = useDesignVersionControl(sourceSession?.versionControl)
-	const document = useO(editorState.states.documentSelector)
-	const persistence = useO(editorState.states.persistenceAtom)
-	const {
-		at: historyAt,
-		length: historyLength,
-		redo: redoDocument,
-		undo: undoDocument,
-	} = useTL(editorState.documentTimeline)
-	const history = {
-		canRedo: historyAt < historyLength,
-		canUndo: historyAt > 0,
-	}
+	const getVersionControl = useDesignVersionControl(
+		() => props.sourceSession?.versionControl,
+	)
 	const updatePersistence = editorState.actions.updatePersistence
-	const [tool, setTool] = useState<DesignTool>("select")
-	const [selection, setSelection] = useState<readonly string[]>([])
-	const [keyObjectId, setKeyObjectId] = useState<string | null>(null)
-	const [alignmentTarget, setAlignmentTargetState] =
-		useState<DesignAlignmentTarget>("selection")
-	const [imageResources, setImageResources] = useState<
-		readonly DesignImageResource[]
-	>(() => props.imageResources ?? sourceSession?.images ?? [])
-	const [linkedArtboards, setLinkedArtboards] = useState<
-		readonly DesignLinkedArtboardResource[]
-	>(() => sourceSession?.linkedArtboards ?? [])
-	const linkedArtboardRevisionKey = linkedArtboards
-		.map(({ projectId, revision }) => `${projectId}:${revision}`)
-		.join("\0")
-	const linkResources = useMemo(
-		() => [
-			...linkedArtboards,
-			...(sourceSession?.projectId === undefined
-				? []
-				: [
-						{
-							projectId: sourceSession.projectId,
-							revision: persistence.durableRevision ?? "local",
-							document,
-						},
-					]),
-		],
-		[
-			document,
-			linkedArtboardRevisionKey,
-			linkedArtboards,
-			persistence.durableRevision,
-			sourceSession?.projectId,
-		],
+	const getDocument = useGetter(editorState.states.documentSelector)
+	const getPersistence = useGetter(editorState.states.persistenceAtom)
+	const documentHistory = useTimeline(editorState.documentTimeline)
+	const redoDocument = documentHistory.redo
+	const undoDocument = documentHistory.undo
+	const getTool = useGetter(ui.toolAtom)
+	const getObjectSelection = useGetter(ui.objectSelectionAtom)
+	const getKeyObjectId = useGetter(ui.keyObjectIdAtom)
+	const getAlignmentTarget = useGetter(ui.alignmentTargetAtom)
+	const getLinkedArtboards = useGetter(ui.linkedArtboardsAtom)
+	const getSelectedBlendId = useGetter(ui.selectedBlendIdAtom)
+	const getEditingTextId = useGetter(ui.editingTextIdAtom)
+	const getTextSelectionRange = useGetter(ui.textSelectionRangeAtom)
+	const getGroupScope = useGetter(ui.groupScopeAtom)
+	const getActiveArtboardId = useGetter(ui.activeArtboardIdAtom)
+	const getDirectSelection = useGetter(ui.directSelectionAtom)
+	const getMoveArtworkWithArtboard = useGetter(ui.moveArtworkWithArtboardAtom)
+	const getPreviewArtboardDocument = useGetter(ui.previewArtboardDocumentAtom)
+	const pathCommandSelections = new WeakMap<
+		DesignDocument,
+		Readonly<{
+			objectSelection: readonly string[]
+			directSelection: readonly DesignDirectSelectionTarget[]
+			blendId?: string
+			layerId?: string
+			groupScope?: readonly string[]
+		}>
+	>()
+	const historySelections = new Map<
+		number,
+		Readonly<{
+			objectSelection: readonly string[]
+			directSelection: readonly DesignDirectSelectionTarget[]
+			blendId?: string
+			layerId?: string
+			groupScope?: readonly string[]
+		}>
+	>()
+	let pendingHistorySelection: number | null = null
+	let restoringHistorySelection = false
+	const getAppearanceTarget = useGetter(ui.appearanceTargetAtom)
+	const getSelectedSwatchId = useGetter(ui.selectedSwatchIdAtom)
+	const getPaletteOpen = useGetter(ui.paletteOpenAtom)
+	const getHotbarSlots = useGetter(ui.hotbarSlotsAtom)
+	const getAlternateHotbarSlots = useGetter(ui.alternateHotbarSlotsAtom)
+	const getTilingLayout = useGetter(ui.tilingLayoutAtom)
+	const getHelpOpen = useGetter(ui.helpOpenAtom)
+	const getCurvatureCombEnabled = useGetter(ui.curvatureCombEnabledAtom)
+	const getCurvatureCombSize = useGetter(ui.curvatureCombSizeAtom)
+	const getCurvatureCombIntensity = useGetter(ui.curvatureCombIntensityAtom)
+	const getCurvatureCombSide = useGetter(ui.curvatureCombSideAtom)
+	const getTransformCursor = useGetter(ui.transformCursorAtom)
+	const getTileCommandRequest = useGetter(ui.tileCommandRequestAtom)
+	const getTilingStatus = useGetter(ui.tilingStatusAtom)
+	let uiLayoutControl: UiLayoutControlHandle | null = null
+	const getStatus = useGetter(ui.statusAtom)
+	const getActivePathfinder = useGetter(ui.activePathfinderAtom)
+	const getAnnouncement = useGetter(ui.announcementAtom)
+	let announcedStatus = getStatus()
+	const getGesturePreview = useGetter(ui.gesturePreviewAtom)
+	const getPerspectiveCage = useGetter(ui.perspectiveCageAtom)
+	const getPenPoints = useGetter(ui.penPointsAtom)
+	const getPenProspectiveSegment = useGetter(ui.penProspectiveSegmentAtom)
+	const getCanvasViewport = useGetter(ui.canvasViewportAtom)
+	const getCanvasView = useGetter(ui.canvasViewAtom)
+	const getActiveSnapGuides = useGetter(ui.activeSnapGuidesAtom)
+	const getSnapSettings = useGetter(ui.snapSettingsAtom)
+	const getSelectedGuideId = useGetter(ui.selectedGuideIdAtom)
+	const getGuidesVisible = useGetter(ui.guidesVisibleAtom)
+	const getGuidePreview = useGetter(ui.guidePreviewAtom)
+	const getGuidePlot = useGetter(ui.guidePlotAtom)
+	let artboardWrap: HTMLElement | null = null
+	let commandCenter: HTMLButtonElement | null = null
+	let helpButton: HTMLButtonElement | null = null
+	let activeGesture: CanvasGesture | null = null
+	let creationSnapStatus = false
+	let groupClickCandidate: GroupClickCandidate | null = null
+	let groupPointerPress: GroupPointerPress | null = null
+	let pendingGroupEntry: string | null = null
+	let announcedPersistenceStatus = getPersistence().status
+	let serializedDocument = JSON.stringify(getDocument())
+	let preserveInvalidStorage = initialLoad.preserveInvalidStorage
+	const saveDocuments = new Map<number, DesignDocument>()
+	let pathfinderTask: Readonly<{
+		generation: number
+		sourceDocument: DesignDocument
+		task: PathfinderWorkerTask
+	}> | null = null
+	let pathfinderGeneration = 0
+	let idSequence = 0
+	let tileCommandSequence = 0
+	const textService = props.textService
+	const initialTextFontResources = props.initialTextFontRegistration.resources
+	const browserFontLoadingSupported =
+		typeof globalThis.FontFace !== "undefined" &&
+		globalThis.document?.fonts !== undefined
+	const getTextFontResources = useGetter(ui.textFontResourcesAtom)
+	const getAvailableTextFonts = useGetter(ui.availableTextFontsAtom)
+	const getActiveTextFontId = useGetter(ui.activeTextFontIdAtom)
+	let registeredTextFontIds: ReadonlySet<string> = new Set(
+		initialTextFontResources.map(({ reference }) => reference.id),
 	)
-	const linkedResolution = useMemo(
-		() => resolveDesignArtboardLinks(document, linkResources),
-		[document, linkedArtboardRevisionKey, linkResources],
+	const browserTextFonts = new Map<
+		string,
+		Readonly<{
+			cssFamily: string
+			face: FontFace
+			fontSet: FontFaceSet
+			revision: string
+		}>
+	>()
+	let sourceTextFontResources = props.sourceSession?.fonts
+	let browserTextFontGeneration = 0
+	const getTextFontRevision = useGetter(ui.textFontRevisionAtom)
+	const getPanning = useGetter(ui.panningAtom)
+	// The scene renders three facts about the gesture in flight; the gesture
+	// itself is bookkeeping.
+	const setGesture = (next: CanvasGesture | null): void => {
+		activeGesture = next
+		setMoveCopyPlan(
+			next?.kind === "move" && next.state.modifiers.altKey ? next.copy : null,
+		)
+		setCreatingArtboardId(
+			next?.kind === "artboard" && next.mode === "create"
+				? next.original.id
+				: null,
+		)
+		setPanning(next?.kind === "pan")
+	}
+	const pathfinderClient =
+		props.pathfinderWorkerClient ?? createPathfinderWorkerClient()
+	const pngDownloadManager = createPngDownloadManager()
+	onCleanup(() => pngDownloadManager.dispose())
+	const gesturePolicy = DESIGN_VECTOR_GESTURE_POLICY
+	const getSourceSession = (): DesignSourceSession | undefined =>
+		props.sourceSession
+	const getCanvasDimmer = useGetter(ui.canvasDimmerSelector)
+	const getDimmerTokens = useGetter(ui.dimmerTokensSelector)
+	const getProjectStorage = () => {
+		const sourceSession = getSourceSession()
+		return browserLocalStorage(
+			sourceSession?.projectId === undefined
+				? undefined
+				: `${sourceSession.workspaceId ?? "legacy-workspace"}:${sourceSession.projectId}`,
+		)
+	}
+	const getHistoryAt = (): number => documentHistory.getCursor()
+	const getHistoryLength = (): number => documentHistory.getLength()
+	const getHistory = () => {
+		const historyAt = getHistoryAt()
+		const historyLength = getHistoryLength()
+		return {
+			canRedo: historyAt < historyLength,
+			canUndo: historyAt > 0,
+		}
+	}
+	const getLinkedResolution = useGetter(ui.linkedResolutionSelector)
+	const getExportableDocument = useGetter(ui.exportableDocumentSelector)
+	const getRuntimeImageResources = useGetter(ui.runtimeImageResourcesSelector)
+	// The runtime resources are rederived with the linked document, so one
+	// identity stands for both.
+	onCommit(getRuntimeImageResources, (runtimeImageResources) =>
+		loadDesignCanvasImages(
+			getExportableDocument(),
+			runtimeImageResources,
+			setCanvasImages,
+		),
 	)
-	const exportableDocument = linkedResolution.document
-	const runtimeImageResources = useMemo(
-		() => [...imageResources, ...linkedResolution.imageResources],
-		[imageResources, linkedResolution.imageResources],
-	)
-	const canvasImages = useDesignCanvasImages(
-		exportableDocument,
-		runtimeImageResources,
-	)
-	const [selectedBlendId, setSelectedBlendId] = useState<string | null>(null)
-	const [editingTextId, setEditingTextId] = useState<string | null>(null)
-	const [textSelectionRange, setTextSelectionRange] = useState<Readonly<{
-		start: number
-		end: number
-	}> | null>(null)
-	const [groupScope, setGroupScope] = useState<readonly string[]>([])
-	const [selectedLayerId, setSelectedLayerId] = useState(
-		() => defaultDesignHierarchyScope(initialLoad.document).layerId,
-	)
-	const [activeArtboardId, setActiveArtboardId] = useState(
-		() => activeDesignArtboard(initialLoad.document).id,
-	)
-	const [directSelection, setDirectSelection] = useState<
-		readonly DesignDirectSelectionTarget[]
-	>([])
-	const [moveArtworkWithArtboard, setMoveArtworkWithArtboardState] = useState(
-		initialMoveArtworkWithArtboard,
-	)
-	useEffect(
-		() => subscribeToPreferredColorScheme(setPrefersLightColorScheme),
-		[],
-	)
-	useEffect(() => {
+	onMount(() => {
+		onCleanup(subscribeToPreferredColorScheme(setPrefersLightColorScheme))
+	})
+	onCommit(getCanvasDimmerPreference, (canvasDimmerPreference) => {
 		writeCanvasDimmerPreference(browserLocalStorage(), canvasDimmerPreference)
-	}, [canvasDimmerPreference])
-	const [previewArtboardDocument, setPreviewArtboardDocument] =
-		useState<DesignDocument | null>(null)
-	const pathCommandSelectionsRef = useRef(
-		new WeakMap<
-			DesignDocument,
-			Readonly<{
-				objectSelection: readonly string[]
-				directSelection: readonly DesignDirectSelectionTarget[]
-				blendId?: string
-				layerId?: string
-				groupScope?: readonly string[]
-			}>
-		>(),
-	)
-	const historySelectionsRef = useRef(
-		new Map<
-			number,
-			Readonly<{
-				objectSelection: readonly string[]
-				directSelection: readonly DesignDirectSelectionTarget[]
-				blendId?: string
-				layerId?: string
-				groupScope?: readonly string[]
-			}>
-		>(),
-	)
-	const pendingHistorySelectionRef = useRef<number | null>(null)
-	const restoringHistorySelectionRef = useRef(false)
-	const [currentAppearance, setCurrentAppearance] = useState<DesignAppearance>(
-		() => defaultDesignAppearance(initialLoad.document.swatches),
-	)
-	const [appearanceTarget, setAppearanceTarget] =
-		useState<AppearancePaintTarget>("fill")
-	const [selectedSwatchId, setSelectedSwatchId] = useState(
-		() =>
-			defaultDesignAppearance(initialLoad.document.swatches).fill?.swatchId ??
-			"",
-	)
-	const [paletteOpen, setPaletteOpen] = useState(false)
-	const [hotbarSlots, setHotbarSlots] = useState<HotbarSlots>(() => {
-		const storage = browserLocalStorage()
-		return (
-			parseHotbarSlots(storage?.getItem(DESIGN_HOTBAR_STORAGE_KEY) ?? null) ??
-			DEFAULT_DESIGN_HOTBAR_SLOTS
-		)
 	})
-	const [alternateHotbarSlots, setAlternateHotbarSlots] = useState<HotbarSlots>(
-		() => {
-			const storage = browserLocalStorage()
-			return (
-				parseHotbarSlots(
-					storage?.getItem(DESIGN_ALTERNATE_HOTBAR_STORAGE_KEY) ?? null,
-				) ?? DEFAULT_DESIGN_ALTERNATE_HOTBAR_SLOTS
-			)
-		},
-	)
-	const [tilingLayout, setTilingLayout] = useState<
-		TilingLayout<DesignTileKind>
-	>(() => {
-		const storage = browserLocalStorage()
-		return (
-			(parseTilingLayout(
-				storage?.getItem(`${DESIGN_TILING_STORAGE_KEY}:draft:v1`) ?? null,
-			) as TilingLayout<DesignTileKind> | null) ?? DEFAULT_DESIGN_TILING_LAYOUT
-		)
-	})
-	const uiLayout = {
-		version: 1,
-		id: "local",
-		name: "My layout",
-		product: "create-design",
-		state: {
-			tiling: tilingLayout,
-			hotbars: { primary: hotbarSlots, alternate: alternateHotbarSlots },
-			preferences: {
-				canvasDimmer:
-					canvasDimmerPreference.kind === "explicit"
-						? canvasDimmerPreference.value
-						: null,
-			},
-		},
-	} satisfies UiLayoutRecordV1
-	const applyUiLayout = useCallback((record: UiLayoutRecordV1) => {
+	const getUiLayout = useGetter(ui.uiLayoutSelector)
+	const applyUiLayout = (record: UiLayoutRecordV1) => {
 		if (record.product !== "create-design") return
 		setTilingLayout(record.state.tiling as TilingLayout<DesignTileKind>)
 		setHotbarSlots(record.state.hotbars.primary as HotbarSlots)
@@ -1460,33 +1423,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				? { kind: "system" }
 				: { kind: "explicit", value: record.state.preferences.canvasDimmer },
 		)
-	}, [])
-	const [helpOpen, setHelpOpen] = useState(false)
-	const [curvatureCombEnabled, setCurvatureCombEnabled] = useState(false)
-	const [curvatureCombSize, setCurvatureCombSize] = useState(1)
-	const [curvatureCombIntensity, setCurvatureCombIntensity] = useState(0.7)
-	const [curvatureCombSide, setCurvatureCombSide] =
-		useState<CurvatureSide>("outside")
-	const [transformCursor, setTransformCursor] = useState<CanvasCursor | null>(
-		null,
-	)
-	const [tileCommandRequest, setTileCommandRequest] =
-		useState<TileCommandRequest<DesignTileKind> | null>(null)
-	const [tilingStatus, setTilingStatus] = useState<TilingWorkspaceStatus>({
-		dirty: false,
-		management: false,
-	})
-	const uiLayoutControlRef = useRef<UiLayoutControlHandle>(null)
-	const [status, setStatus] = useState(
-		`Ready — draw a shape or press ${MOD_KEY_LABEL}+Shift+P for commands.`,
-	)
-	const [activePathfinder, setActivePathfinder] =
-		useState<ActivePathfinderOperation | null>(null)
-	const [announcement, setAnnouncement] = useState(() =>
-		persistenceLabel(persistence),
-	)
-	const announcedStatusRef = useRef(status)
-	useEffect(() => {
+	}
+	onCommit(getHotbarSlots, (hotbarSlots) => {
 		try {
 			browserLocalStorage()?.setItem(
 				DESIGN_HOTBAR_STORAGE_KEY,
@@ -1495,8 +1433,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		} catch {
 			// Hotbar persistence is best-effort in restricted browsing contexts.
 		}
-	}, [hotbarSlots])
-	useEffect(() => {
+	})
+	onCommit(getAlternateHotbarSlots, (alternateHotbarSlots) => {
 		try {
 			browserLocalStorage()?.setItem(
 				DESIGN_ALTERNATE_HOTBAR_STORAGE_KEY,
@@ -1505,49 +1443,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		} catch {
 			// Hotbar persistence is best-effort in restricted browsing contexts.
 		}
-	}, [alternateHotbarSlots])
-	useEffect(() => {
-		if (announcedStatusRef.current === status) return
-		announcedStatusRef.current = status
-		setAnnouncement(status)
-	}, [status])
-	const [previewObjects, setPreviewObjects] = useState<readonly DesignObject[]>(
-		[],
-	)
-	const [gesturePreview, setGesturePreview] =
-		useState<VectorGesturePreview | null>(null)
-	const [perspectiveCage, setPerspectiveCage] =
-		useState<PerspectiveQuad | null>(null)
-	const [committedPerspectiveCage, setCommittedPerspectiveCage] =
-		useState<Readonly<{
-			quad: PerspectiveQuad
-			objectSignature: string
-		}> | null>(null)
-	const [penPoints, setPenPoints] = useState<readonly DesignPenPoint[]>([])
-	const [penProspectiveSegment, setPenProspectiveSegment] =
-		useState<DesignPenProspectiveSegment | null>(null)
-	const [canvasViewport, setCanvasViewport] = useState({
-		width: 0,
-		height: 0,
 	})
-	const [canvasView, setCanvasView] = useState({ x: 0, y: 0, zoom: 1 })
-	const [activeSnapGuides, setActiveSnapGuides] = useState<
-		readonly VectorSnapGuide[]
-	>([])
-	const [snapSettings, setSnapSettings] = useState<DesignSnapSettings>(
-		DEFAULT_DESIGN_SNAP_SETTINGS,
-	)
-	const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null)
-	const [guidesVisible, setGuidesVisible] = useState(initialDesignGuidesVisible)
-	const [guidePreview, setGuidePreview] = useState<DesignGuide | null>(null)
-	const [guidePlot, setGuidePlot] = useState<Readonly<{
-		a: CanvasPoint
-		b: CanvasPoint
-		rawB: CanvasPoint
-		constrained: boolean
-	}> | null>(null)
-	const guidePlotRef = useRef<typeof guidePlot>(null)
-	useEffect(() => {
+	onCommit(getStatus, (status) => {
+		if (announcedStatus === status) return
+		announcedStatus = status
+		setAnnouncement(status)
+	})
+	onCommit(getGuidesVisible, (guidesVisible) => {
 		try {
 			browserLocalStorage()?.setItem(
 				DESIGN_GUIDES_VISIBLE_STORAGE_KEY,
@@ -1556,186 +1458,120 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		} catch {
 			// Guide visibility persistence is best-effort in restricted contexts.
 		}
-	}, [guidesVisible])
-	const artboardWrapRef = useRef<HTMLElement>(null)
-	const commandCenterRef = useRef<HTMLButtonElement>(null)
-	const helpButtonRef = useRef<HTMLButtonElement>(null)
-	const gestureRef = useRef<CanvasGesture | null>(null)
-	const creationSnapStatusRef = useRef(false)
-	const groupClickCandidateRef = useRef<GroupClickCandidate | null>(null)
-	const groupPointerPressRef = useRef<GroupPointerPress | null>(null)
-	const pendingGroupEntryRef = useRef<string | null>(null)
-	const penPointsRef = useRef<readonly DesignPenPoint[]>([])
-	const previewObjectsRef = useRef<readonly DesignObject[]>([])
-	const previewArtboardDocumentRef = useRef<DesignDocument | null>(null)
-	const documentRef = useRef(document)
-	const selectionRef = useRef(selection)
-	const directSelectionRef = useRef(directSelection)
-	const currentGroupScopeRef = useRef<string | null>(null)
-	const persistenceRef = useRef(persistence)
-	const announcedPersistenceStatusRef = useRef(persistence.status)
-	const serializedDocumentRef = useRef(JSON.stringify(document))
-	const preserveInvalidStorageRef = useRef(initialLoad.preserveInvalidStorage)
-	const saveDocumentsRef = useRef(new Map<number, DesignDocument>())
-	const pathfinderTaskRef = useRef<Readonly<{
-		generation: number
-		sourceDocument: DesignDocument
-		task: PathfinderWorkerTask
-	}> | null>(null)
-	const pathfinderGenerationRef = useRef(0)
-	const sequence = useRef(0)
-	const tileCommandSequence = useRef(0)
-	const textService = props.textService
-	const initialTextFontResources = props.initialTextFontRegistration.resources
-	const initialTextFonts = uniqueTextFonts(
-		initialTextFontResources.map(({ reference }) => reference),
+	})
+	const getRuntimeTextFontResources = useGetter(
+		ui.runtimeTextFontResourcesSelector,
 	)
-	const browserFontLoadingSupported =
-		typeof globalThis.FontFace !== "undefined" &&
-		globalThis.document?.fonts !== undefined
-	const [textFontResources, setTextFontResources] = useState<
-		readonly DesignSourceFontResource[]
-	>(initialTextFontResources)
-	const runtimeTextFontResources = useMemo(
-		() => [...textFontResources, ...linkedResolution.fontResources],
-		[linkedResolution.fontResources, textFontResources],
-	)
-	const [availableTextFonts, setAvailableTextFonts] = useState<
-		readonly DesignFontReference[]
-	>(browserFontLoadingSupported ? [] : initialTextFonts)
-	const [activeTextFontId, setActiveTextFontId] = useState<string | null>(
-		browserFontLoadingSupported ? null : (initialTextFonts[0]?.id ?? null),
-	)
-	const registeredTextFontIdsRef = useRef<ReadonlySet<string>>(
-		new Set(initialTextFontResources.map(({ reference }) => reference.id)),
-	)
-	const browserTextFontsRef = useRef(
-		new Map<
-			string,
-			Readonly<{
-				cssFamily: string
-				face: FontFace
-				fontSet: FontFaceSet
-				revision: string
-			}>
-		>(),
-	)
-	const sourceTextFontResourcesRef = useRef(props.sourceSession?.fonts)
-	const browserTextFontGenerationRef = useRef(0)
-	const [textFontRevision, setTextFontRevision] = useState(0)
-	const unregisterBrowserTextFont = useCallback((fontId: string): void => {
-		const browserFont = browserTextFontsRef.current.get(fontId)
+	const unregisterBrowserTextFont = (fontId: string): void => {
+		const browserFont = browserTextFonts.get(fontId)
 		if (browserFont === undefined) return
 		browserFont.fontSet.delete(browserFont.face)
-		browserTextFontsRef.current.delete(fontId)
-	}, [])
-	const loadBrowserTextFont = useCallback(
-		async (
-			reference: DesignFontReference,
-			bytes: Uint8Array,
-		): Promise<Readonly<{
-			cssFamily: string
-			face: FontFace
-			fontSet: FontFaceSet
-			revision: string
-		}> | null> => {
-			const FontFaceConstructor = globalThis.FontFace
-			const fontSet = globalThis.document?.fonts
-			if (typeof FontFaceConstructor === "undefined" || fontSet === undefined)
-				return null
-			const cssFamily = designTextBrowserFontFamily(reference)
-			const face = new FontFaceConstructor(cssFamily, bytes.slice().buffer, {
-				style: "normal",
-				weight: "1 1000",
-			})
-			const loadedFace = await face.load()
-			return {
-				cssFamily: loadedFace.family,
-				face: loadedFace,
-				fontSet,
-				revision: String(reference.revision ?? "unversioned"),
-			}
-		},
-		[],
-	)
-	const activateBrowserTextFont = useCallback(
-		(
-			reference: DesignFontReference,
-			browserFont: Awaited<ReturnType<typeof loadBrowserTextFont>>,
-		): void => {
-			if (browserFont === null) return
-			unregisterBrowserTextFont(reference.id)
-			browserFont.fontSet.add(browserFont.face)
-			const declaration = `1px ${designTextCssFontFamily(browserFont.cssFamily)}`
-			if (
-				typeof browserFont.fontSet.check === "function" &&
-				!browserFont.fontSet.check(declaration, "Hamburgefontsiv")
-			) {
-				browserFont.fontSet.delete(browserFont.face)
-				throw new Error(
-					`The browser did not make ${reference.family} ready for text rendering.`,
-				)
-			}
-			browserTextFontsRef.current.set(reference.id, browserFont)
-		},
-		[unregisterBrowserTextFont],
-	)
-	const registerHeadlessTextFontResources = useCallback(
-		(resources: readonly DesignSourceFontResource[]): void => {
-			const registration = registerDesignTextFontResources(
-				textService,
-				resources,
-			)
-			const nextIds = new Set(
-				registration.resources.map(({ reference }) => reference.id),
-			)
-			for (const fontId of registeredTextFontIdsRef.current) {
-				if (nextIds.has(fontId)) continue
-				textService.unregisterFont(fontId)
-				unregisterBrowserTextFont(fontId)
-			}
-			registeredTextFontIdsRef.current = nextIds
-			setTextFontResources(registration.resources)
-			if (!browserFontLoadingSupported) {
-				const references = uniqueTextFonts(
-					registration.resources.map(({ reference }) => reference),
-				)
-				setAvailableTextFonts(references)
-				setActiveTextFontId((current) =>
-					references.some(({ id }) => id === current)
-						? current
-						: (references[0]?.id ?? null),
-				)
-			}
-			setTextFontRevision((revision) => revision + 1)
-			if (registration.errors.length > 0)
-				setStatus(registration.errors.join(" "))
-		},
-		[browserFontLoadingSupported, textService, unregisterBrowserTextFont],
-	)
-	useEffect(() => {
-		const resources = props.sourceSession?.fonts
-		if (sourceTextFontResourcesRef.current === resources) return
-		sourceTextFontResourcesRef.current = resources
-		registerHeadlessTextFontResources(resources ?? [])
-	}, [props.sourceSession?.fonts, registerHeadlessTextFontResources])
-	useEffect(() => {
-		const registered = linkedResolution.fontResources.flatMap((resource) =>
-			textService
-				.registerFont(resource.reference, resource.bytes)
-				.some(({ severity }) => severity === "error")
-				? []
-				: [resource.reference.id],
-		)
-		setTextFontRevision((revision) => revision + 1)
-		return () => {
-			for (const fontId of registered) textService.unregisterFont(fontId)
+		browserTextFonts.delete(fontId)
+	}
+	const loadBrowserTextFont = async (
+		reference: DesignFontReference,
+		bytes: Uint8Array,
+	): Promise<Readonly<{
+		cssFamily: string
+		face: FontFace
+		fontSet: FontFaceSet
+		revision: string
+	}> | null> => {
+		const FontFaceConstructor = globalThis.FontFace
+		const fontSet = globalThis.document?.fonts
+		if (typeof FontFaceConstructor === "undefined" || fontSet === undefined)
+			return null
+		const cssFamily = designTextBrowserFontFamily(reference)
+		const face = new FontFaceConstructor(cssFamily, bytes.slice().buffer, {
+			style: "normal",
+			weight: "1 1000",
+		})
+		const loadedFace = await face.load()
+		return {
+			cssFamily: loadedFace.family,
+			face: loadedFace,
+			fontSet,
+			revision: String(reference.revision ?? "unversioned"),
 		}
-	}, [linkedResolution.fontResources, textService])
-	useEffect(() => {
+	}
+	const activateBrowserTextFont = (
+		reference: DesignFontReference,
+		browserFont: Awaited<ReturnType<typeof loadBrowserTextFont>>,
+	): void => {
+		if (browserFont === null) return
+		unregisterBrowserTextFont(reference.id)
+		browserFont.fontSet.add(browserFont.face)
+		const declaration = `1px ${designTextCssFontFamily(browserFont.cssFamily)}`
+		if (
+			typeof browserFont.fontSet.check === "function" &&
+			!browserFont.fontSet.check(declaration, "Hamburgefontsiv")
+		) {
+			browserFont.fontSet.delete(browserFont.face)
+			throw new Error(
+				`The browser did not make ${reference.family} ready for text rendering.`,
+			)
+		}
+		browserTextFonts.set(reference.id, browserFont)
+	}
+	const registerHeadlessTextFontResources = (
+		resources: readonly DesignSourceFontResource[],
+	): void => {
+		const registration = registerDesignTextFontResources(textService, resources)
+		const nextIds = new Set(
+			registration.resources.map(({ reference }) => reference.id),
+		)
+		for (const fontId of registeredTextFontIds) {
+			if (nextIds.has(fontId)) continue
+			textService.unregisterFont(fontId)
+			unregisterBrowserTextFont(fontId)
+		}
+		registeredTextFontIds = nextIds
+		setTextFontResources(registration.resources)
+		if (!browserFontLoadingSupported) {
+			const references = uniqueTextFonts(
+				registration.resources.map(({ reference }) => reference),
+			)
+			setAvailableTextFonts(references)
+			setActiveTextFontId((current) =>
+				references.some(({ id }) => id === current)
+					? current
+					: (references[0]?.id ?? null),
+			)
+		}
+		setTextFontRevision((revision) => revision + 1)
+		if (registration.errors.length > 0) setStatus(registration.errors.join(" "))
+	}
+	onCommit(
+		() => props.sourceSession?.fonts,
+		(resources) => {
+			if (sourceTextFontResources === resources) return
+			sourceTextFontResources = resources
+			registerHeadlessTextFontResources(resources ?? [])
+		},
+	)
+	onCommit(
+		() => getLinkedResolution().fontResources,
+		(fontResources) => {
+			const registered = fontResources.flatMap((resource) =>
+				textService
+					.registerFont(resource.reference, resource.bytes)
+					.some(({ severity }) => severity === "error")
+					? []
+					: [resource.reference.id],
+			)
+			setTextFontRevision((revision) => revision + 1)
+			return () => {
+				for (const fontId of registered) textService.unregisterFont(fontId)
+			}
+		},
+	)
+	// Rederived whenever the authored or the linked font resources change.
+	onCommit(getRuntimeTextFontResources, (runtimeTextFontResources) => {
+		const textFontResources = getTextFontResources()
+
 		if (!browserFontLoadingSupported) return
-		const generation = browserTextFontGenerationRef.current + 1
-		browserTextFontGenerationRef.current = generation
+		const generation = browserTextFontGeneration + 1
+		browserTextFontGeneration = generation
 		const authoredFontIds = new Set(
 			textFontResources.map(({ reference }) => reference.id),
 		)
@@ -1747,7 +1583,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		)
 		const alreadyReady = uniqueTextFonts(
 			runtimeTextFontResources.flatMap(({ reference }) => {
-				const browserFont = browserTextFontsRef.current.get(reference.id)
+				const browserFont = browserTextFonts.get(reference.id)
 				return browserFont?.revision === resourceKeys.get(reference.id)
 					? authoredFontIds.has(reference.id)
 						? [reference]
@@ -1764,7 +1600,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		void (async () => {
 			const readyResources = await Promise.all(
 				runtimeTextFontResources.map(async (resource) => {
-					const current = browserTextFontsRef.current.get(resource.reference.id)
+					const current = browserTextFonts.get(resource.reference.id)
 					if (
 						current?.revision ===
 						String(resource.reference.revision ?? "unversioned")
@@ -1781,7 +1617,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					}
 				}),
 			)
-			if (generation !== browserTextFontGenerationRef.current) return
+			if (generation !== browserTextFontGeneration) return
 			const failures: string[] = []
 			const activated: typeof readyResources = []
 			for (const result of readyResources) {
@@ -1804,7 +1640,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					)
 				}
 			}
-			for (const fontId of [...browserTextFontsRef.current.keys()])
+			for (const fontId of [...browserTextFonts.keys()])
 				if (!resourceKeys.has(fontId)) unregisterBrowserTextFont(fontId)
 			const references = uniqueTextFonts(
 				activated.flatMap(({ resource }) =>
@@ -1822,63 +1658,29 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			setTextFontRevision((revision) => revision + 1)
 			if (failures.length > 0) setStatus(failures.join(" "))
 		})()
-	}, [
-		activateBrowserTextFont,
-		browserFontLoadingSupported,
-		loadBrowserTextFont,
-		runtimeTextFontResources,
-		textFontResources,
-		unregisterBrowserTextFont,
-	])
-	useEffect(() => {
+	})
+	onMount(() => {
 		if (props.initialTextFontRegistration.errors.length > 0)
 			setStatus(props.initialTextFontRegistration.errors.join(" "))
-	}, [props.initialTextFontRegistration.errors])
-	useEffect(
-		() => () => {
-			for (const fontId of browserTextFontsRef.current.keys())
-				unregisterBrowserTextFont(fontId)
-		},
-		[unregisterBrowserTextFont],
-	)
-	const pdfDownloadManager = useMemo(
-		() =>
-			createPdfDownloadManager(undefined, {
-				textService,
-				imageResources: new Map(
-					runtimeImageResources.map((resource) => [resource.id, resource]),
-				),
-			}),
-		[runtimeImageResources, textService],
-	)
-	const svgDownloadManager = useMemo(
-		() =>
-			createSvgDownloadManager(undefined, {
-				imageResources: new Map(
-					runtimeImageResources.map((resource) => [resource.id, resource]),
-				),
-			}),
-		[runtimeImageResources],
-	)
-	const pngDownloadManager = useMemo(() => createPngDownloadManager(), [])
-	const pathfinderClient = useMemo(
-		() => pathfinderWorkerClient ?? createPathfinderWorkerClient(),
-		[pathfinderWorkerClient],
-	)
-	useEffect(() => () => pdfDownloadManager.dispose(), [pdfDownloadManager])
-	useEffect(() => () => svgDownloadManager.dispose(), [svgDownloadManager])
-	useEffect(() => () => pngDownloadManager.dispose(), [pngDownloadManager])
-	useEffect(
-		() => () => {
-			pathfinderGenerationRef.current += 1
-			pathfinderTaskRef.current?.task.cancel()
-			pathfinderTaskRef.current = null
-		},
-		[],
-	)
-	useEffect(() => {
-		if (announcedPersistenceStatusRef.current === persistence.status) return
-		announcedPersistenceStatusRef.current = persistence.status
+	})
+	onCleanup(() => {
+		for (const fontId of browserTextFonts.keys())
+			unregisterBrowserTextFont(fontId)
+	})
+	const getPdfDownloadManager = useGetter(ui.pdfDownloadManagerSelector)
+	const getSvgDownloadManager = useGetter(ui.svgDownloadManagerSelector)
+
+	// Each manager is rederived with its image resources; retire the old one.
+	onCommit(getPdfDownloadManager, (manager) => () => manager.dispose())
+	onCommit(getSvgDownloadManager, (manager) => () => manager.dispose())
+	onCleanup(() => {
+		pathfinderGeneration += 1
+		pathfinderTask?.task.cancel()
+		pathfinderTask = null
+	})
+	onCommit(getPersistence, (persistence) => {
+		if (announcedPersistenceStatus === persistence.status) return
+		announcedPersistenceStatus = persistence.status
 		if (
 			persistence.status === "saved" ||
 			persistence.status === "conflicted" ||
@@ -1886,505 +1688,252 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			persistence.status === "recoverable-draft"
 		)
 			setAnnouncement(persistenceLabel(persistence))
-	}, [persistence])
-	const openTile = useCallback((kind: DesignTileKind): void => {
-		tileCommandSequence.current += 1
-		setTileCommandRequest({ id: tileCommandSequence.current, kind })
-	}, [])
-	const updateTilingStatus = useCallback((next: TilingWorkspaceStatus) => {
+	})
+	const openTile = (kind: DesignTileKind): void => {
+		tileCommandSequence += 1
+		setTileCommandRequest({ id: tileCommandSequence, kind })
+	}
+	const updateTilingStatus = (next: TilingWorkspaceStatus) => {
 		setTilingStatus((current) =>
 			current.dirty === next.dirty && current.management === next.management
 				? current
 				: next,
 		)
-	}, [])
-	const openCommandPalette = useCallback((): void => {
+	}
+	const openCommandPalette = (): void => {
 		setHelpOpen(false)
 		setPaletteOpen(true)
-	}, [])
-	const closeCommandPalette = useCallback((): void => {
-		setPaletteOpen(false)
-		requestAnimationFrame(() => commandCenterRef.current?.focus())
-	}, [])
-	const closeHelp = useCallback((): void => {
-		setHelpOpen(false)
-		requestAnimationFrame(() => helpButtonRef.current?.focus())
-	}, [])
-	const nextId = useCallback(() => {
-		sequence.current += 1
-		return `${Date.now().toString(36)}:${sequence.current.toString(36)}`
-	}, [])
-	documentRef.current = document
-	selectionRef.current = selection
-	directSelectionRef.current = directSelection
-	persistenceRef.current = persistence
-	const activeArtboard = activeDesignArtboard(document, activeArtboardId)
-	const currentGroupScope = groupScope.at(-1) ?? null
-	const activeLayerId = document.layers.some(
-		(layer) => layer.id === selectedLayerId,
-	)
-		? selectedLayerId
-		: defaultDesignHierarchyScope(document).layerId
-	const activeHierarchyScope = useMemo<DesignHierarchyScope>(
-		() => ({ layerId: activeLayerId, groupId: currentGroupScope }),
-		[activeLayerId, currentGroupScope],
-	)
-	const effectiveHierarchy = useMemo(
-		() => projectDesignEffectiveHierarchy(document),
-		[document],
-	)
-	const effectivePolicyDocument = useMemo<DesignDocument>(
-		() => ({
-			...document,
-			guides: guidesVisible ? document.guides : [],
-			objects: effectiveHierarchy.entries.map((entry) =>
-				entry.visible && entry.locked === Boolean(entry.object.locked)
-					? entry.object
-					: {
-							...entry.object,
-							...(entry.visible ? {} : { hidden: true }),
-							...(entry.locked ? { locked: true } : {}),
-						},
-			),
-		}),
-		[document, effectiveHierarchy, guidesVisible],
-	)
-	const effectiveEditableObjectIds = useMemo(
-		() =>
-			new Set(effectiveHierarchy.editableObjects.map((object) => object.id)),
-		[effectiveHierarchy],
-	)
-	useEffect(() => {
-		const reconciled = reconcileDesignKeyObject(
-			keyObjectId,
-			selection,
-			effectiveEditableObjectIds,
-		)
-		if (reconciled === keyObjectId) return
-		setKeyObjectId(reconciled)
-		setAlignmentTargetState((current) =>
-			current === "key-object" ? "selection" : current,
-		)
-	}, [effectiveEditableObjectIds, keyObjectId, selection])
-	const changeAlignmentTarget = useCallback(
-		(target: DesignAlignmentTarget): void => {
-			if (target === "key-object" && keyObjectId === null) {
-				setStatus("Click an already-selected object to make it the key object.")
-				return
-			}
-			if (target !== "key-object") setKeyObjectId(null)
-			setAlignmentTargetState(target)
-		},
-		[keyObjectId],
-	)
-	const activeLayer = document.layers.find(
-		(layer) => layer.id === activeLayerId,
-	)!
-	const activeLayerUnavailableReason = activeLayer.hidden
-		? `Show ${activeLayer.name} layer before adding artwork to it.`
-		: activeLayer.locked
-			? `Unlock ${activeLayer.name} layer before adding artwork to it.`
-			: null
-	const activeLayerPasteUnavailableReason = activeLayer.hidden
-		? `Show ${activeLayer.name} layer before pasting into it.`
-		: activeLayer.locked
-			? `Unlock ${activeLayer.name} layer before pasting into it.`
-			: null
-	currentGroupScopeRef.current = currentGroupScope
-	const selectedUnit = designSelectionUnitForIds(
-		document,
-		selection,
-		currentGroupScope,
-	)
-	const selectedObjects = document.objects.filter((object) =>
-		selection.includes(object.id),
-	)
-	const retainedPerspectiveCage =
-		committedPerspectiveCage !== null &&
-		tool === "perspective" &&
-		committedPerspectiveCage.objectSignature === JSON.stringify(selectedObjects)
-			? committedPerspectiveCage.quad
-			: null
-	const curvatureCombObjects = selectedObjects.filter((object) => {
-		const entry = effectiveHierarchy.byObjectId.get(object.id)
-		return (
-			entry?.visible === true &&
-			!entry.locked &&
-			object.geometry.kind !== "image" &&
-			object.geometry.kind !== "text"
-		)
-	})
-	const curvatureCombDisabledReason =
-		curvatureCombObjects.length > 0
-			? null
-			: selectedObjects.length === 0
-				? "Select one or more visible vector objects."
-				: "The selection has no visible, editable vector objects."
-	const cornerControlsForObject = (object: DesignObject) =>
-		object.geometry.kind !== "path" ||
-		object.hidden ||
-		object.locked ||
-		!effectiveEditableObjectIds.has(object.id)
-			? []
-			: object.geometry.contours.flatMap((contour) =>
-					!contour.closed || contour.points.length < 3
-						? []
-						: contour.points.flatMap((point) =>
-								(point.mode ??
-									(point.incoming === undefined && point.outgoing === undefined
-										? "hard"
-										: "soft")) === "hard"
-									? [{ object, contour, point }]
-									: [],
-							),
-				)
-	const directCornerControls = directSelection.flatMap((target) => {
-		if (target.kind !== "node") return []
-		const object = document.objects.find(({ id }) => id === target.objectId)
-		return object === undefined
-			? []
-			: cornerControlsForObject(object).filter(
-					({ contour, point }) =>
-						contour.id === target.contourId && point.id === target.pointId,
-				)
-	})
-	const objectCornerControls =
-		selectedObjects.length === 1
-			? cornerControlsForObject(selectedObjects[0]!)
-			: []
-	const selectedCornerControls =
-		tool === "direct" && directCornerControls.length > 0
-			? directCornerControls
-			: objectCornerControls
-	const cornerResolutionByTarget = new Map<
-		string,
-		ReturnType<typeof projectDesignObjectCornerResolutions>[number]
-	>()
-	const resolvedCornerObjectIds = new Set<string>()
-	for (const { object } of selectedCornerControls) {
-		if (resolvedCornerObjectIds.has(object.id)) continue
-		resolvedCornerObjectIds.add(object.id)
-		for (const resolution of projectDesignObjectCornerResolutions(object))
-			cornerResolutionByTarget.set(
-				`${object.id}/${resolution.contourId}/${resolution.pointId}`,
-				resolution,
-			)
 	}
-	const clampedCornerControls = selectedCornerControls.flatMap(
-		({ object, contour, point }) => {
-			const resolution = cornerResolutionByTarget.get(
-				`${object.id}/${contour.id}/${point.id}`,
+	const closeCommandPalette = (): void => {
+		setPaletteOpen(false)
+		requestAnimationFrame(() => commandCenter?.focus())
+	}
+	const closeHelp = (): void => {
+		setHelpOpen(false)
+		requestAnimationFrame(() => helpButton?.focus())
+	}
+	const nextId = () => {
+		idSequence += 1
+		return `${Date.now().toString(36)}:${idSequence.toString(36)}`
+	}
+
+	const getActiveArtboard = useGetter(ui.activeArtboardSelector)
+	const getCurrentGroupScope = useGetter(ui.currentGroupScopeSelector)
+	const getActiveLayerId = useGetter(ui.activeLayerIdSelector)
+	const getActiveHierarchyScope = useGetter(ui.activeHierarchyScopeSelector)
+	const getEffectiveHierarchy = useGetter(ui.effectiveHierarchySelector)
+	const getEffectivePolicyDocument = useGetter(
+		ui.effectivePolicyDocumentSelector,
+	)
+	const getEffectiveEditableObjectIds = useGetter(
+		ui.effectiveEditableObjectIdsSelector,
+	)
+	const reconciledKeyObjectId = (): string | null =>
+		reconcileDesignKeyObject(
+			getKeyObjectId(),
+			getObjectSelection(),
+			getEffectiveEditableObjectIds(),
+		)
+	onCommit(
+		() => reconciledKeyObjectId() === getKeyObjectId(),
+		(reconciled) => {
+			if (reconciled) return
+			setKeyObjectId(reconciledKeyObjectId())
+			setAlignmentTargetState((current) =>
+				current === "key-object" ? "selection" : current,
 			)
-			return resolution?.clamped ? [resolution] : []
 		},
 	)
-	const minimumAppliedCornerAmount = Math.min(
-		...clampedCornerControls.map(({ appliedAmount }) => appliedAmount),
+	const changeAlignmentTarget = (target: DesignAlignmentTarget): void => {
+		const keyObjectId = getKeyObjectId()
+
+		if (target === "key-object" && keyObjectId === null) {
+			setStatus("Click an already-selected object to make it the key object.")
+			return
+		}
+		if (target !== "key-object") setKeyObjectId(null)
+		setAlignmentTargetState(target)
+	}
+	const getActiveLayer = useGetter(ui.activeLayerSelector)
+	const getActiveLayerUnavailableReason = useGetter(
+		ui.activeLayerUnavailableReasonSelector,
 	)
-	const cornerAmountWarning =
-		clampedCornerControls.length === 0
-			? null
-			: clampedCornerControls.length === 1
-				? `Limited by this contour: renders at ${Number(minimumAppliedCornerAmount.toFixed(2))} units. Intended size is retained.`
-				: `Limited by this contour: ${clampedCornerControls.length} corners render as small as ${Number(minimumAppliedCornerAmount.toFixed(2))} units. Intended sizes are retained.`
-	const selectedUnavailableEntry = selection
-		.map((id) => effectiveHierarchy.byObjectId.get(id))
-		.find(
-			(entry): entry is DesignEffectiveHierarchyEntry =>
-				entry !== undefined && (!entry.visible || entry.locked),
-		)
-	const selectedInheritedUnavailableEntry = selection
-		.map((id) => effectiveHierarchy.byObjectId.get(id))
-		.find(
-			(entry): entry is DesignEffectiveHierarchyEntry =>
-				entry?.hiddenBy?.kind === "layer" || entry?.lockedBy?.kind === "layer",
-		)
-	const selectedBlend =
-		document.blends?.find(({ id }) => id === selectedBlendId) ?? null
-	const selectedBlendUnavailableEntry =
-		selectedBlend === null
-			? undefined
-			: [selectedBlend.startObjectId, selectedBlend.endObjectId]
-					.map((id) => effectiveHierarchy.byObjectId.get(id))
-					.find(
-						(entry): entry is DesignEffectiveHierarchyEntry =>
-							entry !== undefined && (!entry.visible || entry.locked),
-					)
-	useEffect(() => {
+	const getActiveLayerPasteUnavailableReason = useGetter(
+		ui.activeLayerPasteUnavailableReasonSelector,
+	)
+
+	const getSelectedObjects = useGetter(ui.selectedObjectsSelector)
+	const getRetainedPerspectiveCage = useGetter(
+		ui.retainedPerspectiveCageSelector,
+	)
+	const getCurvatureCombDisabledReason = useGetter(
+		ui.curvatureCombDisabledReasonSelector,
+	)
+	const getCornerControlsForObject = useGetter(
+		ui.cornerControlsForObjectSelector,
+	)
+	const getSelectedCornerControls = useGetter(ui.selectedCornerControlsSelector)
+	const getSelectedUnavailableEntry = useGetter(
+		ui.selectedUnavailableEntrySelector,
+	)
+	const getSelectedInheritedUnavailableEntry = useGetter(
+		ui.selectedInheritedUnavailableEntrySelector,
+	)
+	const getSelectedBlend = useGetter(ui.selectedBlendSelector)
+	const getSelectedBlendUnavailableEntry = useGetter(
+		ui.selectedBlendUnavailableEntrySelector,
+	)
+	onCommit(getObjectSelection, (selection) => {
 		if (selection.length > 0) setSelectedBlendId(null)
-	}, [selection])
-	useEffect(() => {
-		if (selectedBlendId !== null && selectedBlend === null)
-			setSelectedBlendId(null)
-	}, [selectedBlend, selectedBlendId])
-	useEffect(() => {
-		const layerIds = new Set(
-			selection.flatMap((objectId) => {
-				const layerId = designLayerIdForObject(document, objectId)
-				return layerId === null ? [] : [layerId]
-			}),
-		)
-		if (layerIds.size === 1) setSelectedLayerId([...layerIds][0]!)
-	}, [document, selection])
-	const selectedObject =
-		selectedUnit?.kind === "group" ? null : (selectedObjects[0] ?? null)
-	const selectedObjectEffectiveEntry =
-		selectedObject === null
-			? undefined
-			: effectiveHierarchy.byObjectId.get(selectedObject.id)
-	const editingTextObject:
-		| (DesignObject & { readonly geometry: DesignTextGeometry })
-		| null =
-		editingTextId === null
-			? null
-			: ((document.objects.find(
-					(object) =>
-						object.id === editingTextId && object.geometry.kind === "text",
-				) as
-					| (DesignObject & { readonly geometry: DesignTextGeometry })
-					| undefined) ?? null)
-	const editingTextLayout =
-		editingTextObject === null ? null : textService.layout(editingTextObject)
-	const editingTextRegisteredFamily =
-		editingTextObject === null
-			? null
-			: (browserTextFontsRef.current.get(
-					editingTextObject.geometry.typography.font.id,
-				)?.cssFamily ??
-				(browserFontLoadingSupported
-					? null
-					: editingTextObject.geometry.typography.font.family))
-	const selectedGroup = selectedUnit?.kind === "group" ? selectedUnit : null
-	const selectedLockedObject = selection
-		.map((id) => effectiveHierarchy.byObjectId.get(id))
-		.find((entry) => entry?.locked)?.object
-	const selectionArrangementUnitCount = designSelectionUnits(
-		document,
-		selection,
-	).length
-	const selectionTransformDisabledReason =
-		selectedObjects.length === 0
-			? "Select one or more objects to transform or arrange."
-			: selectedUnavailableEntry === undefined
-				? null
-				: effectiveStateReason(
-						selectedUnavailableEntry,
-						"transforming the selection",
-					)
-	const perspectiveEligibility =
-		selectionTransformDisabledReason === null
-			? perspectiveTransformEligibility(document, selectedObjects)
-			: { eligible: false as const, reason: selectionTransformDisabledReason }
-	const selectionDescription =
-		selectedBlend !== null
-			? `${selectedBlend.name}, live blend with ${selectedBlend.steps} specified step${selectedBlend.steps === 1 ? "" : "s"}, selected.`
-			: selectedGroup === null
-				? selection.length === 0
-					? "No objects selected."
-					: `${selection.length} object${selection.length === 1 ? "" : "s"} selected.`
-				: `${selectedGroup.name}, group with ${selectedGroup.objectIds.length} object${selectedGroup.objectIds.length === 1 ? "" : "s"}, selected${selectedLockedObject === undefined ? "" : "; contains locked artwork"}.`
-	const selectionAnnouncement =
-		tool === "direct" || (tool === "knife" && directSelection.length > 0)
-			? directSelectionDescription(directSelection)
-			: selectionDescription
-	const announcedSelectionRef = useRef(selectionAnnouncement)
-	const selectionStatusRef = useRef(status)
-	useEffect(() => {
-		if (announcedSelectionRef.current === selectionAnnouncement) return
-		announcedSelectionRef.current = selectionAnnouncement
-		if (selectionStatusRef.current !== status) return
-		setAnnouncement(selectionAnnouncement)
-	}, [selectionAnnouncement, status])
-	useEffect(() => {
-		selectionStatusRef.current = status
 	})
-	useEffect(() => {
-		setGroupScope((current) => {
-			const validIds = new Set(document.groups?.map(({ id }) => id) ?? [])
-			const valid = current.filter((id) => validIds.has(id))
-			return valid.length === current.length ? current : valid
-		})
-	}, [document.groups])
-	useEffect(() => {
-		const objectIds = new Set(document.objects.map(({ id }) => id))
-		setSelection((current) => {
-			const valid = current.filter((id) => objectIds.has(id))
-			return valid.length === current.length ? current : valid
-		})
-		setDirectSelection((current) => {
-			const valid = current.filter((target) => objectIds.has(target.objectId))
-			return valid.length === current.length ? current : valid
-		})
-	}, [document.objects])
-	useEffect(() => {
-		if (editingTextId !== null && editingTextObject === null) {
+	onCommit(
+		() => getSelectedBlendId() !== null && getSelectedBlend() === null,
+		(missing) => {
+			if (missing) setSelectedBlendId(null)
+		},
+	)
+	onCommit(
+		() => [getDocument(), getObjectSelection()],
+		() => {
+			const document = getDocument()
+			const selection = getObjectSelection()
+
+			const layerIds = new Set(
+				selection.flatMap((objectId) => {
+					const layerId = designLayerIdForObject(document, objectId)
+					return layerId === null ? [] : [layerId]
+				}),
+			)
+			if (layerIds.size === 1) setSelectedLayerId([...layerIds][0]!)
+		},
+	)
+	const getSelectedObject = useGetter(ui.selectedObjectSelector)
+	const getSelectedObjectEffectiveEntry = useGetter(
+		ui.selectedObjectEffectiveEntrySelector,
+	)
+	const getEditingTextObject = useGetter(ui.editingTextObjectSelector)
+	const getEditingTextLayout = useGetter(ui.editingTextLayoutSelector)
+	const getEditingTextRegisteredFamily = () => {
+		const editingTextObject = getEditingTextObject()
+		return editingTextObject === null
+			? null
+			: (browserTextFonts.get(editingTextObject.geometry.typography.font.id)
+					?.cssFamily ??
+					(browserFontLoadingSupported
+						? null
+						: editingTextObject.geometry.typography.font.family))
+	}
+	const getSelectedGroup = useGetter(ui.selectedGroupSelector)
+	const getSelectedLockedObject = useGetter(ui.selectedLockedObjectSelector)
+	const getSelectionArrangementUnitCount = useGetter(
+		ui.selectionArrangementUnitCountSelector,
+	)
+	const getSelectionTransformDisabledReason = useGetter(
+		ui.selectionTransformDisabledReasonSelector,
+	)
+	const getPerspectiveEligibility = useGetter(ui.perspectiveEligibilitySelector)
+	const getSelectionDescription = useGetter(ui.selectionDescriptionSelector)
+	const getSelectionAnnouncement = useGetter(ui.selectionAnnouncementSelector)
+	// A selection change is announced unless the same update changed the status,
+	// which is announced instead.
+	let announcedSelection = getSelectionAnnouncement()
+	let selectionStatus = getStatus()
+	onCommit(
+		() => `${getSelectionAnnouncement()}\0${getStatus()}`,
+		() => {
+			const status = getStatus()
+			const selectionAnnouncement = getSelectionAnnouncement()
+			const statusChanged = selectionStatus !== status
+			selectionStatus = status
+			if (announcedSelection === selectionAnnouncement) return
+			announcedSelection = selectionAnnouncement
+			if (!statusChanged) setAnnouncement(selectionAnnouncement)
+		},
+	)
+	onCommit(
+		() => getDocument().groups,
+		() => {
+			const document = getDocument()
+
+			setGroupScope((current) => {
+				const validIds = new Set(document.groups?.map(({ id }) => id) ?? [])
+				const valid = current.filter((id) => validIds.has(id))
+				return valid.length === current.length ? current : valid
+			})
+		},
+	)
+	onCommit(
+		() => getDocument().objects,
+		() => {
+			const document = getDocument()
+
+			const objectIds = new Set(document.objects.map(({ id }) => id))
+			setSelection((current) => {
+				const valid = current.filter((id) => objectIds.has(id))
+				return valid.length === current.length ? current : valid
+			})
+			setDirectSelection((current) => {
+				const valid = current.filter((target) => objectIds.has(target.objectId))
+				return valid.length === current.length ? current : valid
+			})
+		},
+	)
+	onCommit(
+		() => getEditingTextId() !== null && getEditingTextObject() === null,
+		(missing) => {
+			if (!missing) return
 			setEditingTextId(null)
 			setTextSelectionRange(null)
-		}
-	}, [editingTextId, editingTextObject])
-	const authoredAppearance = validDesignAppearance(
-		currentAppearance,
-		document.swatches,
+		},
 	)
-	const fallbackSwatchId =
-		authoredAppearance.fill?.swatchId ??
-		authoredAppearance.stroke?.swatchId ??
-		document.swatches[0]?.id
-	const appearanceSummary = summarizeDesignAppearance(
-		selectedObjects,
-		authoredAppearance,
+	const getAuthoredAppearance = useGetter(ui.authoredAppearanceSelector)
+	const getFallbackSwatchId = useGetter(ui.fallbackSwatchIdSelector)
+	const getAppearanceSummary = useGetter(ui.appearanceSummarySelector)
+	const getAppearanceDisabledReason = useGetter(
+		ui.appearanceDisabledReasonSelector,
 	)
-	const appearanceDisabledReason =
-		selectedUnavailableEntry === undefined
-			? document.swatches.length === 0
-				? "Add a document swatch before assigning paint."
-				: null
-			: effectiveStateReason(
-					selectedUnavailableEntry,
-					"editing the selection appearance",
-				)
-	const strokePropertiesDisabledReason =
-		appearanceDisabledReason ??
-		((
-			selectedObjects.length === 0
-				? authoredAppearance.stroke === undefined
-				: selectedObjects.some(
-						(object) => object.appearance.stroke === undefined,
-					)
-		)
-			? "Assign a stroke paint to the complete selection before editing stroke properties."
-			: null)
-	const selectedSwatch =
-		document.swatches.find((swatch) => swatch.id === selectedSwatchId) ??
-		document.swatches[0]
-	const expansionEligibility =
-		selectedUnavailableEntry === undefined
-			? shapeExpansionEligibility(effectivePolicyDocument, selection)
-			: {
-					eligible: false as const,
-					reason:
-						effectiveStateReason(
-							selectedUnavailableEntry,
-							"expanding the selected shape",
-						) ?? "The selected shape is unavailable.",
-				}
-	const strokeEligibility =
-		selectedUnavailableEntry === undefined
-			? strokeExpansionEligibility(effectivePolicyDocument, selection)
-			: {
-					eligible: false as const,
-					reason:
-						effectiveStateReason(
-							selectedUnavailableEntry,
-							"expanding the selected stroke",
-						) ?? "The selected stroke is unavailable.",
-				}
-	const blendEligibility =
-		selectedUnavailableEntry === undefined
-			? designBlendEligibility(effectivePolicyDocument, selection)
-			: {
-					eligible: false as const,
-					reason:
-						effectiveStateReason(
-							selectedUnavailableEntry,
-							"making a live blend",
-						) ?? "The selection is unavailable.",
-				}
-	const blendDiagnostics =
-		selectedBlend === null
-			? []
-			: resolveDesignBlend(document, selectedBlend).diagnostics.map(
-					({ message }) => message,
-				)
-	const selectedTextObject:
-		| (DesignObject & {
-				readonly geometry: DesignTextGeometry
-		  })
-		| null =
-		selectedObject?.geometry.kind === "text"
-			? (selectedObject as DesignObject & {
-					readonly geometry: DesignTextGeometry
-				})
-			: null
-	const selectedTextEffectiveEntry =
-		selectedTextObject === null
-			? undefined
-			: effectiveHierarchy.byObjectId.get(selectedTextObject.id)
-	const textToolsDisabledReason =
-		availableTextFonts.length === 0
-			? "Add an OpenType font to this workspace before using Point Type or Area Type."
-			: null
-	const activeTextFont =
-		availableTextFonts.find(({ id }) => id === activeTextFontId) ??
-		availableTextFonts[0] ??
-		null
-	const selectedTextLayout = useMemo(
-		() =>
-			selectedTextObject === null
-				? null
-				: textService.layout(selectedTextObject),
-		[selectedTextObject, textFontRevision, textService],
+	const getStrokePropertiesDisabledReason = useGetter(
+		ui.strokePropertiesDisabledReasonSelector,
 	)
-	const interactionBoundsForObject = (object: DesignObject) =>
-		(effectiveHierarchy.byObjectId.get(object.id)?.clippingForGroupId ??
-			null) === null
-			? designObjectInteractionBounds(object, textService)
-			: objectBounds(object)
-	const selectedTextEstimate =
-		selectedTextObject === null
-			? null
-			: estimateDesignTextLayout(selectedTextObject.geometry)
-	const textOverset =
-		selectedTextLayout?.overset ?? selectedTextEstimate?.overset ?? false
-	const textExpansionDisabledReason =
-		selectedTextObject === null
-			? "Select one text object to expand it."
-			: selectedTextEffectiveEntry !== undefined &&
-				  (!selectedTextEffectiveEntry.visible ||
-						selectedTextEffectiveEntry.locked)
-				? effectiveStateReason(
-						selectedTextEffectiveEntry,
-						"expanding the text object",
-					)
-				: availableTextFonts.some(
-							({ id }) => id === selectedTextObject.geometry.typography.font.id,
-					  )
-					? null
-					: `Load ${selectedTextObject.geometry.typography.font.family} into this workspace before expanding it.`
-	const pathCommandContext = {
-		document,
-		objectSelection: selection,
-		directSelection,
-		scopeGroupId: currentGroupScope,
-		editingDisabledReason:
-			selectedUnavailableEntry === undefined
-				? null
-				: effectiveStateReason(
-						selectedUnavailableEntry,
-						"editing the selected paths",
-					),
-	}
-	const pathCommandPolicyContext = {
-		...pathCommandContext,
-		document: effectivePolicyDocument,
-	}
-	const baseScale = designBaseScale(canvasViewport, activeArtboard)
-	const viewOptions = useMemo(
-		() => ({
-			baseScale,
-			minZoom: DESIGN_MIN_ZOOM,
-			maxZoom: DESIGN_MAX_ZOOM,
-		}),
-		[baseScale],
+	const getSelectedSwatch = useGetter(ui.selectedSwatchSelector)
+	const getExpansionEligibility = useGetter(ui.expansionEligibilitySelector)
+	const getStrokeEligibility = useGetter(ui.strokeEligibilitySelector)
+	const getBlendEligibility = useGetter(ui.blendEligibilitySelector)
+	const getBlendDiagnostics = useGetter(ui.blendDiagnosticsSelector)
+	const getSelectedTextObject = useGetter(ui.selectedTextObjectSelector)
+	const getSelectedTextEffectiveEntry = useGetter(
+		ui.selectedTextEffectiveEntrySelector,
 	)
-	const worldScale = canvasScale(canvasView, viewOptions)
-	const focusActiveArtboard = useCallback((): void => {
-		artboardWrapRef.current?.focus()
+	const getTextToolsDisabledReason = useGetter(
+		ui.textToolsDisabledReasonSelector,
+	)
+	const getActiveTextFont = useGetter(ui.activeTextFontSelector)
+	const getInteractionBoundsForObject = useGetter(
+		ui.interactionBoundsForObjectSelector,
+	)
+	const getTextOverset = useGetter(ui.textOversetSelector)
+	const getTextExpansionDisabledReason = useGetter(
+		ui.textExpansionDisabledReasonSelector,
+	)
+	const getPathCommandContext = useGetter(ui.pathCommandContextSelector)
+	const getPathCommandPolicyContext = useGetter(
+		ui.pathCommandPolicyContextSelector,
+	)
+	const getViewOptions = useGetter(ui.viewOptionsSelector)
+	const getWorldScale = useGetter(ui.worldScaleSelector)
+	const focusActiveArtboard = (): void => {
+		const canvasViewport = getCanvasViewport()
+		const activeArtboard = getActiveArtboard()
+
+		artboardWrap?.focus()
 		if (!(canvasViewport.width > 0) || !(canvasViewport.height > 0)) return
 		setCanvasView(initialDesignCanvasView(canvasViewport, activeArtboard))
-	}, [activeArtboard, canvasViewport])
-	const fitAllArtboards = useCallback((): void => {
-		artboardWrapRef.current?.focus()
+	}
+	const fitAllArtboards = (): void => {
+		const document = getDocument()
+		const canvasViewport = getCanvasViewport()
+
+		artboardWrap?.focus()
 		if (!(canvasViewport.width > 0) || !(canvasViewport.height > 0)) return
 		setCanvasView(
 			initialDesignCanvasView(
@@ -2392,8 +1941,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				allDesignArtboardsBounds(document.artboards),
 			),
 		)
-	}, [canvasViewport, document.artboards])
-	const setMoveArtworkWithArtboard = useCallback((enabled: boolean): void => {
+	}
+	const setMoveArtworkWithArtboard = (enabled: boolean): void => {
 		setMoveArtworkWithArtboardState(enabled)
 		try {
 			browserLocalStorage()?.setItem(
@@ -2403,111 +1952,108 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		} catch {
 			// The preference remains effective for this session when storage is blocked.
 		}
-	}, [])
-	const gesturePolicy = DESIGN_VECTOR_GESTURE_POLICY
+	}
 
-	const commit = useCallback(
-		(next: DesignDocument): void => {
-			editorState.actions.commitDocument(next)
-		},
-		[editorState],
-	)
-	const placeImageFile = useCallback(
-		async (file: File): Promise<void> => {
-			const mediaType =
-				file.type === "image/png" || /\.png$/iu.test(file.name)
-					? "image/png"
-					: file.type === "image/jpeg" || /\.jpe?g$/iu.test(file.name)
-						? "image/jpeg"
-						: null
-			if (mediaType === null) {
-				setStatus("Place Image supports PNG and JPEG files.")
-				return
-			}
-			if (sourceSession?.installImage === undefined) {
-				setStatus("Connect a source workspace before placing an image.")
-				return
-			}
-			try {
-				const [bytes, bitmap] = await Promise.all([
-					file.arrayBuffer().then((buffer) => new Uint8Array(buffer)),
-					globalThis.createImageBitmap(file),
-				])
-				const intrinsicWidth = bitmap.width
-				const intrinsicHeight = bitmap.height
-				bitmap.close()
-				const id = `asset:${nextId()}`
-				const resource = await sourceSession.installImage(
-					id,
-					bytes,
-					file.name,
+	const commit = (next: DesignDocument): void => {
+		editorState.actions.commitDocument(next)
+	}
+	const placeImageFile = async (file: File): Promise<void> => {
+		const sourceSession = getSourceSession()
+		const activeArtboard = getActiveArtboard()
+		const activeHierarchyScope = getActiveHierarchyScope()
+
+		const mediaType =
+			file.type === "image/png" || /\.png$/iu.test(file.name)
+				? "image/png"
+				: file.type === "image/jpeg" || /\.jpe?g$/iu.test(file.name)
+					? "image/jpeg"
+					: null
+		if (mediaType === null) {
+			setStatus("Place Image supports PNG and JPEG files.")
+			return
+		}
+		if (sourceSession?.installImage === undefined) {
+			setStatus("Connect a source workspace before placing an image.")
+			return
+		}
+		try {
+			const [bytes, bitmap] = await Promise.all([
+				file.arrayBuffer().then((buffer) => new Uint8Array(buffer)),
+				globalThis.createImageBitmap(file),
+			])
+			const intrinsicWidth = bitmap.width
+			const intrinsicHeight = bitmap.height
+			bitmap.close()
+			const id = `asset:${nextId()}`
+			const resource = await sourceSession.installImage(
+				id,
+				bytes,
+				file.name,
+				mediaType,
+			)
+			const scale = Math.min(
+				1,
+				activeArtboard.width / intrinsicWidth,
+				activeArtboard.height / intrinsicHeight,
+			)
+			const placed = placeDesignImage(
+				getDocument(),
+				{
+					name: file.name.replace(/\.[^.]+$/u, "") || "Placed image",
+					source: { kind: "embedded", id },
 					mediaType,
-				)
-				const scale = Math.min(
-					1,
-					activeArtboard.width / intrinsicWidth,
-					activeArtboard.height / intrinsicHeight,
-				)
-				const placed = placeDesignImage(
-					documentRef.current,
-					{
-						name: file.name.replace(/\.[^.]+$/u, "") || "Placed image",
-						source: { kind: "embedded", id },
-						mediaType,
-						intrinsicWidth,
-						intrinsicHeight,
-						scale,
-						x:
-							activeArtboard.x +
-							(activeArtboard.width - intrinsicWidth * scale) / 2,
-						y:
-							activeArtboard.y +
-							(activeArtboard.height - intrinsicHeight * scale) / 2,
-					},
-					activeHierarchyScope,
-					nextId,
-				)
-				setImageResources((current) => [
-					...current.filter((candidate) => candidate.id !== resource.id),
-					resource,
-				])
-				commit(placed.document)
-				setSelectedBlendId(null)
-				setDirectSelection([])
-				setSelection([placed.object.id])
-				setStatus(`Placed ${file.name} as an embedded image.`)
-			} catch (error) {
-				setStatus(
-					`Could not place ${file.name}: ${error instanceof Error ? error.message : String(error)}`,
-				)
-			}
-		},
-		[activeArtboard, activeHierarchyScope, commit, nextId, sourceSession],
-	)
-	const placeLinkedArtboard = useCallback(
-		(
-			resource: DesignLinkedArtboardResource,
-			artboard: DesignArtboard,
-		): void => {
-			const placed = placeDesignLinkedArtboard(
-				documentRef.current,
-				resource,
-				artboard,
-				activeArtboard,
+					intrinsicWidth,
+					intrinsicHeight,
+					scale,
+					x:
+						activeArtboard.x +
+						(activeArtboard.width - intrinsicWidth * scale) / 2,
+					y:
+						activeArtboard.y +
+						(activeArtboard.height - intrinsicHeight * scale) / 2,
+				},
 				activeHierarchyScope,
 				nextId,
 			)
+			setImageResources((current) => [
+				...current.filter((candidate) => candidate.id !== resource.id),
+				resource,
+			])
 			commit(placed.document)
 			setSelectedBlendId(null)
 			setDirectSelection([])
 			setSelection([placed.object.id])
+			setStatus(`Placed ${file.name} as an embedded image.`)
+		} catch (error) {
 			setStatus(
-				`Placed live artboard ${artboard.name} from ${resource.projectId}.`,
+				`Could not place ${file.name}: ${error instanceof Error ? error.message : String(error)}`,
 			)
-		},
-		[activeArtboard, activeHierarchyScope, commit, nextId],
-	)
-	const chooseImageFile = useCallback((): void => {
+		}
+	}
+	const placeLinkedArtboard = (
+		resource: DesignLinkedArtboardResource,
+		artboard: DesignArtboard,
+	): void => {
+		const activeArtboard = getActiveArtboard()
+		const activeHierarchyScope = getActiveHierarchyScope()
+
+		const placed = placeDesignLinkedArtboard(
+			getDocument(),
+			resource,
+			artboard,
+			activeArtboard,
+			activeHierarchyScope,
+			nextId,
+		)
+		commit(placed.document)
+		setSelectedBlendId(null)
+		setDirectSelection([])
+		setSelection([placed.object.id])
+		setStatus(
+			`Placed live artboard ${artboard.name} from ${resource.projectId}.`,
+		)
+	}
+	const chooseImageFile = (): void => {
 		const input = globalThis.document.createElement("input")
 		input.type = "file"
 		input.accept = ".jpg,.jpeg,.png,image/jpeg,image/png"
@@ -2520,83 +2066,89 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			{ once: true },
 		)
 		input.click()
-	}, [placeImageFile])
-	const beginTextEditing = useCallback(
-		(object: DesignObject, selectAll = false): void => {
-			if (object.geometry.kind !== "text") return
-			const geometry = object.geometry
-			const effective = effectiveHierarchy.byObjectId.get(object.id)
-			if (effective !== undefined && (!effective.visible || effective.locked)) {
-				setStatus(
-					effectiveStateReason(effective, "editing its text") ??
-						"The text object is unavailable.",
-				)
-				return
-			}
-			if (
-				!availableTextFonts.some(({ id }) => id === geometry.typography.font.id)
-			) {
-				setStatus(
-					`Load ${geometry.typography.font.family} into this workspace before editing ${object.name}.`,
-				)
-				return
-			}
-			setSelection([object.id])
-			setDirectSelection([])
-			setEditingTextId(object.id)
-			setTextSelectionRange({
-				start: selectAll ? 0 : geometry.text.length,
-				end: geometry.text.length,
-			})
-			setStatus(`Editing ${object.name}. Escape returns to object selection.`)
-		},
-		[availableTextFonts, effectiveHierarchy],
-	)
-	const finishTextEditing = useCallback((): void => {
+	}
+	const beginTextEditing = (object: DesignObject, selectAll = false): void => {
+		const availableTextFonts = getAvailableTextFonts()
+		const effectiveHierarchy = getEffectiveHierarchy()
+
+		if (object.geometry.kind !== "text") return
+		const geometry = object.geometry
+		const effective = effectiveHierarchy.byObjectId.get(object.id)
+		if (effective !== undefined && (!effective.visible || effective.locked)) {
+			setStatus(
+				effectiveStateReason(effective, "editing its text") ??
+					"The text object is unavailable.",
+			)
+			return
+		}
+		if (
+			!availableTextFonts.some(({ id }) => id === geometry.typography.font.id)
+		) {
+			setStatus(
+				`Load ${geometry.typography.font.family} into this workspace before editing ${object.name}.`,
+			)
+			return
+		}
+		setSelection([object.id])
+		setDirectSelection([])
+		setEditingTextId(object.id)
+		setTextSelectionRange({
+			start: selectAll ? 0 : geometry.text.length,
+			end: geometry.text.length,
+		})
+		setStatus(`Editing ${object.name}. Escape returns to object selection.`)
+	}
+	const finishTextEditing = (): void => {
+		const editingTextId = getEditingTextId()
+
 		if (editingTextId === null) return
 		setEditingTextId(null)
 		setTextSelectionRange(null)
 		setTool("select")
-		requestAnimationFrame(() => artboardWrapRef.current?.focus())
+		requestAnimationFrame(() => artboardWrap?.focus())
 		setStatus("Finished editing text.")
-	}, [editingTextId])
-	const setEditingText = useCallback(
-		(text: string): void => {
-			if (editingTextId === null) return
-			const object = document.objects.find(
-				(candidate) => candidate.id === editingTextId,
-			)
-			if (object?.geometry.kind !== "text" || object.geometry.text === text)
-				return
-			commit({
-				...document,
-				objects: document.objects.map((candidate) =>
-					candidate.id === object.id
-						? updateDesignText(candidate, text)
-						: candidate,
-				),
-			})
-		},
-		[commit, document, editingTextId],
-	)
-	const activateArtboard = useCallback(
-		(artboard: DesignArtboard, focus = false): void => {
-			setActiveArtboardId(artboard.id)
-			setSelection([])
-			if (focus && canvasViewport.width > 0 && canvasViewport.height > 0)
-				setCanvasView(initialDesignCanvasView(canvasViewport, artboard))
-		},
-		[canvasViewport],
-	)
-	const createArtboard = useCallback((): void => {
+	}
+	const setEditingText = (text: string): void => {
+		const document = getDocument()
+		const editingTextId = getEditingTextId()
+
+		if (editingTextId === null) return
+		const object = document.objects.find(
+			(candidate) => candidate.id === editingTextId,
+		)
+		if (object?.geometry.kind !== "text" || object.geometry.text === text)
+			return
+		commit({
+			...document,
+			objects: document.objects.map((candidate) =>
+				candidate.id === object.id
+					? updateDesignText(candidate, text)
+					: candidate,
+			),
+		})
+	}
+	const activateArtboard = (artboard: DesignArtboard, focus = false): void => {
+		const canvasViewport = getCanvasViewport()
+
+		setActiveArtboardId(artboard.id)
+		setSelection([])
+		if (focus && canvasViewport.width > 0 && canvasViewport.height > 0)
+			setCanvasView(initialDesignCanvasView(canvasViewport, artboard))
+	}
+	const createArtboard = (): void => {
+		const document = getDocument()
+
 		const result = createDesignArtboard(document, `artboard:${nextId()}`)
 		commit(result.document)
 		setActiveArtboardId(result.activeArtboardId)
 		setSelection([])
 		setTool("artboard")
 		setStatus("Created a new artboard.")
-	}, [commit, document, nextId])
-	const duplicateArtboard = useCallback((): void => {
+	}
+	const duplicateArtboard = (): void => {
+		const document = getDocument()
+		const activeArtboard = getActiveArtboard()
+
 		const result = duplicateDesignArtboard(
 			document,
 			activeArtboard.id,
@@ -2606,8 +2158,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setActiveArtboardId(result.activeArtboardId)
 		setSelection([])
 		setStatus(`Duplicated ${activeArtboard.name}.`)
-	}, [activeArtboard, commit, document, nextId])
-	const deleteArtboard = useCallback((): void => {
+	}
+	const deleteArtboard = (): void => {
+		const document = getDocument()
+		const activeArtboard = getActiveArtboard()
+
 		const result = deleteDesignArtboard(document, activeArtboard.id)
 		if (result === null) {
 			setStatus("A document must keep at least one artboard.")
@@ -2616,91 +2171,93 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		commit(result.document)
 		setActiveArtboardId(result.activeArtboardId)
 		setStatus(`Deleted ${activeArtboard.name}; global artwork was preserved.`)
-	}, [activeArtboard, commit, document])
-	const setArtboardProperty = useCallback(
-		(property: DesignArtboardProperties): void => {
-			try {
-				commit(
-					updateDesignArtboard(document, activeArtboard.id, property, {
-						moveIntersectingArtwork: moveArtworkWithArtboard,
-					}),
-				)
-				setStatus(`Updated ${activeArtboard.name}.`)
-			} catch (error) {
-				setStatus(error instanceof Error ? error.message : "Invalid artboard.")
-			}
-		},
-		[activeArtboard, commit, document, moveArtworkWithArtboard],
-	)
-	const reorderArtboard = useCallback(
-		(direction: -1 | 1): void => {
-			const index = document.artboards.findIndex(
-				({ id }) => id === activeArtboard.id,
+	}
+	const setArtboardProperty = (property: DesignArtboardProperties): void => {
+		const document = getDocument()
+		const moveArtworkWithArtboard = getMoveArtworkWithArtboard()
+		const activeArtboard = getActiveArtboard()
+
+		try {
+			commit(
+				updateDesignArtboard(document, activeArtboard.id, property, {
+					moveIntersectingArtwork: moveArtworkWithArtboard,
+				}),
 			)
-			const next = reorderDesignArtboard(
-				document,
-				activeArtboard.id,
-				index + direction,
-			)
-			if (next !== document) commit(next)
-		},
-		[activeArtboard.id, commit, document],
-	)
-	const commitVectorIntent = useCallback(
-		(intent: VectorEditIntent): boolean => {
-			if (
-				intent.kind === "create-object" &&
-				activeLayerUnavailableReason !== null
-			) {
-				setStatus(activeLayerUnavailableReason)
-				return false
-			}
-			const authoredStateIntent =
-				intent.kind === "set-object-properties" &&
-				intent.name === undefined &&
-				(intent.hidden !== undefined || intent.locked !== undefined)
-			if (
-				intent.kind !== "create-object" &&
-				selectedUnavailableEntry !== undefined &&
-				(!authoredStateIntent ||
-					selectedInheritedUnavailableEntry !== undefined)
-			) {
-				setStatus(
-					effectiveStateReason(
-						selectedUnavailableEntry,
-						"editing the selection",
-					) ?? "The selection is unavailable.",
-				)
-				return false
-			}
-			const result = applyDesignVectorIntent(
-				document,
-				selection,
-				intent,
-				activeHierarchyScope,
-			)
-			if (!result.ok) {
-				setStatus(result.error)
-				return false
-			}
-			commit(result.document)
-			setSelection(result.selection)
-			return true
-		},
-		[
-			activeHierarchyScope,
-			activeLayerUnavailableReason,
-			commit,
+			setStatus(`Updated ${activeArtboard.name}.`)
+		} catch (error) {
+			setStatus(error instanceof Error ? error.message : "Invalid artboard.")
+		}
+	}
+	const reorderArtboard = (direction: -1 | 1): void => {
+		const document = getDocument()
+		const activeArtboard = getActiveArtboard()
+
+		const index = document.artboards.findIndex(
+			({ id }) => id === activeArtboard.id,
+		)
+		const next = reorderDesignArtboard(
 			document,
-			selectedInheritedUnavailableEntry,
-			selectedUnavailableEntry,
+			activeArtboard.id,
+			index + direction,
+		)
+		if (next !== document) commit(next)
+	}
+	const commitVectorIntent = (intent: VectorEditIntent): boolean => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const activeHierarchyScope = getActiveHierarchyScope()
+		const activeLayerUnavailableReason = getActiveLayerUnavailableReason()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
+		const selectedInheritedUnavailableEntry =
+			getSelectedInheritedUnavailableEntry()
+
+		if (
+			intent.kind === "create-object" &&
+			activeLayerUnavailableReason !== null
+		) {
+			setStatus(activeLayerUnavailableReason)
+			return false
+		}
+		const authoredStateIntent =
+			intent.kind === "set-object-properties" &&
+			intent.name === undefined &&
+			(intent.hidden !== undefined || intent.locked !== undefined)
+		if (
+			intent.kind !== "create-object" &&
+			selectedUnavailableEntry !== undefined &&
+			(!authoredStateIntent || selectedInheritedUnavailableEntry !== undefined)
+		) {
+			setStatus(
+				effectiveStateReason(
+					selectedUnavailableEntry,
+					"editing the selection",
+				) ?? "The selection is unavailable.",
+			)
+			return false
+		}
+		const result = applyDesignVectorIntent(
+			document,
 			selection,
-		],
-	)
+			intent,
+			activeHierarchyScope,
+		)
+		if (!result.ok) {
+			setStatus(result.error)
+			return false
+		}
+		commit(result.document)
+		setSelection(result.selection)
+		return true
+	}
 	const setSelectedCornerProfiles = (
 		profile: "sharp" | "circular" | "squircle",
 		amount: number,
 	): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const activeHierarchyScope = getActiveHierarchyScope()
+		const selectedCornerControls = getSelectedCornerControls()
+
 		let next = document
 		for (const [objectId, controls] of Map.groupBy(
 			selectedCornerControls,
@@ -2737,101 +2294,70 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 	}
 
-	const pagePoint = useCallback(
-		(event: KonvaEventObject<PointerEvent | MouseEvent>): CanvasPoint => {
-			const pointer = event.target.getStage()?.getPointerPosition() ?? {
-				x: 0,
-				y: 0,
-			}
-			return canvasToDocumentPoint(
-				screenToDocument(pointer, canvasView, viewOptions),
-			)
-		},
-		[canvasView, viewOptions],
-	)
-	const documentPointFromClient = useCallback(
-		(point: Readonly<{ clientX: number; clientY: number }>): CanvasPoint => {
-			const bounds = artboardWrapRef.current?.getBoundingClientRect()
-			const screen = {
-				x: point.clientX - (bounds?.left ?? 0),
-				y: point.clientY - (bounds?.top ?? 0),
-			}
-			return canvasToDocumentPoint(
-				screenToDocument(screen, canvasView, viewOptions),
-			)
-		},
-		[canvasView, viewOptions],
-	)
-	const screenPointFromClient = useCallback(
-		(point: Readonly<{ clientX: number; clientY: number }>): CanvasPoint => {
-			const bounds = artboardWrapRef.current?.getBoundingClientRect()
-			return {
-				x: point.clientX - (bounds?.left ?? 0),
-				y: point.clientY - (bounds?.top ?? 0),
-			}
-		},
-		[],
-	)
-	const createGuideFromRuler = useCallback(
-		(
-			axis: "x" | "y",
-			event: Readonly<{ clientX: number; clientY: number }>,
-		): void => {
-			const point = documentPointFromClient(event)
-			const guide = axisDesignGuide(
-				`guide:${nextId()}`,
-				axis,
-				axis === "x" ? point.x : point.y,
-			)
-			commit(addDesignGuide(document, guide))
-			setSelectedGuideId(guide.id)
-			setStatus(
-				`Created ${axis === "x" ? "vertical" : "horizontal"} guide at ${Number((axis === "x" ? guide.a.x : guide.a.y).toFixed(2))} pt.`,
-			)
-		},
-		[commit, document, documentPointFromClient, nextId],
-	)
-	const visibleDocumentBounds = useMemo(() => {
-		const minimum = canvasToDocumentPoint(
-			screenToDocument({ x: 0, y: 0 }, canvasView, viewOptions),
-		)
-		const maximum = canvasToDocumentPoint(
-			screenToDocument(
-				{ x: canvasViewport.width, y: canvasViewport.height },
-				canvasView,
-				viewOptions,
-			),
-		)
-		return {
-			minX: minimum.x,
-			minY: minimum.y,
-			maxX: maximum.x,
-			maxY: maximum.y,
-		}
-	}, [canvasView, canvasViewport, viewOptions])
-	const horizontalRulerTicks = useMemo(
-		() =>
-			designRulerTicks(
-				visibleDocumentBounds.minX,
-				visibleDocumentBounds.maxX,
-				worldScale,
-			),
-		[visibleDocumentBounds, worldScale],
-	)
-	const verticalRulerTicks = useMemo(
-		() =>
-			designRulerTicks(
-				visibleDocumentBounds.minY,
-				visibleDocumentBounds.maxY,
-				worldScale,
-			),
-		[visibleDocumentBounds, worldScale],
-	)
+	const pagePoint = (
+		event: KonvaEventObject<PointerEvent | MouseEvent>,
+	): CanvasPoint => {
+		const canvasView = getCanvasView()
+		const viewOptions = getViewOptions()
 
-	const cancelCanvasGesture = useCallback((): void => {
-		const gesture = gestureRef.current
+		const pointer = event.target.getStage()?.getPointerPosition() ?? {
+			x: 0,
+			y: 0,
+		}
+		return canvasToDocumentPoint(
+			screenToDocument(pointer, canvasView, viewOptions),
+		)
+	}
+	const documentPointFromClient = (
+		point: Readonly<{ clientX: number; clientY: number }>,
+	): CanvasPoint => {
+		const canvasView = getCanvasView()
+		const viewOptions = getViewOptions()
+
+		const bounds = artboardWrap?.getBoundingClientRect()
+		const screen = {
+			x: point.clientX - (bounds?.left ?? 0),
+			y: point.clientY - (bounds?.top ?? 0),
+		}
+		return canvasToDocumentPoint(
+			screenToDocument(screen, canvasView, viewOptions),
+		)
+	}
+	const screenPointFromClient = (
+		point: Readonly<{ clientX: number; clientY: number }>,
+	): CanvasPoint => {
+		const bounds = artboardWrap?.getBoundingClientRect()
+		return {
+			x: point.clientX - (bounds?.left ?? 0),
+			y: point.clientY - (bounds?.top ?? 0),
+		}
+	}
+	const createGuideFromRuler = (
+		axis: "x" | "y",
+		event: Readonly<{ clientX: number; clientY: number }>,
+	): void => {
+		const document = getDocument()
+
+		const point = documentPointFromClient(event)
+		const guide = axisDesignGuide(
+			`guide:${nextId()}`,
+			axis,
+			axis === "x" ? point.x : point.y,
+		)
+		commit(addDesignGuide(document, guide))
+		setSelectedGuideId(guide.id)
+		setStatus(
+			`Created ${axis === "x" ? "vertical" : "horizontal"} guide at ${Number((axis === "x" ? guide.a.x : guide.a.y).toFixed(2))} pt.`,
+		)
+	}
+	const getVisibleDocumentBounds = useGetter(ui.visibleDocumentBoundsSelector)
+	const getHorizontalRulerTicks = useGetter(ui.horizontalRulerTicksSelector)
+	const getVerticalRulerTicks = useGetter(ui.verticalRulerTicksSelector)
+
+	const cancelCanvasGesture = (): void => {
+		const gesture = activeGesture
 		if (gesture?.kind === "direct") {
-			gestureRef.current = null
+			setGesture(null)
 			releaseDesignPointer(gesture.captureTarget, gesture.pointerId)
 		}
 		if (
@@ -2852,219 +2378,235 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				},
 				gesturePolicy,
 			)
-		gestureRef.current = null
-		previewObjectsRef.current = []
-		penPointsRef.current = []
-		setPenProspectiveSegment(null)
+		setGesture(null)
 		setPreviewObjects([])
+		setPenPoints([])
+		setPenProspectiveSegment(null)
 		setGesturePreview(null)
 		setPerspectiveCage(null)
-		setPenPoints([])
 		setActiveSnapGuides([])
-		creationSnapStatusRef.current = false
+		creationSnapStatus = false
 		setPreviewArtboardDocument(null)
-		previewArtboardDocumentRef.current = null
 		setGuidePreview(null)
-		guidePlotRef.current = null
 		setGuidePlot(null)
 		setTransformCursor(null)
-	}, [gesturePolicy])
-	const finishPen = useCallback(
-		(closed = false): DesignObject | null => {
-			if (activeLayerUnavailableReason !== null) {
-				cancelCanvasGesture()
-				setStatus(activeLayerUnavailableReason)
-				return null
-			}
-			const points = penPointsRef.current
-			const object = createDesignPenObject({
-				id: `object:${nextId()}`,
-				name: `Pen path ${document.objects.length + 1}`,
-				appearance: authoredAppearance,
-				points,
-				closed,
-			})
-			if (object === null) {
-				cancelCanvasGesture()
-				return null
-			}
-			commit(
-				appendDesignHierarchyObjects(
-					{ ...document, objects: [...document.objects, object] },
-					[object.id],
-					activeHierarchyScope,
-				),
-			)
-			setSelection([object.id])
-			penPointsRef.current = []
-			setPenProspectiveSegment(null)
-			setPenPoints([])
-			setGesturePreview(null)
-			gestureRef.current = null
-			setStatus(
-				`Created ${closed ? "closed" : "open"} ${object.name.toLowerCase()}.`,
-			)
-			return object
-		},
-		[
-			activeHierarchyScope,
-			activeLayerUnavailableReason,
-			cancelCanvasGesture,
-			commit,
-			authoredAppearance,
-			document,
-			nextId,
-		],
-	)
-	useEffect(() => {
-		const activeScopeUnavailable =
-			(activeLayer.hidden || activeLayer.locked) &&
-			(currentGroupScope !== null ||
-				gestureRef.current !== null ||
-				penPointsRef.current.length > 0)
-		if (
-			selectedInheritedUnavailableEntry === undefined &&
-			selectedBlendUnavailableEntry === undefined &&
-			!activeScopeUnavailable
-		)
-			return
-		cancelCanvasGesture()
-		const activeTask = pathfinderTaskRef.current
-		if (activeTask !== null) {
-			pathfinderGenerationRef.current += 1
-			activeTask.task.cancel()
-			pathfinderTaskRef.current = null
-			setActivePathfinder(null)
-		}
-		setSelection((current) =>
-			current.filter((id) => {
-				const entry = effectiveHierarchy.byObjectId.get(id)
-				return entry?.visible === true && !entry.locked
-			}),
-		)
-		setDirectSelection((current) =>
-			current.filter((target) => {
-				const entry = effectiveHierarchy.byObjectId.get(target.objectId)
-				return entry?.visible === true && !entry.locked
-			}),
-		)
-		if (selectedBlendUnavailableEntry !== undefined) setSelectedBlendId(null)
-		if (activeScopeUnavailable) setGroupScope([])
-		const editingEntry =
-			editingTextId === null
-				? undefined
-				: effectiveHierarchy.byObjectId.get(editingTextId)
-		if (
-			editingEntry !== undefined &&
-			(!editingEntry.visible || editingEntry.locked)
-		) {
-			setEditingTextId(null)
-			setTextSelectionRange(null)
-		}
-		setStatus(
-			(selectedInheritedUnavailableEntry === undefined
-				? selectedBlendUnavailableEntry === undefined
-					? activeLayerUnavailableReason
-					: effectiveStateReason(
-							selectedBlendUnavailableEntry,
-							"editing the live blend",
-						)
-				: effectiveStateReason(
-						selectedInheritedUnavailableEntry,
-						"continuing the edit",
-					)) ?? "The active hierarchy scope is unavailable.",
-		)
-	}, [
-		activeLayer.hidden,
-		activeLayer.locked,
-		activeLayerUnavailableReason,
-		cancelCanvasGesture,
-		currentGroupScope,
-		editingTextId,
-		effectiveHierarchy,
-		selectedBlendUnavailableEntry,
-		selectedInheritedUnavailableEntry,
-	])
+	}
+	const finishPen = (closed = false): DesignObject | null => {
+		const document = getDocument()
+		const activeHierarchyScope = getActiveHierarchyScope()
+		const activeLayerUnavailableReason = getActiveLayerUnavailableReason()
+		const authoredAppearance = getAuthoredAppearance()
 
-	const selectTool = useCallback(
-		(nextTool: DesignTool): void => {
+		if (activeLayerUnavailableReason !== null) {
+			cancelCanvasGesture()
+			setStatus(activeLayerUnavailableReason)
+			return null
+		}
+		const points = getPenPoints()
+		const object = createDesignPenObject({
+			id: `object:${nextId()}`,
+			name: `Pen path ${document.objects.length + 1}`,
+			appearance: authoredAppearance,
+			points,
+			closed,
+		})
+		if (object === null) {
+			cancelCanvasGesture()
+			return null
+		}
+		commit(
+			appendDesignHierarchyObjects(
+				{ ...document, objects: [...document.objects, object] },
+				[object.id],
+				activeHierarchyScope,
+			),
+		)
+		setSelection([object.id])
+		setPenPoints([])
+		setPenProspectiveSegment(null)
+		setGesturePreview(null)
+		setGesture(null)
+		setStatus(
+			`Created ${closed ? "closed" : "open"} ${object.name.toLowerCase()}.`,
+		)
+		return object
+	}
+	onCommit(
+		() => [
+			getActiveLayer().hidden,
+			getActiveLayer().locked,
+			getActiveLayerUnavailableReason(),
+			getCurrentGroupScope(),
+			getEditingTextId(),
+			getEffectiveHierarchy(),
+			getSelectedBlendUnavailableEntry(),
+			getSelectedInheritedUnavailableEntry(),
+		],
+		() => {
+			const editingTextId = getEditingTextId()
+			const currentGroupScope = getCurrentGroupScope()
+			const effectiveHierarchy = getEffectiveHierarchy()
+			const activeLayer = getActiveLayer()
+			const activeLayerUnavailableReason = getActiveLayerUnavailableReason()
+			const selectedInheritedUnavailableEntry =
+				getSelectedInheritedUnavailableEntry()
+			const selectedBlendUnavailableEntry = getSelectedBlendUnavailableEntry()
+
+			const activeScopeUnavailable =
+				(activeLayer.hidden || activeLayer.locked) &&
+				(currentGroupScope !== null ||
+					activeGesture !== null ||
+					getPenPoints().length > 0)
 			if (
-				(nextTool === "text" || nextTool === "area-text") &&
-				textToolsDisabledReason !== null
-			) {
-				setStatus(textToolsDisabledReason)
+				selectedInheritedUnavailableEntry === undefined &&
+				selectedBlendUnavailableEntry === undefined &&
+				!activeScopeUnavailable
+			)
 				return
+			cancelCanvasGesture()
+			const activeTask = pathfinderTask
+			if (activeTask !== null) {
+				pathfinderGeneration += 1
+				activeTask.task.cancel()
+				pathfinderTask = null
+				setActivePathfinder(null)
 			}
-			const finishedPen =
-				tool === "pen" && nextTool !== "pen" && penPointsRef.current.length >= 2
-					? finishPen(false)
-					: null
-			if (finishedPen === null) cancelCanvasGesture()
-			if (editingTextId !== null) {
+			setSelection((current) =>
+				current.filter((id) => {
+					const entry = effectiveHierarchy.byObjectId.get(id)
+					return entry?.visible === true && !entry.locked
+				}),
+			)
+			setDirectSelection((current) =>
+				current.filter((target) => {
+					const entry = effectiveHierarchy.byObjectId.get(target.objectId)
+					return entry?.visible === true && !entry.locked
+				}),
+			)
+			if (selectedBlendUnavailableEntry !== undefined) setSelectedBlendId(null)
+			if (activeScopeUnavailable) setGroupScope([])
+			const editingEntry =
+				editingTextId === null
+					? undefined
+					: effectiveHierarchy.byObjectId.get(editingTextId)
+			if (
+				editingEntry !== undefined &&
+				(!editingEntry.visible || editingEntry.locked)
+			) {
 				setEditingTextId(null)
 				setTextSelectionRange(null)
 			}
-			if (nextTool !== "direct") setDirectSelection([])
-			if (
-				finishedPen === null &&
-				(nextTool === "select" ||
-					nextTool === "transform" ||
-					nextTool === "perspective")
-			)
-				setSelection((current) =>
-					normalizeDesignSelection(
-						document,
-						current,
-						currentGroupScope,
-						effectiveEditableObjectIds,
-					),
-				)
-			setTool(nextTool)
 			setStatus(
-				finishedPen === null
-					? `${DESIGN_TOOLS[nextTool].label} tool`
-					: `Created open ${finishedPen.name.toLowerCase()}; ${DESIGN_TOOLS[nextTool].label} tool.`,
+				(selectedInheritedUnavailableEntry === undefined
+					? selectedBlendUnavailableEntry === undefined
+						? activeLayerUnavailableReason
+						: effectiveStateReason(
+								selectedBlendUnavailableEntry,
+								"editing the live blend",
+							)
+					: effectiveStateReason(
+							selectedInheritedUnavailableEntry,
+							"continuing the edit",
+						)) ?? "The active hierarchy scope is unavailable.",
 			)
 		},
-		[
-			cancelCanvasGesture,
-			currentGroupScope,
-			document,
-			editingTextId,
-			effectiveEditableObjectIds,
-			finishPen,
-			textToolsDisabledReason,
-			tool,
-		],
 	)
-	useEffect(() => {
-		if (
-			textToolsDisabledReason === null ||
-			(tool !== "text" && tool !== "area-text")
-		)
-			return
-		cancelCanvasGesture()
-		setTool("select")
-		setStatus(textToolsDisabledReason)
-	}, [cancelCanvasGesture, textToolsDisabledReason, tool])
-	useEffect(() => {
-		if (
-			editingTextObject === null ||
-			editingTextObject.geometry.kind !== "text"
-		)
-			return
-		const geometry = editingTextObject.geometry
-		if (availableTextFonts.some(({ id }) => id === geometry.typography.font.id))
-			return
-		setEditingTextId(null)
-		setTextSelectionRange(null)
-		setTool("select")
-		setStatus(
-			`Text editing stopped because ${geometry.typography.font.family} is no longer available in this workspace.`,
-		)
-	}, [availableTextFonts, editingTextObject])
 
-	const deleteSelection = useCallback((): void => {
+	const selectTool = (nextTool: DesignTool): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const editingTextId = getEditingTextId()
+		const currentGroupScope = getCurrentGroupScope()
+		const effectiveEditableObjectIds = getEffectiveEditableObjectIds()
+		const textToolsDisabledReason = getTextToolsDisabledReason()
+
+		if (
+			(nextTool === "text" || nextTool === "area-text") &&
+			textToolsDisabledReason !== null
+		) {
+			setStatus(textToolsDisabledReason)
+			return
+		}
+		const finishedPen =
+			tool === "pen" && nextTool !== "pen" && getPenPoints().length >= 2
+				? finishPen(false)
+				: null
+		if (finishedPen === null) cancelCanvasGesture()
+		if (editingTextId !== null) {
+			setEditingTextId(null)
+			setTextSelectionRange(null)
+		}
+		if (nextTool !== "direct") setDirectSelection([])
+		if (
+			finishedPen === null &&
+			(nextTool === "select" ||
+				nextTool === "transform" ||
+				nextTool === "perspective")
+		)
+			setSelection((current) =>
+				normalizeDesignSelection(
+					document,
+					current,
+					currentGroupScope,
+					effectiveEditableObjectIds,
+				),
+			)
+		setTool(nextTool)
+		setStatus(
+			finishedPen === null
+				? `${DESIGN_TOOLS[nextTool].label} tool`
+				: `Created open ${finishedPen.name.toLowerCase()}; ${DESIGN_TOOLS[nextTool].label} tool.`,
+		)
+	}
+	onCommit(
+		() => [getTextToolsDisabledReason(), getTool()],
+		() => {
+			const tool = getTool()
+			const textToolsDisabledReason = getTextToolsDisabledReason()
+
+			if (
+				textToolsDisabledReason === null ||
+				(tool !== "text" && tool !== "area-text")
+			)
+				return
+			cancelCanvasGesture()
+			setTool("select")
+			setStatus(textToolsDisabledReason)
+		},
+	)
+	onCommit(
+		() => [getAvailableTextFonts(), getEditingTextObject()],
+		() => {
+			const availableTextFonts = getAvailableTextFonts()
+			const editingTextObject = getEditingTextObject()
+
+			if (
+				editingTextObject === null ||
+				editingTextObject.geometry.kind !== "text"
+			)
+				return
+			const geometry = editingTextObject.geometry
+			if (
+				availableTextFonts.some(({ id }) => id === geometry.typography.font.id)
+			)
+				return
+			setEditingTextId(null)
+			setTextSelectionRange(null)
+			setTool("select")
+			setStatus(
+				`Text editing stopped because ${geometry.typography.font.family} is no longer available in this workspace.`,
+			)
+		},
+	)
+
+	const deleteSelection = (): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const selection = getObjectSelection()
+		const directSelection = getDirectSelection()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
+		const selectedBlend = getSelectedBlend()
+
 		if (selectedBlend !== null) {
 			if (selectedBlend.locked) {
 				setStatus(`Unlock ${selectedBlend.name} before deleting it.`)
@@ -3076,12 +2618,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					({ id }) => id !== selectedBlend.id,
 				),
 			}
-			pathCommandSelectionsRef.current.set(document, {
+			pathCommandSelections.set(document, {
 				objectSelection: [],
 				directSelection: [],
 				blendId: selectedBlend.id,
 			})
-			pathCommandSelectionsRef.current.set(next, {
+			pathCommandSelections.set(next, {
 				objectSelection: [],
 				directSelection: [],
 			})
@@ -3125,18 +2667,14 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			})
 		)
 			setStatus("Deleted selection.")
-	}, [
-		commit,
-		commitVectorIntent,
-		directSelection,
-		document,
-		selectedBlend,
-		selectedUnavailableEntry,
-		selection,
-		tool,
-	])
+	}
 
-	const duplicateSelection = useCallback((): void => {
+	const duplicateSelection = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
+		const selectedGroup = getSelectedGroup()
+
 		if (selectedUnavailableEntry !== undefined) {
 			setStatus(
 				effectiveStateReason(
@@ -3154,16 +2692,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setStatus(
 			`Duplicated ${selectedGroup?.name ?? `${result.selection.length} object${result.selection.length === 1 ? "" : "s"}`} with offset.`,
 		)
-	}, [
-		commit,
-		document,
-		nextId,
-		selectedGroup?.name,
-		selectedUnavailableEntry,
-		selection,
-	])
+	}
 
-	const groupSelection = useCallback((): void => {
+	const groupSelection = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
+
 		if (selectedUnavailableEntry !== undefined) {
 			setStatus(
 				effectiveStateReason(
@@ -3182,9 +2717,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setSelection(result.selection)
 		setDirectSelection([])
 		setStatus("Grouped selection.")
-	}, [commit, document, nextId, selectedUnavailableEntry, selection])
+	}
 
-	const ungroupSelection = useCallback((): void => {
+	const ungroupSelection = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
+
 		if (selectedUnavailableEntry !== undefined) {
 			setStatus(
 				effectiveStateReason(
@@ -3203,9 +2742,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setSelection(result.selection)
 		setDirectSelection([])
 		setStatus("Ungrouped selection.")
-	}, [commit, document, selectedUnavailableEntry, selection])
+	}
 
-	const makeClippingMask = useCallback((): void => {
+	const makeClippingMask = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+
 		const result = makeDesignClippingMask(document, selection, nextId)
 		if (result === null) {
 			setStatus(
@@ -3219,9 +2761,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setStatus(
 			"Created clipping mask; double-click it to edit the path and contents separately.",
 		)
-	}, [commit, document, nextId, selection])
+	}
 
-	const releaseClippingMask = useCallback((): void => {
+	const releaseClippingMask = (): void => {
+		const document = getDocument()
+		const selectedGroup = getSelectedGroup()
+
 		if (selectedGroup === null) return
 		const result = releaseDesignClippingMask(document, selectedGroup.id)
 		if (result === null) {
@@ -3231,93 +2776,101 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		commit(result.document)
 		setSelection(result.selection)
 		setStatus("Released clipping mask; the path is ordinary artwork again.")
-	}, [commit, document, selectedGroup])
+	}
 
-	const stackSelection = useCallback(
-		(command: DesignStackCommand): void => {
-			if (selectedUnavailableEntry !== undefined) {
-				setStatus(
-					effectiveStateReason(
-						selectedUnavailableEntry,
-						"changing the selection stacking order",
-					) ?? "The selection is unavailable.",
-				)
-				return
-			}
-			const result = stackDesignSelection(document, selection, command)
-			if (result === null) {
-				setStatus("The selection is already at that stacking position.")
-				return
-			}
-			commit(result.document)
-			setSelection(result.selection)
-			setStatus("Changed selection stacking order.")
-		},
-		[commit, document, selectedUnavailableEntry, selection],
-	)
+	const stackSelection = (command: DesignStackCommand): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
 
-	const alignSelection = useCallback(
-		(
-			alignment: DesignAlignment,
-			target: DesignAlignmentTarget,
-			keyObjectId?: string,
-		): void => {
-			if (selectionTransformDisabledReason !== null) {
-				setStatus(selectionTransformDisabledReason)
-				return
-			}
-			const next = alignDesignObjects(
-				document,
-				selection,
-				alignment,
-				target,
-				activeArtboard,
-				keyObjectId,
+		if (selectedUnavailableEntry !== undefined) {
+			setStatus(
+				effectiveStateReason(
+					selectedUnavailableEntry,
+					"changing the selection stacking order",
+				) ?? "The selection is unavailable.",
 			)
-			if (next === null) return
-			commit(next)
-			setStatus(`Aligned selection ${alignment}.`)
-		},
-		[
-			activeArtboard,
-			commit,
+			return
+		}
+		const result = stackDesignSelection(document, selection, command)
+		if (result === null) {
+			setStatus("The selection is already at that stacking position.")
+			return
+		}
+		commit(result.document)
+		setSelection(result.selection)
+		setStatus("Changed selection stacking order.")
+	}
+
+	const alignSelection = (
+		alignment: DesignAlignment,
+		target: DesignAlignmentTarget,
+		keyObjectId?: string,
+	): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const activeArtboard = getActiveArtboard()
+		const selectionTransformDisabledReason =
+			getSelectionTransformDisabledReason()
+
+		if (selectionTransformDisabledReason !== null) {
+			setStatus(selectionTransformDisabledReason)
+			return
+		}
+		const next = alignDesignObjects(
 			document,
 			selection,
-			selectionTransformDisabledReason,
-		],
-	)
+			alignment,
+			target,
+			activeArtboard,
+			keyObjectId,
+		)
+		if (next === null) return
+		commit(next)
+		setStatus(`Aligned selection ${alignment}.`)
+	}
 
-	const distributeSelection = useCallback(
-		(axis: "x" | "y"): void => {
-			if (selectionTransformDisabledReason !== null) {
-				setStatus(selectionTransformDisabledReason)
-				return
-			}
-			const next = distributeDesignObjects(document, selection, axis)
-			if (next === null) return
-			commit(next)
-			setStatus(
-				`Distributed selection ${axis === "x" ? "horizontally" : "vertically"}.`,
-			)
-		},
-		[commit, document, selection, selectionTransformDisabledReason],
-	)
+	const distributeSelection = (axis: "x" | "y"): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectionTransformDisabledReason =
+			getSelectionTransformDisabledReason()
 
-	const transformSelection = useCallback(
-		(input: Parameters<typeof transformDesignSelection>[2]): void => {
-			if (selectionTransformDisabledReason !== null) {
-				setStatus(selectionTransformDisabledReason)
-				return
-			}
-			const next = transformDesignSelection(document, selection, input)
-			if (next === null) return
-			commit(next)
-			setStatus("Transformed selection numerically.")
-		},
-		[commit, document, selection, selectionTransformDisabledReason],
-	)
+		if (selectionTransformDisabledReason !== null) {
+			setStatus(selectionTransformDisabledReason)
+			return
+		}
+		const next = distributeDesignObjects(document, selection, axis)
+		if (next === null) return
+		commit(next)
+		setStatus(
+			`Distributed selection ${axis === "x" ? "horizontally" : "vertically"}.`,
+		)
+	}
 
-	const expandSelection = useCallback((): void => {
+	const transformSelection = (
+		input: Parameters<typeof transformDesignSelection>[2],
+	): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectionTransformDisabledReason =
+			getSelectionTransformDisabledReason()
+
+		if (selectionTransformDisabledReason !== null) {
+			setStatus(selectionTransformDisabledReason)
+			return
+		}
+		const next = transformDesignSelection(document, selection, input)
+		if (next === null) return
+		commit(next)
+		setStatus("Transformed selection numerically.")
+	}
+
+	const expandSelection = (): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const expansionEligibility = getExpansionEligibility()
+
 		if (!expansionEligibility.eligible) {
 			setStatus(expansionEligibility.reason)
 			return
@@ -3349,9 +2902,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				? `Expanded ${expanded.name} live corners to ordinary editable cubic path geometry.`
 				: `Expanded ${expanded.name} to ordinary path geometry.`,
 		)
-	}, [commit, document, expansionEligibility, nextId, tool])
+	}
 
-	const expandStrokeSelection = useCallback((): void => {
+	const expandStrokeSelection = (): void => {
+		const document = getDocument()
+		const strokeEligibility = getStrokeEligibility()
+
 		if (!strokeEligibility.eligible) {
 			setStatus(strokeEligibility.reason)
 			return
@@ -3387,20 +2943,25 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setStatus(
 			`Expanded ${strokeEligibility.object.name}'s stroke to filled contours.`,
 		)
-	}, [commit, document, nextId, strokeEligibility])
+	}
 
-	const makeBlend = useCallback((): void => {
+	const makeBlend = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const directSelection = getDirectSelection()
+		const blendEligibility = getBlendEligibility()
+
 		if (!blendEligibility.eligible) {
 			setStatus(blendEligibility.reason)
 			return
 		}
 		const result = makeDesignBlend(document, selection, nextId)
 		if (result === null) return
-		pathCommandSelectionsRef.current.set(document, {
+		pathCommandSelections.set(document, {
 			objectSelection: selection,
 			directSelection,
 		})
-		pathCommandSelectionsRef.current.set(result.document, {
+		pathCommandSelections.set(result.document, {
 			objectSelection: [],
 			directSelection: [],
 			blendId: result.blendId,
@@ -3414,111 +2975,115 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				? "Created live blend with 5 specified steps."
 				: `Created live blend. ${blendEligibility.warnings.join(" ")}`,
 		)
-	}, [commit, directSelection, document, blendEligibility, nextId, selection])
+	}
 
-	const setBlendProperty = useCallback(
-		(
-			blend: DesignBlend,
-			property: Partial<Pick<DesignBlend, "name" | "steps">>,
-		): void => {
-			const next = updateDesignBlend(document, blend.id, property)
-			if (next === null) {
-				setStatus("Specified steps must be an integer from 1 through 10000.")
-				return
-			}
-			pathCommandSelectionsRef.current.set(document, {
-				objectSelection: [],
-				directSelection: [],
-				blendId: blend.id,
-			})
-			pathCommandSelectionsRef.current.set(next, {
-				objectSelection: [],
-				directSelection: [],
-				blendId: blend.id,
-			})
-			commit(next)
-			setStatus(
-				property.steps === undefined
-					? "Renamed live blend."
-					: `Updated live blend to ${property.steps} specified steps.`,
-			)
-		},
-		[commit, document],
-	)
+	const setBlendProperty = (
+		blend: DesignBlend,
+		property: Partial<Pick<DesignBlend, "name" | "steps">>,
+	): void => {
+		const document = getDocument()
 
-	const reverseBlendEndpoint = useCallback(
-		(endpoint: "start" | "end"): void => {
-			if (selectedBlend === null) return
-			const next = reverseDesignBlendEndpoint(
-				document,
-				selectedBlend.id,
-				endpoint,
-			)
-			if (next === null) {
-				setStatus("Direction editing requires an unlocked path endpoint.")
-				return
-			}
-			pathCommandSelectionsRef.current.set(document, {
-				objectSelection: [],
-				directSelection: [],
-				blendId: selectedBlend.id,
-			})
-			pathCommandSelectionsRef.current.set(next, {
-				objectSelection: [],
-				directSelection: [],
-				blendId: selectedBlend.id,
-			})
-			commit(next)
-			setStatus(`Reversed ${endpoint} endpoint direction.`)
-		},
-		[commit, document, selectedBlend],
-	)
+		const next = updateDesignBlend(document, blend.id, property)
+		if (next === null) {
+			setStatus("Specified steps must be an integer from 1 through 10000.")
+			return
+		}
+		pathCommandSelections.set(document, {
+			objectSelection: [],
+			directSelection: [],
+			blendId: blend.id,
+		})
+		pathCommandSelections.set(next, {
+			objectSelection: [],
+			directSelection: [],
+			blendId: blend.id,
+		})
+		commit(next)
+		setStatus(
+			property.steps === undefined
+				? "Renamed live blend."
+				: `Updated live blend to ${property.steps} specified steps.`,
+		)
+	}
 
-	const setBlendFirstPoint = useCallback(
-		(endpoint: "start" | "end", contourId: string, pointId: string): void => {
-			if (selectedBlend === null) return
-			const next = setDesignBlendFirstPoint(
-				document,
-				selectedBlend.id,
-				endpoint,
-				contourId,
-				pointId,
-			)
-			if (next === null) {
-				setStatus(
-					"First-point editing requires an unlocked closed path contour.",
-				)
-				return
-			}
-			pathCommandSelectionsRef.current.set(document, {
-				objectSelection: [],
-				directSelection: [],
-				blendId: selectedBlend.id,
-			})
-			pathCommandSelectionsRef.current.set(next, {
-				objectSelection: [],
-				directSelection: [],
-				blendId: selectedBlend.id,
-			})
-			commit(next)
-			setStatus(`Updated ${endpoint} endpoint correspondence first point.`)
-		},
-		[commit, document, selectedBlend],
-	)
+	const reverseBlendEndpoint = (endpoint: "start" | "end"): void => {
+		const document = getDocument()
+		const selectedBlend = getSelectedBlend()
 
-	const expandBlend = useCallback((): void => {
+		if (selectedBlend === null) return
+		const next = reverseDesignBlendEndpoint(
+			document,
+			selectedBlend.id,
+			endpoint,
+		)
+		if (next === null) {
+			setStatus("Direction editing requires an unlocked path endpoint.")
+			return
+		}
+		pathCommandSelections.set(document, {
+			objectSelection: [],
+			directSelection: [],
+			blendId: selectedBlend.id,
+		})
+		pathCommandSelections.set(next, {
+			objectSelection: [],
+			directSelection: [],
+			blendId: selectedBlend.id,
+		})
+		commit(next)
+		setStatus(`Reversed ${endpoint} endpoint direction.`)
+	}
+
+	const setBlendFirstPoint = (
+		endpoint: "start" | "end",
+		contourId: string,
+		pointId: string,
+	): void => {
+		const document = getDocument()
+		const selectedBlend = getSelectedBlend()
+
+		if (selectedBlend === null) return
+		const next = setDesignBlendFirstPoint(
+			document,
+			selectedBlend.id,
+			endpoint,
+			contourId,
+			pointId,
+		)
+		if (next === null) {
+			setStatus("First-point editing requires an unlocked closed path contour.")
+			return
+		}
+		pathCommandSelections.set(document, {
+			objectSelection: [],
+			directSelection: [],
+			blendId: selectedBlend.id,
+		})
+		pathCommandSelections.set(next, {
+			objectSelection: [],
+			directSelection: [],
+			blendId: selectedBlend.id,
+		})
+		commit(next)
+		setStatus(`Updated ${endpoint} endpoint correspondence first point.`)
+	}
+
+	const expandBlend = (): void => {
+		const document = getDocument()
+		const selectedBlend = getSelectedBlend()
+
 		if (selectedBlend === null) return
 		const result = expandDesignBlend(document, selectedBlend.id, nextId)
 		if (result === null) {
 			setStatus("Resolve blend diagnostics before expanding the live blend.")
 			return
 		}
-		pathCommandSelectionsRef.current.set(document, {
+		pathCommandSelections.set(document, {
 			objectSelection: [],
 			directSelection: [],
 			blendId: selectedBlend.id,
 		})
-		pathCommandSelectionsRef.current.set(result.document, {
+		pathCommandSelections.set(result.document, {
 			objectSelection: result.selection,
 			directSelection: [],
 		})
@@ -3529,218 +3094,203 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setStatus(
 			`Expanded ${selectedBlend.name} into ${result.selection.length} selected ordinary path${result.selection.length === 1 ? "" : "s"}; endpoints were retained.`,
 		)
-	}, [commit, document, nextId, selectedBlend])
-	const applyTextTypography = useCallback(
-		(properties: Partial<DesignTextTypography>): void => {
-			if (selectedTextObject === null) {
-				setStatus("Select one text object before editing typography.")
-				return
-			}
-			if (
-				selectedTextEffectiveEntry !== undefined &&
-				(!selectedTextEffectiveEntry.visible ||
-					selectedTextEffectiveEntry.locked)
-			) {
-				setStatus(
-					effectiveStateReason(
-						selectedTextEffectiveEntry,
-						"editing typography",
-					) ?? "The text object is unavailable.",
-				)
-				return
-			}
-			const merged = {
-				...selectedTextObject.geometry.typography,
-				...properties,
-			}
-			if (
-				!Number.isFinite(merged.size) ||
-				merged.size <= 0 ||
-				!Number.isFinite(merged.leading) ||
-				merged.leading <= 0 ||
-				!Number.isFinite(merged.tracking) ||
-				(merged.kerning !== "auto" && !Number.isFinite(merged.kerning))
-			) {
-				setStatus(
-					"Type size and leading must be positive; all typography values must be finite.",
-				)
-				return
-			}
-			commit({
-				...document,
-				objects: document.objects.map((object) =>
-					object.id === selectedTextObject.id
-						? updateDesignTextTypography(object, properties)
-						: object,
-				),
-			})
+	}
+	const applyTextTypography = (
+		properties: Partial<DesignTextTypography>,
+	): void => {
+		const document = getDocument()
+		const selectedTextObject = getSelectedTextObject()
+		const selectedTextEffectiveEntry = getSelectedTextEffectiveEntry()
+
+		if (selectedTextObject === null) {
+			setStatus("Select one text object before editing typography.")
+			return
+		}
+		if (
+			selectedTextEffectiveEntry !== undefined &&
+			(!selectedTextEffectiveEntry.visible || selectedTextEffectiveEntry.locked)
+		) {
 			setStatus(
-				`Updated typography for the complete ${selectedTextObject.name} object.`,
+				effectiveStateReason(
+					selectedTextEffectiveEntry,
+					"editing typography",
+				) ?? "The text object is unavailable.",
 			)
-		},
-		[commit, document, selectedTextEffectiveEntry, selectedTextObject],
-	)
-	const selectTextFont = useCallback(
-		(fontId: string): void => {
-			const font = availableTextFonts.find(({ id }) => id === fontId)
-			if (font === undefined) {
-				setStatus("Choose a font that is loaded in this workspace.")
-				return
-			}
-			setActiveTextFontId(font.id)
-			if (selectedTextObject !== null) applyTextTypography({ font })
-			else setStatus(`${font.family} will be used for new text.`)
-		},
-		[applyTextTypography, availableTextFonts, selectedTextObject],
-	)
-	const registerTextFont = useCallback(
-		async (file: File): Promise<void> => {
-			const family =
-				file.name.replace(/\.(?:otf|ttf|woff2?)$/iu, "").trim() || "Font"
-			const requestedReference = {
-				id: designTextFamilyId(family),
-				family,
-				revision: file.lastModified || file.size,
-			}
-			const bytes = new Uint8Array(await file.arrayBuffer())
-			const wasRegistered = registeredTextFontIdsRef.current.has(
-				requestedReference.id,
+			return
+		}
+		const merged = {
+			...selectedTextObject.geometry.typography,
+			...properties,
+		}
+		if (
+			!Number.isFinite(merged.size) ||
+			merged.size <= 0 ||
+			!Number.isFinite(merged.leading) ||
+			merged.leading <= 0 ||
+			!Number.isFinite(merged.tracking) ||
+			(merged.kerning !== "auto" && !Number.isFinite(merged.kerning))
+		) {
+			setStatus(
+				"Type size and leading must be positive; all typography values must be finite.",
 			)
-			const diagnostics = textService.registerFont(requestedReference, bytes)
-			const error = diagnostics.find(({ severity }) => severity === "error")
-			if (error !== undefined) {
-				setStatus(`Could not load ${file.name}: ${error.message}`)
-				return
-			}
-			let reference: DesignFontReference
-			try {
-				reference =
-					props.sourceSession?.installFont === undefined
-						? requestedReference
-						: await props.sourceSession.installFont(
-								requestedReference,
-								bytes,
-								file.name,
-								file.type,
-							)
-			} catch (error) {
-				if (!wasRegistered) textService.unregisterFont(requestedReference.id)
-				setStatus(
-					`Could not add ${file.name} to the workspace: ${error instanceof Error ? error.message : String(error)}`,
-				)
-				return
-			}
-			if (reference.id !== requestedReference.id)
-				textService.unregisterFont(requestedReference.id)
-			const persistedDiagnostics = textService.registerFont(reference, bytes)
-			const persistedError = persistedDiagnostics.find(
-				({ severity }) => severity === "error",
+			return
+		}
+		commit({
+			...document,
+			objects: document.objects.map((object) =>
+				object.id === selectedTextObject.id
+					? updateDesignTextTypography(object, properties)
+					: object,
+			),
+		})
+		setStatus(
+			`Updated typography for the complete ${selectedTextObject.name} object.`,
+		)
+	}
+	const selectTextFont = (fontId: string): void => {
+		const availableTextFonts = getAvailableTextFonts()
+		const selectedTextObject = getSelectedTextObject()
+
+		const font = availableTextFonts.find(({ id }) => id === fontId)
+		if (font === undefined) {
+			setStatus("Choose a font that is loaded in this workspace.")
+			return
+		}
+		setActiveTextFontId(font.id)
+		if (selectedTextObject !== null) applyTextTypography({ font })
+		else setStatus(`${font.family} will be used for new text.`)
+	}
+	const registerTextFont = async (file: File): Promise<void> => {
+		const selectedTextObject = getSelectedTextObject()
+
+		const family =
+			file.name.replace(/\.(?:otf|ttf|woff2?)$/iu, "").trim() || "Font"
+		const requestedReference = {
+			id: designTextFamilyId(family),
+			family,
+			revision: file.lastModified || file.size,
+		}
+		const bytes = new Uint8Array(await file.arrayBuffer())
+		const wasRegistered = registeredTextFontIds.has(requestedReference.id)
+		const diagnostics = textService.registerFont(requestedReference, bytes)
+		const error = diagnostics.find(({ severity }) => severity === "error")
+		if (error !== undefined) {
+			setStatus(`Could not load ${file.name}: ${error.message}`)
+			return
+		}
+		let reference: DesignFontReference
+		try {
+			reference =
+				props.sourceSession?.installFont === undefined
+					? requestedReference
+					: await props.sourceSession.installFont(
+							requestedReference,
+							bytes,
+							file.name,
+							file.type,
+						)
+		} catch (error) {
+			if (!wasRegistered) textService.unregisterFont(requestedReference.id)
+			setStatus(
+				`Could not add ${file.name} to the workspace: ${error instanceof Error ? error.message : String(error)}`,
 			)
-			if (persistedError !== undefined) {
-				setStatus(`Could not load ${file.name}: ${persistedError.message}`)
-				return
-			}
-			registeredTextFontIdsRef.current = new Set([
-				...registeredTextFontIdsRef.current,
-				reference.id,
-			])
-			let browserFont: Awaited<ReturnType<typeof loadBrowserTextFont>>
-			try {
-				browserFont = await loadBrowserTextFont(reference, bytes)
-				activateBrowserTextFont(reference, browserFont)
-			} catch (error) {
-				setTextFontResources((current) => [
-					...current.filter(({ reference: item }) => item.id !== reference.id),
-					{ reference, bytes },
-				])
-				setTextFontRevision((revision) => revision + 1)
-				setStatus(
-					`Installed ${file.name}, but could not load it in the browser: ${error instanceof Error ? error.message : String(error)}`,
-				)
-				return
-			}
+			return
+		}
+		if (reference.id !== requestedReference.id)
+			textService.unregisterFont(requestedReference.id)
+		const persistedDiagnostics = textService.registerFont(reference, bytes)
+		const persistedError = persistedDiagnostics.find(
+			({ severity }) => severity === "error",
+		)
+		if (persistedError !== undefined) {
+			setStatus(`Could not load ${file.name}: ${persistedError.message}`)
+			return
+		}
+		registeredTextFontIds = new Set([...registeredTextFontIds, reference.id])
+		let browserFont: Awaited<ReturnType<typeof loadBrowserTextFont>>
+		try {
+			browserFont = await loadBrowserTextFont(reference, bytes)
+			activateBrowserTextFont(reference, browserFont)
+		} catch (error) {
 			setTextFontResources((current) => [
 				...current.filter(({ reference: item }) => item.id !== reference.id),
 				{ reference, bytes },
 			])
-			setAvailableTextFonts((current) =>
-				uniqueTextFonts([...current, reference]),
-			)
-			setActiveTextFontId(reference.id)
 			setTextFontRevision((revision) => revision + 1)
-			if (selectedTextObject !== null) applyTextTypography({ font: reference })
 			setStatus(
-				`Loaded ${family} for canonical canvas, PDF, and expansion output.`,
+				`Installed ${file.name}, but could not load it in the browser: ${error instanceof Error ? error.message : String(error)}`,
 			)
-		},
-		[
-			activateBrowserTextFont,
-			applyTextTypography,
-			loadBrowserTextFont,
-			props.sourceSession,
-			selectedTextObject,
-			textService,
-		],
-	)
-	const applyAreaTextFrame = useCallback(
-		(properties: Partial<NonNullable<DesignTextGeometry["frame"]>>): void => {
-			if (
-				selectedTextObject?.geometry.mode !== "area" ||
-				selectedTextObject.geometry.frame === undefined
-			)
-				return
-			if (
-				selectedTextEffectiveEntry !== undefined &&
-				(!selectedTextEffectiveEntry.visible ||
-					selectedTextEffectiveEntry.locked)
-			) {
-				setStatus(
-					effectiveStateReason(
-						selectedTextEffectiveEntry,
-						"resizing the text frame",
-					) ?? "The text object is unavailable.",
-				)
-				return
-			}
-			const frame = { ...selectedTextObject.geometry.frame, ...properties }
-			if (
-				!Number.isFinite(frame.width) ||
-				!Number.isFinite(frame.height) ||
-				frame.width <= 0 ||
-				frame.height <= 0
-			) {
-				setStatus("Area text frame dimensions must be positive finite values.")
-				return
-			}
-			commit({
-				...document,
-				objects: document.objects.map((object) =>
-					object.id === selectedTextObject.id
-						? updateDesignAreaTextFrame(object, properties)
-						: object,
-				),
-			})
+			return
+		}
+		setTextFontResources((current) => [
+			...current.filter(({ reference: item }) => item.id !== reference.id),
+			{ reference, bytes },
+		])
+		setAvailableTextFonts((current) => uniqueTextFonts([...current, reference]))
+		setActiveTextFontId(reference.id)
+		setTextFontRevision((revision) => revision + 1)
+		if (selectedTextObject !== null) applyTextTypography({ font: reference })
+		setStatus(
+			`Loaded ${family} for canonical canvas, PDF, and expansion output.`,
+		)
+	}
+	const applyAreaTextFrame = (
+		properties: Partial<NonNullable<DesignTextGeometry["frame"]>>,
+	): void => {
+		const document = getDocument()
+		const selectedTextObject = getSelectedTextObject()
+		const selectedTextEffectiveEntry = getSelectedTextEffectiveEntry()
+
+		if (
+			selectedTextObject?.geometry.mode !== "area" ||
+			selectedTextObject.geometry.frame === undefined
+		)
+			return
+		if (
+			selectedTextEffectiveEntry !== undefined &&
+			(!selectedTextEffectiveEntry.visible || selectedTextEffectiveEntry.locked)
+		) {
 			setStatus(
-				`Resized ${selectedTextObject.name}; source text was preserved and reflowed.`,
+				effectiveStateReason(
+					selectedTextEffectiveEntry,
+					"resizing the text frame",
+				) ?? "The text object is unavailable.",
 			)
-		},
-		[commit, document, selectedTextEffectiveEntry, selectedTextObject],
+			return
+		}
+		const frame = { ...selectedTextObject.geometry.frame, ...properties }
+		if (
+			!Number.isFinite(frame.width) ||
+			!Number.isFinite(frame.height) ||
+			frame.width <= 0 ||
+			frame.height <= 0
+		) {
+			setStatus("Area text frame dimensions must be positive finite values.")
+			return
+		}
+		commit({
+			...document,
+			objects: document.objects.map((object) =>
+				object.id === selectedTextObject.id
+					? updateDesignAreaTextFrame(object, properties)
+					: object,
+			),
+		})
+		setStatus(
+			`Resized ${selectedTextObject.name}; source text was preserved and reflowed.`,
+		)
+	}
+	const getAreaTextConversionDisabledReason = useGetter(
+		ui.areaTextConversionDisabledReasonSelector,
 	)
-	const areaTextConversionDisabledReason =
-		textToolsDisabledReason ??
-		(selectedObject === null
-			? "Select one live rectangle to convert it to Area Type."
-			: selectedObjectEffectiveEntry !== undefined &&
-				  (!selectedObjectEffectiveEntry.visible ||
-						selectedObjectEffectiveEntry.locked)
-				? effectiveStateReason(
-						selectedObjectEffectiveEntry,
-						"converting the object",
-					)
-				: selectedObject.geometry.kind !== "rectangle"
-					? "Initial Area Type conversion supports live rectangular frames; concave and compound paths are explicitly unsupported."
-					: null)
-	const convertSelectionToAreaText = useCallback((): void => {
+	const convertSelectionToAreaText = (): void => {
+		const document = getDocument()
+		const selectedObject = getSelectedObject()
+		const selectedObjectEffectiveEntry = getSelectedObjectEffectiveEntry()
+		const activeTextFont = getActiveTextFont()
+		const areaTextConversionDisabledReason =
+			getAreaTextConversionDisabledReason()
+
 		if (
 			activeTextFont === null ||
 			selectedObject?.geometry.kind !== "rectangle" ||
@@ -3780,16 +3330,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setStatus(
 			`Converted ${selectedObject.name} to a rectangular Area Type frame.`,
 		)
-	}, [
-		areaTextConversionDisabledReason,
-		activeTextFont,
-		beginTextEditing,
-		commit,
-		document,
-		selectedObject,
-		selectedObjectEffectiveEntry,
-	])
-	const expandTextSelection = useCallback((): void => {
+	}
+	const expandTextSelection = (): void => {
+		const document = getDocument()
+		const selectedTextObject = getSelectedTextObject()
+		const selectedTextEffectiveEntry = getSelectedTextEffectiveEntry()
+
 		if (selectedTextObject === null) {
 			setStatus("Select one text object to expand it.")
 			return
@@ -3845,154 +3391,97 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setEditingTextId(null)
 		setTextSelectionRange(null)
 		setStatus(`Expanded ${selectedTextObject.name} to editable glyph paths.`)
-	}, [
-		commit,
-		document,
-		nextId,
-		selectedTextEffectiveEntry,
-		selectedTextObject,
-		textService,
-	])
+	}
 
-	const executePartitionPathfinder = useCallback(
-		(command: DesignPartitionPathfinderCommand): void => {
-			if (pathfinderTaskRef.current !== null) {
-				setStatus(
-					"Cancel the active Pathfinder operation before starting another.",
-				)
-				return
-			}
-			const sourceDocument = document
-			const sourceScopeGroupId = currentGroupScope
-			const label = pathfinderOperationLabel(command)
-			const generation = ++pathfinderGenerationRef.current
-			setActivePathfinder({
-				cancellationRequested: false,
-				command,
-				label,
-				progress: null,
-			})
-			setStatus(`${label}: preparing off-thread geometry…`)
-			let task: PathfinderWorkerTask
-			try {
-				task = pathfinderClient.run(
-					{
-						command,
-						context: pathCommandContext,
-						idSeed: nextId(),
-					},
-					(progress) => {
-						if (generation !== pathfinderGenerationRef.current) return
-						setActivePathfinder((current) =>
-							current?.command !== command ? current : { ...current, progress },
-						)
-						setStatus(
-							progress.phase === "materializing"
-								? `${label}: materializing from ${progress.pieceCount} partition pieces…`
-								: `${label}: partitioning ${progress.completedRegions} of ${progress.totalRegions} regions · ${progress.pieceCount} pieces…`,
-						)
-					},
-				)
-			} catch (error) {
-				setActivePathfinder(null)
-				setStatus(
-					error instanceof Error
-						? error.message
-						: "Pathfinder worker could not start.",
-				)
-				return
-			}
-			pathfinderTaskRef.current = { generation, sourceDocument, task }
-			void task.result.then((outcome) => {
-				if (generation !== pathfinderGenerationRef.current) return
-				pathfinderTaskRef.current = null
-				setActivePathfinder(null)
-				if (outcome.status === "cancelled") {
-					setStatus(`${label} was cancelled; the document was not changed.`)
-					return
-				}
-				if (outcome.status === "failed") {
-					setStatus(outcome.error)
-					return
-				}
-				if (
-					documentRef.current !== sourceDocument ||
-					!sameStringSelection(selectionRef.current, selection) ||
-					!sameDirectSelection(directSelectionRef.current, directSelection) ||
-					currentGroupScopeRef.current !== sourceScopeGroupId
-				) {
-					setStatus(
-						`${label} finished, but its result was discarded because the document, selection, or editing scope changed.`,
-					)
-					return
-				}
-				const result = outcome.result
-				if (!result.ok) {
-					setStatus(result.error)
-					return
-				}
-				pathCommandSelectionsRef.current.set(sourceDocument, {
-					objectSelection: selection,
-					directSelection,
-				})
-				pathCommandSelectionsRef.current.set(result.document, {
-					objectSelection: result.objectSelection,
-					directSelection: result.directSelection,
-				})
-				commit(result.document)
-				setSelection(result.objectSelection)
-				setDirectSelection(result.directSelection)
-				setStatus(result.message)
-			})
-		},
-		[
-			commit,
-			currentGroupScope,
-			directSelection,
-			document,
-			nextId,
-			pathCommandContext,
-			pathfinderClient,
-			selection,
-		],
-	)
+	const executePartitionPathfinder = (
+		command: DesignPartitionPathfinderCommand,
+	): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const directSelection = getDirectSelection()
+		const currentGroupScope = getCurrentGroupScope()
+		const pathCommandContext = getPathCommandContext()
 
-	const cancelPartitionPathfinder = useCallback((): void => {
-		const active = pathfinderTaskRef.current
-		if (active === null) return
-		active.task.cancel()
-		setActivePathfinder((current) =>
-			current === null ? null : { ...current, cancellationRequested: true },
-		)
-		setStatus("Cancelling Pathfinder; the document remains unchanged…")
-	}, [])
-
-	const executePathCommand = useCallback(
-		(command: DesignPathCommand): void => {
-			const eligibility = designPathCommandEligibility(
-				command,
-				pathCommandPolicyContext,
+		if (pathfinderTask !== null) {
+			setStatus(
+				"Cancel the active Pathfinder operation before starting another.",
 			)
-			if (!eligibility.eligible) {
-				setStatus(eligibility.reason)
+			return
+		}
+		const sourceDocument = document
+		const sourceScopeGroupId = currentGroupScope
+		const label = pathfinderOperationLabel(command)
+		const generation = ++pathfinderGeneration
+		setActivePathfinder({
+			cancellationRequested: false,
+			command,
+			label,
+			progress: null,
+		})
+		setStatus(`${label}: preparing off-thread geometry…`)
+		let task: PathfinderWorkerTask
+		try {
+			task = pathfinderClient.run(
+				{
+					command,
+					context: pathCommandContext,
+					idSeed: nextId(),
+				},
+				(progress) => {
+					if (generation !== pathfinderGeneration) return
+					setActivePathfinder((current) =>
+						current?.command !== command ? current : { ...current, progress },
+					)
+					setStatus(
+						progress.phase === "materializing"
+							? `${label}: materializing from ${progress.pieceCount} partition pieces…`
+							: `${label}: partitioning ${progress.completedRegions} of ${progress.totalRegions} regions · ${progress.pieceCount} pieces…`,
+					)
+				},
+			)
+		} catch (error) {
+			setActivePathfinder(null)
+			setStatus(
+				error instanceof Error
+					? error.message
+					: "Pathfinder worker could not start.",
+			)
+			return
+		}
+		pathfinderTask = { generation, sourceDocument, task }
+		void task.result.then((outcome) => {
+			if (generation !== pathfinderGeneration) return
+			pathfinderTask = null
+			setActivePathfinder(null)
+			if (outcome.status === "cancelled") {
+				setStatus(`${label} was cancelled; the document was not changed.`)
 				return
 			}
-			if (isDesignPartitionPathfinderCommand(command)) {
-				executePartitionPathfinder(command)
+			if (outcome.status === "failed") {
+				setStatus(outcome.error)
 				return
 			}
-			const result = applyDesignPathCommand(command, pathCommandContext, {
-				nextId,
-			})
+			if (
+				getDocument() !== sourceDocument ||
+				!sameStringSelection(getObjectSelection(), selection) ||
+				!sameDirectSelection(getDirectSelection(), directSelection) ||
+				getCurrentGroupScope() !== sourceScopeGroupId
+			) {
+				setStatus(
+					`${label} finished, but its result was discarded because the document, selection, or editing scope changed.`,
+				)
+				return
+			}
+			const result = outcome.result
 			if (!result.ok) {
 				setStatus(result.error)
 				return
 			}
-			pathCommandSelectionsRef.current.set(document, {
+			pathCommandSelections.set(sourceDocument, {
 				objectSelection: selection,
 				directSelection,
 			})
-			pathCommandSelectionsRef.current.set(result.document, {
+			pathCommandSelections.set(result.document, {
 				objectSelection: result.objectSelection,
 				directSelection: result.directSelection,
 			})
@@ -4000,222 +3489,264 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			setSelection(result.objectSelection)
 			setDirectSelection(result.directSelection)
 			setStatus(result.message)
-		},
-		[
-			commit,
-			directSelection,
-			document,
-			executePartitionPathfinder,
-			nextId,
-			pathCommandContext,
-			pathCommandPolicyContext,
-			selection,
-		],
-	)
+		})
+	}
 
-	const navigateDesignHistory = useCallback(
-		(type: "redo" | "undo"): void => {
-			if (type === "undo") {
-				if (historyAt === 0) return
-				pendingHistorySelectionRef.current = historyAt - 1
-				undoDocument()
-			} else {
-				if (historyAt === historyLength) return
-				pendingHistorySelectionRef.current = historyAt + 1
-				redoDocument()
-			}
-		},
-		[historyAt, historyLength, redoDocument, undoDocument],
-	)
-	useEffect(() => {
-		if (pendingHistorySelectionRef.current !== historyAt) return
-		restoringHistorySelectionRef.current = true
-		pendingHistorySelectionRef.current = null
-		const recorded =
-			historySelectionsRef.current.get(historyAt) ??
-			pathCommandSelectionsRef.current.get(document)
-		if (recorded === undefined) return
-		setSelection(recorded.objectSelection)
-		setDirectSelection(recorded.directSelection)
-		setSelectedBlendId(recorded.blendId ?? null)
-		if (
-			recorded.layerId !== undefined &&
-			document.layers.some((layer) => layer.id === recorded.layerId)
+	const cancelPartitionPathfinder = (): void => {
+		const active = pathfinderTask
+		if (active === null) return
+		active.task.cancel()
+		setActivePathfinder((current) =>
+			current === null ? null : { ...current, cancellationRequested: true },
 		)
-			setSelectedLayerId(recorded.layerId)
-		if (recorded.groupScope !== undefined) setGroupScope(recorded.groupScope)
-	}, [document, historyAt])
-	useEffect(() => {
-		if (restoringHistorySelectionRef.current) {
-			restoringHistorySelectionRef.current = false
+		setStatus("Cancelling Pathfinder; the document remains unchanged…")
+	}
+
+	const executePathCommand = (command: DesignPathCommand): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const directSelection = getDirectSelection()
+		const pathCommandContext = getPathCommandContext()
+		const pathCommandPolicyContext = getPathCommandPolicyContext()
+
+		const eligibility = designPathCommandEligibility(
+			command,
+			pathCommandPolicyContext,
+		)
+		if (!eligibility.eligible) {
+			setStatus(eligibility.reason)
 			return
 		}
-		if (pendingHistorySelectionRef.current !== null) return
-		historySelectionsRef.current.set(historyAt, {
+		if (isDesignPartitionPathfinderCommand(command)) {
+			executePartitionPathfinder(command)
+			return
+		}
+		const result = applyDesignPathCommand(command, pathCommandContext, {
+			nextId,
+		})
+		if (!result.ok) {
+			setStatus(result.error)
+			return
+		}
+		pathCommandSelections.set(document, {
 			objectSelection: selection,
 			directSelection,
-			...(selectedBlendId === null ? {} : { blendId: selectedBlendId }),
-			layerId: activeLayerId,
-			groupScope,
 		})
-	}, [
-		activeLayerId,
-		directSelection,
-		groupScope,
-		historyAt,
-		selectedBlendId,
-		selection,
-	])
+		pathCommandSelections.set(result.document, {
+			objectSelection: result.objectSelection,
+			directSelection: result.directSelection,
+		})
+		commit(result.document)
+		setSelection(result.objectSelection)
+		setDirectSelection(result.directSelection)
+		setStatus(result.message)
+	}
 
-	const exportDocument = useCallback(
-		(
-			target: PdfExportTarget = activeArtboard,
-			preferences: ExportPreflightPreferences = {},
-		): void => {
-			const preflight = pdfDownloadManager.preflight(
-				exportableDocument,
-				target,
-				preferences,
+	const navigateDesignHistory = (type: "redo" | "undo"): void => {
+		const historyAt = getHistoryAt()
+		const historyLength = getHistoryLength()
+
+		if (type === "undo") {
+			if (historyAt === 0) return
+			pendingHistorySelection = historyAt - 1
+			undoDocument()
+		} else {
+			if (historyAt === historyLength) return
+			pendingHistorySelection = historyAt + 1
+			redoDocument()
+		}
+	}
+	onCommit(
+		() => [getDocument(), getHistoryAt()],
+		() => {
+			const document = getDocument()
+			const historyAt = getHistoryAt()
+
+			if (pendingHistorySelection !== historyAt) return
+			restoringHistorySelection = true
+			pendingHistorySelection = null
+			const recorded =
+				historySelections.get(historyAt) ?? pathCommandSelections.get(document)
+			if (recorded === undefined) return
+			setSelection(recorded.objectSelection)
+			setDirectSelection(recorded.directSelection)
+			setSelectedBlendId(recorded.blendId ?? null)
+			if (
+				recorded.layerId !== undefined &&
+				document.layers.some((layer) => layer.id === recorded.layerId)
 			)
-			if (!exportPreflightAllowsOutput(preflight)) {
-				// A refused request still supersedes any older async serialization.
-				void pdfDownloadManager.request(exportableDocument, target, preferences)
-				openTile("export")
-				setStatus(
-					`PDF export blocked by ${preflight.summary.errors} preflight error${preflight.summary.errors === 1 ? "" : "s"}.`,
-				)
-				return
-			}
-			setStatus(`Preparing ${document.title}.pdf…`)
-			void pdfDownloadManager
-				.request(exportableDocument, target, preferences)
-				.then(
-					(downloaded) => {
-						if (downloaded)
-							setStatus(
-								`Exported ${document.title}.pdf with ${document.objects.length} vector objects.`,
-							)
-					},
-					(error) =>
-						setStatus(
-							`PDF export failed: ${error instanceof Error ? error.message : String(error)}`,
-						),
-				)
+				setSelectedLayerId(recorded.layerId)
+			if (recorded.groupScope !== undefined) setGroupScope(recorded.groupScope)
 		},
-		[
-			activeArtboard,
-			document,
-			exportableDocument,
-			openTile,
-			pdfDownloadManager,
+	)
+	onCommit(
+		() => [
+			getActiveLayerId(),
+			getDirectSelection(),
+			getGroupScope(),
+			getHistoryAt(),
+			getSelectedBlendId(),
+			getObjectSelection(),
 		],
-	)
-	const exportSvgDocument = useCallback(
-		(target: SvgExportTarget): void => {
-			const preflight = svgDownloadManager.preflight(exportableDocument, target)
-			if (preflight.decision === "blocked") {
-				void svgDownloadManager.request(exportableDocument, target)
-				openTile("export")
-				setStatus(
-					`SVG export blocked by ${preflight.summary.errors} preflight error${preflight.summary.errors === 1 ? "" : "s"}.`,
-				)
+		() => {
+			const historyAt = getHistoryAt()
+			const selection = getObjectSelection()
+			const selectedBlendId = getSelectedBlendId()
+			const groupScope = getGroupScope()
+			const directSelection = getDirectSelection()
+			const activeLayerId = getActiveLayerId()
+
+			if (restoringHistorySelection) {
+				restoringHistorySelection = false
 				return
 			}
-			setStatus(`Preparing ${document.title}.svg…`)
-			void svgDownloadManager.request(exportableDocument, target).then(
-				(downloaded) => {
-					if (downloaded)
-						setStatus(
-							`Exported ${document.title}.svg with ${document.objects.length} vector objects.`,
-						)
-				},
-				(error) =>
-					setStatus(
-						`SVG export failed: ${error instanceof Error ? error.message : String(error)}`,
-					),
-			)
-		},
-		[document, exportableDocument, openTile, svgDownloadManager],
-	)
-	const exportPngDocument = useCallback(
-		(request: PngExportRequest): void => {
-			const preflight = pngDownloadManager.preflight(
-				exportableDocument,
-				request,
-			)
-			if (preflight.decision === "blocked") {
-				void pngDownloadManager.request(exportableDocument, request)
-				openTile("export")
-				setStatus(
-					`PNG export blocked by ${preflight.summary.errors} preflight error${preflight.summary.errors === 1 ? "" : "s"}.`,
-				)
-				return
-			}
-			setStatus(
-				`Rasterizing ${preflight.artboards.length} PNG ${preflight.artboards.length === 1 ? "image" : "images"}…`,
-			)
-			void pngDownloadManager.request(exportableDocument, request).then(
-				(downloaded) => {
-					if (downloaded)
-						setStatus(
-							`Exported ${preflight.artboards.length} PNG ${preflight.artboards.length === 1 ? "image" : "images"}.`,
-						)
-				},
-				(error) =>
-					setStatus(
-						`PNG export failed: ${error instanceof Error ? error.message : String(error)}`,
-					),
-			)
-		},
-		[exportableDocument, openTile, pngDownloadManager],
-	)
-	const importSvgDocument = useCallback(
-		(source: string): SvgImportResult => {
-			if (activeLayerUnavailableReason !== null) {
-				setStatus(activeLayerUnavailableReason)
-				return {
-					diagnostics: [
-						{
-							code: "svg.import.active-layer",
-							message: activeLayerUnavailableReason,
-							severity: "error",
-							stage: "import",
-						},
-					],
-					document,
-					importedObjectIds: [],
-					ok: false,
-				}
-			}
-			const result = importSvg(source, document, {
-				artboardId: activeArtboard.id,
-				hierarchyScope: activeHierarchyScope,
-				nextId,
+			if (pendingHistorySelection !== null) return
+			historySelections.set(historyAt, {
+				objectSelection: selection,
+				directSelection,
+				...(selectedBlendId === null ? {} : { blendId: selectedBlendId }),
+				layerId: activeLayerId,
+				groupScope,
 			})
-			if (result.ok && result.importedObjectIds.length > 0) {
-				// The complete import is one document commit and therefore one history entry.
-				commit(result.document)
-				setSelection(result.importedObjectIds)
-			}
-			const warnings = result.diagnostics.filter(
-				({ severity }) => severity === "warning",
-			).length
-			setStatus(
-				result.ok
-					? `Imported ${result.importedObjectIds.length} SVG object${result.importedObjectIds.length === 1 ? "" : "s"}${warnings === 0 ? "." : ` with ${warnings} warning${warnings === 1 ? "" : "s"}.`}`
-					: `SVG import failed: ${result.diagnostics[0]?.message ?? "No supported content was found."}`,
-			)
-			return result
 		},
-		[
-			activeArtboard.id,
-			activeHierarchyScope,
-			activeLayerUnavailableReason,
-			commit,
-			document,
-			nextId,
-		],
 	)
+
+	const exportDocument = (
+		target: PdfExportTarget = getActiveArtboard(),
+		preferences: ExportPreflightPreferences = {},
+	): void => {
+		const document = getDocument()
+		const exportableDocument = getExportableDocument()
+		const pdfDownloadManager = getPdfDownloadManager()
+
+		const preflight = pdfDownloadManager.preflight(
+			exportableDocument,
+			target,
+			preferences,
+		)
+		if (!exportPreflightAllowsOutput(preflight)) {
+			// A refused request still supersedes any older async serialization.
+			void pdfDownloadManager.request(exportableDocument, target, preferences)
+			openTile("export")
+			setStatus(
+				`PDF export blocked by ${preflight.summary.errors} preflight error${preflight.summary.errors === 1 ? "" : "s"}.`,
+			)
+			return
+		}
+		setStatus(`Preparing ${document.title}.pdf…`)
+		void pdfDownloadManager
+			.request(exportableDocument, target, preferences)
+			.then(
+				(downloaded) => {
+					if (downloaded)
+						setStatus(
+							`Exported ${document.title}.pdf with ${document.objects.length} vector objects.`,
+						)
+				},
+				(error) =>
+					setStatus(
+						`PDF export failed: ${error instanceof Error ? error.message : String(error)}`,
+					),
+			)
+	}
+	const exportSvgDocument = (target: SvgExportTarget): void => {
+		const document = getDocument()
+		const exportableDocument = getExportableDocument()
+		const svgDownloadManager = getSvgDownloadManager()
+
+		const preflight = svgDownloadManager.preflight(exportableDocument, target)
+		if (preflight.decision === "blocked") {
+			void svgDownloadManager.request(exportableDocument, target)
+			openTile("export")
+			setStatus(
+				`SVG export blocked by ${preflight.summary.errors} preflight error${preflight.summary.errors === 1 ? "" : "s"}.`,
+			)
+			return
+		}
+		setStatus(`Preparing ${document.title}.svg…`)
+		void svgDownloadManager.request(exportableDocument, target).then(
+			(downloaded) => {
+				if (downloaded)
+					setStatus(
+						`Exported ${document.title}.svg with ${document.objects.length} vector objects.`,
+					)
+			},
+			(error) =>
+				setStatus(
+					`SVG export failed: ${error instanceof Error ? error.message : String(error)}`,
+				),
+		)
+	}
+	const exportPngDocument = (request: PngExportRequest): void => {
+		const exportableDocument = getExportableDocument()
+
+		const preflight = pngDownloadManager.preflight(exportableDocument, request)
+		if (preflight.decision === "blocked") {
+			void pngDownloadManager.request(exportableDocument, request)
+			openTile("export")
+			setStatus(
+				`PNG export blocked by ${preflight.summary.errors} preflight error${preflight.summary.errors === 1 ? "" : "s"}.`,
+			)
+			return
+		}
+		setStatus(
+			`Rasterizing ${preflight.artboards.length} PNG ${preflight.artboards.length === 1 ? "image" : "images"}…`,
+		)
+		void pngDownloadManager.request(exportableDocument, request).then(
+			(downloaded) => {
+				if (downloaded)
+					setStatus(
+						`Exported ${preflight.artboards.length} PNG ${preflight.artboards.length === 1 ? "image" : "images"}.`,
+					)
+			},
+			(error) =>
+				setStatus(
+					`PNG export failed: ${error instanceof Error ? error.message : String(error)}`,
+				),
+		)
+	}
+	const importSvgDocument = (source: string): SvgImportResult => {
+		const document = getDocument()
+		const activeArtboard = getActiveArtboard()
+		const activeHierarchyScope = getActiveHierarchyScope()
+		const activeLayerUnavailableReason = getActiveLayerUnavailableReason()
+
+		if (activeLayerUnavailableReason !== null) {
+			setStatus(activeLayerUnavailableReason)
+			return {
+				diagnostics: [
+					{
+						code: "svg.import.active-layer",
+						message: activeLayerUnavailableReason,
+						severity: "error",
+						stage: "import",
+					},
+				],
+				document,
+				importedObjectIds: [],
+				ok: false,
+			}
+		}
+		const result = importSvg(source, document, {
+			artboardId: activeArtboard.id,
+			hierarchyScope: activeHierarchyScope,
+			nextId,
+		})
+		if (result.ok && result.importedObjectIds.length > 0) {
+			// The complete import is one document commit and therefore one history entry.
+			commit(result.document)
+			setSelection(result.importedObjectIds)
+		}
+		const warnings = result.diagnostics.filter(
+			({ severity }) => severity === "warning",
+		).length
+		setStatus(
+			result.ok
+				? `Imported ${result.importedObjectIds.length} SVG object${result.importedObjectIds.length === 1 ? "" : "s"}${warnings === 0 ? "." : ` with ${warnings} warning${warnings === 1 ? "" : "s"}.`}`
+				: `SVG import failed: ${result.diagnostics[0]?.message ?? "No supported content was found."}`,
+		)
+		return result
+	}
 
 	const setObjectProperty = (
 		object: DesignObject,
@@ -4238,6 +3769,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		object: DesignObject,
 		geometry: DesignGeometry,
 	): void => {
+		const document = getDocument()
+		const effectiveHierarchy = getEffectiveHierarchy()
+
 		const effective = effectiveHierarchy.byObjectId.get(object.id)
 		if (effective !== undefined && (!effective.visible || effective.locked)) {
 			setStatus(
@@ -4269,6 +3803,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 
 	const updateSwatch = (swatch: DesignSwatch): void => {
+		const document = getDocument()
+
 		commit({
 			...document,
 			swatches: document.swatches.map((candidate) =>
@@ -4281,6 +3817,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		target: AppearancePaintTarget,
 		swatchId: string | undefined,
 	): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedObjects = getSelectedObjects()
+		const appearanceDisabledReason = getAppearanceDisabledReason()
+
 		if (appearanceDisabledReason !== null) {
 			setStatus(appearanceDisabledReason)
 			return
@@ -4315,6 +3856,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 
 	const swapAppearance = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedObjects = getSelectedObjects()
+		const appearanceDisabledReason = getAppearanceDisabledReason()
+
 		if (appearanceDisabledReason !== null) {
 			setStatus(appearanceDisabledReason)
 			return
@@ -4337,18 +3883,22 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		)
 	}
 
-	const activateAppearanceTarget = useCallback(
-		(target: AppearancePaintTarget): void => {
-			setAppearanceTarget(target)
-			const value = appearanceSummary[target]
-			if (value !== null && value !== "mixed") setSelectedSwatchId(value)
-			setStatus(`${target === "fill" ? "Fill" : "Stroke"} paint target active.`)
-		},
-		[appearanceSummary],
-	)
+	const activateAppearanceTarget = (target: AppearancePaintTarget): void => {
+		const appearanceSummary = getAppearanceSummary()
 
-	const swapSingleObjectAppearance = useCallback((): void => {
-		if (gestureRef.current !== null || penPointsRef.current.length > 0) {
+		setAppearanceTarget(target)
+		const value = appearanceSummary[target]
+		if (value !== null && value !== "mixed") setSelectedSwatchId(value)
+		setStatus(`${target === "fill" ? "Fill" : "Stroke"} paint target active.`)
+	}
+
+	const swapSingleObjectAppearance = (): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedObjects = getSelectedObjects()
+		const selectedUnavailableEntry = getSelectedUnavailableEntry()
+
+		if (activeGesture !== null || getPenPoints().length > 0) {
 			setStatus("Finish the active canvas gesture before swapping paints.")
 			return
 		}
@@ -4396,17 +3946,17 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			),
 		})
 		setStatus(`Swapped fill and stroke for ${object.name}.`)
-	}, [
-		commit,
-		document,
-		selectedObjects,
-		selectedUnavailableEntry,
-		selection.length,
-	])
+	}
 
 	const applyStrokeProperties = (
 		properties: Partial<Omit<DesignStroke, "swatchId">>,
 	): void => {
+		const document = getDocument()
+		const selection = getObjectSelection()
+		const selectedObjects = getSelectedObjects()
+		const authoredAppearance = getAuthoredAppearance()
+		const strokePropertiesDisabledReason = getStrokePropertiesDisabledReason()
+
 		if (strokePropertiesDisabledReason !== null) {
 			setStatus(strokePropertiesDisabledReason)
 			return
@@ -4457,6 +4007,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 
 	const addSwatch = (): void => {
+		const document = getDocument()
+
 		const swatch: DesignSwatch = {
 			id: `swatch:${nextId()}`,
 			name: `Color ${document.swatches.length + 1}`,
@@ -4467,6 +4019,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 
 	const canReviewSourceChange = (change: DesignSourceReviewChange): boolean => {
+		const document = getDocument()
+
 		switch (change.kind) {
 			case "object":
 				return (
@@ -4488,6 +4042,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 
 	const reviewSourceChange = (change: DesignSourceReviewChange): void => {
+		const document = getDocument()
+		const currentGroupScope = getCurrentGroupScope()
+
 		if (!canReviewSourceChange(change)) return
 		switch (change.kind) {
 			case "object": {
@@ -4499,7 +4056,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					normalizeDesignSelection(document, [object.id], currentGroupScope),
 				)
 				selectTool("select")
-				requestAnimationFrame(() => artboardWrapRef.current?.focus())
+				requestAnimationFrame(() => artboardWrap?.focus())
 				setStatus(`Reviewing ${object.name}.`)
 				return
 			}
@@ -4522,586 +4079,774 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 	}
 
-	const designTileContext: DesignTileContext = {
-		curvatureCombEnabled,
-		curvatureCombDisabledReason,
-		curvatureCombSize,
-		curvatureCombIntensity,
-		curvatureCombSide,
-		setCurvatureCombEnabled,
-		setCurvatureCombSize,
-		setCurvatureCombIntensity,
-		setCurvatureCombSide,
-		activeLayerId,
-		activeGroupScope: groupScope,
-		selectedGroupId: selectedGroup?.id ?? null,
-		createLayer: () => {
-			const layerId = `layer:${nextId()}`
-			const name = `Layer ${document.layers.length + 1}`
-			commit(createDesignLayer(document, { id: layerId, name }))
-			setSelectedLayerId(layerId)
-			setGroupScope([])
-			setSelection([])
-			setDirectSelection([])
-			setSelectedBlendId(null)
-			setStatus(`${name} created and made the target layer.`)
-		},
-		deleteLayer: (layerId) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined) return
-			try {
-				const deleted = deleteDesignLayer(document, layerId)
-				commit(deleted.document)
-				setSelection((current) =>
-					current.filter((id) => !deleted.removedObjectIds.includes(id)),
-				)
-				setDirectSelection((current) =>
-					current.filter(
-						(target) => !deleted.removedObjectIds.includes(target.objectId),
-					),
-				)
+	// One context for the editor's lifetime. Its data fields are live accessors,
+	// so a tile that reads one inside its view follows that state alone.
+	const getCanvasObjectIds = useGetter(ui.canvasObjectIdsSelector)
+	const getTileSelectionBounds = useGetter(ui.tileSelectionBoundsSelector)
+	const getSelectedObjectBounds = useGetter(ui.selectedObjectBoundsSelector)
+	const getCornerProfileControls = useGetter(ui.cornerProfileControlsSelector)
+	const designTileContext: DesignTileContext = Object.defineProperty(
+		{
+			get curvatureCombEnabled() {
+				return getCurvatureCombEnabled()
+			},
+			get curvatureCombDisabledReason() {
+				return getCurvatureCombDisabledReason()
+			},
+			get curvatureCombSize() {
+				return getCurvatureCombSize()
+			},
+			get curvatureCombIntensity() {
+				return getCurvatureCombIntensity()
+			},
+			get curvatureCombSide() {
+				return getCurvatureCombSide()
+			},
+			setCurvatureCombEnabled,
+			setCurvatureCombSize,
+			setCurvatureCombIntensity,
+			setCurvatureCombSide,
+			get activeLayerId() {
+				return getActiveLayerId()
+			},
+			get activeGroupScope() {
+				const groupScope = getGroupScope()
+				return groupScope
+			},
+			get selectedGroupId() {
+				const selectedGroup = getSelectedGroup()
+				return selectedGroup?.id ?? null
+			},
+			createLayer: () => {
+				const document = getDocument()
+
+				const layerId = `layer:${nextId()}`
+				const name = `Layer ${document.layers.length + 1}`
+				commit(createDesignLayer(document, { id: layerId, name }))
+				setSelectedLayerId(layerId)
+				setGroupScope([])
+				setSelection([])
+				setDirectSelection([])
 				setSelectedBlendId(null)
-				if (layerId === activeLayerId) {
-					setSelectedLayerId(deleted.fallbackLayerId)
-					setGroupScope([])
+				setStatus(`${name} created and made the target layer.`)
+			},
+			deleteLayer: (layerId) => {
+				const document = getDocument()
+				const activeLayerId = getActiveLayerId()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined) return
+				try {
+					const deleted = deleteDesignLayer(document, layerId)
+					commit(deleted.document)
+					setSelection((current) =>
+						current.filter((id) => !deleted.removedObjectIds.includes(id)),
+					)
+					setDirectSelection((current) =>
+						current.filter(
+							(target) => !deleted.removedObjectIds.includes(target.objectId),
+						),
+					)
+					setSelectedBlendId(null)
+					if (layerId === activeLayerId) {
+						setSelectedLayerId(deleted.fallbackLayerId)
+						setGroupScope([])
+					}
+					setStatus(
+						`${layer.name} and ${deleted.removedObjectIds.length} descendant object${deleted.removedObjectIds.length === 1 ? "" : "s"} deleted.`,
+					)
+				} catch (error) {
+					setStatus(error instanceof Error ? error.message : String(error))
 				}
-				setStatus(
-					`${layer.name} and ${deleted.removedObjectIds.length} descendant object${deleted.removedObjectIds.length === 1 ? "" : "s"} deleted.`,
+			},
+			duplicateLayer: (layerId) => {
+				const document = getDocument()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined) return
+				const duplicated = duplicateDesignLayer(
+					document,
+					layerId,
+					(kind) => `${kind}:${nextId()}`,
 				)
-			} catch (error) {
-				setStatus(error instanceof Error ? error.message : String(error))
-			}
-		},
-		duplicateLayer: (layerId) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined) return
-			const duplicated = duplicateDesignLayer(
-				document,
-				layerId,
-				(kind) => `${kind}:${nextId()}`,
-			)
-			commit(duplicated.document)
-			setSelectedLayerId(duplicated.layerId)
-			setGroupScope([])
-			setSelection([])
-			setDirectSelection([])
-			setSelectedBlendId(null)
-			setStatus(`${layer.name} duplicated as the target top layer.`)
-		},
-		renameLayer: (layerId, name) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined || layer.name === name.trim()) return
-			try {
-				const renamed = renameDesignLayer(document, layerId, name)
-				commit(renamed)
-				setStatus(`${layer.name} renamed to ${name.trim()}.`)
-			} catch (error) {
-				setStatus(error instanceof Error ? error.message : String(error))
-			}
-		},
-		reorderLayer: (layerId, direction) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined) return
-			const reordered = reorderDesignLayer(document, layerId, direction)
-			if (reordered === document) {
-				setStatus(
-					`${layer.name} is already at the ${direction === "up" ? "top" : "bottom"}.`,
-				)
-				return
-			}
-			commit(reordered)
-			setStatus(`${layer.name} moved ${direction}.`)
-		},
-		moveHierarchyNode: (node, parent, index) => {
-			const name =
-				node.kind === "group"
-					? document.groups.find(({ id }) => id === node.id)?.name
-					: document.objects.find(({ id }) => id === node.id)?.name
-			try {
-				const moved = moveDesignHierarchyNode(document, node, parent, index)
-				if (moved === null) {
-					setStatus(`${name ?? node.id} is already in that position.`)
+				commit(duplicated.document)
+				setSelectedLayerId(duplicated.layerId)
+				setGroupScope([])
+				setSelection([])
+				setDirectSelection([])
+				setSelectedBlendId(null)
+				setStatus(`${layer.name} duplicated as the target top layer.`)
+			},
+			renameLayer: (layerId, name) => {
+				const document = getDocument()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined || layer.name === name.trim()) return
+				try {
+					const renamed = renameDesignLayer(document, layerId, name)
+					commit(renamed)
+					setStatus(`${layer.name} renamed to ${name.trim()}.`)
+				} catch (error) {
+					setStatus(error instanceof Error ? error.message : String(error))
+				}
+			},
+			reorderLayer: (layerId, direction) => {
+				const document = getDocument()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined) return
+				const reordered = reorderDesignLayer(document, layerId, direction)
+				if (reordered === document) {
+					setStatus(
+						`${layer.name} is already at the ${direction === "up" ? "top" : "bottom"}.`,
+					)
 					return
 				}
-				const parentScope: string[] = []
-				if (parent.kind === "group") {
-					let groupId: string | null = parent.id
-					while (groupId !== null) {
-						parentScope.unshift(groupId)
-						groupId = designParentGroupId(moved.document, groupId)
-					}
-				}
-				commit(moved.document)
-				setSelectedLayerId(moved.layerId)
-				setGroupScope(parentScope)
-				setSelection(moved.selection)
-				setDirectSelection([])
-				setSelectedBlendId(null)
-				const destinationName =
-					parent.kind === "layer"
-						? moved.document.layers.find(({ id }) => id === parent.id)?.name
-						: moved.document.groups.find(({ id }) => id === parent.id)?.name
-				setStatus(
-					`${name ?? node.id} moved into ${destinationName ?? parent.id}.`,
-				)
-			} catch (error) {
-				setStatus(error instanceof Error ? error.message : String(error))
-			}
-		},
-		setLayerLocked: (layerId, locked) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined || Boolean(layer.locked) === locked) return
-			commit(setDesignLayerLocked(document, layerId, locked))
-			if (locked) {
-				setSelection((current) =>
-					current.filter(
-						(id) => designLayerIdForObject(document, id) !== layerId,
-					),
-				)
-				setDirectSelection((current) =>
-					current.filter(
-						(target) =>
-							designLayerIdForObject(document, target.objectId) !== layerId,
-					),
-				)
-				if (layerId === activeLayerId) setGroupScope([])
-			}
-			setStatus(`${layer.name} ${locked ? "locked" : "unlocked"}.`)
-		},
-		toggleOtherLayerLocks: (layerId) => {
-			const target = document.layers.find(({ id }) => id === layerId)
-			if (target === undefined) return
-			const next = toggleOtherDesignLayers(document, layerId, "locked")
-			if (next === document) {
-				setStatus(`No other layers to change beside ${target.name}.`)
-				return
-			}
-			const newlyLocked = new Set(
-				next.layers.flatMap((layer) =>
-					layer.id !== layerId && layer.locked ? [layer.id] : [],
-				),
-			)
-			commit(next)
-			setSelection((current) =>
-				current.filter(
-					(id) => !newlyLocked.has(designLayerIdForObject(document, id) ?? ""),
-				),
-			)
-			setDirectSelection((current) =>
-				current.filter(
-					(target) =>
-						!newlyLocked.has(
-							designLayerIdForObject(document, target.objectId) ?? "",
-						),
-				),
-			)
-			if (newlyLocked.has(activeLayerId)) setGroupScope([])
-			setStatus(
-				`Lock state inverted for ${document.layers.length - 1} other layer${document.layers.length === 2 ? "" : "s"}.`,
-			)
-		},
-		setLayerUiColor: (layerId, uiColor) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined || layer.uiColor === uiColor) return
-			commit(setDesignLayerUiColor(document, layerId, uiColor))
-			setStatus(`${layer.name} UI color changed to ${uiColor}.`)
-		},
-		setLayerVisibility: (layerId, visible) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined || !layer.hidden === visible) return
-			commit(setDesignLayerVisibility(document, layerId, visible))
-			if (!visible) {
-				setSelection((current) =>
-					current.filter(
-						(id) => designLayerIdForObject(document, id) !== layerId,
-					),
-				)
-				setDirectSelection((current) =>
-					current.filter(
-						(target) =>
-							designLayerIdForObject(document, target.objectId) !== layerId,
-					),
-				)
-				if (layerId === activeLayerId) setGroupScope([])
-			}
-			setStatus(`${layer.name} ${visible ? "shown" : "hidden"}.`)
-		},
-		toggleOtherLayerVisibility: (layerId) => {
-			const target = document.layers.find(({ id }) => id === layerId)
-			if (target === undefined) return
-			const next = toggleOtherDesignLayers(document, layerId, "visible")
-			if (next === document) {
-				setStatus(`No other layers to change beside ${target.name}.`)
-				return
-			}
-			const newlyHidden = new Set(
-				next.layers.flatMap((layer) =>
-					layer.id !== layerId && layer.hidden ? [layer.id] : [],
-				),
-			)
-			commit(next)
-			setSelection((current) =>
-				current.filter(
-					(id) => !newlyHidden.has(designLayerIdForObject(document, id) ?? ""),
-				),
-			)
-			setDirectSelection((current) =>
-				current.filter(
-					(target) =>
-						!newlyHidden.has(
-							designLayerIdForObject(document, target.objectId) ?? "",
-						),
-				),
-			)
-			if (newlyHidden.has(activeLayerId)) setGroupScope([])
-			setStatus(
-				`Visibility inverted for ${document.layers.length - 1} other layer${document.layers.length === 2 ? "" : "s"}.`,
-			)
-		},
-		selectLayer: (layerId) => {
-			const layer = document.layers.find(({ id }) => id === layerId)
-			if (layer === undefined) return
-			setSelectedLayerId(layer.id)
-			setGroupScope([])
-			setSelection([])
-			setDirectSelection([])
-			setSelectedBlendId(null)
-			setStatus(`${layer.name} is now the target layer.`)
-		},
-		selectHierarchyGroup: (groupId, layerId, parentScope) => {
-			const unit = designGroupSelectionUnit(document, groupId)
-			if (unit === null) return
-			const unavailable = unit.objectIds
-				.map((id) => effectiveHierarchy.byObjectId.get(id))
-				.find(
-					(entry): entry is DesignEffectiveHierarchyEntry =>
-						entry?.hiddenBy?.kind === "layer" ||
-						entry?.lockedBy?.kind === "layer",
-				)
-			if (unavailable !== undefined) {
-				setStatus(
-					effectiveStateReason(unavailable, "selecting the group") ??
-						"The group is unavailable.",
-				)
-				return
-			}
-			setSelectedLayerId(layerId)
-			setGroupScope(parentScope)
-			setSelection(unit.objectIds)
-			setDirectSelection([])
-			setSelectedBlendId(null)
-			setStatus(
-				`${unit.name} selected as one group with ${unit.objectIds.length} descendant object${unit.objectIds.length === 1 ? "" : "s"}.`,
-			)
-		},
-		selectHierarchyObject: (object, layerId, parentScope, additive = false) => {
-			const effective = effectiveHierarchy.byObjectId.get(object.id)
-			if (
-				effective?.hiddenBy?.kind === "layer" ||
-				effective?.lockedBy?.kind === "layer"
-			) {
-				setStatus(
-					effectiveStateReason(effective, "selecting the object") ??
-						"The object is unavailable.",
-				)
-				return
-			}
-			const sameScope =
-				parentScope.length === groupScope.length &&
-				parentScope.every((id, index) => groupScope[index] === id)
-			setSelectedLayerId(layerId)
-			setGroupScope(parentScope)
-			setSelectedBlendId(null)
-			if (!additive && sameScope && selection.includes(object.id)) {
-				setKeyObjectId(object.id)
-				setAlignmentTargetState("key-object")
-				setStatus(`${object.name} is the key object for alignment.`)
-			} else
-				setSelection((current) =>
-					additive && sameScope
-						? current.includes(object.id)
-							? current.filter((id) => id !== object.id)
-							: [...current, object.id]
-						: [object.id],
-				)
-			setDirectSelection([])
-		},
-		setHierarchyScope: (nextScope) => {
-			if (
-				nextScope.length === groupScope.length &&
-				nextScope.every((id, index) => groupScope[index] === id)
-			)
-				return
-			if (nextScope.length > groupScope.length) {
-				const entered = designGroupSelectionUnit(document, nextScope.at(-1)!)
-				setGroupScope(nextScope)
-				setSelection([])
-				setDirectSelection([])
-				setSelectedBlendId(null)
-				setStatus(
-					`Editing inside ${entered?.name ?? "group"}. Use the Layers breadcrumb or Escape to exit.`,
-				)
-				return
-			}
-			const exitedGroupId = groupScope[nextScope.length]
-			setGroupScope(nextScope)
-			setDirectSelection([])
-			setSelectedBlendId(null)
-			if (exitedGroupId === undefined) {
-				setSelection([])
-				setStatus("Editing at the document layer level.")
-				return
-			}
-			const unit = designGroupSelectionUnit(document, exitedGroupId)
-			setSelection(unit?.objectIds ?? [])
-			setStatus(`Exited ${unit?.name ?? "group"}; group selected.`)
-		},
-		activateArtboard,
-		addSwatch,
-		appearanceDisabledReason,
-		appearanceSummary,
-		appearanceTarget,
-		applyAppearancePaint,
-		applyStrokeProperties,
-		alignSelection,
-		alignmentTarget,
-		keyObjectId,
-		setAlignmentTarget: changeAlignmentTarget,
-		canReviewSourceChange,
-		createArtboard,
-		deleteArtboard,
-		deleteSelection,
-		blendCreationDisabledReason: blendEligibility.eligible
-			? null
-			: blendEligibility.reason,
-		makeBlend,
-		selectedBlend,
-		selectBlend: (blend) => {
-			const unavailable = [blend.startObjectId, blend.endObjectId]
-				.map((id) => effectiveHierarchy.byObjectId.get(id))
-				.find(
-					(entry): entry is DesignEffectiveHierarchyEntry =>
-						entry?.hiddenBy?.kind === "layer" ||
-						entry?.lockedBy?.kind === "layer",
-				)
-			if (unavailable !== undefined) {
-				setStatus(
-					effectiveStateReason(unavailable, "selecting the live blend") ??
-						"The live blend is unavailable.",
-				)
-				return
-			}
-			setSelection([])
-			setDirectSelection([])
-			setSelectedBlendId(blend.id)
-			setStatus(`${blend.name} selected as one live blend.`)
-		},
-		setBlendProperty,
-		reverseBlendEndpoint,
-		setBlendFirstPoint,
-		expandBlend,
-		blendDiagnosticMessages: blendDiagnostics,
-		distributeSelection,
-		document,
-		linkedArtboardResources: linkedArtboards,
-		placeLinkedArtboard,
-		exportDocumentSnapshot: exportableDocument,
-		expandSelection,
-		expansionDisabledReason: expansionEligibility.eligible
-			? null
-			: expansionEligibility.reason,
-		expandStrokeSelection,
-		expandTextSelection,
-		textExpansionDisabledReason,
-		exportDocument,
-		exportPngDocument,
-		exportSvgDocument,
-		importSvgDocument,
-		fitAllArtboards,
-		focusCanvas: focusActiveArtboard,
-		activeArtboard,
-		duplicateArtboard,
-		moveArtworkWithArtboard,
-		reorderArtboard,
-		reviewSourceChange,
-		selectObject: (object, additive = false) => {
-			const effective = effectiveHierarchy.byObjectId.get(object.id)
-			if (
-				effective?.hiddenBy?.kind === "layer" ||
-				effective?.lockedBy?.kind === "layer"
-			) {
-				setStatus(
-					effectiveStateReason(effective, "selecting the object") ??
-						"The object is unavailable.",
-				)
-				return
-			}
-			setSelectedBlendId(null)
-			const unit = designSelectionUnitAtObject(
-				document,
-				object.id,
-				currentGroupScope,
-			)
-			if (unit === null) return
-			const complete = unit.objectIds.every((id) => selection.includes(id))
-			if (!additive && complete && selection.includes(object.id)) {
-				setKeyObjectId(object.id)
-				setAlignmentTargetState("key-object")
-				setStatus(`${object.name} is the key object for alignment.`)
-			} else
-				setSelection((current) => {
-					const unitIds = new Set(unit.objectIds)
-					if (!additive) return unit.objectIds
-					return complete
-						? current.filter((id) => !unitIds.has(id))
-						: normalizeDesignSelection(
-								document,
-								[...current, ...unit.objectIds],
-								currentGroupScope,
-							)
-				})
-			setDirectSelection([])
-		},
-		selectSwatch: (swatch) => setSelectedSwatchId(swatch.id),
-		selectTool,
-		selectedObject,
-		selectedObjectCount: selectedObjects.length,
-		selectedObjectIds: selection,
-		textSelectionRange,
-		textOverset,
-		availableTextFonts,
-		activeTextFontId:
-			selectedTextObject === null
-				? activeTextFontId
-				: selectedTextObject.geometry.typography.font.id,
-		textToolsDisabledReason,
-		textService,
-		textFontRevision,
-		beginTextEditing,
-		applyTextTypography,
-		selectTextFont,
-		registerTextFont,
-		applyAreaTextFrame,
-		convertSelectionToAreaText,
-		areaTextConversionDisabledReason,
-		selectionBounds:
-			selectedBlend === null
-				? designHierarchySelectionBounds(
-						document,
-						selectedObjects,
-						interactionBoundsForObject,
-					)
-				: designBlendBounds(document, selectedBlend),
-		selectedObjectBounds:
-			selectedObject === null
-				? null
-				: interactionBoundsForObject(selectedObject),
-		selectionArrangementUnitCount,
-		selectionTransformDisabledReason:
-			selectedBlend === null
-				? selectionTransformDisabledReason
-				: "Edit a live blend through its endpoints or expand it before transforming.",
-		directSelectionSummary: directSelectionDescription(directSelection),
-		cornerProfileControls:
-			selectedCornerControls.length === 0
-				? null
-				: {
-						count: selectedCornerControls.length,
-						profile:
-							selectedCornerControls[0]!.point.corner?.profile ?? "sharp",
-						amount: selectedCornerControls[0]!.point.corner?.amount ?? 0,
-						amountWarning: cornerAmountWarning,
-					},
-		setCornerProfiles: setSelectedCornerProfiles,
-		selectedSwatch,
-		selectedSwatchId,
-		selectedGuideId,
-		guidesVisible,
-		snapSettings,
-		setSnapCategory: (category, enabled) =>
-			setSnapSettings((current) => ({
-				...current,
-				enabled: { ...current.enabled, [category]: enabled },
-			})),
-		setSnapThreshold: (thresholdPixels) =>
-			setSnapSettings((current) => ({
-				...current,
-				thresholdPixels: Math.max(1, Math.min(24, thresholdPixels)),
-			})),
-		selectGuide: setSelectedGuideId,
-		toggleGuideLock: (id) => {
-			const guide = document.guides.find((candidate) => candidate.id === id)
-			if (guide !== undefined) {
-				commit(updateDesignGuide(document, id, { locked: !guide.locked }))
-				setStatus(guide.locked ? "Guide unlocked." : "Guide locked.")
-			}
-		},
-		setAllGuidesLocked: (locked) => {
-			const next = setDesignGuidesLocked(document, locked)
-			if (next === document) {
-				setStatus(
-					document.guides.length === 0
-						? "Create a guide before changing guide locks."
-						: `All guides are already ${locked ? "locked" : "unlocked"}.`,
-				)
-				return
-			}
-			cancelCanvasGesture()
-			commit(next)
-			setStatus(
-				`${document.guides.length} guide${document.guides.length === 1 ? "" : "s"} ${locked ? "locked" : "unlocked"}.`,
-			)
-		},
-		setGuidesVisible: (visible) => {
-			if (document.guides.length === 0) {
-				setStatus("Create a guide before changing guide visibility.")
-				return
-			}
-			if (guidesVisible === visible) return
-			cancelCanvasGesture()
-			setGuidesVisible(visible)
-			if (!visible) setSelectedGuideId(null)
-			setStatus(
-				`${document.guides.length} guide${document.guides.length === 1 ? "" : "s"} ${visible ? "shown" : "hidden"}.`,
-			)
-		},
-		deleteGuide: (id) => {
-			const next = deleteDesignGuide(document, id)
-			if (next !== document) {
-				commit(next)
-				setSelectedGuideId((current) => (current === id ? null : current))
-			}
-		},
-		setObjectProperty,
-		setObjectGeometry,
-		setArtboardProperty,
-		setDocumentTitle: (title) => commit({ ...document, title }),
-		setMoveArtworkWithArtboard,
-		setAppearanceTarget: activateAppearanceTarget,
-		swapAppearancePaints: swapAppearance,
-		strokePropertiesDisabledReason,
-		strokeExpansionDisabledReason: strokeEligibility.eligible
-			? null
-			: strokeEligibility.reason,
-		tool,
-		transformSelection,
-		updateSwatch,
-		...(versionControl === undefined ? {} : { versionControl }),
-		zoom: canvasView.zoom,
-	}
-	const activeArtboardIndex = document.artboards.findIndex(
-		({ id }) => id === activeArtboard.id,
-	)
-	const activeLayerIndex = document.layers.findIndex(
-		({ id }) => id === activeLayerId,
-	)
-	const selectedGuide =
-		selectedGuideId === null
-			? undefined
-			: document.guides.find(({ id }) => id === selectedGuideId)
+				commit(reordered)
+				setStatus(`${layer.name} moved ${direction}.`)
+			},
+			moveHierarchyNode: (node, parent, index) => {
+				const document = getDocument()
 
-	const commands = useMemo<readonly PaletteCommand[]>(
-		() => [
+				const name =
+					node.kind === "group"
+						? document.groups.find(({ id }) => id === node.id)?.name
+						: document.objects.find(({ id }) => id === node.id)?.name
+				try {
+					const moved = moveDesignHierarchyNode(document, node, parent, index)
+					if (moved === null) {
+						setStatus(`${name ?? node.id} is already in that position.`)
+						return
+					}
+					const parentScope: string[] = []
+					if (parent.kind === "group") {
+						let groupId: string | null = parent.id
+						while (groupId !== null) {
+							parentScope.unshift(groupId)
+							groupId = designParentGroupId(moved.document, groupId)
+						}
+					}
+					commit(moved.document)
+					setSelectedLayerId(moved.layerId)
+					setGroupScope(parentScope)
+					setSelection(moved.selection)
+					setDirectSelection([])
+					setSelectedBlendId(null)
+					const destinationName =
+						parent.kind === "layer"
+							? moved.document.layers.find(({ id }) => id === parent.id)?.name
+							: moved.document.groups.find(({ id }) => id === parent.id)?.name
+					setStatus(
+						`${name ?? node.id} moved into ${destinationName ?? parent.id}.`,
+					)
+				} catch (error) {
+					setStatus(error instanceof Error ? error.message : String(error))
+				}
+			},
+			setLayerLocked: (layerId, locked) => {
+				const document = getDocument()
+				const activeLayerId = getActiveLayerId()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined || Boolean(layer.locked) === locked) return
+				commit(setDesignLayerLocked(document, layerId, locked))
+				if (locked) {
+					setSelection((current) =>
+						current.filter(
+							(id) => designLayerIdForObject(document, id) !== layerId,
+						),
+					)
+					setDirectSelection((current) =>
+						current.filter(
+							(target) =>
+								designLayerIdForObject(document, target.objectId) !== layerId,
+						),
+					)
+					if (layerId === activeLayerId) setGroupScope([])
+				}
+				setStatus(`${layer.name} ${locked ? "locked" : "unlocked"}.`)
+			},
+			toggleOtherLayerLocks: (layerId) => {
+				const document = getDocument()
+				const activeLayerId = getActiveLayerId()
+
+				const target = document.layers.find(({ id }) => id === layerId)
+				if (target === undefined) return
+				const next = toggleOtherDesignLayers(document, layerId, "locked")
+				if (next === document) {
+					setStatus(`No other layers to change beside ${target.name}.`)
+					return
+				}
+				const newlyLocked = new Set(
+					next.layers.flatMap((layer) =>
+						layer.id !== layerId && layer.locked ? [layer.id] : [],
+					),
+				)
+				commit(next)
+				setSelection((current) =>
+					current.filter(
+						(id) =>
+							!newlyLocked.has(designLayerIdForObject(document, id) ?? ""),
+					),
+				)
+				setDirectSelection((current) =>
+					current.filter(
+						(target) =>
+							!newlyLocked.has(
+								designLayerIdForObject(document, target.objectId) ?? "",
+							),
+					),
+				)
+				if (newlyLocked.has(activeLayerId)) setGroupScope([])
+				setStatus(
+					`Lock state inverted for ${document.layers.length - 1} other layer${document.layers.length === 2 ? "" : "s"}.`,
+				)
+			},
+			setLayerUiColor: (layerId, uiColor) => {
+				const document = getDocument()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined || layer.uiColor === uiColor) return
+				commit(setDesignLayerUiColor(document, layerId, uiColor))
+				setStatus(`${layer.name} UI color changed to ${uiColor}.`)
+			},
+			setLayerVisibility: (layerId, visible) => {
+				const document = getDocument()
+				const activeLayerId = getActiveLayerId()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined || !layer.hidden === visible) return
+				commit(setDesignLayerVisibility(document, layerId, visible))
+				if (!visible) {
+					setSelection((current) =>
+						current.filter(
+							(id) => designLayerIdForObject(document, id) !== layerId,
+						),
+					)
+					setDirectSelection((current) =>
+						current.filter(
+							(target) =>
+								designLayerIdForObject(document, target.objectId) !== layerId,
+						),
+					)
+					if (layerId === activeLayerId) setGroupScope([])
+				}
+				setStatus(`${layer.name} ${visible ? "shown" : "hidden"}.`)
+			},
+			toggleOtherLayerVisibility: (layerId) => {
+				const document = getDocument()
+				const activeLayerId = getActiveLayerId()
+
+				const target = document.layers.find(({ id }) => id === layerId)
+				if (target === undefined) return
+				const next = toggleOtherDesignLayers(document, layerId, "visible")
+				if (next === document) {
+					setStatus(`No other layers to change beside ${target.name}.`)
+					return
+				}
+				const newlyHidden = new Set(
+					next.layers.flatMap((layer) =>
+						layer.id !== layerId && layer.hidden ? [layer.id] : [],
+					),
+				)
+				commit(next)
+				setSelection((current) =>
+					current.filter(
+						(id) =>
+							!newlyHidden.has(designLayerIdForObject(document, id) ?? ""),
+					),
+				)
+				setDirectSelection((current) =>
+					current.filter(
+						(target) =>
+							!newlyHidden.has(
+								designLayerIdForObject(document, target.objectId) ?? "",
+							),
+					),
+				)
+				if (newlyHidden.has(activeLayerId)) setGroupScope([])
+				setStatus(
+					`Visibility inverted for ${document.layers.length - 1} other layer${document.layers.length === 2 ? "" : "s"}.`,
+				)
+			},
+			selectLayer: (layerId) => {
+				const document = getDocument()
+
+				const layer = document.layers.find(({ id }) => id === layerId)
+				if (layer === undefined) return
+				setSelectedLayerId(layer.id)
+				setGroupScope([])
+				setSelection([])
+				setDirectSelection([])
+				setSelectedBlendId(null)
+				setStatus(`${layer.name} is now the target layer.`)
+			},
+			selectHierarchyGroup: (groupId, layerId, parentScope) => {
+				const document = getDocument()
+				const effectiveHierarchy = getEffectiveHierarchy()
+
+				const unit = designGroupSelectionUnit(document, groupId)
+				if (unit === null) return
+				const unavailable = unit.objectIds
+					.map((id) => effectiveHierarchy.byObjectId.get(id))
+					.find(
+						(entry): entry is DesignEffectiveHierarchyEntry =>
+							entry?.hiddenBy?.kind === "layer" ||
+							entry?.lockedBy?.kind === "layer",
+					)
+				if (unavailable !== undefined) {
+					setStatus(
+						effectiveStateReason(unavailable, "selecting the group") ??
+							"The group is unavailable.",
+					)
+					return
+				}
+				setSelectedLayerId(layerId)
+				setGroupScope(parentScope)
+				setSelection(unit.objectIds)
+				setDirectSelection([])
+				setSelectedBlendId(null)
+				setStatus(
+					`${unit.name} selected as one group with ${unit.objectIds.length} descendant object${unit.objectIds.length === 1 ? "" : "s"}.`,
+				)
+			},
+			selectHierarchyObject: (
+				object,
+				layerId,
+				parentScope,
+				additive = false,
+			) => {
+				const selection = getObjectSelection()
+				const groupScope = getGroupScope()
+				const effectiveHierarchy = getEffectiveHierarchy()
+
+				const effective = effectiveHierarchy.byObjectId.get(object.id)
+				if (
+					effective?.hiddenBy?.kind === "layer" ||
+					effective?.lockedBy?.kind === "layer"
+				) {
+					setStatus(
+						effectiveStateReason(effective, "selecting the object") ??
+							"The object is unavailable.",
+					)
+					return
+				}
+				const sameScope =
+					parentScope.length === groupScope.length &&
+					parentScope.every((id, index) => groupScope[index] === id)
+				setSelectedLayerId(layerId)
+				setGroupScope(parentScope)
+				setSelectedBlendId(null)
+				if (!additive && sameScope && selection.includes(object.id)) {
+					setKeyObjectId(object.id)
+					setAlignmentTargetState("key-object")
+					setStatus(`${object.name} is the key object for alignment.`)
+				} else
+					setSelection((current) =>
+						additive && sameScope
+							? current.includes(object.id)
+								? current.filter((id) => id !== object.id)
+								: [...current, object.id]
+							: [object.id],
+					)
+				setDirectSelection([])
+			},
+			setHierarchyScope: (nextScope) => {
+				const document = getDocument()
+				const groupScope = getGroupScope()
+
+				if (
+					nextScope.length === groupScope.length &&
+					nextScope.every((id, index) => groupScope[index] === id)
+				)
+					return
+				if (nextScope.length > groupScope.length) {
+					const entered = designGroupSelectionUnit(document, nextScope.at(-1)!)
+					setGroupScope(nextScope)
+					setSelection([])
+					setDirectSelection([])
+					setSelectedBlendId(null)
+					setStatus(
+						`Editing inside ${entered?.name ?? "group"}. Use the Layers breadcrumb or Escape to exit.`,
+					)
+					return
+				}
+				const exitedGroupId = groupScope[nextScope.length]
+				setGroupScope(nextScope)
+				setDirectSelection([])
+				setSelectedBlendId(null)
+				if (exitedGroupId === undefined) {
+					setSelection([])
+					setStatus("Editing at the document layer level.")
+					return
+				}
+				const unit = designGroupSelectionUnit(document, exitedGroupId)
+				setSelection(unit?.objectIds ?? [])
+				setStatus(`Exited ${unit?.name ?? "group"}; group selected.`)
+			},
+			activateArtboard,
+			addSwatch,
+			get appearanceDisabledReason() {
+				return getAppearanceDisabledReason()
+			},
+			get appearanceSummary() {
+				return getAppearanceSummary()
+			},
+			get appearanceTarget() {
+				return getAppearanceTarget()
+			},
+			applyAppearancePaint,
+			applyStrokeProperties,
+			alignSelection,
+			get alignmentTarget() {
+				return getAlignmentTarget()
+			},
+			get keyObjectId() {
+				return getKeyObjectId()
+			},
+			setAlignmentTarget: changeAlignmentTarget,
+			canReviewSourceChange,
+			createArtboard,
+			deleteArtboard,
+			deleteSelection,
+			get blendCreationDisabledReason() {
+				const blendEligibility = getBlendEligibility()
+				return blendEligibility.eligible ? null : blendEligibility.reason
+			},
+			makeBlend,
+			get selectedBlend() {
+				return getSelectedBlend()
+			},
+			selectBlend: (blend) => {
+				const effectiveHierarchy = getEffectiveHierarchy()
+
+				const unavailable = [blend.startObjectId, blend.endObjectId]
+					.map((id) => effectiveHierarchy.byObjectId.get(id))
+					.find(
+						(entry): entry is DesignEffectiveHierarchyEntry =>
+							entry?.hiddenBy?.kind === "layer" ||
+							entry?.lockedBy?.kind === "layer",
+					)
+				if (unavailable !== undefined) {
+					setStatus(
+						effectiveStateReason(unavailable, "selecting the live blend") ??
+							"The live blend is unavailable.",
+					)
+					return
+				}
+				setSelection([])
+				setDirectSelection([])
+				setSelectedBlendId(blend.id)
+				setStatus(`${blend.name} selected as one live blend.`)
+			},
+			setBlendProperty,
+			reverseBlendEndpoint,
+			setBlendFirstPoint,
+			expandBlend,
+			get blendDiagnosticMessages() {
+				const blendDiagnostics = getBlendDiagnostics()
+				return blendDiagnostics
+			},
+			distributeSelection,
+			get document() {
+				return getDocument()
+			},
+			get linkedArtboardResources() {
+				const linkedArtboards = getLinkedArtboards()
+				return linkedArtboards
+			},
+			placeLinkedArtboard,
+			get exportDocumentSnapshot() {
+				const exportableDocument = getExportableDocument()
+				return exportableDocument
+			},
+			expandSelection,
+			get expansionDisabledReason() {
+				const expansionEligibility = getExpansionEligibility()
+				return expansionEligibility.eligible
+					? null
+					: expansionEligibility.reason
+			},
+			expandStrokeSelection,
+			expandTextSelection,
+			get textExpansionDisabledReason() {
+				return getTextExpansionDisabledReason()
+			},
+			exportDocument,
+			exportPngDocument,
+			exportSvgDocument,
+			importSvgDocument,
+			fitAllArtboards,
+			focusCanvas: focusActiveArtboard,
+			get activeArtboard() {
+				return getActiveArtboard()
+			},
+			duplicateArtboard,
+			get moveArtworkWithArtboard() {
+				return getMoveArtworkWithArtboard()
+			},
+			reorderArtboard,
+			reviewSourceChange,
+			selectObject: (object, additive = false) => {
+				const document = getDocument()
+				const selection = getObjectSelection()
+				const currentGroupScope = getCurrentGroupScope()
+				const effectiveHierarchy = getEffectiveHierarchy()
+
+				const effective = effectiveHierarchy.byObjectId.get(object.id)
+				if (
+					effective?.hiddenBy?.kind === "layer" ||
+					effective?.lockedBy?.kind === "layer"
+				) {
+					setStatus(
+						effectiveStateReason(effective, "selecting the object") ??
+							"The object is unavailable.",
+					)
+					return
+				}
+				setSelectedBlendId(null)
+				const unit = designSelectionUnitAtObject(
+					document,
+					object.id,
+					currentGroupScope,
+				)
+				if (unit === null) return
+				const complete = unit.objectIds.every((id) => selection.includes(id))
+				if (!additive && complete && selection.includes(object.id)) {
+					setKeyObjectId(object.id)
+					setAlignmentTargetState("key-object")
+					setStatus(`${object.name} is the key object for alignment.`)
+				} else
+					setSelection((current) => {
+						const unitIds = new Set(unit.objectIds)
+						if (!additive) return unit.objectIds
+						return complete
+							? current.filter((id) => !unitIds.has(id))
+							: normalizeDesignSelection(
+									document,
+									[...current, ...unit.objectIds],
+									currentGroupScope,
+								)
+					})
+				setDirectSelection([])
+			},
+			selectSwatch: (swatch) => setSelectedSwatchId(swatch.id),
+			selectTool,
+			get selectedObject() {
+				return getSelectedObject()
+			},
+			get selectedObjectCount() {
+				const selectedObjects = getSelectedObjects()
+				return selectedObjects.length
+			},
+			get selectedObjectIds() {
+				const selection = getObjectSelection()
+				return selection
+			},
+			get textSelectionRange() {
+				return getTextSelectionRange()
+			},
+			get textOverset() {
+				return getTextOverset()
+			},
+			get availableTextFonts() {
+				return getAvailableTextFonts()
+			},
+			get activeTextFontId() {
+				const activeTextFontId = getActiveTextFontId()
+				const selectedTextObject = getSelectedTextObject()
+				return selectedTextObject === null
+					? activeTextFontId
+					: selectedTextObject.geometry.typography.font.id
+			},
+			get textToolsDisabledReason() {
+				return getTextToolsDisabledReason()
+			},
+			textService,
+			get textFontRevision() {
+				return getTextFontRevision()
+			},
+			beginTextEditing,
+			applyTextTypography,
+			selectTextFont,
+			registerTextFont,
+			applyAreaTextFrame,
+			convertSelectionToAreaText,
+			get areaTextConversionDisabledReason() {
+				return getAreaTextConversionDisabledReason()
+			},
+			get selectionBounds() {
+				return getTileSelectionBounds()
+			},
+			get selectedObjectBounds() {
+				return getSelectedObjectBounds()
+			},
+			get selectionArrangementUnitCount() {
+				return getSelectionArrangementUnitCount()
+			},
+			get selectionTransformDisabledReason() {
+				const selectedBlend = getSelectedBlend()
+				const selectionTransformDisabledReason =
+					getSelectionTransformDisabledReason()
+				return selectedBlend === null
+					? selectionTransformDisabledReason
+					: "Edit a live blend through its endpoints or expand it before transforming."
+			},
+			get directSelectionSummary() {
+				const directSelection = getDirectSelection()
+				return directSelectionDescription(directSelection)
+			},
+			get cornerProfileControls() {
+				return getCornerProfileControls()
+			},
+			setCornerProfiles: setSelectedCornerProfiles,
+			get selectedSwatch() {
+				return getSelectedSwatch()
+			},
+			get selectedSwatchId() {
+				return getSelectedSwatchId()
+			},
+			get selectedGuideId() {
+				return getSelectedGuideId()
+			},
+			get guidesVisible() {
+				return getGuidesVisible()
+			},
+			get snapSettings() {
+				return getSnapSettings()
+			},
+			setSnapCategory: (category, enabled) =>
+				setSnapSettings((current) => ({
+					...current,
+					enabled: { ...current.enabled, [category]: enabled },
+				})),
+			setSnapThreshold: (thresholdPixels) =>
+				setSnapSettings((current) => ({
+					...current,
+					thresholdPixels: Math.max(1, Math.min(24, thresholdPixels)),
+				})),
+			selectGuide: setSelectedGuideId,
+			toggleGuideLock: (id) => {
+				const document = getDocument()
+
+				const guide = document.guides.find((candidate) => candidate.id === id)
+				if (guide !== undefined) {
+					commit(updateDesignGuide(document, id, { locked: !guide.locked }))
+					setStatus(guide.locked ? "Guide unlocked." : "Guide locked.")
+				}
+			},
+			setAllGuidesLocked: (locked) => {
+				const document = getDocument()
+
+				const next = setDesignGuidesLocked(document, locked)
+				if (next === document) {
+					setStatus(
+						document.guides.length === 0
+							? "Create a guide before changing guide locks."
+							: `All guides are already ${locked ? "locked" : "unlocked"}.`,
+					)
+					return
+				}
+				cancelCanvasGesture()
+				commit(next)
+				setStatus(
+					`${document.guides.length} guide${document.guides.length === 1 ? "" : "s"} ${locked ? "locked" : "unlocked"}.`,
+				)
+			},
+			setGuidesVisible: (visible) => {
+				const document = getDocument()
+				const guidesVisible = getGuidesVisible()
+
+				if (document.guides.length === 0) {
+					setStatus("Create a guide before changing guide visibility.")
+					return
+				}
+				if (guidesVisible === visible) return
+				cancelCanvasGesture()
+				setGuidesVisible(visible)
+				if (!visible) setSelectedGuideId(null)
+				setStatus(
+					`${document.guides.length} guide${document.guides.length === 1 ? "" : "s"} ${visible ? "shown" : "hidden"}.`,
+				)
+			},
+			deleteGuide: (id) => {
+				const document = getDocument()
+
+				const next = deleteDesignGuide(document, id)
+				if (next !== document) {
+					commit(next)
+					setSelectedGuideId((current) => (current === id ? null : current))
+				}
+			},
+			setObjectProperty,
+			setObjectGeometry,
+			setArtboardProperty,
+			setDocumentTitle: (title) => {
+				const document = getDocument()
+				return commit({ ...document, title })
+			},
+			setMoveArtworkWithArtboard,
+			setAppearanceTarget: activateAppearanceTarget,
+			swapAppearancePaints: swapAppearance,
+			get strokePropertiesDisabledReason() {
+				return getStrokePropertiesDisabledReason()
+			},
+			get strokeExpansionDisabledReason() {
+				const strokeEligibility = getStrokeEligibility()
+				return strokeEligibility.eligible ? null : strokeEligibility.reason
+			},
+			get tool() {
+				return getTool()
+			},
+			transformSelection,
+			updateSwatch,
+
+			get zoom() {
+				const canvasView = getCanvasView()
+				return canvasView.zoom
+			},
+		},
+		"versionControl",
+		{ enumerable: true, get: getVersionControl },
+	)
+
+	const getPaletteCommandInputs = useGetter(ui.paletteCommandInputsSelector)
+	const buildCommands = (
+		inputs: ReturnType<typeof getPaletteCommandInputs>,
+		sourceSession: DesignSourceSession | undefined,
+		history: ReturnType<typeof getHistory>,
+	): readonly PaletteCommand[] => {
+		const {
+			document,
+			tool,
+			selection,
+			linkedArtboards,
+			directSelection,
+			appearanceTarget,
+			curvatureCombEnabled,
+			activePathfinder,
+			penPoints,
+			activeArtboard,
+			currentGroupScope,
+			activeLayerId,
+			effectivePolicyDocument,
+			effectiveEditableObjectIds,
+			activeLayer,
+			curvatureCombDisabledReason,
+			selectedBlend,
+			selectedGroup,
+			appearanceDisabledReason,
+			expansionEligibility,
+			strokeEligibility,
+			blendEligibility,
+			textToolsDisabledReason,
+			textExpansionDisabledReason,
+			pathCommandPolicyContext,
+			activeArtboardIndex,
+			activeLayerIndex,
+			selectedGuide,
+		} = inputs
+		return [
 			...(
 				Object.entries(DESIGN_TOOLS) as readonly [
 					DesignTool,
@@ -5815,242 +5560,240 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					do: () => openTile(command.kind),
 				}),
 			),
-		],
-		[
-			activeArtboard.id,
-			activeArtboardIndex,
-			activeLayer.name,
-			activeLayerId,
-			activeLayerIndex,
-			activePathfinder,
-			activateAppearanceTarget,
-			alignSelection,
-			appearanceDisabledReason,
-			appearanceTarget,
-			cancelPartitionPathfinder,
-			curvatureCombDisabledReason,
-			curvatureCombEnabled,
-			createArtboard,
-			deleteArtboard,
-			deleteSelection,
-			duplicateArtboard,
-			duplicateSelection,
-			distributeSelection,
-			exportPngDocument,
-			finishPen,
-			fitAllArtboards,
-			focusActiveArtboard,
-			groupSelection,
-			expandSelection,
-			expandStrokeSelection,
-			expandBlend,
-			executePathCommand,
-			expansionEligibility,
-			blendEligibility,
-			chooseImageFile,
-			linkedArtboards,
-			placeLinkedArtboard,
-			makeBlend,
-			makeClippingMask,
-			exportDocument,
-			exportSvgDocument,
-			history.canRedo,
-			history.canUndo,
-			navigateDesignHistory,
-			openTile,
-			penPoints.length,
-			reorderArtboard,
-			selectTool,
-			selection.length,
-			selection,
-			directSelection,
-			stackSelection,
-			strokeEligibility,
-			selectedObject?.id,
-			selectedBlend,
-			selectedSwatchId,
-			selectedGroup,
-			selectedGuide,
-			releaseClippingMask,
-			tool,
-			ungroupSelection,
-			document,
-			textToolsDisabledReason,
+		]
+	}
+	// The palette and both hotbars read the list several times per update; it
+	// is rebuilt only when one of its inputs changed.
+	let commands: readonly PaletteCommand[] = []
+	let commandsBuiltFrom: readonly unknown[] = []
+	const getCommands = (): readonly PaletteCommand[] => {
+		const inputs = getPaletteCommandInputs()
+		const sourceSession = getSourceSession()
+		const history = getHistory()
+		const builtFrom = [
+			inputs,
 			sourceSession,
-		],
+			getVersionControl(),
+			history.canUndo,
+			history.canRedo,
+		]
+		if (builtFrom.some((value, index) => value !== commandsBuiltFrom[index])) {
+			commandsBuiltFrom = builtFrom
+			commands = buildCommands(inputs, sourceSession, history)
+		}
+		return commands
+	}
+
+	onCommit(
+		() => [getDocument(), getSourceSession()],
+		() => {
+			const sourceSession = getSourceSession()
+			const projectStorage = getProjectStorage()
+			const document = getDocument()
+
+			const serialized = JSON.stringify(document)
+			if (serialized === serializedDocument) {
+				if (sourceSession === undefined && !preserveInvalidStorage)
+					browserLocalStorage()?.setItem(DESIGN_STORAGE_KEY, serialized)
+				window.document.title = `${document.title} — create-design`
+				return
+			}
+			serializedDocument = serialized
+			if (sourceSession === undefined) {
+				preserveInvalidStorage = false
+				browserLocalStorage()?.setItem(
+					DESIGN_STORAGE_KEY,
+					JSON.stringify(document),
+				)
+			} else {
+				const revision = getPersistence().localRevision + 1
+				saveDocuments.set(revision, document)
+				const recoveryDraft = {
+					version: 1 as const,
+					baseRevision: getPersistence().durableRevision,
+					document,
+					updatedAt: Date.now(),
+				}
+				updatePersistence({ type: "edit", recoveryDraft })
+				const storage = projectStorage
+				if (storage !== null) writeDesignRecoveryDraft(storage, recoveryDraft)
+			}
+			window.document.title = `${document.title} — create-design`
+		},
 	)
 
-	useEffect(() => {
-		const serialized = JSON.stringify(document)
-		if (serialized === serializedDocumentRef.current) {
-			if (sourceSession === undefined && !preserveInvalidStorageRef.current)
-				browserLocalStorage()?.setItem(DESIGN_STORAGE_KEY, serialized)
-			window.document.title = `${document.title} — create-design`
-			return
-		}
-		serializedDocumentRef.current = serialized
-		if (sourceSession === undefined) {
-			preserveInvalidStorageRef.current = false
-			browserLocalStorage()?.setItem(
-				DESIGN_STORAGE_KEY,
-				JSON.stringify(document),
+	onCommit(
+		() => [getPersistence().status, getSourceSession()],
+		() => {
+			const sourceSession = getSourceSession()
+			const persistence = getPersistence()
+
+			if (sourceSession === undefined || persistence.status !== "dirty") return
+			updatePersistence({ type: "queue" })
+		},
+	)
+
+	onCommit(
+		() => [
+			getPersistence().queuedRevision,
+			getPersistence().status,
+			getSourceSession(),
+		],
+		() => {
+			const sourceSession = getSourceSession()
+			const persistence = getPersistence()
+
+			if (
+				sourceSession === undefined ||
+				persistence.status !== "queued" ||
+				persistence.queuedRevision === null
 			)
-		} else {
-			const revision = persistenceRef.current.localRevision + 1
-			saveDocumentsRef.current.set(revision, document)
-			const recoveryDraft = {
-				version: 1 as const,
-				baseRevision: persistenceRef.current.durableRevision,
-				document,
-				updatedAt: Date.now(),
-			}
-			updatePersistence({ type: "edit", recoveryDraft })
-			const storage = projectStorage
-			if (storage !== null) writeDesignRecoveryDraft(storage, recoveryDraft)
-		}
-		window.document.title = `${document.title} — create-design`
-	}, [document, sourceSession, updatePersistence])
-
-	useEffect(() => {
-		if (sourceSession === undefined || persistence.status !== "dirty") return
-		updatePersistence({ type: "queue" })
-	}, [persistence.status, sourceSession, updatePersistence])
-
-	useEffect(() => {
-		if (
-			sourceSession === undefined ||
-			persistence.status !== "queued" ||
-			persistence.queuedRevision === null
-		)
-			return
-		const revision = persistence.queuedRevision
-		const pendingDocument =
-			saveDocumentsRef.current.get(revision) ?? documentRef.current
-		updatePersistence({ type: "save-started", revision })
-		void sourceSession.save(pendingDocument).then(
-			(result) => {
-				updatePersistence({
-					type: "save-succeeded",
-					revision,
-					durableRevision: result.revision,
-				})
-				saveDocumentsRef.current.delete(revision)
-			},
-			(error: unknown) => {
-				updatePersistence({
-					type: "save-failed",
-					revision,
-					message:
-						error instanceof Error ? error.message : "The source write failed.",
-				})
-			},
-		)
-	}, [
-		persistence.queuedRevision,
-		persistence.status,
-		sourceSession,
-		updatePersistence,
-	])
-
-	useEffect(() => {
-		if (sourceSession === undefined) return
-		const storage = projectStorage
-		if (storage === null) return
-		if (persistence.status === "saved") {
-			clearDesignRecoveryDraft(storage)
-			return
-		}
-		if (!persistenceNeedsUnloadWarning(persistence)) return
-		writeDesignRecoveryDraft(storage, {
-			version: 1,
-			baseRevision: persistence.durableRevision,
-			document: documentRef.current,
-			updatedAt: Date.now(),
-		})
-	}, [
-		persistence.durableRevision,
-		persistence.localRevision,
-		persistence.status,
-		sourceSession,
-	])
-
-	useEffect(() => {
-		return sourceSession?.subscribeLinkedArtboards?.(setLinkedArtboards)
-	}, [sourceSession])
-
-	useEffect(() => {
-		if (sourceSession === undefined) return
-		const applyExternalUpdate = (
-			update: DesignExternalSourceUpdate,
-			force = false,
-		): void => {
-			if (!update.ok) {
-				updatePersistence({
-					type: "external-invalid",
-					diagnostics: update.diagnostics,
-				})
 				return
-			}
-			if (!force && persistenceNeedsUnloadWarning(persistenceRef.current)) {
-				updatePersistence({
-					type: "external-conflict",
-					message: "Source changed on disk while local work was pending.",
-				})
-				return
-			}
-			registerHeadlessTextFontResources(update.fonts)
-			setImageResources(update.images ?? [])
-			if (update.linkedArtboards !== undefined)
-				setLinkedArtboards(update.linkedArtboards)
-			serializedDocumentRef.current = JSON.stringify(update.document)
-			editorState.actions.loadExternalDocument({
-				document: update.document,
-				durableRevision: update.revision,
-			})
-			setSelection([])
-			const storage = projectStorage
-			if (storage !== null) clearDesignRecoveryDraft(storage)
-		}
-		return sourceSession.subscribeDocument((update) =>
-			applyExternalUpdate(update),
-		)
-	}, [
-		editorState,
-		registerHeadlessTextFontResources,
-		sourceSession,
-		updatePersistence,
-	])
+			const revision = persistence.queuedRevision
+			const pendingDocument = saveDocuments.get(revision) ?? getDocument()
+			updatePersistence({ type: "save-started", revision })
+			void sourceSession.save(pendingDocument).then(
+				(result) => {
+					updatePersistence({
+						type: "save-succeeded",
+						revision,
+						durableRevision: result.revision,
+					})
+					saveDocuments.delete(revision)
+				},
+				(error: unknown) => {
+					updatePersistence({
+						type: "save-failed",
+						revision,
+						message:
+							error instanceof Error
+								? error.message
+								: "The source write failed.",
+					})
+				},
+			)
+		},
+	)
 
-	useEffect(() => {
-		if (
-			sourceSession === undefined ||
-			!persistenceNeedsUnloadWarning(persistence)
-		)
-			return
-		const beforeUnload = (event: BeforeUnloadEvent): void => {
-			event.preventDefault()
-			event.returnValue = ""
-		}
-		const pageHide = (): void => {
+	onCommit(
+		() => [
+			getPersistence().durableRevision,
+			getPersistence().localRevision,
+			getPersistence().status,
+			getSourceSession(),
+		],
+		() => {
+			const sourceSession = getSourceSession()
+			const projectStorage = getProjectStorage()
+			const persistence = getPersistence()
+
+			if (sourceSession === undefined) return
 			const storage = projectStorage
 			if (storage === null) return
+			if (persistence.status === "saved") {
+				clearDesignRecoveryDraft(storage)
+				return
+			}
+			if (!persistenceNeedsUnloadWarning(persistence)) return
 			writeDesignRecoveryDraft(storage, {
 				version: 1,
-				baseRevision: persistenceRef.current.durableRevision,
-				document: documentRef.current,
+				baseRevision: persistence.durableRevision,
+				document: getDocument(),
 				updatedAt: Date.now(),
 			})
-		}
-		window.addEventListener("beforeunload", beforeUnload)
-		window.addEventListener("pagehide", pageHide)
-		return () => {
-			window.removeEventListener("beforeunload", beforeUnload)
-			window.removeEventListener("pagehide", pageHide)
-		}
-	}, [persistence, sourceSession])
+		},
+	)
 
-	useLayoutEffect(() => {
-		const element = artboardWrapRef.current
+	onCommit(
+		() => getSourceSession(),
+		() => {
+			const sourceSession = getSourceSession()
+
+			return sourceSession?.subscribeLinkedArtboards?.(setLinkedArtboards)
+		},
+	)
+
+	onCommit(
+		() => getSourceSession(),
+		() => {
+			const sourceSession = getSourceSession()
+			const projectStorage = getProjectStorage()
+
+			if (sourceSession === undefined) return
+			const applyExternalUpdate = (
+				update: DesignExternalSourceUpdate,
+				force = false,
+			): void => {
+				if (!update.ok) {
+					updatePersistence({
+						type: "external-invalid",
+						diagnostics: update.diagnostics,
+					})
+					return
+				}
+				if (!force && persistenceNeedsUnloadWarning(getPersistence())) {
+					updatePersistence({
+						type: "external-conflict",
+						message: "Source changed on disk while local work was pending.",
+					})
+					return
+				}
+				registerHeadlessTextFontResources(update.fonts)
+				setImageResources(update.images ?? [])
+				if (update.linkedArtboards !== undefined)
+					setLinkedArtboards(update.linkedArtboards)
+				serializedDocument = JSON.stringify(update.document)
+				editorState.actions.loadExternalDocument({
+					document: update.document,
+					durableRevision: update.revision,
+				})
+				setSelection([])
+				const storage = projectStorage
+				if (storage !== null) clearDesignRecoveryDraft(storage)
+			}
+			return sourceSession.subscribeDocument((update) =>
+				applyExternalUpdate(update),
+			)
+		},
+	)
+
+	onCommit(
+		() => [getPersistence(), getSourceSession()],
+		() => {
+			const sourceSession = getSourceSession()
+			const projectStorage = getProjectStorage()
+			const persistence = getPersistence()
+
+			if (
+				sourceSession === undefined ||
+				!persistenceNeedsUnloadWarning(persistence)
+			)
+				return
+			const beforeUnload = (event: BeforeUnloadEvent): void => {
+				event.preventDefault()
+				event.returnValue = ""
+			}
+			const pageHide = (): void => {
+				const storage = projectStorage
+				if (storage === null) return
+				writeDesignRecoveryDraft(storage, {
+					version: 1,
+					baseRevision: getPersistence().durableRevision,
+					document: getDocument(),
+					updatedAt: Date.now(),
+				})
+			}
+			window.addEventListener("beforeunload", beforeUnload)
+			window.addEventListener("pagehide", pageHide)
+			return () => {
+				window.removeEventListener("beforeunload", beforeUnload)
+				window.removeEventListener("pagehide", pageHide)
+			}
+		},
+	)
+
+	onMount(() => {
+		const element = artboardWrap
 		if (element === null) return
 		const observer = new ResizeObserver(([entry]) => {
 			if (entry === undefined) return
@@ -6064,23 +5807,46 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			)
 		})
 		observer.observe(element)
-		return () => observer.disconnect()
-	}, [])
+		onCleanup(() => observer.disconnect())
+	})
 
-	useEffect(() => {
-		if (!(canvasViewport.width > 0) || !(canvasViewport.height > 0)) return
-		setCanvasView(initialDesignCanvasView(canvasViewport, activeArtboard))
-	}, [activeArtboard.id, canvasViewport.height, canvasViewport.width])
+	// Fit the view when the active artboard or the viewport size changes, and
+	// not when the artboard is merely edited.
+	onCommit(
+		() =>
+			`${getActiveArtboard().id}\0${getCanvasViewport().width}\0${getCanvasViewport().height}`,
+		() => {
+			const canvasViewport = getCanvasViewport()
+			const activeArtboard = getActiveArtboard()
 
-	useEffect(() => {
-		if (document.artboards.some(({ id }) => id === activeArtboardId)) return
-		setActiveArtboardId(activeDesignArtboard(document).id)
-	}, [activeArtboardId, document])
+			if (!(canvasViewport.width > 0) || !(canvasViewport.height > 0)) return
+			setCanvasView(initialDesignCanvasView(canvasViewport, activeArtboard))
+		},
+	)
 
-	useEffect(() => {
+	onCommit(
+		() => [getActiveArtboardId(), getDocument()],
+		() => {
+			const document = getDocument()
+			const activeArtboardId = getActiveArtboardId()
+
+			if (document.artboards.some(({ id }) => id === activeArtboardId)) return
+			setActiveArtboardId(activeDesignArtboard(document).id)
+		},
+	)
+
+	// Shortcuts and held modifiers. The handlers read the state current at the
+	// event, so one registration serves the editor's lifetime.
+	onMount(() => {
 		const updateGestureModifiers = (event: KeyboardEvent): void => {
+			const snapSettings = getSnapSettings()
+			const activeArtboard = getActiveArtboard()
+			const effectivePolicyDocument = getEffectivePolicyDocument()
+			const interactionBoundsForObject = getInteractionBoundsForObject()
+			const worldScale = getWorldScale()
+
 			if (event.key !== "Shift" && event.key !== "Alt") return
-			const plotted = guidePlotRef.current
+			const plotted = getGuidePlot()
 			if (event.key === "Shift" && plotted !== null) {
 				const next = {
 					...plotted,
@@ -6089,14 +5855,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						: plotted.rawB,
 					constrained: event.shiftKey,
 				}
-				guidePlotRef.current = next
 				setGuidePlot(next)
 			}
-			const gesture = gestureRef.current
+			const gesture = activeGesture
 			if (gesture?.kind === "direct") {
 				if (event.key !== "Alt" || gesture.controller === null) return
 				const nextGesture = { ...gesture, altKey: event.altKey }
-				gestureRef.current = nextGesture
+				setGesture(nextGesture)
 				const preview = translateDirectSelection(
 					nextGesture.original,
 					nextGesture.selection,
@@ -6114,7 +5879,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				const changed = preview.objects.filter(
 					(object, index) => object !== nextGesture.original.objects[index],
 				)
-				previewObjectsRef.current = changed
 				setPreviewObjects(changed)
 				return
 			}
@@ -6133,7 +5897,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					gesture.rawCurrent,
 					{ shiftKey: event.shiftKey, altKey: event.altKey },
 				)
-				gestureRef.current = resolved.gesture
+				setGesture(resolved.gesture)
 				setPerspectiveCage(resolved.quad)
 				const baked = bakePerspectiveObjects(
 					gesture.originals,
@@ -6142,7 +5906,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					gesture.sourceQuad,
 				)
 				if (baked.ok) {
-					previewObjectsRef.current = baked.objects
 					setPreviewObjects(baked.objects)
 					setActiveSnapGuides(designSnapGuides(resolved.snap, activeArtboard))
 				}
@@ -6162,7 +5925,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				gesturePolicy,
 			)
 			if (transition.state === null) return
-			gestureRef.current = { ...gesture, state: transition.state }
+			setGesture({ ...gesture, state: transition.state })
 			setGesturePreview(transition.preview)
 			if (gesture.kind === "move" || gesture.kind === "transform") {
 				const nextGesture = { ...gesture, state: transition.state }
@@ -6175,13 +5938,30 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					interactionBoundsForObject,
 				)
 				if (resolved !== null) {
-					previewObjectsRef.current = resolved.objects
 					setPreviewObjects(resolved.objects)
 					setActiveSnapGuides(designSnapGuides(resolved.snap, activeArtboard))
 				}
 			}
 		}
 		const keydown = (event: KeyboardEvent): void => {
+			const document = getDocument()
+			const tool = getTool()
+			const selection = getObjectSelection()
+			const groupScope = getGroupScope()
+			const directSelection = getDirectSelection()
+			const appearanceTarget = getAppearanceTarget()
+			const paletteOpen = getPaletteOpen()
+			const helpOpen = getHelpOpen()
+			const curvatureCombEnabled = getCurvatureCombEnabled()
+			const tilingStatus = getTilingStatus()
+			const penPoints = getPenPoints()
+			const selectedGuideId = getSelectedGuideId()
+			const currentGroupScope = getCurrentGroupScope()
+			const effectivePolicyDocument = getEffectivePolicyDocument()
+			const effectiveEditableObjectIds = getEffectiveEditableObjectIds()
+			const curvatureCombDisabledReason = getCurvatureCombDisabledReason()
+			const selectedLockedObject = getSelectedLockedObject()
+
 			updateGestureModifiers(event)
 			if (event.defaultPrevented) return
 			if (
@@ -6282,13 +6062,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				return
 			}
 			if (event.key === "Escape") {
-				if (tool === "pen" && penPointsRef.current.length >= 2) {
+				if (tool === "pen" && getPenPoints().length >= 2) {
 					event.preventDefault()
 					finishPen()
 					return
 				}
 				const canceledGesture =
-					gestureRef.current !== null || guidePlotRef.current !== null
+					activeGesture !== null || getGuidePlot() !== null
 				cancelCanvasGesture()
 				if (canceledGesture) {
 					event.preventDefault()
@@ -6381,8 +6161,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			if (event.key === "Backspace" || event.key === "Delete") {
 				if (tool === "pen" && penPoints.length > 0) {
 					event.preventDefault()
-					const points = penPointsRef.current.slice(0, -1)
-					penPointsRef.current = points
+					const points = getPenPoints().slice(0, -1)
 					setPenPoints(points)
 				} else if (tool === "artboard") {
 					event.preventDefault()
@@ -6413,59 +6192,32 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 		window.addEventListener("keydown", keydown)
 		window.addEventListener("keyup", updateGestureModifiers)
-		return () => {
+		onCleanup(() => {
 			window.removeEventListener("keydown", keydown)
 			window.removeEventListener("keyup", updateGestureModifiers)
-		}
-	}, [
-		activateAppearanceTarget,
-		appearanceTarget,
-		deleteSelection,
-		duplicateSelection,
-		groupSelection,
-		commit,
-		deleteArtboard,
-		cancelCanvasGesture,
-		closeHelp,
-		curvatureCombDisabledReason,
-		curvatureCombEnabled,
-		directSelection,
-		document,
-		exportDocument,
-		finishPen,
-		gesturePolicy,
-		helpOpen,
-		navigateDesignHistory,
-		openCommandPalette,
-		paletteOpen,
-		penPoints.length,
-		selectTool,
-		selectedGuideId,
-		selection,
-		snapSettings,
-		stackSelection,
-		swapSingleObjectAppearance,
-		tool,
-		tilingStatus.management,
-		ungroupSelection,
-		worldScale,
-	])
+		})
+	})
 
-	useEffect(() => {
+	onMount(() => {
 		const writeSelection = (
 			clipboard: DataTransfer,
 			objectIds: readonly string[],
 		): number =>
 			writeDesignClipboard(
 				clipboard,
-				document,
+				getDocument(),
 				objectIds,
-				createDesignVectorAdapter(activeHierarchyScope).clipboard(
-					document,
+				createDesignVectorAdapter(getActiveHierarchyScope()).clipboard(
+					getDocument(),
 					objectIds,
 				),
 			)
 		const copy = (event: ClipboardEvent): void => {
+			const document = getDocument()
+			const selection = getObjectSelection()
+			const paletteOpen = getPaletteOpen()
+			const selectedBlend = getSelectedBlend()
+
 			if (
 				paletteOpen ||
 				editableTarget(event.target) ||
@@ -6492,8 +6244,18 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			setStatus(`Copied ${count} vector object${count === 1 ? "" : "s"}.`)
 		}
 		const cut = (event: ClipboardEvent): void => {
+			const document = getDocument()
+			const historyAt = getHistoryAt()
+			const selection = getObjectSelection()
+			const groupScope = getGroupScope()
+			const directSelection = getDirectSelection()
+			const paletteOpen = getPaletteOpen()
+			const activeLayerId = getActiveLayerId()
+			const activeHierarchyScope = getActiveHierarchyScope()
+			const selectedUnavailableEntry = getSelectedUnavailableEntry()
+
 			if (paletteOpen || editableTarget(event.target)) return
-			if (gestureRef.current !== null || penPointsRef.current.length > 0) {
+			if (activeGesture !== null || getPenPoints().length > 0) {
 				setStatus(
 					"Finish the active canvas gesture before cutting the selection.",
 				)
@@ -6545,11 +6307,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			}
 			event.preventDefault()
 			const deletedIds = new Set(capturedSelection)
-			pathCommandSelectionsRef.current.set(document, {
+			pathCommandSelections.set(document, {
 				objectSelection: capturedSelection,
 				directSelection,
 			})
-			historySelectionsRef.current.set(historyAt, {
+			historySelections.set(historyAt, {
 				objectSelection: capturedSelection,
 				directSelection,
 				layerId: activeLayerId,
@@ -6564,11 +6326,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			const nextGroupScope = groupScope.filter((id) =>
 				remainingGroupIds.has(id),
 			)
-			pathCommandSelectionsRef.current.set(result.document, {
+			pathCommandSelections.set(result.document, {
 				objectSelection: result.selection,
 				directSelection: nextDirectSelection,
 			})
-			historySelectionsRef.current.set(historyAt + 1, {
+			historySelections.set(historyAt + 1, {
 				objectSelection: result.selection,
 				directSelection: nextDirectSelection,
 				layerId: activeLayerId,
@@ -6580,6 +6342,15 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			setStatus(`Cut ${count} vector object${count === 1 ? "" : "s"}.`)
 		}
 		const paste = (event: ClipboardEvent): void => {
+			const document = getDocument()
+			const selection = getObjectSelection()
+			const paletteOpen = getPaletteOpen()
+			const activeArtboard = getActiveArtboard()
+			const activeHierarchyScope = getActiveHierarchyScope()
+			const activeLayerPasteUnavailableReason =
+				getActiveLayerPasteUnavailableReason()
+			const fallbackSwatchId = getFallbackSwatchId()
+
 			if (
 				paletteOpen ||
 				editableTarget(event.target) ||
@@ -6703,27 +6474,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		window.addEventListener("copy", copy)
 		window.addEventListener("cut", cut)
 		window.addEventListener("paste", paste)
-		return () => {
+		onCleanup(() => {
 			window.removeEventListener("copy", copy)
 			window.removeEventListener("cut", cut)
 			window.removeEventListener("paste", paste)
-		}
-	}, [
-		activeArtboard,
-		activeHierarchyScope,
-		activeLayerPasteUnavailableReason,
-		commit,
-		directSelection,
-		document,
-		fallbackSwatchId,
-		groupScope,
-		historyAt,
-		nextId,
-		paletteOpen,
-		selectedBlend,
-		selectedUnavailableEntry,
-		selection,
-	])
+		})
+	})
 
 	const gestureModifiers = (
 		event: Pick<PointerEvent, "shiftKey" | "altKey" | "metaKey" | "ctrlKey">,
@@ -6754,13 +6510,26 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			snaps,
 		}
 	}
-	const resolveCreationPoint = (point: CanvasPoint): DesignPointSnapResult =>
-		snapDesignPoint(point, effectivePolicyDocument, worldScale, snapSettings)
+	const resolveCreationPoint = (point: CanvasPoint): DesignPointSnapResult => {
+		const snapSettings = getSnapSettings()
+		const effectivePolicyDocument = getEffectivePolicyDocument()
+		const worldScale = getWorldScale()
+		return snapDesignPoint(
+			point,
+			effectivePolicyDocument,
+			worldScale,
+			snapSettings,
+		)
+	}
 	const resolvePerspectiveGesture = (
 		gesture: Extract<CanvasGesture, { readonly kind: "perspective" }>,
 		rawCurrent: CanvasPoint,
 		modifiers = gesture.modifiers,
 	) => {
+		const snapSettings = getSnapSettings()
+		const effectivePolicyDocument = getEffectivePolicyDocument()
+		const worldScale = getWorldScale()
+
 		const cornerAcquisition = isPerspectiveCornerHandle(gesture.handle)
 			? resolvePerspectiveCornerAcquisition(
 					gesture.cornerAcquisition,
@@ -6822,23 +6591,27 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 	}
 	const clearCreationSnapHint = (restoreToolStatus = true): void => {
+		const tool = getTool()
+
 		setActiveSnapGuides([])
-		if (restoreToolStatus && creationSnapStatusRef.current)
+		if (restoreToolStatus && creationSnapStatus)
 			setStatus(`${DESIGN_TOOLS[tool].label} tool`)
-		creationSnapStatusRef.current = false
+		creationSnapStatus = false
 	}
 	const showCreationSnapHint = (
 		snap: DesignPointSnapResult,
 		preview?: Extract<VectorGesturePreview, { readonly kind: "shape" }>,
 	): void => {
+		const tool = getTool()
+		const activeArtboard = getActiveArtboard()
+
 		const displayed =
 			preview === undefined ? snap : shapeAlignedPointSnap(snap, preview)
 		const guides = designSnapGuides(displayed, activeArtboard)
 		setActiveSnapGuides(guides)
 		if (guides.length === 0) {
-			if (creationSnapStatusRef.current)
-				setStatus(`${DESIGN_TOOLS[tool].label} tool`)
-			creationSnapStatusRef.current = false
+			if (creationSnapStatus) setStatus(`${DESIGN_TOOLS[tool].label} tool`)
+			creationSnapStatus = false
 			return
 		}
 		const labels = [
@@ -6849,7 +6622,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			),
 		]
 		setStatus(`Snap: ${labels.join(" · ")}.`)
-		creationSnapStatusRef.current = true
+		creationSnapStatus = true
 	}
 	const beginVectorGesture = (
 		event: KonvaEventObject<PointerEvent>,
@@ -6858,6 +6631,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		copySelection?: readonly string[],
 		creationSnap?: DesignPointSnapResult,
 	): void => {
+		const document = getDocument()
+		const activeArtboard = getActiveArtboard()
+
 		const creationGuides =
 			creationSnap === undefined
 				? []
@@ -6891,12 +6667,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 							duplicateSelection.has(object.id),
 						),
 					}
-		gestureRef.current =
+		setGesture(
 			originals === undefined
 				? { kind: "vector", state: transition.state }
 				: down.tool === "transform"
 					? { kind: "transform", originals, state: transition.state }
-					: { kind: "move", originals, copy, state: transition.state }
+					: { kind: "move", originals, copy, state: transition.state },
+		)
 		setGesturePreview(transition.preview)
 		if (creationSnap !== undefined) showCreationSnapHint(creationSnap)
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
@@ -6906,6 +6683,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		event: KonvaEventObject<PointerEvent>,
 		object: DesignObject,
 	): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const selection = getObjectSelection()
+		const currentGroupScope = getCurrentGroupScope()
+		const effectiveHierarchy = getEffectiveHierarchy()
+		const effectiveEditableObjectIds = getEffectiveEditableObjectIds()
+
 		if (tool !== "select" && tool !== "transform" && tool !== "perspective")
 			return
 		const effective = effectiveHierarchy.byObjectId.get(object.id)
@@ -6930,7 +6714,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		event.cancelBubble = true
 		if (unit.kind === "group") {
 			const screen = gesturePointer(event).screen
-			const candidate = groupClickCandidateRef.current
+			const candidate = groupClickCandidate
 			const elapsed =
 				candidate === null
 					? Number.POSITIVE_INFINITY
@@ -6943,22 +6727,22 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					screen.x - candidate.screen.x,
 					screen.y - candidate.screen.y,
 				) <= GROUP_DOUBLE_CLICK_SLOP_PIXELS
-			groupPointerPressRef.current = {
+			groupPointerPress = {
 				pointerId: event.evt.pointerId,
 				groupId: unit.id,
 				startScreen: screen,
 				secondClick,
 				dragged: false,
 			}
-			if (secondClick) groupClickCandidateRef.current = null
+			if (secondClick) groupClickCandidate = null
 			else {
-				groupClickCandidateRef.current = null
-				pendingGroupEntryRef.current = null
+				groupClickCandidate = null
+				pendingGroupEntry = null
 			}
 		} else {
-			groupClickCandidateRef.current = null
-			groupPointerPressRef.current = null
-			pendingGroupEntryRef.current = null
+			groupClickCandidate = null
+			groupPointerPress = null
+			pendingGroupEntry = null
 		}
 		const additive = gestureModifiers(event.evt).additive
 		const promotesKey = shouldPromoteDesignKeyObject(
@@ -7000,6 +6784,10 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		event: KonvaEventObject<PointerEvent>,
 		blendId: string,
 	): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const effectiveHierarchy = getEffectiveHierarchy()
+
 		if (tool !== "select" && tool !== "transform" && tool !== "perspective")
 			return
 		const blend = document.blends?.find(({ id }) => id === blendId)
@@ -7028,6 +6816,10 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		event: KonvaEventObject<MouseEvent | TouchEvent>,
 		object: DesignObject,
 	): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const currentGroupScope = getCurrentGroupScope()
+
 		if (tool !== "select" && tool !== "transform" && tool !== "perspective")
 			return
 		const unit = designSelectionUnitAtObject(
@@ -7041,12 +6833,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			beginTextEditing(object)
 			return
 		}
-		if (unit?.kind !== "group" || pendingGroupEntryRef.current !== unit.id)
-			return
+		if (unit?.kind !== "group" || pendingGroupEntry !== unit.id) return
 		event.cancelBubble = true
-		pendingGroupEntryRef.current = null
-		groupClickCandidateRef.current = null
-		groupPointerPressRef.current = null
+		pendingGroupEntry = null
+		groupClickCandidate = null
+		groupPointerPress = null
 		const child = designSelectionUnitAtObject(document, object.id, unit.id)
 		setGroupScope((current) => [...current, unit.id])
 		setSelection(child?.objectIds ?? unit.objectIds)
@@ -7058,6 +6849,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		event: KonvaEventObject<PointerEvent>,
 		target: DesignDirectSelectionTarget,
 	): void => {
+		const document = getDocument()
+		const directSelection = getDirectSelection()
+
 		event.cancelBubble = true
 		const additive = gestureModifiers(event.evt).additive
 		const alreadySelected = directSelection.some(
@@ -7073,7 +6867,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		setSelection([...new Set(effective.map((candidate) => candidate.objectId))])
 		if (additive || effective.length === 0) return
 		const start = pagePoint(event)
-		gestureRef.current = {
+		setGesture({
 			kind: "direct",
 			pointerId: event.evt.pointerId,
 			start,
@@ -7086,13 +6880,18 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					? { objectId: target.objectId, pointId: target.pointId }
 					: null,
 			altKey: event.evt.altKey,
-		}
+		})
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
 	}
 	const selectObjectNodesFromFill = (
 		event: KonvaEventObject<PointerEvent>,
 		object: DesignObject,
 	): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const directSelection = getDirectSelection()
+		const effectiveHierarchy = getEffectiveHierarchy()
+
 		if (tool !== "direct" || object.geometry.kind !== "path") return
 		const effective = effectiveHierarchy.byObjectId.get(object.id)
 		if (effective === undefined || !effective.visible || effective.locked)
@@ -7119,18 +6918,25 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		action: "add-handles" | "cut",
 		reference: DesignSegmentReference,
 	): void => {
+		const document = getDocument()
+
 		event.cancelBubble = true
-		gestureRef.current = {
+		setGesture({
 			kind: "segment-action",
 			action,
 			pointerId: event.evt.pointerId,
 			startScreen: gesturePointer(event).screen,
 			original: document,
 			reference,
-		}
+		})
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
 	}
 	const selectDirectContour = (event: KonvaEventObject<MouseEvent>): void => {
+		const tool = getTool()
+		const directSelection = getDirectSelection()
+		const effectivePolicyDocument = getEffectivePolicyDocument()
+		const worldScale = getWorldScale()
+
 		if (tool !== "direct") return
 		const hit = nearestDirectSelectionHit(
 			effectivePolicyDocument,
@@ -7159,6 +6965,11 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}>,
 		anchor: CanvasPoint,
 	): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const directSelection = getDirectSelection()
+		const cornerControlsForObject = getCornerControlsForObject()
+
 		event.cancelBubble = true
 		const object = document.objects.find(({ id }) => id === objectId)
 		if (object?.geometry.kind !== "path") return
@@ -7198,7 +7009,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					]
 		})
 		if (corners.length === 0) return
-		gestureRef.current = {
+		setGesture({
 			kind: "corner",
 			pointerId: event.evt.pointerId,
 			start: pagePoint(event),
@@ -7206,13 +7017,17 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			original: document,
 			objectId,
 			corners,
-		}
+		})
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
 	}
 	const beginArtboardGesture = (
 		event: KonvaEventObject<PointerEvent>,
 		point: CanvasPoint,
 	): void => {
+		const document = getDocument()
+		const activeArtboard = getActiveArtboard()
+		const worldScale = getWorldScale()
+
 		const hits = designArtboardsAtPoint(document.artboards, point)
 		let hit = hits.find(({ id }) => id === activeArtboard.id) ?? hits.at(-1)
 		if (event.evt.altKey && hits.length > 1) {
@@ -7223,7 +7038,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			const snap = resolveCreationPoint(point)
 			const start = snap.point
 			const id = `artboard:${nextId()}`
-			gestureRef.current = {
+			setGesture({
 				kind: "artboard",
 				pointerId: event.evt.pointerId,
 				mode: "create",
@@ -7238,7 +7053,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				},
 				resizeX: 1,
 				resizeY: 1,
-			}
+			})
 			showCreationSnapHint(snap)
 		} else {
 			clearCreationSnapHint(false)
@@ -7256,7 +7071,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					: Math.abs(point.y - (hit.y + hit.height)) <= tolerance
 						? 1
 						: 0
-			gestureRef.current = {
+			setGesture({
 				kind: "artboard",
 				pointerId: event.evt.pointerId,
 				mode: resizeX === 0 && resizeY === 0 ? "move" : "resize",
@@ -7264,7 +7079,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				original: hit,
 				resizeX,
 				resizeY,
-			}
+			})
 		}
 		setSelection([])
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
@@ -7273,7 +7088,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		gesture: Extract<CanvasGesture, { readonly kind: "artboard" }>,
 		point: CanvasPoint,
 	): void => {
-		const delta = { x: point.x - gesture.start.x, y: point.y - gesture.start.y }
+		const document = getDocument()
+		const moveArtworkWithArtboard = getMoveArtworkWithArtboard()
+
+		const delta = {
+			x: point.x - gesture.start.x,
+			y: point.y - gesture.start.y,
+		}
 		if (gesture.mode === "create") {
 			const bounds = {
 				x: Math.min(gesture.start.x, point.x),
@@ -7286,7 +7107,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				gesture.original.id,
 				bounds,
 			).document
-			previewArtboardDocumentRef.current = preview
 			setPreviewArtboardDocument(preview)
 			return
 		}
@@ -7316,13 +7136,15 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			{ x, y, width, height },
 			{ moveIntersectingArtwork: moveArtworkWithArtboard },
 		)
-		previewArtboardDocumentRef.current = preview
 		setPreviewArtboardDocument(preview)
 	}
 	const startGuideGesture = (
 		event: KonvaEventObject<PointerEvent>,
 		guide: DesignGuide,
 	): void => {
+		const document = getDocument()
+		const tool = getTool()
+
 		if (
 			tool === "pen" ||
 			tool === "knife" ||
@@ -7339,22 +7161,25 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			setStatus("Guide is locked. Unlock it in Canvas settings to move it.")
 			return
 		}
-		gestureRef.current = {
+		setGesture({
 			kind: "guide",
 			pointerId: event.evt.pointerId,
 			id: guide.id,
 			original: document,
 			start: pagePoint(event),
 			guide,
-		}
+		})
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
 	}
 	const finishOpenPenOnDoubleClick = (
 		event: KonvaEventObject<MouseEvent | TouchEvent>,
 	): void => {
-		if (tool !== "pen" || penPointsRef.current.length < 2) return
+		const tool = getTool()
+		const worldScale = getWorldScale()
+
+		if (tool !== "pen" || getPenPoints().length < 2) return
 		event.cancelBubble = true
-		const points = penPointsRef.current
+		const points = getPenPoints()
 		const previous = points.at(-2)
 		const last = points.at(-1)
 		if (
@@ -7365,7 +7190,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		)
 			return
 		const deduplicated = points.slice(0, -1)
-		penPointsRef.current = deduplicated
 		setPenPoints(deduplicated)
 		finishPen(false)
 	}
@@ -7379,23 +7203,36 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		finishOpenPenOnDoubleClick(event)
 
 	const pointerDown = (event: KonvaEventObject<PointerEvent>): void => {
+		const document = getDocument()
+		const tool = getTool()
+		const canvasView = getCanvasView()
+		const activeHierarchyScope = getActiveHierarchyScope()
+		const effectivePolicyDocument = getEffectivePolicyDocument()
+		const activeLayerUnavailableReason = getActiveLayerUnavailableReason()
+		const authoredAppearance = getAuthoredAppearance()
+		const textToolsDisabledReason = getTextToolsDisabledReason()
+		const activeTextFont = getActiveTextFont()
+		const interactionBoundsForObject = getInteractionBoundsForObject()
+		const worldScale = getWorldScale()
+		const displayedObjects = getDisplayedObjects()
+
 		setPenProspectiveSegment(null)
 		if (event.evt.button === 1) {
 			const pointer = event.target.getStage()?.getPointerPosition()
 			if (pointer === null || pointer === undefined) return
-			gestureRef.current = {
+			setGesture({
 				kind: "pan",
 				pointerId: event.evt.pointerId,
 				start: pointer,
 				original: canvasView,
-			}
+			})
 			captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
 			return
 		}
 		const point = pagePoint(event)
 		if (tool === "guide") {
 			const snap = resolveCreationPoint(point)
-			const pending = guidePlotRef.current
+			const pending = getGuidePlot()
 			if (pending === null) {
 				const next = {
 					a: snap.point,
@@ -7403,7 +7240,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					rawB: snap.point,
 					constrained: false,
 				}
-				guidePlotRef.current = next
 				setGuidePlot(next)
 				showCreationSnapHint(snap)
 				setStatus(
@@ -7417,7 +7253,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				? constrainGuidePointToAngle(pending.a, snap.point)
 				: snap.point
 			if (Math.hypot(b.x - pending.a.x, b.y - pending.a.y) <= 1e-7) {
-				guidePlotRef.current = null
 				setGuidePlot(null)
 				clearCreationSnapHint(false)
 				setStatus("Guide canceled: point B must be distinct from point A.")
@@ -7430,7 +7265,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			}
 			commit(addDesignGuide(document, guide))
 			setSelectedGuideId(guide.id)
-			guidePlotRef.current = null
 			setGuidePlot(null)
 			clearCreationSnapHint(false)
 			setStatus(
@@ -7508,7 +7342,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		if (tool === "pen") {
 			const snap = resolveCreationPoint(point)
 			const prospective = resolveDesignPenProspectiveSegment(
-				penPointsRef.current,
+				getPenPoints(),
 				snap.point,
 				worldScale,
 			)
@@ -7590,6 +7424,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		gesture: Extract<CanvasGesture, { readonly kind: "corner" }>,
 		current: CanvasPoint,
 	) => {
+		const selection = getObjectSelection()
+		const activeHierarchyScope = getActiveHierarchyScope()
+
 		const distances = designInwardDistances(
 			gesture.anchor,
 			gesture.start,
@@ -7615,9 +7452,17 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 
 	const pointerMove = (event: KonvaEventObject<PointerEvent>): void => {
-		const gesture = gestureRef.current
+		const tool = getTool()
+		const snapSettings = getSnapSettings()
+		const activeArtboard = getActiveArtboard()
+		const effectivePolicyDocument = getEffectivePolicyDocument()
+		const activeLayerUnavailableReason = getActiveLayerUnavailableReason()
+		const interactionBoundsForObject = getInteractionBoundsForObject()
+		const worldScale = getWorldScale()
+
+		const gesture = activeGesture
 		if (gesture === null) {
-			const pendingGuide = guidePlotRef.current
+			const pendingGuide = getGuidePlot()
 			if (tool === "guide" && pendingGuide !== null) {
 				const snap = resolveCreationPoint(pagePoint(event))
 				const b = event.evt.shiftKey
@@ -7629,7 +7474,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					rawB: snap.point,
 					constrained: event.evt.shiftKey,
 				}
-				guidePlotRef.current = next
 				setGuidePlot(next)
 				if (event.evt.shiftKey) clearCreationSnapHint(false)
 				else showCreationSnapHint(snap)
@@ -7655,9 +7499,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			const snap = resolveCreationPoint(pagePoint(event))
 			showCreationSnapHint(snap)
 			setPenProspectiveSegment(
-				tool === "pen" && penPointsRef.current.length > 0
+				tool === "pen" && getPenPoints().length > 0
 					? resolveDesignPenProspectiveSegment(
-							penPointsRef.current,
+							getPenPoints(),
 							snap.point,
 							worldScale,
 						)
@@ -7681,7 +7525,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			if (gesture.pointerId !== event.evt.pointerId) return
 			const current = pagePoint(event)
 			const nextGesture = { ...gesture, current, altKey: event.evt.altKey }
-			gestureRef.current = nextGesture
+			setGesture(nextGesture)
 			const preview = translateDirectSelection(
 				nextGesture.original,
 				nextGesture.selection,
@@ -7699,7 +7543,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			const changed = preview.objects.filter(
 				(object, index) => object !== gesture.original.objects[index],
 			)
-			previewObjectsRef.current = changed
 			setPreviewObjects(changed)
 			return
 		}
@@ -7713,7 +7556,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			const changed = result.document.objects.filter(
 				(object, index) => object !== gesture.original.objects[index],
 			)
-			previewObjectsRef.current = changed
 			setPreviewObjects(changed)
 			return
 		}
@@ -7734,7 +7576,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				x: current.x - gesture.start.x,
 				y: current.y - gesture.start.y,
 			})
-			gestureRef.current = { ...gesture, start: current, guide: moved }
+			setGesture({ ...gesture, start: current, guide: moved })
 			setGuidePreview(moved)
 			return
 		}
@@ -7745,7 +7587,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				pagePoint(event),
 				gestureModifiers(event.evt),
 			)
-			gestureRef.current = resolved.gesture
+			setGesture(resolved.gesture)
 			setPerspectiveCage(resolved.quad)
 			setActiveSnapGuides(designSnapGuides(resolved.snap, activeArtboard))
 			const baked = bakePerspectiveObjects(
@@ -7758,7 +7600,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				setStatus(baked.error)
 				return
 			}
-			previewObjectsRef.current = baked.objects
 			setPreviewObjects(baked.objects)
 			const labels = [
 				...new Set(resolved.snap.matches.map(({ label }) => label)),
@@ -7770,7 +7611,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			)
 			return
 		}
-		const groupPress = groupPointerPressRef.current
+		const groupPress = groupPointerPress
 		if (groupPress?.pointerId === event.evt.pointerId) {
 			const screen = event.target.getStage()?.getPointerPosition() ?? {
 				x: event.evt.offsetX,
@@ -7786,8 +7627,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				) >= threshold
 			) {
 				groupPress.dragged = true
-				groupClickCandidateRef.current = null
-				pendingGroupEntryRef.current = null
+				groupClickCandidate = null
+				pendingGroupEntry = null
 			}
 			if (groupPress.secondClick && !groupPress.dragged) return
 		}
@@ -7816,7 +7657,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		)
 		if (transition.state === null) return
 		const nextGesture = { ...gesture, state: transition.state }
-		gestureRef.current = nextGesture
+		setGesture(nextGesture)
 		setGesturePreview(transition.preview)
 		if (creationSnap !== undefined && transition.preview?.kind === "shape")
 			showCreationSnapHint(creationSnap, transition.preview)
@@ -7830,16 +7671,36 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			interactionBoundsForObject,
 		)
 		if (resolved === null) return
-		previewObjectsRef.current = resolved.objects
 		setPreviewObjects(resolved.objects)
 		setActiveSnapGuides(designSnapGuides(resolved.snap, activeArtboard))
 	}
 
 	const finishPointer = (event: PointerEvent, captureTarget: unknown): void => {
+		const document = getDocument()
+		const historyAt = getHistoryAt()
+		const tool = getTool()
+		const selection = getObjectSelection()
+		const groupScope = getGroupScope()
+		const directSelection = getDirectSelection()
+		const activeSnapGuides = getActiveSnapGuides()
+		const snapSettings = getSnapSettings()
+		const activeArtboard = getActiveArtboard()
+		const currentGroupScope = getCurrentGroupScope()
+		const activeLayerId = getActiveLayerId()
+		const activeHierarchyScope = getActiveHierarchyScope()
+		const effectivePolicyDocument = getEffectivePolicyDocument()
+		const effectiveEditableObjectIds = getEffectiveEditableObjectIds()
+		const selectedGroup = getSelectedGroup()
+		const authoredAppearance = getAuthoredAppearance()
+		const textToolsDisabledReason = getTextToolsDisabledReason()
+		const activeTextFont = getActiveTextFont()
+		const interactionBoundsForObject = getInteractionBoundsForObject()
+		const worldScale = getWorldScale()
+
 		// Successful branches must detach first: explicit capture release can
 		// synchronously emit lostpointercapture into the cancellation listener.
-		const gesture = gestureRef.current
-		const groupPress = groupPointerPressRef.current
+		const gesture = activeGesture
+		const groupPress = groupPointerPress
 		// Konva's stage pointer cache can still contain pointerdown or an earlier
 		// pointermove when a press, drag, and release land in one browser frame.
 		// The native release event is authoritative for the final sample.
@@ -7847,15 +7708,14 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		const releasePoint = documentPointFromClient(event)
 		if (gesture === null) {
 			if (groupPress?.pointerId !== event.pointerId) return
-			if (groupPress.secondClick)
-				pendingGroupEntryRef.current = groupPress.groupId
+			if (groupPress.secondClick) pendingGroupEntry = groupPress.groupId
 			else
-				groupClickCandidateRef.current = {
+				groupClickCandidate = {
 					groupId: groupPress.groupId,
 					screen: groupPress.startScreen,
 					timeStamp: event.timeStamp,
 				}
-			groupPointerPressRef.current = null
+			groupPointerPress = null
 			return
 		}
 		if (gesture.kind === "pan") {
@@ -7865,13 +7725,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				x: gesture.original.x + releaseScreen.x - gesture.start.x,
 				y: gesture.original.y + releaseScreen.y - gesture.start.y,
 			})
-			gestureRef.current = null
+			setGesture(null)
 			releaseDesignPointer(captureTarget, event.pointerId)
 			return
 		}
 		if (gesture.kind === "segment-action") {
 			if (gesture.pointerId !== event.pointerId) return
-			gestureRef.current = null
+			setGesture(null)
 			releaseDesignPointer(captureTarget, event.pointerId)
 			if (
 				Math.hypot(
@@ -7886,7 +7746,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				)
 				return
 			}
-			if (documentRef.current !== gesture.original) {
+			if (getDocument() !== gesture.original) {
 				setStatus("The path changed before the segment edit completed.")
 				return
 			}
@@ -7910,10 +7770,10 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				layerId: activeLayerId,
 				groupScope,
 			}
-			pathCommandSelectionsRef.current.set(gesture.original, beforeSelection)
-			pathCommandSelectionsRef.current.set(result.document, afterSelection)
-			historySelectionsRef.current.set(historyAt, beforeSelection)
-			historySelectionsRef.current.set(historyAt + 1, afterSelection)
+			pathCommandSelections.set(gesture.original, beforeSelection)
+			pathCommandSelections.set(result.document, afterSelection)
+			historySelections.set(historyAt, beforeSelection)
+			historySelections.set(historyAt + 1, afterSelection)
 			commit(result.document)
 			setSelection(result.objectSelection)
 			setDirectSelection(result.directSelection)
@@ -7938,10 +7798,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			).objects.filter(
 				(object, index) => object !== gesture.original.objects[index],
 			)
-			gestureRef.current = null
-			previewObjectsRef.current = []
-			releaseDesignPointer(gesture.captureTarget, event.pointerId)
+			setGesture(null)
 			setPreviewObjects([])
+			releaseDesignPointer(gesture.captureTarget, event.pointerId)
 			if (changed.length > 0) {
 				const byId = new Map(changed.map((object) => [object.id, object]))
 				commit({
@@ -7957,10 +7816,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		if (gesture.kind === "corner") {
 			if (gesture.pointerId !== event.pointerId) return
 			const result = resolveCornerGesture(gesture, releasePoint)
-			gestureRef.current = null
-			previewObjectsRef.current = []
-			releaseDesignPointer(captureTarget, event.pointerId)
+			setGesture(null)
 			setPreviewObjects([])
+			releaseDesignPointer(captureTarget, event.pointerId)
 			if (!result.ok) {
 				setStatus(result.error)
 				return
@@ -7984,19 +7842,18 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 		if (gesture.kind === "artboard") {
 			if (gesture.pointerId !== event.pointerId) return
-			if (previewArtboardDocumentRef.current !== null) {
+			if (getPreviewArtboardDocument() !== null) {
 				if (gesture.mode === "create") {
 					const snap = resolveCreationPoint(releasePoint)
 					previewArtboardGesture(gesture, snap.point)
 				} else previewArtboardGesture(gesture, releasePoint)
 			}
-			const preview = previewArtboardDocumentRef.current
-			gestureRef.current = null
-			creationSnapStatusRef.current = false
+			const preview = getPreviewArtboardDocument()
+			setGesture(null)
+			creationSnapStatus = false
 			setActiveSnapGuides([])
-			previewArtboardDocumentRef.current = null
-			releaseDesignPointer(captureTarget, event.pointerId)
 			setPreviewArtboardDocument(null)
+			releaseDesignPointer(captureTarget, event.pointerId)
 			if (preview !== null && preview !== document) {
 				commit(preview)
 				setActiveArtboardId(gesture.original.id)
@@ -8015,7 +7872,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				x: releasePoint.x - gesture.start.x,
 				y: releasePoint.y - gesture.start.y,
 			})
-			gestureRef.current = null
+			setGesture(null)
 			releaseDesignPointer(captureTarget, event.pointerId)
 			setGuidePreview(null)
 			commit(
@@ -8035,10 +7892,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				shiftKey: event.shiftKey,
 				altKey: event.altKey,
 			})
-			gestureRef.current = null
-			previewObjectsRef.current = []
-			releaseDesignPointer(captureTarget, event.pointerId)
+			setGesture(null)
 			setPreviewObjects([])
+			releaseDesignPointer(captureTarget, event.pointerId)
 			setPerspectiveCage(null)
 			setActiveSnapGuides([])
 			setTransformCursor(null)
@@ -8095,15 +7951,14 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			groupPress.secondClick &&
 			!groupPress.dragged
 		) {
-			gestureRef.current = null
+			setGesture(null)
 			releaseDesignPointer(captureTarget, event.pointerId)
-			groupPointerPressRef.current = null
-			pendingGroupEntryRef.current = groupPress.groupId
-			previewObjectsRef.current = []
+			groupPointerPress = null
+			pendingGroupEntry = groupPress.groupId
 			setPreviewObjects([])
 			setGesturePreview(null)
 			setActiveSnapGuides([])
-			creationSnapStatusRef.current = false
+			creationSnapStatus = false
 			return
 		}
 		if (gesture.state.pointerId !== event.pointerId) return
@@ -8142,23 +7997,22 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			},
 			gesturePolicy,
 		)
-		gestureRef.current = null
+		setGesture(null)
 		releaseDesignPointer(captureTarget, event.pointerId)
 		setGesturePreview(null)
 		clearCreationSnapHint()
 		if (transition.intent?.kind === "pen-node") {
 			const intent = transition.intent
 			const points = [
-				...penPointsRef.current,
+				...getPenPoints(),
 				{
 					...intent.point,
 					id: `point:${nextId()}`,
 					...(intent.handles === null ? {} : intent.handles),
 				},
 			]
-			penPointsRef.current = points
-			setPenProspectiveSegment(null)
 			setPenPoints(points)
+			setPenProspectiveSegment(null)
 			return
 		}
 		if (transition.intent?.kind === "shape") {
@@ -8297,7 +8151,6 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						interactionBoundsForObject,
 					)
 		const committedPreviews = finalResolved?.objects ?? []
-		previewObjectsRef.current = []
 		setPreviewObjects([])
 		if (committedPreviews.length > 0) {
 			const byId = new Map(
@@ -8329,73 +8182,65 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 		if (groupPress?.pointerId === event.pointerId) {
 			if (!groupPress.dragged && !groupPress.secondClick)
-				groupClickCandidateRef.current = {
+				groupClickCandidate = {
 					groupId: groupPress.groupId,
 					screen: groupPress.startScreen,
 					timeStamp: event.timeStamp,
 				}
-			groupPointerPressRef.current = null
+			groupPointerPress = null
 		}
 	}
-	const finishPointerRef = useRef(finishPointer)
-	finishPointerRef.current = finishPointer
+
 	const pointerUp = (event: KonvaEventObject<PointerEvent>): void => {
 		finishPointer(event.evt, event.evt.currentTarget)
 	}
-	const cancelPointer = useCallback(
-		(pointerId: number, captureTarget: unknown): void => {
-			const gesture = gestureRef.current
-			if (gesture === null) return
-			const activePointerId =
-				gesture.kind === "pan" ||
-				gesture.kind === "direct" ||
-				gesture.kind === "segment-action" ||
-				gesture.kind === "corner" ||
-				gesture.kind === "artboard" ||
-				gesture.kind === "guide" ||
-				gesture.kind === "perspective"
-					? gesture.pointerId
-					: gesture.state.pointerId
-			if (activePointerId !== pointerId) return
-			gestureRef.current = null
-			groupPointerPressRef.current = null
-			pendingGroupEntryRef.current = null
-			if (
-				gesture.kind !== "pan" &&
-				gesture.kind !== "direct" &&
-				gesture.kind !== "segment-action" &&
-				gesture.kind !== "corner" &&
-				gesture.kind !== "artboard" &&
-				gesture.kind !== "guide" &&
-				gesture.kind !== "perspective"
+	const cancelPointer = (pointerId: number, captureTarget: unknown): void => {
+		const gesture = activeGesture
+		if (gesture === null) return
+		const activePointerId =
+			gesture.kind === "pan" ||
+			gesture.kind === "direct" ||
+			gesture.kind === "segment-action" ||
+			gesture.kind === "corner" ||
+			gesture.kind === "artboard" ||
+			gesture.kind === "guide" ||
+			gesture.kind === "perspective"
+				? gesture.pointerId
+				: gesture.state.pointerId
+		if (activePointerId !== pointerId) return
+		setGesture(null)
+		groupPointerPress = null
+		pendingGroupEntry = null
+		if (
+			gesture.kind !== "pan" &&
+			gesture.kind !== "direct" &&
+			gesture.kind !== "segment-action" &&
+			gesture.kind !== "corner" &&
+			gesture.kind !== "artboard" &&
+			gesture.kind !== "guide" &&
+			gesture.kind !== "perspective"
+		)
+			reduceVectorGesture(
+				gesture.state,
+				{ type: "pointer-cancel", pointerId },
+				gesturePolicy,
 			)
-				reduceVectorGesture(
-					gesture.state,
-					{ type: "pointer-cancel", pointerId },
-					gesturePolicy,
-				)
-			releaseDesignPointer(captureTarget, pointerId)
-			previewObjectsRef.current = []
-			setPreviewObjects([])
-			setGesturePreview(null)
-			setPerspectiveCage(null)
-			setActiveSnapGuides([])
-			creationSnapStatusRef.current = false
-			setPreviewArtboardDocument(null)
-			previewArtboardDocumentRef.current = null
-			setGuidePreview(null)
-			setTransformCursor(null)
-			if (gesture.kind === "vector" && gesture.state.tool === "pen") {
-				penPointsRef.current = []
-				setPenProspectiveSegment(null)
-				setPenPoints([])
-			}
-		},
-		[gesturePolicy],
-	)
+		releaseDesignPointer(captureTarget, pointerId)
+		setPreviewObjects([])
+		setGesturePreview(null)
+		setPerspectiveCage(null)
+		setActiveSnapGuides([])
+		creationSnapStatus = false
+		setPreviewArtboardDocument(null)
+		setGuidePreview(null)
+		setTransformCursor(null)
+		if (gesture.kind === "vector" && gesture.state.tool === "pen") {
+			setPenPoints([])
+			setPenProspectiveSegment(null)
+		}
+	}
 	const pointerCancel = (event: KonvaEventObject<PointerEvent>): void => {
-		if (guidePlotRef.current !== null) {
-			guidePlotRef.current = null
+		if (getGuidePlot() !== null) {
 			setGuidePlot(null)
 			clearCreationSnapHint(false)
 			setStatus("Guide creation canceled.")
@@ -8404,28 +8249,29 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 	}
 	const pointerLeave = (): void => {
 		setPenProspectiveSegment(null)
-		clearCreationSnapHint(gestureRef.current === null)
+		clearCreationSnapHint(activeGesture === null)
 	}
-	useEffect(() => {
+	onMount(() => {
 		const listener = (event: PointerEvent): void => {
-			if (gestureRef.current === null) return
-			finishPointerRef.current(event, event.target)
+			if (activeGesture === null) return
+			finishPointer(event, event.target)
 		}
 		// Konva normally forwards pointer-up from its canvas. A window listener is
 		// the native fallback for high-velocity releases that do not get routed
 		// through the Stage before the browser retires the pointer stream.
 		window.addEventListener("pointerup", listener, { capture: true })
-		return () =>
-			window.removeEventListener("pointerup", listener, { capture: true })
-	}, [])
-	useEffect(() => {
-		const element = artboardWrapRef.current
+		onCleanup(() =>
+			window.removeEventListener("pointerup", listener, { capture: true }),
+		)
+	})
+	onMount(() => {
+		const element = artboardWrap
 		if (element === null) return
 		const cancelListener = (event: PointerEvent): void => {
 			cancelPointer(event.pointerId, event.currentTarget)
 		}
 		const lostCaptureListener = (event: PointerEvent): void => {
-			const gesture = gestureRef.current
+			const gesture = activeGesture
 			if (
 				event.buttons === 0 &&
 				gesture?.kind === "vector" &&
@@ -8436,29 +8282,37 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				// Konva on a same-frame Pen drag. Capture loss still carries the
 				// authoritative release coordinates, so finish synchronously before a
 				// cancellation path can clear the already-authored draft points.
-				finishPointerRef.current(event, event.currentTarget)
+				finishPointer(event, event.currentTarget)
 				return
 			}
 			cancelListener(event)
 		}
-		element.addEventListener("pointercancel", cancelListener, { capture: true })
+		element.addEventListener("pointercancel", cancelListener, {
+			capture: true,
+		})
 		element.addEventListener("lostpointercapture", lostCaptureListener, {
 			capture: true,
 		})
-		return () => {
+		onCleanup(() => {
 			element.removeEventListener("pointercancel", cancelListener, {
 				capture: true,
 			})
 			element.removeEventListener("lostpointercapture", lostCaptureListener, {
 				capture: true,
 			})
-		}
-	}, [cancelPointer])
+		})
+	})
 
 	const startScale = (
 		handle: VectorTransformHandle,
 		event: KonvaEventObject<PointerEvent>,
 	): void => {
+		const document = getDocument()
+		const selectedObjects = getSelectedObjects()
+		const selectionTransformDisabledReason =
+			getSelectionTransformDisabledReason()
+		const interactionBoundsForObject = getInteractionBoundsForObject()
+
 		if (selectedObjects.length === 0) return
 		if (selectionTransformDisabledReason !== null) {
 			setStatus(selectionTransformDisabledReason)
@@ -8490,6 +8344,12 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		handle: PerspectiveHandle,
 		event: KonvaEventObject<PointerEvent>,
 	): void => {
+		const document = getDocument()
+		const selectedObjects = getSelectedObjects()
+		const retainedPerspectiveCage = getRetainedPerspectiveCage()
+		const perspectiveEligibility = getPerspectiveEligibility()
+		const interactionBoundsForObject = getInteractionBoundsForObject()
+
 		if (!perspectiveEligibility.eligible) {
 			setStatus(perspectiveEligibility.reason)
 			return
@@ -8530,7 +8390,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			modifiers: gestureModifiers(event.evt),
 			cornerAcquisition: null,
 		}
-		gestureRef.current = gesture
+		setGesture(gesture)
 		setPerspectiveCage(sourceQuad)
 		setTransformCursor(perspectiveHandleCursor(handle))
 		captureDesignPointer(event.evt.currentTarget, event.evt.pointerId)
@@ -8538,8 +8398,15 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 
 	const keyboardPerspective = (
 		handle: PerspectiveHandle,
-		event: ReactKeyboardEvent<HTMLButtonElement>,
+		event: TargetedEvent<HTMLButtonElement, KeyboardEvent>,
 	): void => {
+		const document = getDocument()
+		const selectedObjects = getSelectedObjects()
+		const retainedPerspectiveCage = getRetainedPerspectiveCage()
+		const perspectiveEligibility = getPerspectiveEligibility()
+		const worldScale = getWorldScale()
+		const selectionBounds = getSelectionBounds()
+
 		if (!perspectiveEligibility.eligible || selectionBounds === null) return
 		const arrowDelta =
 			event.key === "ArrowLeft"
@@ -8601,145 +8468,51 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			`Adjusted ${PERSPECTIVE_HANDLE_LABELS[handle]} with the keyboard.`,
 		)
 	}
-
-	const copyingGesture =
-		gestureRef.current?.kind === "move" &&
-		gestureRef.current.state.modifiers.altKey &&
-		previewObjects.length > 0
-			? gestureRef.current
-			: null
-	const canvasDocument =
-		previewArtboardDocument ?? copyingGesture?.copy?.document ?? document
-	const layerUiColorForObject = (objectId: string): string => {
-		const layerId = designLayerIdForObject(canvasDocument, objectId)
-		const layerIndex = canvasDocument.layers.findIndex(
-			({ id }) => id === layerId,
-		)
-		return designLayerUiColorCss(
-			canvasDocument.layers[layerIndex]?.uiColor,
-			layerIndex,
-		)
-	}
-	const canvasActiveArtboardId =
-		gestureRef.current?.kind === "artboard" &&
-		gestureRef.current.mode === "create"
-			? gestureRef.current.original.id
-			: activeArtboardId
-	const canvasActiveArtboard = canvasDocument.artboards.find(
-		({ id }) => id === canvasActiveArtboardId,
+	const getCanvasDocument = useGetter(ui.canvasDocumentSelector)
+	const getLayerUiColorForObject = useGetter(ui.layerUiColorForObjectSelector)
+	const getCanvasActiveArtboardId = useGetter(ui.canvasActiveArtboardIdSelector)
+	const getCanvasActiveArtboard = useGetter(ui.canvasActiveArtboardSelector)
+	const getPreviewById = useGetter(ui.previewByIdSelector)
+	const getCanvasAuthoredObjects = useGetter(ui.canvasAuthoredObjectsSelector)
+	const getCanvasCurvatureComb = useGetter(ui.canvasCurvatureCombSelector)
+	const getDisplayedObjects = useGetter(ui.displayedObjectsSelector)
+	const getPreviewSwatch = useGetter(ui.previewSwatchSelector)
+	const getPenPreviewFill = useGetter(ui.penPreviewFillSelector)
+	const getPenPreviewStroke = useGetter(ui.penPreviewStrokeSelector)
+	const getPenPreviewLayerColor = useGetter(ui.penPreviewLayerColorSelector)
+	const getSelectionBounds = useGetter(ui.selectionBoundsSelector)
+	const getSelectionVisualObjects = useGetter(ui.selectionVisualObjectsSelector)
+	const getSelectionLayerColors = useGetter(ui.selectionLayerColorsSelector)
+	const getUniqueSelectionLayerColors = useGetter(
+		ui.uniqueSelectionLayerColorsSelector,
 	)
-	const previewById = new Map(
-		previewObjects.map((object) => [object.id, object]),
-	)
-	const canvasAuthoredObjects = canvasDocument.objects.map(
-		(object) => previewById.get(object.id) ?? object,
-	)
-	const canvasCurvatureComb = curvatureCombEnabled
-		? createDesignCurvatureComb(
-				canvasAuthoredObjects.flatMap((object) => {
-					const entry = effectiveHierarchy.byObjectId.get(object.id)
-					if (
-						!selection.includes(object.id) ||
-						entry?.visible !== true ||
-						entry.locked ||
-						object.geometry.kind === "image" ||
-						object.geometry.kind === "text"
-					)
-						return []
-					return [object]
-				}),
-				{
-					gain: curvatureCombSize,
-					side: curvatureCombSide,
-					referenceUnits: Math.max(activeArtboard.width, activeArtboard.height),
-				},
-			)
-		: []
-	const resolvedCanvasResolution = resolveDesignArtboardLinks(
-		{
-			...canvasDocument,
-			objects: canvasAuthoredObjects,
-		},
-		linkResources,
-	)
-	const resolvedCanvasDocument = resolvedCanvasResolution.document
-	const canvasOutputProjection = projectDesignOutput(resolvedCanvasDocument)
-	const displayedObjects = canvasOutputProjection.objects
-	const derivedBlendByObjectId = new Map(
-		canvasOutputProjection.entries.flatMap((entry) =>
-			entry.source.kind === "blend"
-				? [[entry.object.id, entry.source.blendId] as const]
-				: [],
-		),
-	)
-	const authoredCanvasObjectIds = new Set(
-		canvasAuthoredObjects.map(({ id }) => id),
-	)
-	const previewSwatch = document.swatches.find(
-		(swatch) =>
-			swatch.id ===
-			(authoredAppearance.fill?.swatchId ??
-				authoredAppearance.stroke?.swatchId),
-	)
-	const penPreviewFill = document.swatches.find(
-		(swatch) => swatch.id === authoredAppearance.fill?.swatchId,
-	)
-	const penPreviewStroke = document.swatches.find(
-		(swatch) => swatch.id === authoredAppearance.stroke?.swatchId,
-	)
-	const penPreviewLayerColor = designLayerUiColorCss(
-		activeLayer.uiColor,
-		activeLayerIndex,
-	)
-	const selectionBounds =
-		tool !== "select" && tool !== "transform" && tool !== "perspective"
-			? null
-			: selectedBlend !== null
-				? designBlendBounds(canvasDocument, selectedBlend)
-				: selectedObjects.length > 0
-					? designHierarchySelectionBounds(
-							canvasDocument,
-							copyingGesture?.copy === null || copyingGesture === null
-								? selectedObjects.map(
-										(object) => previewById.get(object.id) ?? object,
-									)
-								: copyingGesture.copy.selection.flatMap((id) => {
-										const object = previewById.get(id)
-										return object === undefined ? [] : [object]
-									}),
-							interactionBoundsForObject,
-						)
-					: null
-	const selectionVisualObjects =
-		selectionBounds === null || selectedBlend !== null
-			? []
-			: copyingGesture?.copy === null || copyingGesture === null
-				? selectedObjects.map((object) => previewById.get(object.id) ?? object)
-				: copyingGesture.copy.selection.flatMap((id) => {
-						const object = previewById.get(id)
-						return object === undefined ? [] : [object]
-					})
-	const selectionLayerColors = selectionVisualObjects.map(({ id }) =>
-		layerUiColorForObject(id),
-	)
-	const uniqueSelectionLayerColors = new Set(selectionLayerColors)
-	const aggregateSelectionColor =
-		uniqueSelectionLayerColors.size === 1
+	const getAggregateSelectionColor = () => {
+		const canvasTheme = getCanvasTheme()
+		const selectionLayerColors = getSelectionLayerColors()
+		const uniqueSelectionLayerColors = getUniqueSelectionLayerColors()
+		return uniqueSelectionLayerColors.size === 1
 			? selectionLayerColors[0]!
 			: canvasTheme.marquee
-	const selectionStrokeWidthForObject = (objectId: string): number =>
-		(keyObjectId === objectId ? 3 : 1) / worldScale
+	}
+	const getSelectionStrokeWidthForObject = useGetter(
+		ui.selectionStrokeWidthForObjectSelector,
+	)
 
 	const recoverDraft = (): void => {
+		const persistence = getPersistence()
+
 		const draft = persistence.recoveryDraft
 		if (draft === null) return
 		const revision = persistence.localRevision + 1
-		serializedDocumentRef.current = JSON.stringify(draft.document)
-		saveDocumentsRef.current.set(revision, draft.document)
+		serializedDocument = JSON.stringify(draft.document)
+		saveDocuments.set(revision, draft.document)
 		editorState.actions.recoverDocument(draft.document)
 		setSelection([])
 	}
 	const discardDraft = (): void => {
+		const sourceSession = getSourceSession()
+		const projectStorage = getProjectStorage()
+
 		const storage = projectStorage
 		if (storage !== null) clearDesignRecoveryDraft(storage)
 		if (sourceSession === undefined)
@@ -8747,6 +8520,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		else void reloadExternal()
 	}
 	const reloadExternal = async (): Promise<void> => {
+		const sourceSession = getSourceSession()
+		const projectStorage = getProjectStorage()
+
 		if (sourceSession === undefined) return
 		try {
 			const update = await sourceSession.reload()
@@ -8761,7 +8537,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			setImageResources(update.images ?? [])
 			if (update.linkedArtboards !== undefined)
 				setLinkedArtboards(update.linkedArtboards)
-			serializedDocumentRef.current = JSON.stringify(update.document)
+			serializedDocument = JSON.stringify(update.document)
 			editorState.actions.loadExternalDocument({
 				document: update.document,
 				durableRevision: update.revision,
@@ -8780,6 +8556,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		}
 	}
 	const saveLocalCopy = (): void => {
+		const document = getDocument()
+
 		const url = URL.createObjectURL(
 			new Blob([JSON.stringify(document, null, 2)], {
 				type: "application/json",
@@ -8792,6 +8570,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		URL.revokeObjectURL(url)
 	}
 	const switchWorkspaceProject = (projectId: string): void => {
+		const sourceSession = getSourceSession()
+		const persistence = getPersistence()
+
 		if (projectId === sourceSession?.projectId) return
 		if (
 			persistenceNeedsUnloadWarning(persistence) &&
@@ -8803,31 +8584,327 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 		props.onProjectChange?.(projectId)
 	}
 
+	// Resize handles of the active artboard while the Artboard tool is active.
+	const renderArtboardHandles = (): Children => {
+		const canvasActiveArtboard = getCanvasActiveArtboard()
+		return (
+			<>
+				{getTool() !== "artboard" || canvasActiveArtboard === undefined
+					? null
+					: (
+							[
+								[canvasActiveArtboard.x, canvasActiveArtboard.y],
+								[
+									canvasActiveArtboard.x + canvasActiveArtboard.width,
+									canvasActiveArtboard.y,
+								],
+								[
+									canvasActiveArtboard.x,
+									canvasActiveArtboard.y + canvasActiveArtboard.height,
+								],
+								[
+									canvasActiveArtboard.x + canvasActiveArtboard.width,
+									canvasActiveArtboard.y + canvasActiveArtboard.height,
+								],
+							] as const
+						).map(([x, y], index) => (
+							<Rect
+								key={`artboard-handle:${index}`}
+								name="design-artboard-handle"
+								x={x - 4 / getWorldScale()}
+								y={y - 4 / getWorldScale()}
+								width={8 / getWorldScale()}
+								height={8 / getWorldScale()}
+								fill={getCanvasTheme().handleFill}
+								stroke={getCanvasTheme().selection}
+								strokeWidth={1 / getWorldScale()}
+								listening={false}
+							/>
+						))}
+			</>
+		)
+	}
+
+	// The shape being drawn, or the Pen draft and its prospective segment.
+	const renderGesturePreview = (): Children => {
+		const gesturePreview = getGesturePreview()
+		const previewSwatch = getPreviewSwatch()
+		const penPreviewFill = getPenPreviewFill()
+		const penPreviewStroke = getPenPreviewStroke()
+		const authoredAppearance = getAuthoredAppearance()
+		const penProspectiveSegment = getPenProspectiveSegment()
+		const penPoints = getPenPoints()
+		return (
+			<>
+				{gesturePreview?.kind !== "shape" ? null : (
+					<VectorShapePreview
+						preview={gesturePreview}
+						inverseScale={1 / getWorldScale()}
+						color={getCanvasTheme().selection}
+						{...(previewSwatch === undefined
+							? {}
+							: { fill: swatchCss(previewSwatch) })}
+					/>
+				)}
+				{gesturePreview?.kind === "pen" ? (
+					<VectorPenPreview
+						preview={gesturePreview}
+						preceding={penPoints}
+						inverseScale={1 / getWorldScale()}
+						color={getPenPreviewLayerColor()}
+						{...(penPreviewFill === undefined
+							? {}
+							: {
+									fill: swatchCss(penPreviewFill),
+									fillEnabled: true,
+								})}
+						{...(penPreviewStroke === undefined ||
+						authoredAppearance.stroke === undefined
+							? {}
+							: {
+									stroke: swatchCss(penPreviewStroke),
+									strokeWidth: authoredAppearance.stroke.width,
+									lineCap: authoredAppearance.stroke.cap,
+									lineJoin: authoredAppearance.stroke.join,
+									miterLimit: authoredAppearance.stroke.miterLimit,
+									dash: [...authoredAppearance.stroke.dashArray],
+									dashOffset: authoredAppearance.stroke.dashOffset,
+								})}
+						selectionStroke={getPenPreviewLayerColor()}
+						selectionStrokeWidth={1 / getWorldScale()}
+						handleFill={getCanvasTheme().handleFill}
+					/>
+				) : penPoints.length === 0 ? null : (
+					<VectorPenPreview
+						preview={{
+							kind: "pen",
+							point: penPoints.at(-1)!,
+							mode:
+								penPoints.at(-1)?.incoming === undefined &&
+								penPoints.at(-1)?.outgoing === undefined
+									? "hard"
+									: "soft",
+							handles: {
+								...(penPoints.at(-1)?.incoming === undefined
+									? {}
+									: { incoming: penPoints.at(-1)!.incoming }),
+								...(penPoints.at(-1)?.outgoing === undefined
+									? {}
+									: { outgoing: penPoints.at(-1)!.outgoing }),
+							},
+							distancePixels: 0,
+							snaps: [],
+						}}
+						preceding={penPoints.slice(0, -1)}
+						inverseScale={1 / getWorldScale()}
+						color={getPenPreviewLayerColor()}
+						{...(penPreviewFill === undefined
+							? {}
+							: {
+									fill: swatchCss(penPreviewFill),
+									fillEnabled: true,
+								})}
+						{...(penPreviewStroke === undefined ||
+						authoredAppearance.stroke === undefined
+							? {}
+							: {
+									stroke: swatchCss(penPreviewStroke),
+									strokeWidth: authoredAppearance.stroke.width,
+									lineCap: authoredAppearance.stroke.cap,
+									lineJoin: authoredAppearance.stroke.join,
+									miterLimit: authoredAppearance.stroke.miterLimit,
+									dash: [...authoredAppearance.stroke.dashArray],
+									dashOffset: authoredAppearance.stroke.dashOffset,
+								})}
+						selectionStroke={getPenPreviewLayerColor()}
+						selectionStrokeWidth={1 / getWorldScale()}
+						{...(penProspectiveSegment === null
+							? {}
+							: {
+									hangingPoint: penProspectiveSegment.point,
+									hangingConnected: penProspectiveSegment.closesDraft,
+								})}
+						handleFill={getCanvasTheme().handleFill}
+					/>
+				)}
+			</>
+		)
+	}
+
+	// The Select marquee.
+	const renderMarquee = (): Children => {
+		const gesturePreview = getGesturePreview()
+		return (
+			<>
+				{gesturePreview?.kind === "select-marquee" ? (
+					<VectorSelectionBounds
+						bounds={gesturePreview.bounds}
+						inverseScale={1 / getWorldScale()}
+						color={getCanvasTheme().marquee}
+						strokeWidth={1 / getWorldScale()}
+						handles={[]}
+					/>
+				) : null}
+			</>
+		)
+	}
+
+	// The selection box, its transform or perspective handles, and the group label.
+	const renderSelectionBounds = (): Children => {
+		const selectionBounds = getSelectionBounds()
+		const selectedGroup = getSelectedGroup()
+		return (
+			<>
+				{selectionBounds === null ? null : (
+					<>
+						{getTool() === "perspective" &&
+						getPerspectiveEligibility().eligible ? (
+							<PerspectiveSelectionCage
+								quad={
+									getPerspectiveCage() ??
+									getRetainedPerspectiveCage() ??
+									perspectiveQuadFromBounds(selectionBounds)
+								}
+								inverseScale={1 / getWorldScale()}
+								color={getAggregateSelectionColor()}
+								onHandlePointerDown={startPerspective}
+								onHandlePointerEnter={(handle) =>
+									setTransformCursor(perspectiveHandleCursor(handle))
+								}
+								onHandlePointerLeave={() => {
+									if (activeGesture?.kind !== "perspective")
+										setTransformCursor(null)
+								}}
+							/>
+						) : (
+							<VectorSelectionBounds
+								bounds={selectionBounds}
+								inverseScale={1 / getWorldScale()}
+								color={getAggregateSelectionColor()}
+								strokeWidth={1 / getWorldScale()}
+								fillOpacity={getSelectionVisualObjects().length > 1 ? 0 : 0.06}
+								rotation={getTool() === "transform"}
+								{...(getTool() === "transform"
+									? {
+											handles: DESIGN_TRANSFORM_HANDLES,
+											onHandlePointerDown: startScale,
+											onHandlePointerEnter: (handle: VectorTransformHandle) =>
+												setTransformCursor(designTransformHandleCursor(handle)),
+											onHandlePointerLeave: () => {
+												if (activeGesture?.kind !== "transform")
+													setTransformCursor(null)
+											},
+										}
+									: { handles: [], listening: false })}
+							/>
+						)}
+						{selectedGroup === null ? null : (
+							<Text
+								name="design-group-selection-label"
+								x={selectionBounds.minX}
+								y={selectionBounds.minY - 20 / getWorldScale()}
+								text={`${selectedGroup.name} · ${selectedGroup.objectIds.length} objects`}
+								fontSize={12 / getWorldScale()}
+								fill={getAggregateSelectionColor()}
+								listening={false}
+							/>
+						)}
+					</>
+				)}
+			</>
+		)
+	}
+
+	// The native text editor over the text object being edited.
+	const renderTextEditingSurface = (): Children => {
+		const editingTextObject = getEditingTextObject()
+		const editingTextLayout = getEditingTextLayout()
+		const editingTextRegisteredFamily = getEditingTextRegisteredFamily()
+		const textSelectionRange = getTextSelectionRange()
+		return (
+			<>
+				{editingTextObject === null ||
+				editingTextLayout === null ||
+				editingTextRegisteredFamily === null ? null : (
+					<TextEditingSurface
+						key={`${editingTextObject.id}:${editingTextObject.geometry.typography.font.id}:${String(editingTextObject.geometry.typography.font.revision ?? "unversioned")}:${editingTextRegisteredFamily}`}
+						object={editingTextObject}
+						layout={editingTextLayout}
+						registeredFamily={editingTextRegisteredFamily}
+						view={getCanvasView()}
+						worldScale={getWorldScale()}
+						onChange={setEditingText}
+						onExit={finishTextEditing}
+						onSelectionChange={setTextSelectionRange}
+						{...(textSelectionRange === null
+							? {}
+							: { initialSelection: textSelectionRange })}
+					/>
+				)}
+			</>
+		)
+	}
+
+	// Progress and cancellation of the Pathfinder operation in flight.
+	const renderPathfinderProgress = (): Children => {
+		const activePathfinder = getActivePathfinder()
+		return (
+			<>
+				{activePathfinder === null ? null : (
+					<span
+						data-pathfinder-progress
+						data-phase={activePathfinder.progress?.phase ?? "preparing"}
+					>
+						<span>
+							{activePathfinder.label}:{" "}
+							{activePathfinder.cancellationRequested
+								? "cancelling"
+								: (activePathfinder.progress?.phase ?? "preparing")}
+						</span>
+						{activePathfinder.progress === null ? null : (
+							<progress
+								aria-label={`${activePathfinder.label} Pathfinder progress`}
+								value={activePathfinder.progress.completedRegions}
+								max={Math.max(1, activePathfinder.progress.totalRegions)}
+							/>
+						)}
+						<button
+							type="button"
+							aria-label={`Cancel ${activePathfinder.label}`}
+							disabled={activePathfinder.cancellationRequested}
+							onClick={cancelPartitionPathfinder}
+						>
+							Cancel
+						</button>
+					</span>
+				)}
+			</>
+		)
+	}
+
 	return (
-		// This internal provider child intentionally renders the public component root.
+		// The store boundary's child renders the public component root.
 		// eslint-disable-next-line lasertag/render-tag-with-own-name
 		<design-application
 			className={css.class}
-			ref={setApplicationElement}
-			data-canvas-dimmer={canvasDimmer}
-			data-canvas-dimmer-source={canvasDimmerPreference.kind}
-			style={
-				{
-					"--design-canvas-surface": dimmerTokens.surface,
-					"--design-canvas-grid-line": dimmerTokens.gridLine,
-					"--design-canvas-ruler-surface": dimmerTokens.rulerSurface,
-					"--design-canvas-ruler-line": dimmerTokens.rulerLine,
-					"--design-canvas-ruler-ink": dimmerTokens.rulerInk,
-					"--design-canvas-hud-surface": dimmerTokens.hudSurface,
-					"--design-canvas-hud-line": dimmerTokens.hudLine,
-					"--design-canvas-hud-ink": dimmerTokens.hudInk,
-					"--design-canvas-artboard-label": dimmerTokens.artboardLabel,
-					"--design-canvas-guide": dimmerTokens.guide,
-					"--design-canvas-marquee": dimmerTokens.marquee,
-					"--design-canvas-selection": dimmerTokens.selection,
-					"--design-canvas-handle-fill": dimmerTokens.handleFill,
-				} as CSSProperties
-			}
+			ref={applicationElementRef}
+			data-canvas-dimmer={getCanvasDimmer()}
+			data-canvas-dimmer-source={getCanvasDimmerPreference().kind}
+			style={styleString({
+				"--design-canvas-surface": getDimmerTokens().surface,
+				"--design-canvas-grid-line": getDimmerTokens().gridLine,
+				"--design-canvas-ruler-surface": getDimmerTokens().rulerSurface,
+				"--design-canvas-ruler-line": getDimmerTokens().rulerLine,
+				"--design-canvas-ruler-ink": getDimmerTokens().rulerInk,
+				"--design-canvas-hud-surface": getDimmerTokens().hudSurface,
+				"--design-canvas-hud-line": getDimmerTokens().hudLine,
+				"--design-canvas-hud-ink": getDimmerTokens().hudInk,
+				"--design-canvas-artboard-label": getDimmerTokens().artboardLabel,
+				"--design-canvas-guide": getDimmerTokens().guide,
+				"--design-canvas-marquee": getDimmerTokens().marquee,
+				"--design-canvas-selection": getDimmerTokens().selection,
+				"--design-canvas-handle-fill": getDimmerTokens().handleFill,
+			})}
 		>
 			<header>
 				<brand-lockup>
@@ -8836,21 +8913,33 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						<circle cx="18" cy="10" r="5" />
 					</svg>
 					<project-identity>
-						{(sourceSession?.workspaceProjects?.length ?? 0) < 2 ? (
-							<strong title={sourceSession?.displayName ?? "Untitled design"}>
-								{sourceSession?.displayName ?? "Untitled design"}
+						{(getSourceSession()?.workspaceProjects?.length ?? 0) < 2 ? (
+							<strong
+								title={getSourceSession()?.displayName ?? "Untitled design"}
+							>
+								{getSourceSession()?.displayName ?? "Untitled design"}
 							</strong>
 						) : (
 							<label>
 								<select
 									aria-label="Active workspace design"
-									value={sourceSession?.projectId}
-									onChange={(event) =>
-										switchWorkspaceProject(event.currentTarget.value)
-									}
+									value={getSourceSession()?.projectId}
+									onChange={(event) => {
+										const sourceSession = getSourceSession()
+
+										const select = event.currentTarget
+										const projectId = select.value
+										// The session owns the selection until it changes.
+										select.value = sourceSession?.projectId ?? ""
+										switchWorkspaceProject(projectId)
+									}}
 								>
-									{sourceSession?.workspaceProjects?.map((project) => (
-										<option key={project.id} value={project.id}>
+									{getSourceSession()?.workspaceProjects?.map((project) => (
+										<option
+											key={project.id}
+											value={project.id}
+											selected={project.id === getSourceSession()?.projectId}
+										>
 											{project.name}
 										</option>
 									))}
@@ -8858,8 +8947,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 							</label>
 						)}
 						<span>
-							{sourceSession?.workspaceProjects?.length ?? 1} design
-							{(sourceSession?.workspaceProjects?.length ?? 1) === 1
+							{getSourceSession()?.workspaceProjects?.length ?? 1} design
+							{(getSourceSession()?.workspaceProjects?.length ?? 1) === 1
 								? ""
 								: "s"}{" "}
 							· create-design
@@ -8868,7 +8957,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				</brand-lockup>
 				<command-center>
 					<button
-						ref={commandCenterRef}
+						ref={(node) => {
+							commandCenter = node
+						}}
 						type="button"
 						aria-label="Open Command Palette"
 						aria-keyshortcuts="Meta+Shift+P Control+Shift+P"
@@ -8889,8 +8980,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 							min={0}
 							max={255}
 							step={1}
-							value={canvasDimmer}
-							aria-valuetext={`${canvasDimmerPercent(canvasDimmer)}%, ${dimmerTokens.surface}`}
+							value={getCanvasDimmer()}
+							aria-valuetext={`${canvasDimmerPercent(getCanvasDimmer())}%, ${getDimmerTokens().surface}`}
 							onInput={(event) =>
 								setCanvasDimmerPreference({
 									kind: "explicit",
@@ -8902,21 +8993,21 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						/>
 						<span aria-hidden="true">Light</span>
 						<output htmlFor="design-canvas-dimmer">
-							{canvasDimmerPercent(canvasDimmer)}%
+							{canvasDimmerPercent(getCanvasDimmer())}%
 						</output>
 					</dimmer-control>
 				</header-actions>
 			</header>
 
 			<main>
-				{linkedResolution.diagnostics.length === 0 ? null : (
+				{getLinkedResolution().diagnostics.length === 0 ? null : (
 					<link-diagnostics
 						role="status"
 						aria-label="Linked artboard diagnostics"
 					>
 						<strong>Linked artwork needs attention</strong>
 						<ul>
-							{linkedResolution.diagnostics.map((diagnostic) => (
+							{getLinkedResolution().diagnostics.map((diagnostic) => (
 								<li key={`${diagnostic.objectId}:${diagnostic.code}`}>
 									{diagnostic.message}
 								</li>
@@ -8924,15 +9015,15 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						</ul>
 					</link-diagnostics>
 				)}
-				{sourceSession === undefined ||
-				(persistence.status !== "recoverable-draft" &&
-					persistence.status !== "conflicted" &&
-					persistence.status !== "invalid-external-source") ? null : (
+				{getSourceSession() === undefined ||
+				(getPersistence().status !== "recoverable-draft" &&
+					getPersistence().status !== "conflicted" &&
+					getPersistence().status !== "invalid-external-source") ? null : (
 					<persistence-alert role="region" aria-label="Document recovery">
-						<strong>{persistenceLabel(persistence)}</strong>
-						{persistence.status !== "invalid-external-source" ? null : (
+						<strong>{persistenceLabel(getPersistence())}</strong>
+						{getPersistence().status !== "invalid-external-source" ? null : (
 							<ul>
-								{persistence.diagnostics.map((diagnostic) => (
+								{getPersistence().diagnostics.map((diagnostic) => (
 									<li key={`${diagnostic.unitPath}:${diagnostic.path}`}>
 										<code>
 											{diagnostic.unitPath ?? "source"} {diagnostic.path}
@@ -8943,7 +9034,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 							</ul>
 						)}
 						<alert-actions>
-							{persistence.status !== "recoverable-draft" ? null : (
+							{getPersistence().status !== "recoverable-draft" ? null : (
 								<>
 									<button type="button" onClick={recoverDraft}>
 										Recover draft
@@ -8953,7 +9044,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 									</button>
 								</>
 							)}
-							{persistence.status !== "conflicted" ? null : (
+							{getPersistence().status !== "conflicted" ? null : (
 								<button
 									type="button"
 									onClick={() => updatePersistence({ type: "retry" })}
@@ -8961,13 +9052,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 									Retry save
 								</button>
 							)}
-							{persistence.status === "recoverable-draft" ? null : (
+							{getPersistence().status === "recoverable-draft" ? null : (
 								<>
 									<button type="button" onClick={() => void reloadExternal()}>
 										Reload external source
 									</button>
 									<button type="button" onClick={saveLocalCopy}>
-										{persistence.status === "conflicted"
+										{getPersistence().status === "conflicted"
 											? "Save conflicted copy"
 											: "Save local copy"}
 									</button>
@@ -8978,7 +9069,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 				)}
 				<design-canvas>
 					<artboard-wrap
-						ref={artboardWrapRef}
+						ref={(node) => {
+							artboardWrap = node
+						}}
 						role="application"
 						aria-label="Design artboard"
 						aria-describedby="design-selection-status"
@@ -8986,36 +9079,21 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						tabIndex={-1}
 					>
 						<span id="design-selection-status" data-screen-reader>
-							{tool === "direct" ||
-							(tool === "knife" && directSelection.length > 0)
-								? directSelectionDescription(directSelection)
-								: selectionDescription}
+							{getTool() === "direct" ||
+							(getTool() === "knife" && getDirectSelection().length > 0)
+								? directSelectionDescription(getDirectSelection())
+								: getSelectionDescription()}
 						</span>
 						<div.Stage
-							width={canvasViewport.width}
-							height={canvasViewport.height}
-							style={{
+							width={getCanvasViewport().width}
+							height={getCanvasViewport().height}
+							style={styleString({
 								cursor:
-									transformCursor ??
-									canvasToolCursor(
-										tool === "direct"
-											? "select"
-											: tool === "artboard"
-												? "rect"
-												: tool === "text"
-													? "select"
-													: tool === "area-text"
-														? "rect"
-														: tool === "perspective"
-															? "transform"
-															: tool === "guide"
-																? "pen"
-																: tool,
-										{
-											dragging: gestureRef.current?.kind === "pan",
-										},
-									),
-							}}
+									getTransformCursor() ??
+									canvasToolCursor(stageCursorTool(getTool()), {
+										dragging: getPanning(),
+									}),
+							})}
 							onPointerDown={pointerDown}
 							onPointerMove={pointerMove}
 							onPointerUp={pointerUp}
@@ -9025,6 +9103,8 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 							onDblClick={handleStageDoubleClick}
 							onDblTap={handleStageDoubleTap}
 							onWheel={(event: KonvaEventObject<WheelEvent>) => {
+								const viewOptions = getViewOptions()
+
 								event.evt.preventDefault()
 								const pointer =
 									event.target.getStage()?.getPointerPosition() ?? null
@@ -9036,12 +9116,16 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						>
 							<Layer>
 								<Group
-									x={canvasView.x}
-									y={canvasView.y}
-									scaleX={worldScale}
-									scaleY={worldScale}
+									x={getCanvasView().x}
+									y={getCanvasView().y}
+									scaleX={getWorldScale()}
+									scaleY={getWorldScale()}
 								>
-									{canvasDocument.artboards.map((artboard) => {
+									{getCanvasDocument().artboards.map((artboard) => {
+										const canvasTheme = getCanvasTheme()
+										const worldScale = getWorldScale()
+										const canvasActiveArtboardId = getCanvasActiveArtboardId()
+
 										const chrome = designArtboardCanvasChrome(
 											artboard,
 											worldScale,
@@ -9090,451 +9174,25 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 											</Group>
 										)
 									})}
-									{tool !== "artboard" || canvasActiveArtboard === undefined
-										? null
-										: (
-												[
-													[canvasActiveArtboard.x, canvasActiveArtboard.y],
-													[
-														canvasActiveArtboard.x + canvasActiveArtboard.width,
-														canvasActiveArtboard.y,
-													],
-													[
-														canvasActiveArtboard.x,
-														canvasActiveArtboard.y +
-															canvasActiveArtboard.height,
-													],
-													[
-														canvasActiveArtboard.x + canvasActiveArtboard.width,
-														canvasActiveArtboard.y +
-															canvasActiveArtboard.height,
-													],
-												] as const
-											).map(([x, y], index) => (
-												<Rect
-													key={`artboard-handle:${index}`}
-													name="design-artboard-handle"
-													x={x - 4 / worldScale}
-													y={y - 4 / worldScale}
-													width={8 / worldScale}
-													height={8 / worldScale}
-													fill={canvasTheme.handleFill}
-													stroke={canvasTheme.selection}
-													strokeWidth={1 / worldScale}
-													listening={false}
-												/>
-											))}
-									{displayedObjects.map((object) => {
-										const derived = !authoredCanvasObjectIds.has(object.id)
-										const outputEntry = canvasOutputProjection.byObjectId.get(
-											object.id,
-										)
-										const linkedObjectId =
-											resolvedCanvasResolution.linkObjectIdByProjectedId.get(
-												object.id,
-											)
-										const interactionObject =
-											canvasAuthoredObjects.find(
-												({ id }) => id === linkedObjectId,
-											) ?? object
-										const linked = linkedObjectId !== undefined
-										const outputLayerIndex =
-											outputEntry === undefined
-												? -1
-												: resolvedCanvasDocument.layers.findIndex(
-														({ id }) => id === outputEntry.layer.id,
-													)
-										const objectLayerUiColor = designLayerUiColorCss(
-											outputEntry?.layer.uiColor,
-											outputLayerIndex,
-										)
-										const masks = (outputEntry?.maskGroupIds ?? []).flatMap(
-											(groupId) => {
-												const clippingPathId =
-													resolvedCanvasDocument.groups.find(
-														(group) => group.id === groupId,
-													)?.clippingPathId
-												const mask = resolvedCanvasDocument.objects.find(
-													(candidate) => candidate.id === clippingPathId,
-												)
-												return mask === undefined ? [] : [mask]
-											},
-										)
-										const masked = (content: ReactNode) => (
-											<DesignCanvasMasks key={object.id} masks={masks}>
-												{content}
-											</DesignCanvasMasks>
-										)
-										const derivedBlendId = derivedBlendByObjectId.get(object.id)
-										const fill = canvasOutputProjection.swatches.find(
-											(candidate) =>
-												candidate.id === object.appearance.fill?.swatchId,
-										)
-										const stroke = canvasOutputProjection.swatches.find(
-											(candidate) =>
-												candidate.id === object.appearance.stroke?.swatchId,
-										)
-										const strokeStyle = object.appearance.stroke
-										const directFillSelectable =
-											tool === "direct" &&
-											!derived &&
-											object.geometry.kind === "path" &&
-											interactionObject.geometry.kind === "path" &&
-											object.appearance.fill !== undefined &&
-											fill !== undefined
-										if (object.geometry.kind === "image") {
-											if (object.hidden) return null
-											const image = canvasImages.get(object.geometry.source.id)
-											const transform = imageTransform(object)
-											return masked(
-												<Group {...transform} listening={!object.locked}>
-													{image === undefined ? (
-														<Rect
-															name={`design-missing-image ${object.id}`}
-															width={object.geometry.intrinsicWidth}
-															height={object.geometry.intrinsicHeight}
-															fill="#f5f5f5"
-															stroke="#c62828"
-															dash={[8 / worldScale, 6 / worldScale]}
-															onPointerDown={(event) =>
-																startObjectGesture(event, interactionObject)
-															}
-														/>
-													) : (
-														<CanvasImage
-															name={`design-image ${object.id}`}
-															image={image}
-															width={object.geometry.intrinsicWidth}
-															height={object.geometry.intrinsicHeight}
-															onPointerDown={(event) =>
-																startObjectGesture(event, interactionObject)
-															}
-														/>
-													)}
-												</Group>,
-											)
-										}
-										if (object.geometry.kind === "text") {
-											if (object.hidden) return null
-											const geometry = object.geometry
-											const canonicalLayout = textService.layout(object)
-											const canonicalObject =
-												canonicalLayout !== null &&
-												!canonicalLayout.diagnostics.some(
-													(diagnostic) => diagnostic.severity === "error",
-												)
-													? {
-															...object,
-															transform: IDENTITY_DESIGN_TRANSFORM,
-															geometry: {
-																kind: "path" as const,
-																fillRule: "nonzero" as const,
-																contours: canonicalLayout.glyphs.flatMap(
-																	({ contours }) => contours,
-																),
-															},
-														}
-													: null
-											const estimate = estimateDesignTextLayout(geometry)
-											const inset = geometry.frame?.inset ?? {
-												top: 0,
-												right: 0,
-												bottom: 0,
-												left: 0,
-											}
-											const transform = designTextKonvaTransform(
-												object.transform,
-											)
-											const textY =
-												geometry.mode === "point"
-													? geometry.y - geometry.typography.size
-													: geometry.y
-											const textColor =
-												fill === undefined ? "#111" : swatchCss(fill)
-											return (
-												<Group
-													key={object.id}
-													{...transform}
-													listening={!object.locked}
-												>
-													{canonicalLayout === null ||
-													canonicalLayout.diagnostics.some(
-														(diagnostic) => diagnostic.severity === "error",
-													) ? null : (
-														<Rect
-															name={`design-text-hit ${object.id}`}
-															x={canonicalLayout.bounds.x}
-															y={canonicalLayout.bounds.y}
-															width={canonicalLayout.bounds.width}
-															height={canonicalLayout.bounds.height}
-															fill="rgba(0, 0, 0, 0)"
-															onPointerDown={(event) =>
-																startObjectGesture(event, interactionObject)
-															}
-															onDblClick={(
-																event: KonvaEventObject<
-																	MouseEvent | TouchEvent
-																>,
-															) => enterObjectGroup(event, interactionObject)}
-															onDblTap={(event) =>
-																enterObjectGroup(event, interactionObject)
-															}
-														/>
-													)}
-													{geometry.frame === undefined ? null : (
-														<Rect
-															x={geometry.x}
-															y={textY}
-															width={geometry.frame.width}
-															height={geometry.frame.height}
-															stroke={
-																selection.includes(interactionObject.id)
-																	? objectLayerUiColor
-																	: "#999"
-															}
-															strokeWidth={selectionStrokeWidthForObject(
-																interactionObject.id,
-															)}
-															dash={[4 / worldScale, 3 / worldScale]}
-															listening={false}
-														/>
-													)}
-													{canonicalObject === null ? (
-														<Text
-															name={`design-object ${object.id}`}
-															x={geometry.x + inset.left}
-															y={textY + inset.top}
-															text={estimate.visibleText}
-															fontFamily={geometry.typography.font.family}
-															fontSize={geometry.typography.size}
-															lineHeight={
-																geometry.typography.leading /
-																geometry.typography.size
-															}
-															letterSpacing={
-																geometry.typography.tracking / 1000
-															}
-															fill={textColor}
-															align={
-																geometry.typography.alignment === "start"
-																	? "left"
-																	: geometry.typography.alignment === "end"
-																		? "right"
-																		: geometry.typography.alignment
-															}
-															{...(geometry.frame === undefined
-																? {}
-																: {
-																		width:
-																			geometry.frame.width -
-																			inset.left -
-																			inset.right,
-																		height:
-																			geometry.frame.height -
-																			inset.top -
-																			inset.bottom,
-																		wrap: "word" as const,
-																		verticalAlign:
-																			geometry.frame.verticalAlignment,
-																	})}
-															onPointerDown={(event) =>
-																startObjectGesture(event, interactionObject)
-															}
-															onDblClick={(
-																event: KonvaEventObject<
-																	MouseEvent | TouchEvent
-																>,
-															) => enterObjectGroup(event, interactionObject)}
-															onDblTap={(event) =>
-																enterObjectGroup(event, interactionObject)
-															}
-														/>
-													) : (
-														<VectorContourPath
-															name={`design-object ${object.id}`}
-															object={projectDesignVectorRenderObject(
-																resolvedCanvasDocument,
-																canonicalObject,
-															)}
-															{...(fill === undefined
-																? {}
-																: { fill: textColor })}
-															fillEnabled={fill !== undefined}
-															selected={selection.includes(
-																interactionObject.id,
-															)}
-															selectionStroke={objectLayerUiColor}
-															selectionStrokeWidth={selectionStrokeWidthForObject(
-																interactionObject.id,
-															)}
-															onPointerDown={(event) =>
-																startObjectGesture(event, interactionObject)
-															}
-															onDoubleClick={(
-																event: KonvaEventObject<
-																	MouseEvent | TouchEvent
-																>,
-															) => enterObjectGroup(event, interactionObject)}
-														/>
-													)}
-													{!estimate.overset ||
-													geometry.frame === undefined ? null : (
-														<Text
-															name={`design-text-overset ${object.id}`}
-															x={
-																geometry.x +
-																geometry.frame.width -
-																12 / worldScale
-															}
-															y={
-																textY + geometry.frame.height - 12 / worldScale
-															}
-															text="+"
-															fontSize={12 / worldScale}
-															fill="#c62828"
-															listening={false}
-														/>
-													)}
-												</Group>
-											)
-										}
-										return object.hidden ||
-											((fill === undefined ||
-												object.appearance.fill === undefined) &&
-												(stroke === undefined ||
-													strokeStyle === undefined ||
-													strokeStyle.width === 0))
-											? null
-											: masked(
-													<>
-														<VectorContourPath
-															key={object.id}
-															name={`design-object ${object.id}`}
-															object={projectDesignVectorRenderObject(
-																resolvedCanvasDocument,
-																object,
-															)}
-															{...(fill === undefined
-																? {}
-																: { fill: swatchCss(fill) })}
-															fillEnabled={fill !== undefined}
-															{...(stroke === undefined ||
-															strokeStyle === undefined ||
-															strokeStyle.width === 0
-																? {}
-																: {
-																		stroke: swatchCss(stroke),
-																		strokeWidth: strokeStyle.width,
-																		lineCap: strokeStyle.cap,
-																		lineJoin: strokeStyle.join,
-																		miterLimit: strokeStyle.miterLimit,
-																		dash: [...strokeStyle.dashArray],
-																		dashOffset: strokeStyle.dashOffset,
-																	})}
-															fillRule={designObjectFillRule(object)}
-															selected={
-																linked
-																	? selection.includes(interactionObject.id)
-																	: derived
-																		? selectedBlendId === derivedBlendId
-																		: selectedGroup === null &&
-																			selection.includes(object.id)
-															}
-															selectionStroke={objectLayerUiColor}
-															selectionStrokeWidth={selectionStrokeWidthForObject(
-																interactionObject.id,
-															)}
-															listening={
-																!object.locked &&
-																!directFillSelectable &&
-																(!derived ||
-																	linked ||
-																	derivedBlendId !== undefined)
-															}
-															onPointerDown={(event) =>
-																derivedBlendId === undefined
-																	? startObjectGesture(event, interactionObject)
-																	: selectBlendFromCanvas(event, derivedBlendId)
-															}
-															onDoubleClick={(
-																event: KonvaEventObject<
-																	MouseEvent | TouchEvent
-																>,
-															) => enterObjectGroup(event, interactionObject)}
-															onPointerEnter={(event) => {
-																if (
-																	object.locked ||
-																	(tool !== "select" &&
-																		tool !== "direct" &&
-																		tool !== "transform" &&
-																		tool !== "perspective")
-																)
-																	return
-																const container = event.target
-																	.getStage()
-																	?.container()
-																if (container !== undefined)
-																	container.style.cursor = canvasToolCursor(
-																		tool === "direct"
-																			? "select"
-																			: tool === "perspective"
-																				? "transform"
-																				: tool,
-																		{
-																			overObject: true,
-																		},
-																	)
-															}}
-															onPointerLeave={(event) => {
-																const container = event.target
-																	.getStage()
-																	?.container()
-																if (container !== undefined)
-																	container.style.cursor = canvasToolCursor(
-																		tool === "direct"
-																			? "select"
-																			: tool === "artboard"
-																				? "rect"
-																				: tool === "text"
-																					? "select"
-																					: tool === "area-text"
-																						? "rect"
-																						: tool === "guide"
-																							? "pen"
-																							: tool === "perspective"
-																								? "transform"
-																								: tool,
-																	)
-															}}
-														/>
-														{!directFillSelectable ? null : (
-															<VectorContourPath
-																name={`design-direct-fill ${object.id}`}
-																object={projectDesignVectorRenderObject(
-																	resolvedCanvasDocument,
-																	object,
-																)}
-																fill="rgba(0, 0, 0, 0)"
-																fillEnabled
-																fillRule={designObjectFillRule(object)}
-																onPointerDown={(event) =>
-																	selectObjectNodesFromFill(
-																		event,
-																		interactionObject,
-																	)
-																}
-															/>
-														)}
-													</>,
-												)
-									})}
-									{canvasCurvatureComb.length === 0 ? null : (
+									{renderArtboardHandles()}
+									{getCanvasObjectIds().map((id) => (
+										<DesignCanvasObject
+											key={id}
+											editorState={editorState}
+											textService={textService}
+											onObjectPointerDown={startObjectGesture}
+											onObjectDoubleClick={enterObjectGroup}
+											onBlendPointerDown={selectBlendFromCanvas}
+											onFillPointerDown={selectObjectNodesFromFill}
+										/>
+									))}
+									{getCanvasCurvatureComb().length === 0 ? null : (
 										<Group
 											name="design-curvature-comb"
-											opacity={curvatureCombIntensity}
+											opacity={getCurvatureCombIntensity()}
 											listening={false}
 										>
-											{canvasCurvatureComb.map((cell, index) => (
+											{getCanvasCurvatureComb().map((cell, index) => (
 												<Path
 													key={`design-curvature-comb:${index}`}
 													name="design-curvature-comb-cell"
@@ -9546,7 +9204,16 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 											))}
 										</Group>
 									)}
-									{canvasAuthoredObjects.flatMap((object) => {
+									{getCanvasAuthoredObjects().flatMap((object) => {
+										const selection = getObjectSelection()
+										const currentGroupScope = getCurrentGroupScope()
+										const effectiveHierarchy = getEffectiveHierarchy()
+										const worldScale = getWorldScale()
+										const canvasDocument = getCanvasDocument()
+										const layerUiColorForObject = getLayerUiColorForObject()
+										const selectionStrokeWidthForObject =
+											getSelectionStrokeWidthForObject()
+
 										const entry = effectiveHierarchy.byObjectId.get(object.id)
 										const selected = selection.includes(object.id)
 										const editingClippingGroup =
@@ -9588,74 +9255,97 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 											/>,
 										]
 									})}
-									{(guidesVisible ? document.guides : []).flatMap((guide) => {
-										const displayed =
-											guidePreview?.id === guide.id ? guidePreview : guide
+									{(getGuidesVisible() ? getDocument().guides : []).flatMap(
+										(guide) => {
+											const canvasTheme = getCanvasTheme()
+											const document = getDocument()
+											const selectedGuideId = getSelectedGuideId()
+											const guidePreview = getGuidePreview()
+											const worldScale = getWorldScale()
+											const visibleDocumentBounds = getVisibleDocumentBounds()
+
+											const displayed =
+												guidePreview?.id === guide.id ? guidePreview : guide
+											const points = clipDesignGuideToBounds(
+												displayed,
+												visibleDocumentBounds,
+											)
+											return points === null
+												? []
+												: [
+														<Line
+															key={guide.id}
+															name={`design-guide ${guide.id}`}
+															points={[...points]}
+															stroke={
+																selectedGuideId === guide.id
+																	? canvasTheme.selection
+																	: canvasTheme.guide
+															}
+															strokeWidth={1 / worldScale}
+															{...(guide.locked
+																? { dash: [4 / worldScale, 3 / worldScale] }
+																: {})}
+															hitStrokeWidth={12 / worldScale}
+															onPointerDown={(event) =>
+																startGuideGesture(event, guide)
+															}
+															onDblClick={(event) => {
+																event.cancelBubble = true
+																commit(
+																	updateDesignGuide(document, guide.id, {
+																		locked: !guide.locked,
+																	}),
+																)
+																setStatus(
+																	guide.locked
+																		? "Guide unlocked."
+																		: "Guide locked.",
+																)
+															}}
+														/>,
+													]
+										},
+									)}
+									{(() => {
+										const canvasTheme = getCanvasTheme()
+										const guidePlot = getGuidePlot()
+										const worldScale = getWorldScale()
+										const visibleDocumentBounds = getVisibleDocumentBounds()
+										if (
+											guidePlot === null ||
+											Math.hypot(
+												guidePlot.b.x - guidePlot.a.x,
+												guidePlot.b.y - guidePlot.a.y,
+											) <= 1e-7
+										)
+											return null
+
 										const points = clipDesignGuideToBounds(
-											displayed,
+											guidePlot,
 											visibleDocumentBounds,
 										)
-										return points === null
-											? []
-											: [
-													<Line
-														key={guide.id}
-														name={`design-guide ${guide.id}`}
-														points={[...points]}
-														stroke={
-															selectedGuideId === guide.id
-																? canvasTheme.selection
-																: canvasTheme.guide
-														}
-														strokeWidth={1 / worldScale}
-														{...(guide.locked
-															? { dash: [4 / worldScale, 3 / worldScale] }
-															: {})}
-														hitStrokeWidth={12 / worldScale}
-														onPointerDown={(event) =>
-															startGuideGesture(event, guide)
-														}
-														onDblClick={(event) => {
-															event.cancelBubble = true
-															commit(
-																updateDesignGuide(document, guide.id, {
-																	locked: !guide.locked,
-																}),
-															)
-															setStatus(
-																guide.locked
-																	? "Guide unlocked."
-																	: "Guide locked.",
-															)
-														}}
-													/>,
-												]
-									})}
-									{guidePlot === null ||
-									Math.hypot(
-										guidePlot.b.x - guidePlot.a.x,
-										guidePlot.b.y - guidePlot.a.y,
-									) <= 1e-7
+										return points === null ? null : (
+											<Line
+												name="design-guide-preview"
+												points={[...points]}
+												stroke={canvasTheme.selection}
+												strokeWidth={1 / worldScale}
+												dash={[6 / worldScale, 4 / worldScale]}
+												listening={false}
+											/>
+										)
+									})()}
+									{getTool() !== "select" &&
+									getTool() !== "transform" &&
+									getTool() !== "knife"
 										? null
-										: (() => {
-												const points = clipDesignGuideToBounds(
-													guidePlot,
-													visibleDocumentBounds,
-												)
-												return points === null ? null : (
-													<Line
-														name="design-guide-preview"
-														points={[...points]}
-														stroke={canvasTheme.selection}
-														strokeWidth={1 / worldScale}
-														dash={[6 / worldScale, 4 / worldScale]}
-														listening={false}
-													/>
-												)
-											})()}
-									{tool !== "select" && tool !== "transform" && tool !== "knife"
-										? null
-										: selectedObjects.flatMap((selected) => {
+										: getSelectedObjects().flatMap((selected) => {
+												const document = getDocument()
+												const worldScale = getWorldScale()
+												const layerUiColorForObject = getLayerUiColorForObject()
+												const previewById = getPreviewById()
+
 												const object = previewById.get(selected.id) ?? selected
 												if (
 													object.hidden ||
@@ -9684,9 +9374,17 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 													)),
 												)
 											})}
-									{tool !== "direct" && tool !== "select"
+									{getTool() !== "direct" && getTool() !== "select"
 										? null
-										: selectedObjects.flatMap((selected) => {
+										: getSelectedObjects().flatMap((selected) => {
+												const canvasTheme = getCanvasTheme()
+												const document = getDocument()
+												const tool = getTool()
+												const directSelection = getDirectSelection()
+												const worldScale = getWorldScale()
+												const layerUiColorForObject = getLayerUiColorForObject()
+												const previewById = getPreviewById()
+
 												const object = previewById.get(selected.id) ?? selected
 												if (
 													object.hidden ||
@@ -9813,114 +9511,21 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 													}),
 												)
 											})}
-									{gesturePreview?.kind !== "shape" ? null : (
-										<VectorShapePreview
-											preview={gesturePreview}
-											inverseScale={1 / worldScale}
-											color={canvasTheme.selection}
-											{...(previewSwatch === undefined
-												? {}
-												: { fill: swatchCss(previewSwatch) })}
-										/>
-									)}
-									{gesturePreview?.kind === "pen" ? (
-										<VectorPenPreview
-											preview={gesturePreview}
-											preceding={penPoints}
-											inverseScale={1 / worldScale}
-											color={penPreviewLayerColor}
-											{...(penPreviewFill === undefined
-												? {}
-												: {
-														fill: swatchCss(penPreviewFill),
-														fillEnabled: true,
-													})}
-											{...(penPreviewStroke === undefined ||
-											authoredAppearance.stroke === undefined
-												? {}
-												: {
-														stroke: swatchCss(penPreviewStroke),
-														strokeWidth: authoredAppearance.stroke.width,
-														lineCap: authoredAppearance.stroke.cap,
-														lineJoin: authoredAppearance.stroke.join,
-														miterLimit: authoredAppearance.stroke.miterLimit,
-														dash: [...authoredAppearance.stroke.dashArray],
-														dashOffset: authoredAppearance.stroke.dashOffset,
-													})}
-											selectionStroke={penPreviewLayerColor}
-											selectionStrokeWidth={1 / worldScale}
-											handleFill={canvasTheme.handleFill}
-										/>
-									) : penPoints.length === 0 ? null : (
-										<VectorPenPreview
-											preview={{
-												kind: "pen",
-												point: penPoints.at(-1)!,
-												mode:
-													penPoints.at(-1)?.incoming === undefined &&
-													penPoints.at(-1)?.outgoing === undefined
-														? "hard"
-														: "soft",
-												handles: {
-													...(penPoints.at(-1)?.incoming === undefined
-														? {}
-														: { incoming: penPoints.at(-1)!.incoming }),
-													...(penPoints.at(-1)?.outgoing === undefined
-														? {}
-														: { outgoing: penPoints.at(-1)!.outgoing }),
-												},
-												distancePixels: 0,
-												snaps: [],
-											}}
-											preceding={penPoints.slice(0, -1)}
-											inverseScale={1 / worldScale}
-											color={penPreviewLayerColor}
-											{...(penPreviewFill === undefined
-												? {}
-												: {
-														fill: swatchCss(penPreviewFill),
-														fillEnabled: true,
-													})}
-											{...(penPreviewStroke === undefined ||
-											authoredAppearance.stroke === undefined
-												? {}
-												: {
-														stroke: swatchCss(penPreviewStroke),
-														strokeWidth: authoredAppearance.stroke.width,
-														lineCap: authoredAppearance.stroke.cap,
-														lineJoin: authoredAppearance.stroke.join,
-														miterLimit: authoredAppearance.stroke.miterLimit,
-														dash: [...authoredAppearance.stroke.dashArray],
-														dashOffset: authoredAppearance.stroke.dashOffset,
-													})}
-											selectionStroke={penPreviewLayerColor}
-											selectionStrokeWidth={1 / worldScale}
-											{...(penProspectiveSegment === null
-												? {}
-												: {
-														hangingPoint: penProspectiveSegment.point,
-														hangingConnected: penProspectiveSegment.closesDraft,
-													})}
-											handleFill={canvasTheme.handleFill}
-										/>
-									)}
+									{renderGesturePreview()}
 									<VectorSnapGuides
-										guides={activeSnapGuides}
-										inverseScale={1 / worldScale}
-										color={canvasTheme.guide}
+										guides={getActiveSnapGuides()}
+										inverseScale={1 / getWorldScale()}
+										color={getCanvasTheme().guide}
 									/>
-									{gesturePreview?.kind === "select-marquee" ? (
-										<VectorSelectionBounds
-											bounds={gesturePreview.bounds}
-											inverseScale={1 / worldScale}
-											color={canvasTheme.marquee}
-											strokeWidth={1 / worldScale}
-											handles={[]}
-										/>
-									) : null}
-									{selectionVisualObjects.length <= 1
+									{renderMarquee()}
+									{getSelectionVisualObjects().length <= 1
 										? null
-										: selectionVisualObjects.map((object, index) => {
+										: getSelectionVisualObjects().map((object, index) => {
+												const interactionBoundsForObject =
+													getInteractionBoundsForObject()
+												const worldScale = getWorldScale()
+												const selectionLayerColors = getSelectionLayerColors()
+
 												const bounds = interactionBoundsForObject(object)
 												return bounds === null ? null : (
 													<VectorSelectionBounds
@@ -9934,114 +9539,42 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 													/>
 												)
 											})}
-									{keyObjectId === null
-										? null
-										: (() => {
-												const keyObject = selectionVisualObjects.find(
-													({ id }) => id === keyObjectId,
-												)
-												const bounds =
-													keyObject === undefined
-														? null
-														: interactionBoundsForObject(keyObject)
-												return bounds === null ? null : (
-													<VectorSelectionBounds
-														bounds={bounds}
-														inverseScale={1 / worldScale}
-														color={layerUiColorForObject(keyObjectId)}
-														strokeWidth={3 / worldScale}
-														handles={[]}
-														listening={false}
-													/>
-												)
-											})()}
-									{selectionBounds === null ? null : (
-										<>
-											{tool === "perspective" &&
-											perspectiveEligibility.eligible ? (
-												<PerspectiveSelectionCage
-													quad={
-														perspectiveCage ??
-														retainedPerspectiveCage ??
-														perspectiveQuadFromBounds(selectionBounds)
-													}
-													inverseScale={1 / worldScale}
-													color={aggregateSelectionColor}
-													onHandlePointerDown={startPerspective}
-													onHandlePointerEnter={(handle) =>
-														setTransformCursor(perspectiveHandleCursor(handle))
-													}
-													onHandlePointerLeave={() => {
-														if (gestureRef.current?.kind !== "perspective")
-															setTransformCursor(null)
-													}}
-												/>
-											) : (
-												<VectorSelectionBounds
-													bounds={selectionBounds}
-													inverseScale={1 / worldScale}
-													color={aggregateSelectionColor}
-													strokeWidth={1 / worldScale}
-													fillOpacity={
-														selectionVisualObjects.length > 1 ? 0 : 0.06
-													}
-													rotation={tool === "transform"}
-													{...(tool === "transform"
-														? {
-																handles: DESIGN_TRANSFORM_HANDLES,
-																onHandlePointerDown: startScale,
-																onHandlePointerEnter: (
-																	handle: VectorTransformHandle,
-																) =>
-																	setTransformCursor(
-																		designTransformHandleCursor(handle),
-																	),
-																onHandlePointerLeave: () => {
-																	if (gestureRef.current?.kind !== "transform")
-																		setTransformCursor(null)
-																},
-															}
-														: { handles: [], listening: false })}
-												/>
-											)}
-											{selectedGroup === null ? null : (
-												<Text
-													name="design-group-selection-label"
-													x={selectionBounds.minX}
-													y={selectionBounds.minY - 20 / worldScale}
-													text={`${selectedGroup.name} · ${selectedGroup.objectIds.length} objects`}
-													fontSize={12 / worldScale}
-													fill={aggregateSelectionColor}
-													listening={false}
-												/>
-											)}
-										</>
-									)}
+									{(() => {
+										const keyObjectId = getKeyObjectId()
+										if (keyObjectId === null) return null
+										const interactionBoundsForObject =
+											getInteractionBoundsForObject()
+										const worldScale = getWorldScale()
+										const layerUiColorForObject = getLayerUiColorForObject()
+										const selectionVisualObjects = getSelectionVisualObjects()
+
+										const keyObject = selectionVisualObjects.find(
+											({ id }) => id === keyObjectId,
+										)
+										const bounds =
+											keyObject === undefined
+												? null
+												: interactionBoundsForObject(keyObject)
+										return bounds === null ? null : (
+											<VectorSelectionBounds
+												bounds={bounds}
+												inverseScale={1 / worldScale}
+												color={layerUiColorForObject(keyObjectId)}
+												strokeWidth={3 / worldScale}
+												handles={[]}
+												listening={false}
+											/>
+										)
+									})()}
+									{renderSelectionBounds()}
 								</Group>
 							</Layer>
 						</div.Stage>
-						{editingTextObject === null ||
-						editingTextLayout === null ||
-						editingTextRegisteredFamily === null ? null : (
-							<TextEditingSurface
-								key={`${editingTextObject.id}:${editingTextObject.geometry.typography.font.id}:${String(editingTextObject.geometry.typography.font.revision ?? "unversioned")}:${editingTextRegisteredFamily}`}
-								object={editingTextObject}
-								layout={editingTextLayout}
-								registeredFamily={editingTextRegisteredFamily}
-								view={canvasView}
-								worldScale={worldScale}
-								onChange={setEditingText}
-								onExit={finishTextEditing}
-								onSelectionChange={setTextSelectionRange}
-								{...(textSelectionRange === null
-									? {}
-									: { initialSelection: textSelectionRange })}
-							/>
-						)}
+						{renderTextEditingSurface()}
 					</artboard-wrap>
-					{tool !== "perspective" ||
-					selectionBounds === null ||
-					!perspectiveEligibility.eligible ? null : (
+					{getTool() !== "perspective" ||
+					getSelectionBounds() === null ||
+					!getPerspectiveEligibility().eligible ? null : (
 						<perspective-keyboard-controls
 							data-screen-reader
 							role="group"
@@ -10061,7 +9594,7 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 									key={handle}
 									type="button"
 									aria-label={`Adjust ${PERSPECTIVE_HANDLE_LABELS[handle]}`}
-									disabled={!perspectiveEligibility.eligible}
+									disabled={!getPerspectiveEligibility().eligible}
 									onKeyDown={(event) => keyboardPerspective(handle, event)}
 								>
 									{PERSPECTIVE_HANDLE_LABELS[handle]}
@@ -10071,24 +9604,26 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					)}
 					<canvas-help-controls>
 						<button
-							ref={helpButtonRef}
+							ref={(node) => {
+								helpButton = node
+							}}
 							type="button"
 							aria-controls="design-contextual-help"
-							aria-expanded={helpOpen}
-							aria-label={`Help for the ${DESIGN_TOOLS[tool].label} tool`}
+							aria-expanded={getHelpOpen()}
+							aria-label={`Help for the ${DESIGN_TOOLS[getTool()].label} tool`}
 							onClick={() => setHelpOpen((open) => !open)}
 						>
 							<svg.QuestionMarkCircledIcon aria-hidden="true" />
-							<span>{DESIGN_TOOLS[tool].label} help</span>
+							<span>{DESIGN_TOOLS[getTool()].label} help</span>
 						</button>
-						{helpOpen ? (
+						{getHelpOpen() ? (
 							<canvas-help
 								id="design-contextual-help"
 								role="dialog"
 								aria-label="Canvas help"
 							>
 								<canvas-help-heading>
-									<strong>{DESIGN_TOOLS[tool].label} tool</strong>
+									<strong>{DESIGN_TOOLS[getTool()].label} tool</strong>
 									<button
 										type="button"
 										aria-label="Close Help"
@@ -10097,7 +9632,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 										<svg.Cross2Icon aria-hidden="true" />
 									</button>
 								</canvas-help-heading>
-								<p>{contextualHelp(tool, currentGroupScope !== null)}</p>
+								<p>
+									{contextualHelp(getTool(), getCurrentGroupScope() !== null)}
+								</p>
 							</canvas-help>
 						) : null}
 					</canvas-help-controls>
@@ -10110,11 +9647,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						aria-label="Horizontal ruler; click to create a vertical guide"
 						onPointerDown={(event) => createGuideFromRuler("x", event)}
 					>
-						{horizontalRulerTicks.map((tick) => (
+						{getHorizontalRulerTicks().map((tick) => (
 							<i
 								key={tick.value}
 								data-major={tick.major || undefined}
-								style={{ left: canvasView.x + tick.value * worldScale - 20 }}
+								style={styleString({
+									left: getCanvasView().x + tick.value * getWorldScale() - 20,
+								})}
 							>
 								{tick.major ? Number(tick.value.toFixed(2)) : ""}
 							</i>
@@ -10126,11 +9665,13 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 						aria-label="Vertical ruler; click to create a horizontal guide"
 						onPointerDown={(event) => createGuideFromRuler("y", event)}
 					>
-						{verticalRulerTicks.map((tick) => (
+						{getVerticalRulerTicks().map((tick) => (
 							<i
 								key={tick.value}
 								data-major={tick.major || undefined}
-								style={{ top: canvasView.y + tick.value * worldScale - 20 }}
+								style={styleString({
+									top: getCanvasView().y + tick.value * getWorldScale() - 20,
+								})}
 							>
 								{tick.major ? Number(tick.value.toFixed(2)) : ""}
 							</i>
@@ -10142,27 +9683,29 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					registry={DESIGN_TILE_REGISTRY}
 					defaultLayout={DEFAULT_DESIGN_TILING_LAYOUT}
 					storageKey={DESIGN_TILING_STORAGE_KEY}
-					commandRequest={tileCommandRequest}
-					enabled={!paletteOpen}
+					commandRequest={getTileCommandRequest()}
+					enabled={!getPaletteOpen()}
 					onStatusChange={updateTilingStatus}
-					layout={tilingLayout}
+					layout={getTilingLayout()}
 					onLayoutChange={setTilingLayout}
 					layoutManagement={
 						<UiLayoutControl
-							ref={uiLayoutControlRef}
+							handleRef={(handle) => {
+								uiLayoutControl = handle
+							}}
 							product="create-design"
-							current={uiLayout}
+							current={getUiLayout()}
 							onApply={applyUiLayout}
 						/>
 					}
-					onSaveLayout={() => void uiLayoutControlRef.current?.save()}
+					onSaveLayout={() => void uiLayoutControl?.save()}
 				/>
 				<ActionHotbar
-					alternateSlots={alternateHotbarSlots}
-					commands={commands}
-					enabled={!paletteOpen && !tilingStatus.management}
-					paletteOpen={paletteOpen}
-					slots={hotbarSlots}
+					alternateSlots={getAlternateHotbarSlots()}
+					commands={getCommands()}
+					enabled={!getPaletteOpen() && !getTilingStatus().management}
+					paletteOpen={getPaletteOpen()}
+					slots={getHotbarSlots()}
 					onAssignCommand={(commandId, slotIndex) => {
 						setHotbarSlots(
 							(current) =>
@@ -10192,7 +9735,9 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 			</main>
 
 			<footer
-				data-pathfinder-active={activePathfinder === null ? undefined : true}
+				data-pathfinder-active={
+					getActivePathfinder() === null ? undefined : true
+				}
 			>
 				<span
 					data-screen-reader
@@ -10200,61 +9745,39 @@ function DesignApplicationContent(props: DesignApplicationContentProps) {
 					aria-live="polite"
 					aria-atomic="true"
 				>
-					{announcement}
+					{getAnnouncement()}
 				</span>
-				<span data-footer-status title={status}>
-					{status}
+				<span data-footer-status title={getStatus()}>
+					{getStatus()}
 				</span>
-				{activePathfinder === null ? null : (
-					<span
-						data-pathfinder-progress
-						data-phase={activePathfinder.progress?.phase ?? "preparing"}
-					>
-						<span>
-							{activePathfinder.label}:{" "}
-							{activePathfinder.cancellationRequested
-								? "cancelling"
-								: (activePathfinder.progress?.phase ?? "preparing")}
-						</span>
-						{activePathfinder.progress === null ? null : (
-							<progress
-								aria-label={`${activePathfinder.label} Pathfinder progress`}
-								value={activePathfinder.progress.completedRegions}
-								max={Math.max(1, activePathfinder.progress.totalRegions)}
-							/>
-						)}
-						<button
-							type="button"
-							aria-label={`Cancel ${activePathfinder.label}`}
-							disabled={activePathfinder.cancellationRequested}
-							onClick={cancelPartitionPathfinder}
-						>
-							Cancel
-						</button>
-					</span>
-				)}
-				<span data-footer-persistence title={persistenceLabel(persistence)}>
-					{persistenceLabel(persistence)}
+				{renderPathfinderProgress()}
+				<span
+					data-footer-persistence
+					title={persistenceLabel(getPersistence())}
+				>
+					{persistenceLabel(getPersistence())}
 				</span>
 				<span data-footer-canvas>
-					{activeArtboard.width} × {activeArtboard.height} pt ·{" "}
-					{Math.round(canvasView.zoom * 100)}%
+					{getActiveArtboard().width} × {getActiveArtboard().height} pt ·{" "}
+					{Math.round(getCanvasView().zoom * 100)}%
 				</span>
 				<span data-footer-counts>
-					{document.objects.length} objects · {document.swatches.length}{" "}
-					swatches
+					{getDocument().objects.length} objects ·{" "}
+					{getDocument().swatches.length} swatches
 				</span>
 			</footer>
 
-			{paletteOpen ? (
+			{getPaletteOpen() ? (
 				<CommandPalette
-					commands={commands}
+					commands={getCommands()}
 					onCancel={closeCommandPalette}
 					onExecute={(command) => {
 						command.do()
 						closeCommandPalette()
 					}}
 					onAssign={(command, slotIndex) => {
+						const hotbarSlots = getHotbarSlots()
+
 						const assignment = assignPaletteCommandToHotbar(
 							hotbarSlots,
 							slotIndex,

@@ -1,5 +1,5 @@
 import type { EditorFontSource } from "@create-font/states"
-import { useEffect } from "react"
+import { onCommit } from "@atom.io/spa"
 
 import { createFaviconGlyphPreview } from "./favicon-preview.ts"
 import type { GlyphPreview } from "./glyph-preview.ts"
@@ -149,18 +149,26 @@ export function installFavicon(documentValue: Document, href: string): void {
 	if (link.href !== href) link.href = href
 }
 
+/**
+ * Keep the document title and favicon current. Call during component setup
+ * with accessors; each is tracked.
+ */
 export function useEditorDocumentMetadata(
-	faviconPreview: GlyphPreview | null,
-	view: EditorViewName,
-	canvasText: string,
+	getFaviconPreview: () => GlyphPreview | null,
+	getView: () => EditorViewName,
+	getCanvasText: () => string,
 ): void {
-	const preference = useInferredColorPreference()
-	const faviconHref = faviconHrefForPreview(faviconPreview, preference)
-	useEffect(() => {
-		document.title = editorDocumentTitle(view, canvasText)
-	}, [canvasText, view])
-
-	useEffect(() => {
-		installFavicon(document, faviconHref)
-	}, [faviconHref])
+	const getPreference = useInferredColorPreference()
+	onCommit(
+		() => editorDocumentTitle(getView(), getCanvasText()),
+		(title) => {
+			document.title = title
+		},
+	)
+	onCommit(
+		() => faviconHrefForPreview(getFaviconPreview(), getPreference()),
+		(href) => {
+			installFavicon(document, href)
+		},
+	)
 }

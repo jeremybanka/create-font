@@ -19,7 +19,7 @@ describe(`Browser artifact boundary`, () => {
 		expect(javascript).not.toContain(`createEditorWorkspace`)
 	})
 
-	it(`builds the editor as a React-owned browser artifact`, async () => {
+	it(`builds the editor as an SPA-owned browser artifact`, async () => {
 		const browserRoot = resolve(
 			import.meta.dirname,
 			`../../../packages/create-font/editor/dist/browser`,
@@ -29,10 +29,15 @@ describe(`Browser artifact boundary`, () => {
 			readFile(resolve(browserRoot, `editor.js.map`), `utf8`),
 			readFile(resolve(browserRoot, `editor.css`), `utf8`),
 		])
-		expect(sourceMap).toContain(`/react/`)
-		expect(sourceMap).toContain(`/react-dom/`)
-		expect(sourceMap).toContain(`/react-konva/`)
-		expect(sourceMap).not.toContain(`/preact/`)
+		// Bundled module paths, without dependency source text and its comments.
+		const sources = (
+			JSON.parse(sourceMap) as { sources: readonly string[] }
+		).sources.join(`\n`)
+		expect(sources).toContain(`/@atom.io/spa/`)
+		expect(sources).not.toContain(`/react/`)
+		expect(sources).not.toContain(`/react-dom/`)
+		expect(sources).not.toContain(`/react-konva/`)
+		expect(sources).not.toContain(`/preact/`)
 		expect(javascript).toContain(`mountEditor`)
 		expect(styles).toContain(`editor-application-root`)
 		expect(styles).toContain(`action-hotbar`)

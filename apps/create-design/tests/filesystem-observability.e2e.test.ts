@@ -10,7 +10,7 @@ import {
 	type SourceSyncState,
 } from "@create-art/source-rpc"
 import { assembleDesignDocument } from "@create-design/source"
-import { act, h, render } from "../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { DesignApplication } from "../../../packages/create-design/editor/src/DesignApplication.tsx"
@@ -40,6 +40,23 @@ afterEach(async () => {
 	vi.restoreAllMocks()
 	vi.unstubAllGlobals()
 })
+
+// SPA moves keyed rows with Range.extractContents. happy-dom resolves each
+// boundary by walking the whole document, which costs hundreds of milliseconds
+// per moved row in a tree this large; sibling ranges need no such walk.
+const extractRangeContents = Range.prototype.extractContents
+Range.prototype.extractContents = function (this: Range): DocumentFragment {
+	const parent = this.startContainer
+	if (parent !== this.endContainer || parent.nodeType !== Node.ELEMENT_NODE)
+		return extractRangeContents.call(this)
+	const fragment = parent.ownerDocument!.createDocumentFragment()
+	for (const node of [...parent.childNodes].slice(
+		this.startOffset,
+		this.endOffset,
+	))
+		fragment.appendChild(node)
+	return fragment
+}
 
 function stubBrowserLayout(): void {
 	vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(

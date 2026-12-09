@@ -86,7 +86,7 @@
 		},
 		{
 			"groupName": "konva",
-			"matchPackageNames": ["konva", "react-konva"],
+			"matchPackageNames": ["konva"],
 			"separateMajorMinor": false
 		},
 		{
@@ -107,7 +107,7 @@
 			"matchPackageNames": [
 				"agents.yaml",
 				"@atom.io/eslint-plugin",
-				"@atom.io/react",
+				"@atom.io/spa",
 				"atom.io",
 				"comline",
 				"lasertag",

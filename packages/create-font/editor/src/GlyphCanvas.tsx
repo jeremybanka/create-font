@@ -1,4 +1,13 @@
-import type * as React from "react"
+import type { Children } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
 import type {
 	ContourId,
 	EditorHandleKind,
@@ -9,12 +18,7 @@ import type {
 	PointId,
 	RuleId,
 } from "@create-font/states"
-import {
-	resolveVerticalMetricAlignment,
-	resolveVerticalMetricGuides,
-	resolveVerticalOvershootBandSegments,
-	type VerticalMetricLine,
-} from "@create-font/states"
+import { resolveVerticalMetricAlignment } from "@create-font/states"
 import {
 	Circle,
 	Group,
@@ -26,7 +30,7 @@ import {
 	Stage,
 	Text,
 } from "@create-art/editor"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { styleString } from "@create-art/editor"
 
 import {
 	finalizeGroupDragPreview,
@@ -34,16 +38,11 @@ import {
 	restoreCancelledGroupDragTarget,
 	type CancelledGroupDrag,
 } from "./canvas-group-drag.ts"
-import {
-	createAnimationFramePublisher,
-	type AnimationFramePublisher,
-} from "./animation-frame-publisher.ts"
+import { createAnimationFramePublisher } from "./animation-frame-publisher.ts"
 import { transformHandleCursor, type TransformHandle } from "./canvas-cursor.ts"
 import { offsetCornerProfileSettings } from "./corner-profile-drag.ts"
 import {
 	CONTROL_HIT_RADIUS_PX,
-	editorControlHitCandidates,
-	editorControlHitRadii,
 	nearestEditorControlHit,
 	resolveEditorCanvasHit,
 	selectionOwnsEditorSegment,
@@ -69,24 +68,55 @@ import {
 	type SnappedPoint,
 } from "./canvas-snapping.ts"
 import {
-	previewHandleDrag,
 	resolveHandleEdit,
 	segmentPointerAction,
 	shouldActivateEditorControl,
 	shouldSelectContourOnSegmentDoubleClick,
 	toggledNodeMode,
 } from "./curve-editing.ts"
-import type { EditorWorkspace } from "./editor-workspace.ts"
 import {
-	combinedEditorPathPreview,
+	INCOMING_HANDLE_SELECTED,
+	NODE_SELECTED,
+	OUTGOING_HANDLE_SELECTED,
+	sourceContoursToCanvas,
+	type CanvasNodePlacement,
+	type CanvasRuleMeasurement,
+	type DraggedHandle,
+	type DraggedPoint,
+} from "./canvas-scene.ts"
+import {
+	glyphCanvasActiveSnapsAtoms,
+	glyphCanvasGesturePreviewAtoms,
+	glyphCanvasHandleConstraintGuideAtoms,
+	glyphCanvasJoinTargetAtoms,
+	glyphCanvasMomentaryPreviewAtoms,
+	glyphCanvasPenContourAtoms,
+	glyphCanvasPenDirectionAtoms,
+	glyphCanvasPenGestureAtoms,
+	glyphCanvasPenPointerAtoms,
+	glyphCanvasPendingRulePointAtoms,
+	glyphCanvasRuleHoverPointAtoms,
+	glyphCanvasShapeGestureSnapsAtoms,
+	glyphCanvasShapeHoverSnapsAtoms,
+	glyphCanvasShiftHeldAtoms,
+	glyphCanvasStatusAtoms,
+	glyphCanvasTangentGuideAtoms,
+	glyphCanvasTextareaFocusedAtoms,
+	glyphCanvasTransformCursorAtoms,
+	type PenEndpointTarget,
+	type PenPlacementGesture,
+} from "./glyph-canvas-states.ts"
+import type {
+	EditorCanvasContour,
+	EditorWorkspace,
+} from "./editor-workspace.ts"
+import {
 	contourEndpointNormal,
 	contoursToPath,
 	contourStartDirection,
 	editorContourToPath,
-	editorContourPaintPaths,
 	nearestEditorSegment,
 } from "./geometry.ts"
-import { createCurvatureComb } from "./curvature-comb.ts"
 import css from "./GlyphCanvas.module.css"
 import { IS_MAC_LIKE } from "./editor-tools-and-hotkeys.ts"
 import { keyboardStepMultiplier } from "@create-art/editor"
@@ -115,7 +145,6 @@ import {
 	planControlledSelectionDrag,
 	planSelectedHardNodeNudge,
 	planSelectionNudge,
-	projectSelectionTransformPreview,
 	rememberedTangentDirection,
 	resolveTangentSlide,
 	selectedTangentSlideConstraint,
@@ -133,7 +162,6 @@ import {
 	resolvePenEndpoint,
 	resolvePenEndpointSide,
 	type PenEndpointResolution,
-	type PenEndpointSide,
 	type PenGestureResolution,
 	type PenHandleKind,
 	type PenPoint,
@@ -184,7 +212,6 @@ import {
 	isMomentaryPreviewKey,
 	shouldStartMomentaryPreview,
 } from "./momentary-preview.ts"
-import { useI, useO } from "@atom.io/react"
 import { useCanvasTheme } from "./use-canvas-theme.ts"
 import { useElementSize } from "./use-element-size.ts"
 import {
@@ -193,12 +220,7 @@ import {
 	normalizedTextareaSelection,
 	observeTextareaSelection,
 } from "./textarea-selection.ts"
-import {
-	layoutTextRun,
-	nearestCaretIndex,
-	PREVIEW_TEXT_WRAP_COLUMNS,
-	textSelectionRects,
-} from "./text-layout.ts"
+import { layoutTextRun, nearestCaretIndex } from "./text-layout.ts"
 import {
 	OUTLINE_CLIPBOARD_MIME,
 	outlinePasteSelectionTargets,
@@ -222,7 +244,6 @@ import {
 import {
 	compatibilityNodeTraceStyle,
 	compatibilityPathColor,
-	visualDebugControlRegions,
 } from "./visual-debug.ts"
 import type { EditorVersionControl } from "./version-control.ts"
 
@@ -231,12 +252,6 @@ export interface GlyphCanvasProps {
 	readonly disabled?: boolean
 	readonly diffView?: boolean
 	readonly versionControl?: EditorVersionControl
-}
-
-interface DraggedPoint {
-	readonly pointId: PointId
-	readonly x: number
-	readonly y: number
 }
 
 interface PointDrag {
@@ -259,23 +274,6 @@ interface PointDrag {
 	readonly tangentConstraint: TangentSlideConstraint | null
 	lastRawPoint: Readonly<{ x: number; y: number }> | null
 	joinTarget: OpenEndpointTarget | null
-}
-
-interface DraggedHandle {
-	readonly pointId: PointId
-	readonly handle: EditorHandleKind
-	readonly storageVector: Readonly<{ x: number; y: number }>
-	readonly vector: Readonly<{ x: number; y: number }>
-}
-
-interface CornerProfilePreview {
-	readonly pointIds: ReadonlySet<PointId>
-	readonly draggedPointId: PointId
-	readonly handlePosition: Readonly<{ x: number; y: number }>
-	readonly settings: ReadonlyMap<
-		PointId,
-		Readonly<{ profile: "circular" | "squircle"; amount: number }>
-	>
 }
 
 interface CornerProfileDrag {
@@ -310,20 +308,6 @@ type PointDragResolution =
 	| Readonly<{ kind: "tangent"; resolution: TangentSlideResolution }>
 	| Readonly<{ kind: "blocked" }>
 
-interface PenPlacementGesture {
-	readonly pointerId: number
-	readonly point: PenPoint
-	readonly snaps: readonly ActiveSnap[]
-	readonly downScreen: PenPoint
-	readonly closingPointId: PointId | null
-	readonly endpoint: PenEndpointTarget | null
-	readonly captureTarget: HTMLCanvasElement | null
-	readonly captureCancelListener: ((event: PointerEvent) => void) | null
-	currentScreen: PenPoint
-	shiftKey: boolean
-	altKey: boolean
-}
-
 interface PenHoverPreview {
 	readonly pointer: PenPoint
 	shiftKey: boolean
@@ -348,17 +332,6 @@ interface ShapeDragSession {
 type PenPreviewFrame =
 	| Readonly<{ kind: "hover"; preview: PenHoverPreview }>
 	| Readonly<{ kind: "gesture"; gesture: PenPlacementGesture }>
-
-interface PenEndpointTarget {
-	readonly contourId: ContourId
-	readonly pointId: PointId
-	readonly x: number
-	readonly y: number
-	readonly side: PenEndpointSide
-	readonly mode: "soft" | "hard"
-	readonly incoming?: PenPoint
-	readonly outgoing?: PenPoint
-}
 
 interface SelectionBox {
 	readonly startX: number
@@ -419,117 +392,176 @@ const ARROW_DELTAS: Readonly<Record<string, readonly [number, number]>> = {
 	ArrowDown: [0, -1],
 }
 const TRANSFORM_ROTATION_SNAP_DEGREES = 15
+/** Stands in for the endpoint normal of nodes that are not drawn as endpoints. */
+const ENDPOINT_NORMAL = Object.freeze({ x: 0, y: 1 })
 
-export function GlyphCanvas({
-	workspace,
-	disabled = false,
-	diffView = false,
-	versionControl,
-}: GlyphCanvasProps) {
-	const palette = useCanvasTheme()
-	const text = useO(workspace.ui.previewText)
-	const setText = useI(workspace.ui.previewText)
-	const caretIndex = useO(workspace.ui.caretIndex)
-	const setCaretIndex = useI(workspace.ui.caretIndex)
-	const setTextSelectionCollapsed = useI(workspace.ui.textSelectionCollapsed)
-	const textSelectionRange = useO(workspace.ui.textSelectionRange)
-	const setTextSelectionRange = useI(workspace.ui.textSelectionRange)
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const activeTool = useO(workspace.ui.activeTool)
-	const run = useO(workspace.ui.previewRun)
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const comparisonMasterId = useO(workspace.ui.comparisonMasterId)
-	const glyph = useO(workspace.ui.activeGlyphSource)
-	const compatibility = useO(workspace.ui.activeGlyphCompatibility)
-	const master = useO(workspace.font.atoms.master, activeMasterId)
-	const metrics =
-		useO(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const metadata =
-		useO(workspace.font.atoms.metadata) ?? workspace.document.metadata
-	const masterIds = useO(workspace.font.atoms.masterIds)
-	const layer = useO(workspace.ui.activeLayer)
-	const selection = useO(workspace.ui.selection)
-	const setSelection = useI(workspace.ui.selection)
-	const showNodes = useO(workspace.ui.showNodes)
-	const setShowNodes = useI(workspace.ui.showNodes)
-	const showMeasures = useO(workspace.ui.showMeasures)
-	const showCurvature = useO(workspace.ui.showCurvature)
-	const curvatureGain = useO(workspace.ui.curvatureGain)
-	const curvatureOpacity = useO(workspace.ui.curvatureOpacity)
-	const curvatureSide = useO(workspace.ui.curvatureSide)
-	const selectedRuleIds = useO(workspace.ui.selectedRuleIds)
-	const setSelectedRuleIds = useI(workspace.ui.selectedRuleIds)
-	const visualDebug = useO(workspace.ui.visualDebug)
-	const compatibilityOffsetPixels = useO(workspace.ui.compatibilityGhostOffset)
-	const [draggedPoint, setDraggedPoint] = useState<DraggedPoint | null>(null)
-	const [draggedHandle, setDraggedHandle] = useState<DraggedHandle | null>(null)
-	const [cornerProfilePreview, setCornerProfilePreview] =
-		useState<CornerProfilePreview | null>(null)
-	const [activeSnaps, setActiveSnaps] = useState<readonly ActiveSnap[]>([])
-	const [joinTarget, setJoinTarget] = useState<OpenEndpointTarget | null>(null)
-	const [shiftHeld, setShiftHeld] = useState(false)
-	const [textareaFocused, setTextareaFocused] = useState(false)
-	const [altHeld, setAltHeld] = useState(false)
-	const [handleConstraintGuide, setHandleConstraintGuide] = useState<Readonly<{
-		x: number
-		y: number
-		vector: Readonly<{ x: number; y: number }>
-	}> | null>(null)
-	const [tangentGuide, setTangentGuide] =
-		useState<TangentSlideConstraint | null>(null)
-	const [penPointer, setPenPointer] = useState<Readonly<{
-		x: number
-		y: number
-	}> | null>(null)
-	const [penGesture, setPenGesture] = useState<PenPlacementGesture | null>(null)
-	const [shapeGesture, setShapeGesture] = useState<ShapeDragSession | null>(
-		null,
+/** A mutable cell owned by one component instance. */
+function mutable<T>(initial: T): { current: T } {
+	return { current: initial }
+}
+
+/**
+ * Setup for one glyph canvas: its state bindings, derived accessors, and the
+ * gesture handlers. Runs once; the canvas and its scene components share the
+ * result.
+ */
+function useGlyphCanvasModel(props: GlyphCanvasProps) {
+	const workspace = props.workspace
+	const scene = workspace.canvas
+	const id = useId()
+	const dispose = useDisposal()
+	const getDisabled = (): boolean => props.disabled ?? false
+	const getDiffView = (): boolean => props.diffView ?? false
+	const getVersionControl = (): EditorVersionControl | undefined =>
+		props.versionControl
+	const getPalette = useCanvasTheme()
+	const getText = useGetter(workspace.ui.previewText)
+	const setText = useSetter(workspace.ui.previewText)
+	const getCaretIndex = useGetter(workspace.ui.caretIndex)
+	const setCaretIndex = useSetter(workspace.ui.caretIndex)
+	const setTextSelectionCollapsed = useSetter(
+		workspace.ui.textSelectionCollapsed,
 	)
-	const [shapeHoverSnaps, setShapeHoverSnaps] = useState<readonly ActiveSnap[]>(
-		[],
+	const getTextSelectionRange = useGetter(workspace.ui.textSelectionRange)
+	const setTextSelectionRange = useSetter(workspace.ui.textSelectionRange)
+	const getEditingTextIndex = useGetter(workspace.ui.editingTextIndex)
+	const getActiveTool = useGetter(workspace.ui.activeTool)
+	const getActiveGlyphId = useGetter(workspace.ui.activeGlyphId)
+	const getActiveMasterId = useGetter(workspace.ui.activeMasterId)
+	const getActiveMaster = useGetter(workspace.ui.activeMaster)
+	const getGlyph = useGetter(workspace.ui.activeGlyphSource)
+	const getCompatibility = useGetter(workspace.ui.activeGlyphCompatibility)
+	const getMasterIds = useGetter(workspace.font.atoms.masterIds)
+	const getLayer = useGetter(workspace.ui.activeLayer)
+	const getSelection = useGetter(workspace.ui.selection)
+	const setSelection = useSetter(workspace.ui.selection)
+	const getShowNodes = useGetter(workspace.ui.showNodes)
+	const setShowNodes = useSetter(workspace.ui.showNodes)
+	const getShowMeasures = useGetter(workspace.ui.showMeasures)
+	const getCurvatureOpacity = useGetter(workspace.ui.curvatureOpacity)
+	const getSelectedRuleIds = useGetter(workspace.ui.selectedRuleIds)
+	const setSelectedRuleIds = useSetter(workspace.ui.selectedRuleIds)
+	const getVisualDebug = useGetter(workspace.ui.visualDebug)
+	const getCompatibilityOffsetPixels = useGetter(
+		workspace.ui.compatibilityGhostOffset,
 	)
-	const [selectionBox, setSelectionBox] = useState<SelectionBox | null>(null)
-	const [transformDrag, setTransformDrag] = useState<TransformDrag | null>(null)
-	const transformDragRef = useRef<TransformDrag | null>(null)
-	const [transformCursor, setTransformCursor] = useState<string | null>(null)
-	const [momentaryPreview, setMomentaryPreview] = useState(false)
-	const [transformPreview, setTransformPreview] =
-		useState<SelectionTransformResult | null>(null)
-	const [sharedGesturePreview, setSharedGesturePreview] =
-		useState<VectorGesturePreview | null>(null)
-	const sharedGestureRef = useRef<VectorGestureState | null>(null)
-	const sharedGesturePolicy = useMemo(
-		() => ({
-			yAxis: "up" as const,
-			rotationSnapDegrees: TRANSFORM_ROTATION_SNAP_DEGREES,
-		}),
-		[],
+	const getView = useGetter(workspace.ui.canvasView)
+	const setView = useSetter(workspace.ui.canvasView)
+	const getCanvasViewport = useGetter(workspace.ui.canvasViewport)
+	const setCanvasViewport = useSetter(workspace.ui.canvasViewport)
+
+	// Scene state: gesture previews over the outline, and derived geometry.
+	const getDraggedHandle = useGetter(scene.draggedHandle)
+	const setDraggedPoint = useSetter(scene.draggedPoint)
+	const setDraggedHandle = useSetter(scene.draggedHandle)
+	const getCornerProfilePreview = useGetter(scene.cornerProfilePreview)
+	const setCornerProfilePreview = useSetter(scene.cornerProfilePreview)
+	const setTransformPreview = useSetter(scene.transformPreview)
+	const getMetrics = useGetter(scene.metrics)
+	const getWorldScale = useGetter(scene.worldScale)
+	const getInverseScale = useGetter(scene.inverseScale)
+	const getLayout = useGetter(scene.textLayout)
+	const getSelectionRects = useGetter(scene.textSelectionRects)
+	const getMetricGuides = useGetter(scene.metricGuides)
+	const getMetricLines = useGetter(scene.metricLines)
+	const getOvershootBandSegments = useGetter(scene.overshootBandSegments)
+	const getGroupedMetricLines = useGetter(scene.groupedMetricLines)
+	const getContours = useGetter(scene.committedContours)
+	const getComparisonContours = useGetter(scene.comparisonContours)
+	const getVisibleContours = useGetter(scene.visibleContours)
+	const getVisibleContourIds = useGetter(scene.visibleContourIds)
+	const getAllPoints = useGetter(scene.visiblePoints)
+	const getSelectedPoints = useGetter(scene.selectedPoints)
+	const getSelectedCornerControls = useGetter(scene.selectedCornerControls)
+	const getTangentSelectionIdentity = useGetter(scene.tangentSelectionIdentity)
+	const getTransformBounds = useGetter(scene.transformBounds)
+	const getCombinedPreview = useGetter(scene.combinedPreview)
+	const getContourPaintPaths = useGetter(scene.contourPaintPaths)
+	const getCurvatureComb = useGetter(scene.curvatureComb)
+	const getRules = useGetter(scene.rules)
+	const getSelectedRules = useGetter(scene.selectedRules)
+	const getRuleMeasurements = useGetter(scene.ruleMeasurements)
+	const getHitControlCandidates = useGetter(scene.hitControlCandidates)
+	const getHitControlRadii = useGetter(scene.hitControlRadii)
+	const getDebugControlRegions = useGetter(scene.debugControlRegions)
+
+	// Interaction state owned by this canvas instance.
+	const getActiveSnaps = useGetter(glyphCanvasActiveSnapsAtoms, id)
+	const setActiveSnaps = useSetter(glyphCanvasActiveSnapsAtoms, id)
+	const getJoinTarget = useGetter(glyphCanvasJoinTargetAtoms, id)
+	const setJoinTarget = useSetter(glyphCanvasJoinTargetAtoms, id)
+	const getShiftHeld = useGetter(glyphCanvasShiftHeldAtoms, id)
+	const setShiftHeld = useSetter(glyphCanvasShiftHeldAtoms, id)
+	const getTextareaFocused = useGetter(glyphCanvasTextareaFocusedAtoms, id)
+	const setTextareaFocused = useSetter(glyphCanvasTextareaFocusedAtoms, id)
+	const getHandleConstraintGuide = useGetter(
+		glyphCanvasHandleConstraintGuideAtoms,
+		id,
 	)
-	const groupDragRef = useRef<GroupDrag | null>(null)
-	const [penContourId, setPenContourId] = useState<ContourId | null>(null)
-	const [penDirection, setPenDirection] = useState<"append" | "prepend">(
-		"append",
+	const setHandleConstraintGuide = useSetter(
+		glyphCanvasHandleConstraintGuideAtoms,
+		id,
 	)
-	const penEntitySequence = useRef(0)
-	const shapeEntitySequence = useRef(0)
-	const clipboardEntitySequence = useRef(0)
-	const [clipboardStatus, setClipboardStatus] = useState<string | null>(null)
-	const [pendingRulePoint, setPendingRulePoint] = useState<Readonly<{
-		x: number
-		y: number
-	}> | null>(null)
-	const [ruleHoverPoint, setRuleHoverPoint] = useState<Readonly<{
-		x: number
-		y: number
-	}> | null>(null)
-	const penContourResumeRef = useRef<ContourId | null>(null)
-	const penGestureRef = useRef<PenPlacementGesture | null>(null)
-	const penHoverRef = useRef<PenHoverPreview | null>(null)
-	const penPreviewPublisherRef =
-		useRef<AnimationFramePublisher<PenPreviewFrame> | null>(null)
-	if (penPreviewPublisherRef.current === null) {
-		penPreviewPublisherRef.current = createAnimationFramePublisher((frame) => {
+	const getTangentGuide = useGetter(glyphCanvasTangentGuideAtoms, id)
+	const setTangentGuide = useSetter(glyphCanvasTangentGuideAtoms, id)
+	const getPenPointer = useGetter(glyphCanvasPenPointerAtoms, id)
+	const setPenPointer = useSetter(glyphCanvasPenPointerAtoms, id)
+	const getPenGesture = useGetter(glyphCanvasPenGestureAtoms, id)
+	const setPenGesture = useSetter(glyphCanvasPenGestureAtoms, id)
+	const getPenContour = useGetter(glyphCanvasPenContourAtoms, id)
+	const setPenContour = useSetter(glyphCanvasPenContourAtoms, id)
+	const getPenDirection = useGetter(glyphCanvasPenDirectionAtoms, id)
+	const setPenDirection = useSetter(glyphCanvasPenDirectionAtoms, id)
+	const getShapeGestureSnaps = useGetter(glyphCanvasShapeGestureSnapsAtoms, id)
+	const setShapeGestureSnaps = useSetter(glyphCanvasShapeGestureSnapsAtoms, id)
+	const getShapeHoverSnaps = useGetter(glyphCanvasShapeHoverSnapsAtoms, id)
+	const setShapeHoverSnaps = useSetter(glyphCanvasShapeHoverSnapsAtoms, id)
+	const getTransformCursor = useGetter(glyphCanvasTransformCursorAtoms, id)
+	const setTransformCursor = useSetter(glyphCanvasTransformCursorAtoms, id)
+	const getMomentaryPreview = useGetter(glyphCanvasMomentaryPreviewAtoms, id)
+	const setMomentaryPreview = useSetter(glyphCanvasMomentaryPreviewAtoms, id)
+	const getSharedGesturePreview = useGetter(glyphCanvasGesturePreviewAtoms, id)
+	const setSharedGesturePreview = useSetter(glyphCanvasGesturePreviewAtoms, id)
+	const getClipboardStatus = useGetter(glyphCanvasStatusAtoms, id)
+	const setClipboardStatus = useSetter(glyphCanvasStatusAtoms, id)
+	const getPendingRulePoint = useGetter(glyphCanvasPendingRulePointAtoms, id)
+	const setPendingRulePoint = useSetter(glyphCanvasPendingRulePointAtoms, id)
+	const getRuleHoverPoint = useGetter(glyphCanvasRuleHoverPointAtoms, id)
+	const setRuleHoverPoint = useSetter(glyphCanvasRuleHoverPointAtoms, id)
+
+	/**
+	 * The open contour the pen is extending. A contour that closes or leaves
+	 * the layer stops being extended, and resumes if an undo brings it back.
+	 */
+	const getPenContourId = (): ContourId | null => {
+		const penContour = getPenContour()
+		return penContour !== null &&
+			getActiveTool() === "pen" &&
+			getEditingTextIndex() !== null &&
+			getContours().some(
+				(contour) => contour.id === penContour && !contour.closed,
+			)
+			? penContour
+			: null
+	}
+
+	// Gesture bookkeeping: read by handlers, never rendered.
+	const selectionBoxRef = mutable<SelectionBox | null>(null)
+	const altHeldRef = mutable(false)
+	const transformDragRef = mutable<TransformDrag | null>(null)
+	const sharedGestureRef = mutable<VectorGestureState | null>(null)
+	const sharedGesturePolicy = {
+		yAxis: "up" as const,
+		rotationSnapDegrees: TRANSFORM_ROTATION_SNAP_DEGREES,
+	}
+	const groupDragRef = mutable<GroupDrag | null>(null)
+	const penEntitySequence = mutable(0)
+	const shapeEntitySequence = mutable(0)
+	const clipboardEntitySequence = mutable(0)
+	const penGestureRef = mutable<PenPlacementGesture | null>(null)
+	const penHoverRef = mutable<PenHoverPreview | null>(null)
+	const penPreviewPublisher = createAnimationFramePublisher<PenPreviewFrame>(
+		(frame) => {
 			if (frame.kind === "gesture") {
 				if (penGestureRef.current?.pointerId !== frame.gesture.pointerId) return
 				setPenGesture(frame.gesture)
@@ -538,31 +570,21 @@ export function GlyphCanvas({
 			if (penGestureRef.current !== null || penHoverRef.current === null) return
 			setShiftHeld(frame.preview.shiftKey)
 			setPenPointer(frame.preview.pointer)
-		})
-	}
-	const penPreviewPublisher = penPreviewPublisherRef.current
-	const shapeGestureRef = useRef<ShapeDragSession | null>(null)
-	const shapePreviewPublisherRef =
-		useRef<AnimationFramePublisher<ShapeDragSession> | null>(null)
-	if (shapePreviewPublisherRef.current === null) {
-		shapePreviewPublisherRef.current = createAnimationFramePublisher(
-			(gesture) => {
-				if (shapeGestureRef.current?.pointerId !== gesture.pointerId) return
-				setShapeGesture(gesture)
-			},
-		)
-	}
-	const shapePreviewPublisher = shapePreviewPublisherRef.current
-	const shapeHoverPublisherRef = useRef<AnimationFramePublisher<
+		},
+	)
+	const shapeGestureRef = mutable<ShapeDragSession | null>(null)
+	const shapePreviewPublisher = createAnimationFramePublisher<ShapeDragSession>(
+		(gesture) => {
+			if (shapeGestureRef.current?.pointerId !== gesture.pointerId) return
+			setShapeGestureSnaps(gesture.snaps)
+		},
+	)
+	const shapeHoverPublisher = createAnimationFramePublisher<
 		readonly ActiveSnap[]
-	> | null>(null)
-	if (shapeHoverPublisherRef.current === null) {
-		shapeHoverPublisherRef.current = createAnimationFramePublisher((snaps) => {
-			if (shapeGestureRef.current !== null) return
-			setShapeHoverSnaps(snaps)
-		})
-	}
-	const shapeHoverPublisher = shapeHoverPublisherRef.current
+	>((snaps) => {
+		if (shapeGestureRef.current !== null) return
+		setShapeHoverSnaps(snaps)
+	})
 	const clearShapeHoverGuides = (): void => {
 		shapeHoverPublisher.cancel()
 		setShapeHoverSnaps([])
@@ -575,308 +597,74 @@ export function GlyphCanvas({
 		penHoverRef.current = null
 		setPenPointer(null)
 	}
-	const pointDragRef = useRef<PointDrag | null>(null)
-	const handleDragRef = useRef<HandleDrag | null>(null)
-	const cornerProfileDragRef = useRef<CornerProfileDrag | null>(null)
-	const directDragPointerRef = useRef<number | null>(null)
-	const directDragStartPointerRef = useRef<Readonly<{
+	const pointDragRef = mutable<PointDrag | null>(null)
+	const handleDragRef = mutable<HandleDrag | null>(null)
+	const cornerProfileDragRef = mutable<CornerProfileDrag | null>(null)
+	const directDragPointerRef = mutable<number | null>(null)
+	const directDragStartPointerRef = mutable<Readonly<{
 		x: number
 		y: number
 	}> | null>(null)
-	const directDragCaptureTargetRef = useRef<HTMLCanvasElement | null>(null)
-	const tangentDirectionRef = useRef<TangentDirectionMemory | null>(null)
-	const cancelledGroupDrag = useRef<CancelledGroupDrag<
+	const directDragCaptureTargetRef = mutable<HTMLCanvasElement | null>(null)
+	const tangentDirectionRef = mutable<TangentDirectionMemory | null>(null)
+	const cancelledGroupDrag = mutable<CancelledGroupDrag<
 		LiveGroupDragTarget["node"]
 	> | null>(null)
-	const view = useO(workspace.ui.canvasView)
-	const setView = useI(workspace.ui.canvasView)
-	const canvasViewport = useO(workspace.ui.canvasViewport)
-	const setCanvasViewport = useI(workspace.ui.canvasViewport)
-	const rootRef = useRef<HTMLElement>(null)
-	const textareaRef = useRef<HTMLTextAreaElement>(null)
-	const preferredCaretXRef = useRef<number | null>(null)
-	const {
-		ref,
-		width,
-		height,
-		usable: hasUsableCanvasSize,
-	} = useElementSize<HTMLElement>()
-	useEffect(() => {
-		if (!hasUsableCanvasSize) return
-		const nextViewport = { width, height }
-		setView((current) =>
-			initializeCanvasView(current, canvasViewport, nextViewport),
+	const rootRef = mutable<HTMLElement | null>(null)
+	const textareaRef = mutable<HTMLTextAreaElement | null>(null)
+	const preferredCaretXRef = mutable<number | null>(null)
+	const { ref: surfaceRef, getSize } = useElementSize<HTMLElement>()
+	const getEditingPosition = () => {
+		const layout = getLayout()
+		const editingTextIndex = getEditingTextIndex()
+		return layout.glyphs.find(
+			(position) => position.item.textStart === editingTextIndex,
 		)
-		setCanvasViewport((current) =>
-			current.width === width && current.height === height
-				? current
-				: nextViewport,
-		)
-	}, [
-		canvasViewport,
-		hasUsableCanvasSize,
-		height,
-		setCanvasViewport,
-		setView,
-		width,
-	])
-	const layout = useMemo(
-		() =>
-			layoutTextRun(run, metrics, metadata.unitsPerEm, {
-				maxColumns: PREVIEW_TEXT_WRAP_COLUMNS,
-			}),
-		[run, metadata.unitsPerEm, metrics],
-	)
-	const editingPosition = layout.glyphs.find(
-		(position) => position.item.textStart === editingTextIndex,
-	)
-	const contours = layer?.contours ?? []
-	const comparisonContours = useMemo(() => {
-		const sourceLayer = glyph?.layers.find(
-			(candidate) => candidate.masterId === comparisonMasterId,
-		)
-		return (
-			sourceLayer?.contours.map((contour) => ({
-				id: contour.id,
-				closed: contour.closed,
-				nodes: contour.points.map((point) => ({
-					pointId: point.id,
-					mode: point.mode,
-					x: point.x,
-					y: point.y,
-					...(point.incoming === undefined ? {} : { incoming: point.incoming }),
-					...(point.outgoing === undefined ? {} : { outgoing: point.outgoing }),
-					...(point.corner === undefined ? {} : { corner: point.corner }),
-				})),
-			})) ?? []
-		)
-	}, [comparisonMasterId, glyph])
-	const diffBaselineContours = useMemo(() => {
-		if (!diffView || activeGlyphId === null) return []
-		const baseline = versionControl?.comparison?.base.source
-		if (baseline === undefined) return []
-		const baselineGlyph = baseline.glyphs.find(
-			(candidate) => candidate.id === activeGlyphId,
-		)
-		const baselineMasterId = baseline.masters.some(
+	}
+	const diffSourceContours = (
+		source:
+			| NonNullable<EditorVersionControl["comparison"]>["base"]["source"]
+			| undefined,
+	) => {
+		const diffView = getDiffView()
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
+		if (!diffView || activeGlyphId === null || source === undefined) return []
+		const sourceMasterId = source.masters.some(
 			(candidate) => candidate.id === activeMasterId,
 		)
 			? activeMasterId
-			: baseline.defaultMasterId
-		return (
-			baselineGlyph?.layers
-				.find((candidate) => candidate.masterId === baselineMasterId)
-				?.contours.map((contour) => ({
-					id: contour.id,
-					closed: contour.closed,
-					nodes: contour.points.map((point) => ({
-						pointId: point.id,
-						mode: point.mode,
-						x: point.x,
-						y: point.y,
-						...(point.incoming === undefined
-							? {}
-							: { incoming: point.incoming }),
-						...(point.outgoing === undefined
-							? {}
-							: { outgoing: point.outgoing }),
-						...(point.corner === undefined ? {} : { corner: point.corner }),
-					})),
-				})) ?? []
+			: source.defaultMasterId
+		return sourceContoursToCanvas(
+			source.glyphs
+				.find((candidate) => candidate.id === activeGlyphId)
+				?.layers.find((candidate) => candidate.masterId === sourceMasterId)
+				?.contours,
 		)
-	}, [activeGlyphId, activeMasterId, diffView, versionControl])
-	const diffTargetContours = useMemo(() => {
-		if (!diffView || activeGlyphId === null) return []
-		const target = versionControl?.comparison?.target.source
-		if (target === undefined) return []
-		const targetGlyph = target.glyphs.find(
-			(candidate) => candidate.id === activeGlyphId,
-		)
-		const targetMasterId = target.masters.some(
-			(candidate) => candidate.id === activeMasterId,
-		)
-			? activeMasterId
-			: target.defaultMasterId
-		return (
-			targetGlyph?.layers
-				.find((candidate) => candidate.masterId === targetMasterId)
-				?.contours.map((contour) => ({
-					id: contour.id,
-					closed: contour.closed,
-					nodes: contour.points.map((point) => ({
-						pointId: point.id,
-						mode: point.mode,
-						x: point.x,
-						y: point.y,
-						...(point.incoming === undefined
-							? {}
-							: { incoming: point.incoming }),
-						...(point.outgoing === undefined
-							? {}
-							: { outgoing: point.outgoing }),
-						...(point.corner === undefined ? {} : { corner: point.corner }),
-					})),
-				})) ?? []
-		)
-	}, [activeGlyphId, activeMasterId, diffView, versionControl])
-	const visibleContours = useMemo(
-		() =>
-			contours.map((contour) => {
-				const transformedPoints = new Map(
-					(transformPreview?.points ?? []).map((point) => [
-						point.pointId,
-						point,
-					]),
-				)
-				const transformedHandles = new Map(
-					(transformPreview?.handles ?? []).map((handle) => [
-						`${handle.pointId}/${handle.handle}`,
-						handle,
-					]),
-				)
-				const projectedTransformNodes =
-					transformPreview === null || contour.tangentNodes === undefined
-						? null
-						: new Map(
-								projectSelectionTransformPreview(
-									contour.tangentNodes,
-									contour.closed,
-									transformPreview,
-								).map((node) => [node.pointId, node]),
-							)
-				const positionedNodes = contour.nodes.map((point) => {
-					const transformed = transformedPoints.get(point.pointId)
-					const x =
-						transformed?.x ??
-						(point.pointId === draggedPoint?.pointId ? draggedPoint.x : point.x)
-					const y =
-						transformed?.y ??
-						(point.pointId === draggedPoint?.pointId ? draggedPoint.y : point.y)
-					const incoming = transformedHandles.get(`${point.pointId}/incoming`)
-					const outgoing = transformedHandles.get(`${point.pointId}/outgoing`)
-					let next = {
-						...point,
-						x,
-						...(cornerProfilePreview?.pointIds.has(point.pointId)
-							? {
-									corner:
-										cornerProfilePreview.settings.get(point.pointId) ??
-										point.corner,
-								}
-							: {}),
-						y,
-						...(incoming === undefined
-							? {}
-							: { incoming: { x: incoming.x - x, y: incoming.y - y } }),
-						...(outgoing === undefined
-							? {}
-							: { outgoing: { x: outgoing.x - x, y: outgoing.y - y } }),
-					}
-					const projected = projectedTransformNodes?.get(point.pointId)
-					if (
-						next.mode === "soft" &&
-						next.incoming !== undefined &&
-						next.outgoing === undefined &&
-						projected?.incoming !== undefined
-					) {
-						next = { ...next, incoming: projected.incoming }
-					} else if (
-						next.mode === "soft" &&
-						next.outgoing !== undefined &&
-						next.incoming === undefined &&
-						projected?.outgoing !== undefined
-					) {
-						next = { ...next, outgoing: projected.outgoing }
-					} else if (
-						next.mode === "soft" &&
-						incoming !== undefined &&
-						next.incoming !== undefined
-					) {
-						next = previewHandleDrag(next, "incoming", next.incoming)
-					} else if (
-						next.mode === "soft" &&
-						outgoing !== undefined &&
-						next.outgoing !== undefined
-					) {
-						next = previewHandleDrag(next, "outgoing", next.outgoing)
-					}
-					return next
-				})
-				return {
-					id: contour.id,
-					closed: contour.closed,
-					...(contour.tangentNodes === undefined
-						? {}
-						: { tangentNodes: contour.tangentNodes }),
-					nodes: positionedNodes.map((point) =>
-						point.pointId === draggedHandle?.pointId
-							? previewHandleDrag(
-									point,
-									draggedHandle.handle,
-									draggedHandle.vector,
-								)
-							: point,
-					),
-				}
-			}),
-		[
-			contours,
-			cornerProfilePreview,
-			draggedHandle,
-			draggedPoint,
-			transformPreview,
-		],
-	)
-	const allPoints = visibleContours.flatMap((contour) => contour.nodes)
-	const selectedNodeIds = new Set(
-		selection
-			.filter((target) => target.kind === "node")
-			.map((target) => target.pointId),
-	)
-	const selectedPoints = allPoints.filter((point) =>
-		selectedNodeIds.has(point.pointId),
-	)
-	const selectedCornerControls = visibleContours.flatMap((contour) =>
-		!contour.closed || contour.nodes.length < 3
-			? []
-			: contour.nodes.flatMap((point) =>
-					selectedNodeIds.has(point.pointId) && point.mode === "hard"
-						? [{ contour, point }]
-						: [],
-				),
-	)
-	const selectedPoint = selectedPoints.at(-1)
-	const selectedControls = resolveSelectionControls(allPoints, selection)
-	const tangentSelectionIdentity = [...new Set(selection.map(selectionKey))]
-		.sort()
-		.join("|")
-	const transformBounds = boundsOfControls(selectedControls)
-	const combinedPreview = combinedEditorPathPreview(visibleContours)
-	const contourPaintPaths = editorContourPaintPaths(visibleContours)
-	const curvatureComb = useMemo(
-		() =>
-			showCurvature
-				? createCurvatureComb(visibleContours, {
-						gain: curvatureGain,
-						normalDirection:
-							curvatureSide === "outside" ? "right" : "curvature",
-						referenceUnits: metadata.unitsPerEm,
-					})
-				: [],
-		[
-			curvatureGain,
-			curvatureSide,
-			metadata.unitsPerEm,
-			showCurvature,
-			visibleContours,
-		],
-	)
-	const liveFontVectorObject =
-		activeGlyphId === null
+	}
+	const getDiffBaselineContours = () => {
+		const versionControl = getVersionControl()
+		return diffSourceContours(versionControl?.comparison?.base.source)
+	}
+	const getDiffTargetContours = () => {
+		const versionControl = getVersionControl()
+		return diffSourceContours(versionControl?.comparison?.target.source)
+	}
+	const getSelectedPoint = () => {
+		const selectedPoints = getSelectedPoints()
+		return selectedPoints.at(-1)
+	}
+	const getLiveFontVectorObject = () => {
+		const activeGlyphId = getActiveGlyphId()
+		const visibleContours = getVisibleContours()
+		return activeGlyphId === null
 			? null
 			: projectFontContoursVectorObject(activeGlyphId, visibleContours)
-	const closedFontVectorObject =
-		liveFontVectorObject === null
+	}
+	const getClosedFontVectorObject = () => {
+		const liveFontVectorObject = getLiveFontVectorObject()
+		return liveFontVectorObject === null
 			? null
 			: {
 					...liveFontVectorObject,
@@ -884,8 +672,10 @@ export function GlyphCanvas({
 						(contour) => contour.closed,
 					),
 				}
-	const openFontVectorObject =
-		liveFontVectorObject === null
+	}
+	const getOpenFontVectorObject = () => {
+		const liveFontVectorObject = getLiveFontVectorObject()
+		return liveFontVectorObject === null
 			? null
 			: {
 					...liveFontVectorObject,
@@ -893,43 +683,29 @@ export function GlyphCanvas({
 						(contour) => !contour.closed,
 					),
 				}
-	const metricGuides = useMemo(
-		() => resolveVerticalMetricGuides(metrics),
-		[metrics],
-	)
-	const metricLines = useMemo(
-		() =>
-			metricGuides.filter(
-				(guide): guide is VerticalMetricLine => guide.kind === "line",
-			),
-		[metricGuides],
-	)
-	const overshootBandSegments = useMemo(
-		() => resolveVerticalOvershootBandSegments(metricGuides),
-		[metricGuides],
-	)
-	const groupedMetricLines = useMemo(() => {
-		const groups = new Map<number, VerticalMetricLine[]>()
-		for (const line of metricLines) {
-			const group = groups.get(line.y) ?? []
-			group.push(line)
-			groups.set(line.y, group)
-		}
-		return [...groups.entries()].map(([y, lines]) => ({ y, lines }))
-	}, [metricLines])
-	const advanceWidth = layer?.advanceWidth ?? 1_000
-	const activeSnapGuideExtent =
-		Math.max(
-			advanceWidth + 400,
-			metrics.ascender - metrics.descender + metrics.lineGap + 400,
-		) * 2
-	const worldScale = BASE_CANVAS_SCALE * view.zoom
-	const inverseScale = 1 / worldScale
+	}
+	const getAdvanceWidth = () => {
+		const layer = getLayer()
+		return layer?.advanceWidth ?? 1_000
+	}
+	const getActiveSnapGuideExtent = () => {
+		const advanceWidth = getAdvanceWidth()
+		const metrics = getMetrics()
+		return (
+			Math.max(
+				advanceWidth + 400,
+				metrics.ascender - metrics.descender + metrics.lineGap + 400,
+			) * 2
+		)
+	}
 	const resolveRulePoint = (
 		origin: Readonly<{ x: number; y: number }> | null,
 		candidate: Readonly<{ x: number; y: number }>,
 		constrained: boolean,
 	): SnappedPoint => {
+		const allPoints = getAllPoints()
+		const worldScale = getWorldScale()
+
 		if (constrained)
 			return {
 				...constrainRulePointToAngle(origin ?? candidate, candidate, true),
@@ -944,20 +720,26 @@ export function GlyphCanvas({
 			worldScale,
 		})
 	}
-	const rules = glyph?.rules ?? []
-	const selectedRules = useMemo(
-		() => rules.filter((rule) => selectedRuleIds.includes(rule.id)),
-		[rules, selectedRuleIds],
-	)
-	const initialRuleResolution = useMemo(() => {
+	const getInitialRuleResolution = () => {
+		const pendingRulePoint = getPendingRulePoint()
+		const ruleHoverPoint = getRuleHoverPoint()
+
 		if (pendingRulePoint !== null || ruleHoverPoint === null) return null
 		return resolveRulePoint(null, ruleHoverPoint, false)
-	}, [allPoints, pendingRulePoint, ruleHoverPoint, worldScale])
-	const pendingRuleResolution = useMemo(() => {
+	}
+	const getPendingRuleResolution = () => {
+		const pendingRulePoint = getPendingRulePoint()
+		const ruleHoverPoint = getRuleHoverPoint()
+		const shiftHeld = getShiftHeld()
+
 		if (pendingRulePoint === null || ruleHoverPoint === null) return null
 		return resolveRulePoint(pendingRulePoint, ruleHoverPoint, shiftHeld)
-	}, [allPoints, pendingRulePoint, ruleHoverPoint, shiftHeld, worldScale])
-	const pendingRulePreview = useMemo(() => {
+	}
+	const getPendingRulePreview = () => {
+		const pendingRulePoint = getPendingRulePoint()
+		const pendingRuleResolution = getPendingRuleResolution()
+		const visibleContours = getVisibleContours()
+
 		if (pendingRulePoint === null || pendingRuleResolution === null) return null
 		const b = pendingRuleResolution
 		if (Math.hypot(b.x - pendingRulePoint.x, b.y - pendingRulePoint.y) <= 1e-6)
@@ -971,27 +753,36 @@ export function GlyphCanvas({
 			rule,
 			measurement: measureRule(rule, visibleContours),
 		}
-	}, [pendingRulePoint, pendingRuleResolution, visibleContours])
-	const ruleMeasurements = useMemo(
-		() =>
-			rules.map((rule) => ({
-				rule,
-				measurement: measureRule(rule, visibleContours),
-			})),
-		[rules, visibleContours],
-	)
-	const ruleExtent =
-		Math.hypot(width, height) / Math.max(worldScale, 1e-6) +
-		Math.max(advanceWidth, metrics.ascender - metrics.descender) * 2
-	const activeRotation =
-		sharedGesturePreview?.kind === "transform" &&
-		sharedGesturePreview.handle === "rotation"
+	}
+	const getRuleExtent = () => {
+		const width = getSize().width
+		const height = getSize().height
+		const worldScale = getWorldScale()
+		const advanceWidth = getAdvanceWidth()
+		const metrics = getMetrics()
+		return (
+			Math.hypot(width, height) / Math.max(worldScale, 1e-6) +
+			Math.max(advanceWidth, metrics.ascender - metrics.descender) * 2
+		)
+	}
+	const getActiveRotation = () => {
+		const sharedGesturePreview = getSharedGesturePreview()
+		return sharedGesturePreview?.kind === "transform" &&
+			sharedGesturePreview.handle === "rotation"
 			? sharedGesturePreview
 			: null
-	const rotationAngleDegrees =
-		activeRotation === null ? null : Math.round(activeRotation.rotationDegrees)
-	const rotationHandlePosition =
-		transformBounds === null
+	}
+	const getRotationAngleDegrees = () => {
+		const activeRotation = getActiveRotation()
+		return activeRotation === null
+			? null
+			: Math.round(activeRotation.rotationDegrees)
+	}
+	const getRotationHandlePosition = () => {
+		const transformBounds = getTransformBounds()
+		const transformDrag = transformDragRef.current
+		const inverseScale = getInverseScale()
+		return transformBounds === null
 			? null
 			: transformDrag?.handle === "rotation"
 				? { x: transformDrag.targetX, y: transformDrag.targetY }
@@ -999,65 +790,77 @@ export function GlyphCanvas({
 						x: (transformBounds.minX + transformBounds.maxX) / 2,
 						y: transformBounds.maxY + 28 * inverseScale,
 					}
-	const hasRotationAffordance =
-		transformBounds !== null &&
-		(transformBounds.maxX > transformBounds.minX ||
-			transformBounds.maxY > transformBounds.minY)
-	const compatibilityGhostOffset = {
-		x: compatibilityOffsetPixels.x * inverseScale,
-		y: compatibilityOffsetPixels.y * inverseScale,
 	}
-	const diffGhostOffset = {
-		x: 44 * inverseScale,
-		y: 28 * inverseScale,
+	const getHasRotationAffordance = () => {
+		const transformBounds = getTransformBounds()
+		return (
+			transformBounds !== null &&
+			(transformBounds.maxX > transformBounds.minX ||
+				transformBounds.maxY > transformBounds.minY)
+		)
 	}
-	const compatibilityTraceStyle = compatibilityNodeTraceStyle(inverseScale)
-	const activeCompatibilityPoints = new Map(
-		visibleContours.flatMap((contour) =>
-			contour.nodes.map((point) => [point.pointId, point] as const),
-		),
-	)
-	const comparisonCompatibilityPoints = new Map(
-		comparisonContours.flatMap((contour) =>
-			contour.nodes.map((point) => [point.pointId, point] as const),
-		),
-	)
-	const incompatibleActivePaths = new Set(
-		compatibility?.diagnostics.map(
-			(diagnostic) => diagnostic.comparison.pathIndex,
-		) ?? [],
-	)
-	const incompatibleComparisonPaths = new Set(
-		compatibility?.diagnostics.map(
-			(diagnostic) => diagnostic.reference.pathIndex,
-		) ?? [],
-	)
-	const hitControlCandidates = useMemo(
-		() => (showNodes ? editorControlHitCandidates(visibleContours) : []),
-		[showNodes, visibleContours],
-	)
-	const hitControlRadii = useMemo(
-		() => editorControlHitRadii(hitControlCandidates, worldScale),
-		[hitControlCandidates, worldScale],
-	)
-	const debugControlRegions = useMemo(
-		() => visualDebugControlRegions(hitControlCandidates, hitControlRadii),
-		[hitControlCandidates, hitControlRadii],
-	)
-	const caret =
-		layout.carets.find((candidate) => candidate.textIndex === caretIndex) ??
-		layout.carets.at(-1)
-	const selectionRects = useMemo(
-		() =>
-			textSelectionRects(
-				layout,
-				metrics,
-				textSelectionRange.selectionStart,
-				textSelectionRange.selectionEnd,
+	const getCompatibilityGhostOffset = () => {
+		const compatibilityOffsetPixels = getCompatibilityOffsetPixels()
+		const inverseScale = getInverseScale()
+		return {
+			x: compatibilityOffsetPixels.x * inverseScale,
+			y: compatibilityOffsetPixels.y * inverseScale,
+		}
+	}
+	const getDiffGhostOffset = () => {
+		const inverseScale = getInverseScale()
+		return {
+			x: 44 * inverseScale,
+			y: 28 * inverseScale,
+		}
+	}
+	const getCompatibilityTraceStyle = () => {
+		const inverseScale = getInverseScale()
+		return compatibilityNodeTraceStyle(inverseScale)
+	}
+	const getActiveCompatibilityPoints = () => {
+		const visibleContours = getVisibleContours()
+		return new Map(
+			visibleContours.flatMap((contour) =>
+				contour.nodes.map((point) => [point.pointId, point] as const),
 			),
-		[layout, metrics, textSelectionRange],
-	)
+		)
+	}
+	const getComparisonCompatibilityPoints = () => {
+		const comparisonContours = getComparisonContours()
+		return new Map(
+			comparisonContours.flatMap((contour) =>
+				contour.nodes.map((point) => [point.pointId, point] as const),
+			),
+		)
+	}
+	const getIncompatibleActivePaths = () => {
+		const compatibility = getCompatibility()
+		return new Set(
+			compatibility?.diagnostics.map(
+				(diagnostic) => diagnostic.comparison.pathIndex,
+			) ?? [],
+		)
+	}
+	const getIncompatibleComparisonPaths = () => {
+		const compatibility = getCompatibility()
+		return new Set(
+			compatibility?.diagnostics.map(
+				(diagnostic) => diagnostic.reference.pathIndex,
+			) ?? [],
+		)
+	}
+	const getCaret = () => {
+		const layout = getLayout()
+		const caretIndex = getCaretIndex()
+		return (
+			layout.carets.find((candidate) => candidate.textIndex === caretIndex) ??
+			layout.carets.at(-1)
+		)
+	}
 	const isSelected = (target: EditorSelectionTarget): boolean => {
+		const selection = getSelection()
+
 		const key = selectionKey(target)
 		return selection.some((candidate) => selectionKey(candidate) === key)
 	}
@@ -1084,6 +887,10 @@ export function GlyphCanvas({
 	const pointerInEditingGlyph = (
 		event: KonvaEventObject<MouseEvent | PointerEvent | DragEvent | TouchEvent>,
 	): Readonly<{ x: number; y: number }> | null => {
+		const editingPosition = getEditingPosition()
+		const view = getView()
+		const worldScale = getWorldScale()
+
 		if (editingPosition === undefined) return null
 		const stagePointer = event.target.getStage()?.getPointerPosition()
 		const pointer =
@@ -1136,17 +943,26 @@ export function GlyphCanvas({
 		modifiers: sharedModifiers(event.evt),
 		snaps: [],
 	})
-	const currentPenContour =
-		(penGesture?.endpoint?.contourId ?? penContourId) === null
+	const getCurrentPenContour = () => {
+		const penGesture = getPenGesture()
+		const penContourId = getPenContourId()
+		const visibleContours = getVisibleContours()
+		return (penGesture?.endpoint?.contourId ?? penContourId) === null
 			? undefined
 			: visibleContours.find(
 					(contour) =>
 						contour.id === (penGesture?.endpoint?.contourId ?? penContourId),
 				)
-	const penAnchor =
-		(penDirection === "prepend"
-			? currentPenContour?.nodes[0]
-			: currentPenContour?.nodes.at(-1)) ?? null
+	}
+	const getPenAnchor = () => {
+		const penDirection = getPenDirection()
+		const currentPenContour = getCurrentPenContour()
+		return (
+			(penDirection === "prepend"
+				? currentPenContour?.nodes[0]
+				: currentPenContour?.nodes.at(-1)) ?? null
+		)
+	}
 	const resolveCanvasGesturePoint = (
 		pointId: PointId,
 		anchor: Readonly<{ x: number; y: number }> | null,
@@ -1162,15 +978,18 @@ export function GlyphCanvas({
 				y: Math.round(candidate.y),
 			},
 			shiftKey,
-			nodes: allPoints,
-			metrics: metricLines,
-			worldScale,
+			nodes: getAllPoints(),
+			metrics: getMetricLines(),
+			worldScale: getWorldScale(),
 			projectionCandidates,
 		})
-	const sharedPenPreview =
-		sharedGesturePreview?.kind === "pen" ? sharedGesturePreview : null
-	const penGestureResolution: PenGestureResolution | null =
-		sharedPenPreview === null
+	const getSharedPenPreview = () => {
+		const sharedGesturePreview = getSharedGesturePreview()
+		return sharedGesturePreview?.kind === "pen" ? sharedGesturePreview : null
+	}
+	const getPenGestureResolution = (): PenGestureResolution | null => {
+		const sharedPenPreview = getSharedPenPreview()
+		return sharedPenPreview === null
 			? null
 			: sharedPenPreview.handles === null
 				? {
@@ -1188,10 +1007,13 @@ export function GlyphCanvas({
 						},
 						distancePixels: sharedPenPreview.distancePixels,
 					}
-	const penEndpointResolution: PenEndpointResolution | null =
-		penGesture?.endpoint === null ||
-		penGesture?.endpoint === undefined ||
-		penGestureResolution === null
+	}
+	const getPenEndpointResolution = (): PenEndpointResolution | null => {
+		const penGesture = getPenGesture()
+		const penGestureResolution = getPenGestureResolution()
+		return penGesture?.endpoint === null ||
+			penGesture?.endpoint === undefined ||
+			penGestureResolution === null
 			? null
 			: resolvePenEndpoint({
 					side: penGesture.endpoint.side,
@@ -1205,20 +1027,37 @@ export function GlyphCanvas({
 					gesture: penGestureResolution,
 					altKey: penGesture.altKey,
 				})
-	const replacedPenEndpointHandle = penEndpointHandleBeingReplaced(
-		penGesture?.endpoint,
-		penGestureResolution,
-	)
-	const penAuthoringContext =
-		penGesture?.endpoint !== null && penGesture?.endpoint !== undefined
+	}
+	const getReplacedPenEndpointHandle = () => {
+		const penGesture = getPenGesture()
+		const penGestureResolution = getPenGestureResolution()
+		return penEndpointHandleBeingReplaced(
+			penGesture?.endpoint,
+			penGestureResolution,
+		)
+	}
+	const getPenAuthoringContext = () => {
+		const penGesture = getPenGesture()
+		const penDirection = getPenDirection()
+		return penGesture?.endpoint !== null && penGesture?.endpoint !== undefined
 			? ({ kind: "endpoint", side: penGesture.endpoint.side } as const)
 			: penGesture?.closingPointId !== null &&
 				  penGesture?.closingPointId !== undefined
 				? ({ kind: "closure", direction: penDirection } as const)
 				: ({ kind: "point", direction: penDirection } as const)
-	const penPlacementDraggedHandle = penDraggedHandle(penAuthoringContext)
-	const penPlacement =
-		activeTool !== "pen" || editingTextIndex === null
+	}
+	const getPenPlacementDraggedHandle = () => {
+		const penAuthoringContext = getPenAuthoringContext()
+		return penDraggedHandle(penAuthoringContext)
+	}
+	const getPenPlacement = () => {
+		const activeTool = getActiveTool()
+		const editingTextIndex = getEditingTextIndex()
+		const penGesture = getPenGesture()
+		const penPointer = getPenPointer()
+		const penAnchor = getPenAnchor()
+		const shiftHeld = getShiftHeld()
+		return activeTool !== "pen" || editingTextIndex === null
 			? null
 			: penGesture !== null
 				? {
@@ -1234,8 +1073,12 @@ export function GlyphCanvas({
 							penPointer,
 							shiftHeld,
 						)
-	const penHandles =
-		penEndpointResolution === null
+	}
+	const getPenHandles = () => {
+		const penEndpointResolution = getPenEndpointResolution()
+		const penGestureResolution = getPenGestureResolution()
+		const penPlacementDraggedHandle = getPenPlacementDraggedHandle()
+		return penEndpointResolution === null
 			? penGestureHandles(penGestureResolution, penPlacementDraggedHandle)
 			: {
 					...(penEndpointResolution.incoming === undefined
@@ -1245,8 +1088,14 @@ export function GlyphCanvas({
 						? {}
 						: { outgoing: penEndpointResolution.outgoing }),
 				}
-	const penCandidateNode =
-		penPlacement === null
+	}
+	const getPenCandidateNode = () => {
+		const penPlacement = getPenPlacement()
+		const penGesture = getPenGesture()
+		const penEndpointResolution = getPenEndpointResolution()
+		const penGestureResolution = getPenGestureResolution()
+		const penHandles = getPenHandles()
+		return penPlacement === null
 			? null
 			: {
 					pointId:
@@ -1261,51 +1110,73 @@ export function GlyphCanvas({
 						("hard" as const),
 					...(penHandles === null ? {} : penHandles),
 				}
-	let penPendingPath = ""
-	if (penCandidateNode !== null && penAnchor !== null) {
-		if (penGesture?.endpoint !== null && penGesture?.endpoint !== undefined) {
-			penPendingPath = editorContourToPath(
-				currentPenContour?.nodes.map((node) =>
-					node.pointId === penGesture.endpoint?.pointId
-						? { ...node, ...penCandidateNode }
-						: node,
-				) ?? [],
-				false,
-			)
-		} else if (
-			penGesture?.closingPointId !== null &&
-			penGesture?.closingPointId !== undefined &&
-			currentPenContour !== undefined
-		) {
-			penPendingPath = editorContourToPath(
-				currentPenContour.nodes.map((node) =>
-					node.pointId === penGesture.closingPointId
-						? { ...node, ...penCandidateNode }
-						: node,
-				),
-				true,
-			)
-		} else {
-			penPendingPath = editorContourToPath(
-				penDirection === "prepend"
-					? [penCandidateNode, penAnchor]
-					: [penAnchor, penCandidateNode],
-				false,
-			)
-		}
 	}
-	const activeShapeKind: ShapeToolKind | null =
-		activeTool === "rect" || activeTool === "ellipse" ? activeTool : null
-	const visibleSnaps =
-		activeTool === "pen"
+	const getPenPendingPath = () => {
+		const penCandidateNode = getPenCandidateNode()
+		const penAnchor = getPenAnchor()
+		const penGesture = getPenGesture()
+		const currentPenContour = getCurrentPenContour()
+		const penDirection = getPenDirection()
+		let penPendingPath = ""
+		if (penCandidateNode !== null && penAnchor !== null) {
+			if (penGesture?.endpoint !== null && penGesture?.endpoint !== undefined) {
+				penPendingPath = editorContourToPath(
+					currentPenContour?.nodes.map((node) =>
+						node.pointId === penGesture.endpoint?.pointId
+							? { ...node, ...penCandidateNode }
+							: node,
+					) ?? [],
+					false,
+				)
+			} else if (
+				penGesture?.closingPointId !== null &&
+				penGesture?.closingPointId !== undefined &&
+				currentPenContour !== undefined
+			) {
+				penPendingPath = editorContourToPath(
+					currentPenContour.nodes.map((node) =>
+						node.pointId === penGesture.closingPointId
+							? { ...node, ...penCandidateNode }
+							: node,
+					),
+					true,
+				)
+			} else {
+				penPendingPath = editorContourToPath(
+					penDirection === "prepend"
+						? [penCandidateNode, penAnchor]
+						: [penAnchor, penCandidateNode],
+					false,
+				)
+			}
+		}
+		return penPendingPath
+	}
+	const getActiveShapeKind = (): ShapeToolKind | null => {
+		const activeTool = getActiveTool()
+		return activeTool === "rect" || activeTool === "ellipse" ? activeTool : null
+	}
+	const getVisibleSnaps = () => {
+		const activeTool = getActiveTool()
+		const penPlacement = getPenPlacement()
+		const pendingRuleResolution = getPendingRuleResolution()
+		const initialRuleResolution = getInitialRuleResolution()
+		const activeShapeKind = getActiveShapeKind()
+		const shapeGestureSnaps = getShapeGestureSnaps()
+		const shapeHoverSnaps = getShapeHoverSnaps()
+		const activeSnaps = getActiveSnaps()
+		return activeTool === "pen"
 			? (penPlacement?.snaps ?? [])
 			: activeTool === "rule"
 				? (pendingRuleResolution?.snaps ?? initialRuleResolution?.snaps ?? [])
 				: activeShapeKind !== null
-					? (shapeGesture?.snaps ?? shapeHoverSnaps)
+					? (shapeGestureSnaps ?? shapeHoverSnaps)
 					: activeSnaps
-	const sharedVisibleSnapGuides: readonly VectorSnapGuide[] = visibleSnaps.map(
-		(snap) => ({
+	}
+	const getSharedVisibleSnapGuides = (): readonly VectorSnapGuide[] => {
+		const visibleSnaps = getVisibleSnaps()
+		const activeSnapGuideExtent = getActiveSnapGuideExtent()
+		return visibleSnaps.map((snap) => ({
 			id: `${snap.axis}:${snap.kind}:${snap.id}`,
 			axis: snap.axis === "projection" ? "line" : snap.axis,
 			points:
@@ -1325,11 +1196,14 @@ export function GlyphCanvas({
 								snap.value,
 							],
 			label: snap.label,
-		}),
-	)
+		}))
+	}
 	const rememberTangentDirection = (
 		constraint: TangentSlideConstraint,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (
 			activeGlyphId !== null &&
 			constraint.end === null &&
@@ -1351,6 +1225,9 @@ export function GlyphCanvas({
 	const tangentDirectionFor = (
 		node: EditorLayerNode,
 	): Readonly<{ pointId: PointId; x: number; y: number }> | undefined => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return undefined
 		const direction = rememberedTangentDirection(
 			tangentDirectionRef.current,
@@ -1367,6 +1244,9 @@ export function GlyphCanvas({
 		shiftKey: boolean,
 		altKey: boolean,
 	): PointDragResolution => {
+		const visibleContours = getVisibleContours()
+		const worldScale = getWorldScale()
+
 		drag.lastRawPoint = rawPoint
 		if (altKey && drag.tangentEligible) {
 			drag.joinTarget = null
@@ -1555,6 +1435,8 @@ export function GlyphCanvas({
 	const rememberDirectDragPointer = (
 		event: KonvaEventObject<PointerEvent>,
 	): void => {
+		const activeTool = getActiveTool()
+
 		if (
 			activeTool === "select" &&
 			event.evt.button === 0 &&
@@ -1614,6 +1496,8 @@ export function GlyphCanvas({
 	const targetsInside = (
 		box: SelectionBox,
 	): readonly EditorSelectionTarget[] => {
+		const allPoints = getAllPoints()
+
 		return controlsInsideBounds(allPoints, {
 			minX: Math.min(box.startX, box.endX),
 			maxX: Math.max(box.startX, box.endX),
@@ -1622,320 +1506,12 @@ export function GlyphCanvas({
 		})
 	}
 
-	useEffect(() => {
-		if (editingTextIndex !== null) return
-		const frame = requestAnimationFrame(() => textareaRef.current?.focus())
-		return () => cancelAnimationFrame(frame)
-	}, [editingTextIndex])
-
-	useEffect(() => {
-		if (caretIndex <= text.length) return
-		preferredCaretXRef.current = null
-		setCaretIndex(text.length)
-	}, [caretIndex, setCaretIndex, text.length])
-
-	useEffect(() => {
-		const textarea = textareaRef.current
-		if (textarea === null) return
-		const synchronizeSelection = (): void => {
-			const range = normalizedTextareaSelection(textarea)
-			setCaretIndex(activeTextareaSelectionIndex(textarea))
-			setTextSelectionRange(range)
-			setTextSelectionCollapsed(range.selectionStart === range.selectionEnd)
-		}
-		return observeTextareaSelection(textarea, synchronizeSelection)
-	}, [setCaretIndex, setTextSelectionCollapsed, setTextSelectionRange])
-
-	useEffect(
-		() =>
-			workspace.actions.registerTextCanvasFocusRestorer(() => {
-				const textarea = textareaRef.current
-				if (textarea === null || textarea.disabled) return
-				const start = textarea.selectionStart
-				const end = textarea.selectionEnd
-				const direction = textarea.selectionDirection
-				textarea.focus({ preventScroll: true })
-				if (start !== null && end !== null)
-					textarea.setSelectionRange(start, end, direction)
-			}),
-		[workspace],
-	)
-
-	useEffect(() => {
-		const updateModifier = (event: KeyboardEvent): void => {
-			if (event.key !== "Shift" && event.key !== "Alt") return
-			const shared = sharedGestureRef.current
-			if (shared !== null) {
-				const transition = reduceVectorGesture(
-					shared,
-					{
-						type: "modifiers",
-						pointerId: shared.pointerId,
-						modifiers: {
-							shiftKey: event.shiftKey,
-							altKey: event.altKey,
-							additive: event.shiftKey || event.metaKey || event.ctrlKey,
-						},
-					},
-					sharedGesturePolicy,
-				)
-				sharedGestureRef.current = transition.state
-				setSharedGesturePreview(transition.preview)
-				if (
-					transition.preview?.kind === "transform" &&
-					transformDragRef.current !== null
-				)
-					setTransformPreview(
-						transformControlsFromShared(
-							transformDragRef.current.controls,
-							transition.preview,
-						),
-					)
-			}
-			if (
-				shapeGestureRef.current !== null ||
-				transformDragRef.current !== null ||
-				penGestureRef.current !== null
-			)
-				return
-			const hover = penHoverRef.current
-			if (hover !== null) {
-				hover.shiftKey = event.shiftKey
-				hover.altKey = event.altKey
-				penPreviewPublisher.schedule({
-					kind: "hover",
-					preview: { ...hover },
-				})
-				return
-			}
-			setShiftHeld(event.shiftKey)
-			setAltHeld(event.altKey)
-		}
-		const resetModifiers = (): void => {
-			setShiftHeld(false)
-			setAltHeld(false)
-			if (shapeGestureRef.current !== null) {
-				cancelShapeGesture()
-				return
-			}
-			if (penGestureRef.current !== null) {
-				cancelPenGesture()
-				return
-			}
-			clearPenHoverPreview()
-			clearShapeHoverGuides()
-			cancelPointDrag()
-			cancelHandleDrag()
-		}
-		window.addEventListener("keydown", updateModifier)
-		window.addEventListener("keyup", updateModifier)
-		window.addEventListener("blur", resetModifiers)
-		return () => {
-			window.removeEventListener("keydown", updateModifier)
-			window.removeEventListener("keyup", updateModifier)
-			window.removeEventListener("blur", resetModifiers)
-			penPreviewPublisher.cancel()
-			shapePreviewPublisher.cancel()
-			shapeHoverPublisher.cancel()
-			penHoverRef.current = null
-			const shape = shapeGestureRef.current
-			shapeGestureRef.current = null
-			if (shape !== null) releaseShapeCapture(shape)
-			const gesture = penGestureRef.current
-			penGestureRef.current = null
-			if (gesture !== null) releasePenCapture(gesture)
-			cancelDirectDrag()
-		}
-	}, [])
-
-	useEffect(() => {
-		const resetCursor = (): void => setTransformCursor(null)
-		window.addEventListener("blur", resetCursor)
-		return () => window.removeEventListener("blur", resetCursor)
-	}, [])
-
-	useEffect(() => {
-		if (editingTextIndex === null) {
-			setMomentaryPreview(false)
-			return
-		}
-		const clear = (): void => setMomentaryPreview(false)
-		const handleKeyDown = (event: KeyboardEvent): void => {
-			if (
-				!shouldStartMomentaryPreview(event) ||
-				isEditablePreviewTarget(event.target) ||
-				groupDragRef.current !== null ||
-				penGestureRef.current !== null ||
-				shapeGestureRef.current !== null ||
-				pointDragRef.current !== null ||
-				draggedHandle !== null ||
-				transformDrag !== null ||
-				selectionBox !== null
-			)
-				return
-			event.preventDefault()
-			setTransformCursor(null)
-			setMomentaryPreview(true)
-		}
-		const handleKeyUp = (event: KeyboardEvent): void => {
-			if (isMomentaryPreviewKey(event)) clear()
-		}
-		const handleVisibility = (): void => {
-			if (document.visibilityState !== "visible") clear()
-		}
-		window.addEventListener("keydown", handleKeyDown)
-		window.addEventListener("keyup", handleKeyUp)
-		window.addEventListener("blur", clear)
-		document.addEventListener("visibilitychange", handleVisibility)
-		return () => {
-			window.removeEventListener("keydown", handleKeyDown)
-			window.removeEventListener("keyup", handleKeyUp)
-			window.removeEventListener("blur", clear)
-			document.removeEventListener("visibilitychange", handleVisibility)
-		}
-	}, [draggedHandle, editingTextIndex, selectionBox, transformDrag])
-
-	useEffect(() => {
-		if (activeTool !== "transform" || transformBounds === null)
-			setTransformCursor(null)
-	}, [activeTool, transformBounds === null])
-
-	useEffect(() => {
-		if (
-			selectedRules.length === selectedRuleIds.length &&
-			selectedRules.every((rule, index) => rule.id === selectedRuleIds[index])
-		)
-			return
-		setSelectedRuleIds(Object.freeze(selectedRules.map((rule) => rule.id)))
-	}, [selectedRuleIds, selectedRules, setSelectedRuleIds])
-
-	useLayoutEffect(() => {
-		tangentDirectionRef.current = null
-		penPreviewPublisher.cancel()
-		shapePreviewPublisher.cancel()
-		shapeHoverPublisher.cancel()
-		penHoverRef.current = null
-		const shape = shapeGestureRef.current
-		shapeGestureRef.current = null
-		if (
-			shape !== null &&
-			shape.captureTarget !== null &&
-			shape.captureCancelListener !== null
-		) {
-			shape.captureTarget.removeEventListener(
-				"pointercancel",
-				shape.captureCancelListener,
-			)
-			shape.captureTarget.removeEventListener(
-				"lostpointercapture",
-				shape.captureCancelListener,
-			)
-		}
-		if (shape?.captureTarget?.hasPointerCapture(shape.pointerId)) {
-			shape.captureTarget.releasePointerCapture(shape.pointerId)
-		}
-		const gesture = penGestureRef.current
-		penGestureRef.current = null
-		if (
-			gesture !== null &&
-			gesture.captureTarget !== null &&
-			gesture.captureCancelListener !== null
-		) {
-			gesture.captureTarget.removeEventListener(
-				"pointercancel",
-				gesture.captureCancelListener,
-			)
-			gesture.captureTarget.removeEventListener(
-				"lostpointercapture",
-				gesture.captureCancelListener,
-			)
-		}
-		if (gesture?.captureTarget?.hasPointerCapture(gesture.pointerId)) {
-			gesture.captureTarget.releasePointerCapture(gesture.pointerId)
-		}
-		setPenContourId(null)
-		setPenDirection("append")
-		setPenPointer(null)
-		setPenGesture(null)
-		setShapeGesture(null)
-		setShapeHoverSnaps([])
-		penContourResumeRef.current = null
-		setActiveSnaps([])
-		cancelPointDrag()
-		cancelHandleDrag()
-		cancelGroupDrag()
-		setDraggedHandle(null)
-		setTransformPreview(null)
-		setJoinTarget(null)
-		setTransformCursor(null)
-		setMomentaryPreview(false)
-		setPendingRulePoint(null)
-		setRuleHoverPoint(null)
-		cancelledGroupDrag.current = null
-	}, [activeGlyphId, activeMasterId, activeTool, editingTextIndex])
-
-	useEffect(() => {
-		tangentDirectionRef.current = null
-	}, [tangentSelectionIdentity])
-
-	useEffect(() => {
-		if (penContourId !== null) {
-			const activeContour = contours.find(
-				(contour) => contour.id === penContourId,
-			)
-			if (activeContour === undefined || activeContour.closed) {
-				setPenContourId(null)
-			} else {
-				penContourResumeRef.current = penContourId
-			}
-			return
-		}
-		const resumable = contours.find(
-			(contour) =>
-				contour.id === penContourResumeRef.current && !contour.closed,
-		)
-		if (
-			resumable !== undefined &&
-			activeTool === "pen" &&
-			editingTextIndex !== null
-		) {
-			setPenContourId(resumable.id)
-		}
-	}, [activeTool, contours, editingTextIndex, penContourId])
-
-	useEffect(() => {
-		const drag = pointDragRef.current
-		if (drag?.lastRawPoint !== null && drag?.lastRawPoint !== undefined) {
-			applyPointDrag(drag, drag.lastRawPoint, shiftHeld, altHeld)
-		}
-		const handleDrag = handleDragRef.current
-		if (
-			handleDrag?.lastRawEndpoint !== null &&
-			handleDrag?.lastRawEndpoint !== undefined
-		) {
-			applyHandleDrag(handleDrag, handleDrag.lastRawEndpoint, shiftHeld)
-		}
-		const shared = sharedGestureRef.current
-		if (shared !== null) {
-			const transition = reduceVectorGesture(
-				shared,
-				{
-					type: "modifiers",
-					pointerId: shared.pointerId,
-					modifiers: {
-						shiftKey: shiftHeld,
-						altKey: altHeld,
-						additive: shiftHeld,
-					},
-				},
-				sharedGesturePolicy,
-			)
-			sharedGestureRef.current = transition.state
-			setSharedGesturePreview(transition.preview)
-		}
-	}, [altHeld, shiftHeld])
-
 	const applyActiveFontVectorIntent = (intent: VectorEditIntent): boolean => {
+		const activeGlyphId = getActiveGlyphId()
+		const layer = getLayer()
+		const activeMasterId = getActiveMasterId()
+		const selection = getSelection()
+
 		if (activeGlyphId === null || layer === null) return false
 		const result = createFontVectorDocumentAdapter(workspace, {
 			masterId: activeMasterId,
@@ -1949,6 +1525,9 @@ export function GlyphCanvas({
 		profile: "sharp" | "circular" | "squircle",
 		amount: number,
 	): boolean => {
+		const activeGlyphId = getActiveGlyphId()
+		const selectedCornerControls = getSelectedCornerControls()
+
 		if (activeGlyphId === null || selectedCornerControls.length === 0)
 			return false
 		return applyActiveFontVectorIntent({
@@ -1968,6 +1547,9 @@ export function GlyphCanvas({
 			Readonly<{ profile: "circular" | "squircle"; amount: number }>
 		>,
 	): boolean => {
+		const activeGlyphId = getActiveGlyphId()
+		const selectedCornerControls = getSelectedCornerControls()
+
 		if (activeGlyphId === null || selectedCornerControls.length === 0)
 			return false
 		return applyActiveFontVectorIntent({
@@ -1988,6 +1570,8 @@ export function GlyphCanvas({
 	}
 
 	const commitTangentSlide = (resolution: TangentSlideResolution): void => {
+		const activeGlyphId = getActiveGlyphId()
+
 		if (activeGlyphId === null) return
 		const point = resolution.points[0]
 		if (point === undefined) return
@@ -2009,6 +1593,10 @@ export function GlyphCanvas({
 		})
 	}
 	const commitPointOrJoin = (drag: PointDrag, point: DraggedPoint): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+		const activeTool = getActiveTool()
+
 		if (
 			activeGlyphId !== drag.glyphId ||
 			activeMasterId !== drag.masterId ||
@@ -2039,6 +1627,10 @@ export function GlyphCanvas({
 		drag: PointDrag,
 		resolution: SelectionTransformResult,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+		const activeTool = getActiveTool()
+
 		if (
 			activeGlyphId !== drag.glyphId ||
 			activeMasterId !== drag.masterId ||
@@ -2051,6 +1643,8 @@ export function GlyphCanvas({
 		})
 	}
 	const commitHandle = (handle: DraggedHandle): void => {
+		const activeGlyphId = getActiveGlyphId()
+
 		if (activeGlyphId === null) return
 		applyActiveFontVectorIntent({
 			kind: "move-handle",
@@ -2061,6 +1655,9 @@ export function GlyphCanvas({
 		})
 	}
 	const toggleNodeMode = (pointId: PointId, mode: "soft" | "hard"): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		workspace.font.actions.setNodeMode({
 			masterId: activeMasterId,
@@ -2070,6 +1667,10 @@ export function GlyphCanvas({
 		})
 	}
 	const toggleSelectedNodeModes = (): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const selection = getSelection()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		const pointIds = selection.flatMap((target) =>
 			target.kind === "node" ? [target.pointId] : [],
@@ -2085,6 +1686,8 @@ export function GlyphCanvas({
 		)
 	}
 	const focusTypingAt = (index: number): void => {
+		const text = getText()
+
 		const next = Math.max(0, Math.min(text.length, index))
 		preferredCaretXRef.current = null
 		setCaretIndex(next)
@@ -2099,11 +1702,21 @@ export function GlyphCanvas({
 		requestAnimationFrame(() => rootRef.current?.focus())
 	}
 	const exitGlyphEdit = (): void => {
+		const editingPosition = getEditingPosition()
+		const caretIndex = getCaretIndex()
+
 		const nextCaret = editingPosition?.item.textEnd ?? caretIndex
 		workspace.actions.exitGlyphEdit()
 		focusTypingAt(nextCaret)
 	}
 	const deleteSelected = (breakPaths: boolean): void => {
+		const selectedRules = getSelectedRules()
+		const activeGlyphId = getActiveGlyphId()
+		const rules = getRules()
+		const selection = getSelection()
+		const layer = getLayer()
+		const activeMasterId = getActiveMasterId()
+
 		if (selectedRules.length > 0 && activeGlyphId !== null) {
 			const selectedIds = new Set(selectedRules.map((rule) => rule.id))
 			workspace.font.actions.setGlyphRules({
@@ -2128,6 +1741,9 @@ export function GlyphCanvas({
 		setSelection(Object.freeze([]))
 	}
 	const nextRuleId = (): RuleId => {
+		const rules = getRules()
+		const activeGlyphId = getActiveGlyphId()
+
 		const occupied = new Set(rules.map((rule) => rule.id))
 		while (true) {
 			const sequence = clipboardEntitySequence.current++
@@ -2136,6 +1752,11 @@ export function GlyphCanvas({
 		}
 	}
 	const plotRulePoint = (event: KonvaEventObject<PointerEvent>): void => {
+		const activeTool = getActiveTool()
+		const activeGlyphId = getActiveGlyphId()
+		const pendingRulePoint = getPendingRulePoint()
+		const rules = getRules()
+
 		if (activeTool !== "rule" || activeGlyphId === null) return
 		const point = pointerInEditingGlyph(event)
 		if (point === null) return
@@ -2180,6 +1801,9 @@ export function GlyphCanvas({
 	const updateRuleHover = (
 		event: KonvaEventObject<MouseEvent | PointerEvent>,
 	): void => {
+		const activeTool = getActiveTool()
+		const activeGlyphId = getActiveGlyphId()
+
 		if (activeTool !== "rule" || activeGlyphId === null) return
 		const point = pointerInEditingGlyph(event)
 		if (point === null) return
@@ -2187,6 +1811,10 @@ export function GlyphCanvas({
 		setRuleHoverPoint(point)
 	}
 	const nextPenEntityId = (kind: "contour" | "point") => {
+		const contours = getContours()
+		const allPoints = getAllPoints()
+		const activeGlyphId = getActiveGlyphId()
+
 		const occupied = new Set<string>([
 			...contours.map((contour) => contour.id),
 			...allPoints.map((point) => point.pointId),
@@ -2204,6 +1832,10 @@ export function GlyphCanvas({
 		kind: "contour" | "point",
 		shapeKind: ShapeToolKind,
 	) => {
+		const contours = getContours()
+		const allPoints = getAllPoints()
+		const activeGlyphId = getActiveGlyphId()
+
 		const occupied = new Set<string>([
 			...contours.map((contour) => contour.id),
 			...allPoints.map((point) => point.pointId),
@@ -2218,6 +1850,9 @@ export function GlyphCanvas({
 		}
 	}
 	const nextClipboardEntityId = (kind: "contour" | "point") => {
+		const activeMasterId = getActiveMasterId()
+		const activeGlyphId = getActiveGlyphId()
+
 		const source = workspace.font.read.editorSource()
 		const occupied = new Set<string>(
 			(source?.glyphs ?? []).flatMap((sourceGlyph) => [
@@ -2240,25 +1875,40 @@ export function GlyphCanvas({
 			}
 		}
 	}
-	const authoringLayerTransforms = masterIds.map((sourceMasterId) => ({
-		masterId: sourceMasterId,
-		xScale:
-			sourceMasterId === activeMasterId
-				? 1
-				: master?.kind === "default"
-					? 0.94
-					: 1 / 0.94,
-	}))
+	const getAuthoringLayerTransforms = () => {
+		const masterIds = getMasterIds()
+		const activeMasterId = getActiveMasterId()
+		const master = getActiveMaster()
+		return masterIds.map((sourceMasterId) => ({
+			masterId: sourceMasterId,
+			xScale:
+				sourceMasterId === activeMasterId
+					? 1
+					: master?.kind === "default"
+						? 0.94
+						: 1 / 0.94,
+		}))
+	}
 	const penCoordinates = (
 		point: PenPoint,
 		gesture: PenGestureResolution,
 		draggedHandle: PenHandleKind,
 	) =>
-		penLayerCoordinates(point, gesture, authoringLayerTransforms, draggedHandle)
+		penLayerCoordinates(
+			point,
+			gesture,
+			getAuthoringLayerTransforms(),
+			draggedHandle,
+		)
 	const commitPenPoint = (
 		point: PenPoint,
 		gesture: PenGestureResolution,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const penDirection = getPenDirection()
+		const penContourId = getPenContourId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		const draggedHandle = penDraggedHandle({
 			kind: "point",
@@ -2275,8 +1925,7 @@ export function GlyphCanvas({
 				point: { id: pointId, mode: gesture.mode },
 				coordinates,
 			})
-			penContourResumeRef.current = contourId
-			setPenContourId(contourId)
+			setPenContour(contourId)
 		} else {
 			workspace.font.actions.insertPoint({
 				masterId: activeMasterId,
@@ -2286,7 +1935,7 @@ export function GlyphCanvas({
 				point: { id: pointId, mode: gesture.mode },
 				coordinates,
 			})
-			penContourResumeRef.current = penContourId
+			setPenContour(penContourId)
 		}
 		setSelection(Object.freeze([{ kind: "node", pointId }]))
 		setShowNodes(true)
@@ -2297,6 +1946,9 @@ export function GlyphCanvas({
 		gesture: PenGestureResolution,
 		altKey: boolean,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		const resolution = resolvePenEndpoint({
 			side: target.side,
@@ -2327,14 +1979,19 @@ export function GlyphCanvas({
 				),
 			})
 		}
-		penContourResumeRef.current = target.contourId
-		setPenContourId(target.contourId)
+		setPenContour(target.contourId)
 		setPenDirection(target.side === "first" ? "prepend" : "append")
 		setSelection(Object.freeze([{ kind: "node", pointId: target.pointId }]))
 		setShowNodes(true)
 		setPenPointer(null)
 	}
 	const commitPenClosure = (gesture: PenGestureResolution): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const penContourId = getPenContourId()
+		const currentPenContour = getCurrentPenContour()
+		const penDirection = getPenDirection()
+		const activeMasterId = getActiveMasterId()
+
 		if (
 			activeGlyphId === null ||
 			penContourId === null ||
@@ -2351,7 +2008,7 @@ export function GlyphCanvas({
 			kind: "closure",
 			direction: penDirection,
 		})
-		penContourResumeRef.current = penContourId
+		setPenContour(penContourId)
 		workspace.font.actions.closeContour({
 			masterId: activeMasterId,
 			glyphId: activeGlyphId,
@@ -2374,7 +2031,6 @@ export function GlyphCanvas({
 						},
 					}),
 		})
-		setPenContourId(null)
 		setPenDirection("append")
 		setPenPointer(null)
 		setSelection(
@@ -2424,6 +2080,11 @@ export function GlyphCanvas({
 		closingPoint?: Readonly<{ pointId: PointId; x: number; y: number }>,
 		endpoint?: PenEndpointTarget,
 	): void => {
+		const editingTextIndex = getEditingTextIndex()
+		const activeTool = getActiveTool()
+		const penAnchor = getPenAnchor()
+		const activeGlyphId = getActiveGlyphId()
+
 		if (editingTextIndex === null || activeTool !== "pen") return
 		if (penGestureRef.current !== null) return
 		if (event.evt.button !== 0 || !event.evt.isPrimary) return
@@ -2614,11 +2275,14 @@ export function GlyphCanvas({
 			setSharedGesturePreview(null)
 		}
 		shapeGestureRef.current = null
-		setShapeGesture(null)
+		setShapeGestureSnaps(null)
 		setShapeHoverSnaps([])
 		if (gesture !== null) releaseShapeCapture(gesture)
 	}
 	const beginShapeGesture = (event: KonvaEventObject<PointerEvent>): void => {
+		const editingTextIndex = getEditingTextIndex()
+		const activeShapeKind = getActiveShapeKind()
+
 		if (editingTextIndex === null || activeShapeKind === null) return
 		if (shapeGestureRef.current !== null) return
 		if (event.evt.button !== 0 || !event.evt.isPrimary) return
@@ -2670,7 +2334,7 @@ export function GlyphCanvas({
 		nativeTarget?.addEventListener("pointercancel", captureCancelListener)
 		nativeTarget?.addEventListener("lostpointercapture", captureCancelListener)
 		nativeTarget?.setPointerCapture(event.evt.pointerId)
-		setShapeGesture(gesture)
+		setShapeGestureSnaps(gesture.snaps)
 	}
 	const updateShapePointer = (
 		event: KonvaEventObject<PointerEvent>,
@@ -2720,6 +2384,9 @@ export function GlyphCanvas({
 		return gesture
 	}
 	const finishShapeGesture = (event: KonvaEventObject<PointerEvent>): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const authoringLayerTransforms = getAuthoringLayerTransforms()
+
 		const liveGesture = updateShapePointer(event)
 		if (liveGesture === null) return
 		const pending = shapePreviewPublisher.consume()
@@ -2746,7 +2413,7 @@ export function GlyphCanvas({
 		sharedGestureRef.current = null
 		setSharedGesturePreview(null)
 		shapeGestureRef.current = null
-		setShapeGesture(null)
+		setShapeGestureSnaps(null)
 		shapeHoverPublisher.schedule(
 			resolveCanvasGesturePoint(
 				"point:shape-placement-preview" as PointId,
@@ -2908,6 +2575,14 @@ export function GlyphCanvas({
 		targetY: number,
 		node: LiveGroupDragTarget["node"],
 	): boolean => {
+		const activeGlyphId = getActiveGlyphId()
+		const contours = getContours()
+		const selection = getSelection()
+		const allPoints = getAllPoints()
+		const activeMasterId = getActiveMasterId()
+		const shiftHeld = getShiftHeld()
+		const altHeld = altHeldRef.current
+
 		if (!isSelected(target) || activeGlyphId === null) return false
 		if (
 			target.kind === "node" &&
@@ -2984,9 +2659,14 @@ export function GlyphCanvas({
 		return true
 	}
 	const beginSegmentGroupDrag = (
-		contour: (typeof visibleContours)[number],
+		contour: EditorCanvasContour,
 		event: KonvaEventObject<DragEvent>,
 	): boolean => {
+		const activeGlyphId = getActiveGlyphId()
+		const selection = getSelection()
+		const allPoints = getAllPoints()
+		const activeMasterId = getActiveMasterId()
+
 		if (event.evt.altKey || activeGlyphId === null) return false
 		const pointer = pointerInEditingGlyph(event)
 		if (pointer === null) return false
@@ -3043,6 +2723,8 @@ export function GlyphCanvas({
 		shiftKey: boolean,
 		altKey: boolean,
 	): void => {
+		const worldScale = getWorldScale()
+
 		const shared = sharedGestureRef.current
 		if (shared?.tool !== "select") return
 		const transition = reduceVectorGesture(
@@ -3081,6 +2763,11 @@ export function GlyphCanvas({
 		preview: SelectionTransformResult
 		snaps: readonly ActiveSnap[]
 	}> => {
+		const contours = getContours()
+		const allPoints = getAllPoints()
+		const metricLines = getMetricLines()
+		const worldScale = getWorldScale()
+
 		if (altKey && currentGroupDrag.controllerPointId !== null) {
 			const constrained = orthogonalConstraint(
 				{ x: 0, y: 0 },
@@ -3171,6 +2858,9 @@ export function GlyphCanvas({
 	const resolveGroupDrag = (
 		event: KonvaEventObject<DragEvent>,
 	): ReturnType<typeof applyGroupDrag> | null => {
+		const shiftHeld = getShiftHeld()
+		const altHeld = altHeldRef.current
+
 		const currentGroupDrag = groupDragRef.current
 		if (currentGroupDrag === null) return null
 		const pointer =
@@ -3196,20 +2886,6 @@ export function GlyphCanvas({
 			nativeEvent?.altKey ?? altHeld,
 		)
 	}
-	useEffect(() => {
-		const currentGroupDrag = groupDragRef.current
-		if (currentGroupDrag?.lastRawDelta === null || currentGroupDrag === null)
-			return
-		const resolved = applyGroupDrag(
-			currentGroupDrag,
-			currentGroupDrag.lastRawDelta,
-			shiftHeld,
-			altHeld,
-		)
-		setTransformPreview(resolved.preview)
-		setActiveSnaps(resolved.snaps)
-		currentGroupDrag.node.getLayer()?.batchDraw()
-	}, [altHeld, shiftHeld])
 	const previewGroupDrag = (event: KonvaEventObject<DragEvent>): boolean => {
 		const cancellation = cancelledGroupDrag.current
 		if (
@@ -3227,6 +2903,12 @@ export function GlyphCanvas({
 		return true
 	}
 	const commitGroupDrag = (event: KonvaEventObject<DragEvent>): boolean => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+		const activeTool = getActiveTool()
+		const contours = getContours()
+		const worldScale = getWorldScale()
+
 		if (isCancelledGroupDragEnd(event.evt) && cancelGroupDrag()) return true
 		const cancellation = cancelledGroupDrag.current
 		if (
@@ -3377,7 +3059,6 @@ export function GlyphCanvas({
 			setSharedGesturePreview(null)
 		}
 		transformDragRef.current = null
-		setTransformDrag(null)
 		setTransformPreview(null)
 		setTransformCursor(null)
 		return true
@@ -3416,6 +3097,10 @@ export function GlyphCanvas({
 		handle: TransformHandle,
 		initialTarget?: Readonly<{ x: number; y: number }>,
 	): void => {
+		const allPoints = getAllPoints()
+		const selection = getSelection()
+		const activeGlyphId = getActiveGlyphId()
+
 		const controls = resolveSelectionControls(allPoints, selection)
 		const bounds = boundsOfControls(controls)
 		if (bounds === null) return
@@ -3449,7 +3134,6 @@ export function GlyphCanvas({
 			altKey: false,
 		}
 		transformDragRef.current = drag
-		setTransformDrag(drag)
 		const shared = reduceVectorGesture(
 			null,
 			{
@@ -3502,6 +3186,8 @@ export function GlyphCanvas({
 		)
 	}
 	const previewTransformDrag = (event: KonvaEventObject<DragEvent>): void => {
+		const worldScale = getWorldScale()
+
 		const drag = transformDragRef.current
 		if (drag === null) return
 		drag.targetX = event.target.x()
@@ -3537,6 +3223,9 @@ export function GlyphCanvas({
 		}
 	}
 	const commitTransform = (event?: KonvaEventObject<DragEvent>): void => {
+		const worldScale = getWorldScale()
+		const activeGlyphId = getActiveGlyphId()
+
 		const drag = transformDragRef.current
 		if (drag === null) return
 		if (event !== undefined && isCancelledGroupDragEnd(event.evt)) {
@@ -3586,12 +3275,11 @@ export function GlyphCanvas({
 		}
 		setTransformPreview(null)
 		transformDragRef.current = null
-		setTransformDrag(null)
 		sharedGestureRef.current = null
 		setSharedGesturePreview(null)
 	}
 	const selectWholeContour = (
-		contour: (typeof visibleContours)[number],
+		contour: EditorCanvasContour,
 		event: MouseEvent | TouchEvent,
 	): void => {
 		const targets = contourSelectionTargets(contour.nodes)
@@ -3618,6 +3306,11 @@ export function GlyphCanvas({
 	const selectNearestCanvasControl = (
 		event: KonvaEventObject<MouseEvent | TouchEvent>,
 	): void => {
+		const editingTextIndex = getEditingTextIndex()
+		const activeTool = getActiveTool()
+		const hitControlCandidates = getHitControlCandidates()
+		const worldScale = getWorldScale()
+
 		if (
 			editingTextIndex === null ||
 			activeTool === "pen" ||
@@ -3640,6 +3333,13 @@ export function GlyphCanvas({
 	const activateNearestCanvasDoubleClick = (
 		event: KonvaEventObject<MouseEvent | TouchEvent>,
 	): void => {
+		const editingTextIndex = getEditingTextIndex()
+		const activeTool = getActiveTool()
+		const hitControlCandidates = getHitControlCandidates()
+		const visibleContours = getVisibleContours()
+		const worldScale = getWorldScale()
+		const allPoints = getAllPoints()
+
 		if (
 			editingTextIndex === null ||
 			activeTool === "pen" ||
@@ -3678,9 +3378,12 @@ export function GlyphCanvas({
 		if (contour !== undefined) selectWholeContour(contour, event.evt)
 	}
 	const splitContourSegment = (
-		contour: (typeof visibleContours)[number],
+		contour: EditorCanvasContour,
 		event: KonvaEventObject<MouseEvent | PointerEvent>,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		const pointer = pointerInEditingGlyph(event)
 		if (pointer === null) return
@@ -3696,16 +3399,18 @@ export function GlyphCanvas({
 			pointId,
 			amount: nearest.amount,
 		})
-		penContourResumeRef.current = null
-		setPenContourId(null)
+		setPenContour(null)
 		clearPenHoverPreview()
 		setSelection(Object.freeze([{ kind: "node", pointId }]))
 		setShowNodes(true)
 	}
 	const cutContourSegment = (
-		contour: (typeof visibleContours)[number],
+		contour: EditorCanvasContour,
 		event: KonvaEventObject<MouseEvent | TouchEvent>,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		const pointer = pointerInEditingGlyph(event)
 		if (pointer === null) return
@@ -3736,9 +3441,12 @@ export function GlyphCanvas({
 		setShowNodes(true)
 	}
 	const addHandlesToSegment = (
-		contour: (typeof visibleContours)[number],
+		contour: EditorCanvasContour,
 		event: KonvaEventObject<MouseEvent>,
 	): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const activeMasterId = getActiveMasterId()
+
 		if (activeGlyphId === null) return
 		event.cancelBubble = true
 		const pointer = pointerInEditingGlyph(event)
@@ -3773,20 +3481,729 @@ export function GlyphCanvas({
 		)
 		setShowNodes(true)
 	}
+	const getStatusMessage = () => {
+		const pendingRulePreview = getPendingRulePreview()
+		const shiftHeld = getShiftHeld()
+		const pendingRuleResolution = getPendingRuleResolution()
+		const initialRuleResolution = getInitialRuleResolution()
+		const clipboardStatus = getClipboardStatus()
+		const momentaryPreview = getMomentaryPreview()
+		const glyph = getGlyph()
+		const editingTextIndex = getEditingTextIndex()
+		const textSelectionRange = getTextSelectionRange()
+		const caretIndex = getCaretIndex()
+		const joinTarget = getJoinTarget()
+		const activeTool = getActiveTool()
+		const penPlacement = getPenPlacement()
+		const penGestureResolution = getPenGestureResolution()
+		const sharedGesturePreview = getSharedGesturePreview()
+		const rotationAngleDegrees = getRotationAngleDegrees()
+		const transformDrag = transformDragRef.current
+		const selection = getSelection()
+		const selectedPoint = getSelectedPoint()
+		const allPoints = getAllPoints()
+		return pendingRulePreview !== null
+			? `Rule preview from A ${pendingRulePreview.rule.a.x.toFixed(1)}, ${pendingRulePreview.rule.a.y.toFixed(1)} to B ${pendingRulePreview.rule.b.x.toFixed(1)}, ${pendingRulePreview.rule.b.y.toFixed(1)}${
+					shiftHeld
+						? `, snapped to ${RULE_ANGLE_SNAP_DEGREES} degree increments`
+						: pendingRuleResolution === null ||
+							  pendingRuleResolution.snaps.length === 0
+							? ""
+							: `, snapped to ${pendingRuleResolution.snaps
+									.map((snap) => snap.label.toLowerCase())
+									.join(" and ")}`
+				}.`
+			: initialRuleResolution !== null
+				? `Rule point A preview at ${initialRuleResolution.x.toFixed(1)}, ${initialRuleResolution.y.toFixed(1)}${
+						initialRuleResolution.snaps.length === 0
+							? ""
+							: `, snapped to ${initialRuleResolution.snaps
+									.map((snap) => snap.label.toLowerCase())
+									.join(" and ")}`
+					}.`
+				: (clipboardStatus ??
+					(momentaryPreview
+						? `Momentary preview of ${glyph?.name ?? "glyph"}.`
+						: editingTextIndex === null
+							? textSelectionRange.selectionStart ===
+								textSelectionRange.selectionEnd
+								? `Typing mode at text position ${caretIndex}.`
+								: `Typing mode with text positions ${textSelectionRange.selectionStart} through ${textSelectionRange.selectionEnd} selected; focus at ${caretIndex}.`
+							: joinTarget !== null
+								? `Release to join endpoint ${joinTarget.pointId}.`
+								: activeTool === "pen" && penPlacement !== null
+									? `Pen ${penGestureResolution?.kind === "curve" ? "curve " : ""}preview at ${penPlacement.x}, ${penPlacement.y}.`
+									: sharedGesturePreview?.kind === "shape"
+										? `${sharedGesturePreview.shape === "rect" ? "Rect" : "Ellipse"} preview from ${sharedGesturePreview.bounds.minX}, ${sharedGesturePreview.bounds.minY} to ${sharedGesturePreview.bounds.maxX}, ${sharedGesturePreview.bounds.maxY}.`
+										: rotationAngleDegrees !== null
+											? `Rotation preview ${rotationAngleDegrees} degrees${transformDrag?.shiftKey ? `, snapped to ${TRANSFORM_ROTATION_SNAP_DEGREES} degree increments` : ""}.`
+											: selection.length === 0
+												? `Editing ${glyph?.name ?? "glyph"}; no outline controls selected.`
+												: selection.length === 1 && selectedPoint !== undefined
+													? `${selectedPoint.mode === "soft" ? "Soft" : "Hard"} node ${allPoints.indexOf(selectedPoint) + 1} selected at ${selectedPoint.x}, ${selectedPoint.y}.`
+													: `${selection.length} outline controls selected.`))
+	}
+
+	/** Re-resolve the gestures in flight after Shift or Alt changed. */
+	const reapplyHeldModifiers = (): void => {
+		const shiftHeld = getShiftHeld()
+		const altHeld = altHeldRef.current
+
+		const drag = pointDragRef.current
+		if (drag?.lastRawPoint !== null && drag?.lastRawPoint !== undefined) {
+			applyPointDrag(drag, drag.lastRawPoint, shiftHeld, altHeld)
+		}
+		const handleDrag = handleDragRef.current
+		if (
+			handleDrag?.lastRawEndpoint !== null &&
+			handleDrag?.lastRawEndpoint !== undefined
+		) {
+			applyHandleDrag(handleDrag, handleDrag.lastRawEndpoint, shiftHeld)
+		}
+		const shared = sharedGestureRef.current
+		if (shared !== null) {
+			const transition = reduceVectorGesture(
+				shared,
+				{
+					type: "modifiers",
+					pointerId: shared.pointerId,
+					modifiers: {
+						shiftKey: shiftHeld,
+						altKey: altHeld,
+						additive: shiftHeld,
+					},
+				},
+				sharedGesturePolicy,
+			)
+			sharedGestureRef.current = transition.state
+			setSharedGesturePreview(transition.preview)
+		}
+		const currentGroupDrag = groupDragRef.current
+		if (currentGroupDrag === null || currentGroupDrag.lastRawDelta === null)
+			return
+		const resolved = applyGroupDrag(
+			currentGroupDrag,
+			currentGroupDrag.lastRawDelta,
+			shiftHeld,
+			altHeld,
+		)
+		setTransformPreview(resolved.preview)
+		setActiveSnaps(resolved.snaps)
+		currentGroupDrag.node.getLayer()?.batchDraw()
+	}
+	const holdModifiers = (shiftKey: boolean, altKey: boolean): void => {
+		const changed = getShiftHeld() !== shiftKey || altHeldRef.current !== altKey
+		setShiftHeld(shiftKey)
+		altHeldRef.current = altKey
+		if (changed) reapplyHeldModifiers()
+	}
+	const updateModifier = (event: KeyboardEvent): void => {
+		if (event.key !== "Shift" && event.key !== "Alt") return
+		const shared = sharedGestureRef.current
+		if (shared !== null) {
+			const transition = reduceVectorGesture(
+				shared,
+				{
+					type: "modifiers",
+					pointerId: shared.pointerId,
+					modifiers: {
+						shiftKey: event.shiftKey,
+						altKey: event.altKey,
+						additive: event.shiftKey || event.metaKey || event.ctrlKey,
+					},
+				},
+				sharedGesturePolicy,
+			)
+			sharedGestureRef.current = transition.state
+			setSharedGesturePreview(transition.preview)
+			if (
+				transition.preview?.kind === "transform" &&
+				transformDragRef.current !== null
+			)
+				setTransformPreview(
+					transformControlsFromShared(
+						transformDragRef.current.controls,
+						transition.preview,
+					),
+				)
+		}
+		if (
+			shapeGestureRef.current !== null ||
+			transformDragRef.current !== null ||
+			penGestureRef.current !== null
+		)
+			return
+		const hover = penHoverRef.current
+		if (hover !== null) {
+			hover.shiftKey = event.shiftKey
+			hover.altKey = event.altKey
+			penPreviewPublisher.schedule({
+				kind: "hover",
+				preview: { ...hover },
+			})
+			return
+		}
+		holdModifiers(event.shiftKey, event.altKey)
+	}
+	const resetModifiers = (): void => {
+		holdModifiers(false, false)
+		if (shapeGestureRef.current !== null) {
+			cancelShapeGesture()
+			return
+		}
+		if (penGestureRef.current !== null) {
+			cancelPenGesture()
+			return
+		}
+		clearPenHoverPreview()
+		clearShapeHoverGuides()
+		cancelPointDrag()
+		cancelHandleDrag()
+	}
+	const resetTransformCursor = (): void => setTransformCursor(null)
+	const clearMomentaryPreview = (): void => setMomentaryPreview(false)
+	const startMomentaryPreview = (event: KeyboardEvent): void => {
+		if (
+			getEditingTextIndex() === null ||
+			!shouldStartMomentaryPreview(event) ||
+			isEditablePreviewTarget(event.target) ||
+			groupDragRef.current !== null ||
+			penGestureRef.current !== null ||
+			shapeGestureRef.current !== null ||
+			pointDragRef.current !== null ||
+			getDraggedHandle() !== null ||
+			transformDragRef.current !== null ||
+			selectionBoxRef.current !== null
+		)
+			return
+		event.preventDefault()
+		setTransformCursor(null)
+		setMomentaryPreview(true)
+	}
+	const endMomentaryPreview = (event: KeyboardEvent): void => {
+		if (isMomentaryPreviewKey(event)) clearMomentaryPreview()
+	}
+	const clearHiddenMomentaryPreview = (): void => {
+		if (document.visibilityState !== "visible") clearMomentaryPreview()
+	}
+
+	onMount(() => {
+		window.addEventListener("keydown", updateModifier)
+		window.addEventListener("keyup", updateModifier)
+		window.addEventListener("blur", resetModifiers)
+		window.addEventListener("blur", resetTransformCursor)
+		window.addEventListener("keydown", startMomentaryPreview)
+		window.addEventListener("keyup", endMomentaryPreview)
+		window.addEventListener("blur", clearMomentaryPreview)
+		document.addEventListener("visibilitychange", clearHiddenMomentaryPreview)
+		const textarea = textareaRef.current
+		setTextareaFocused(textarea !== null && document.activeElement === textarea)
+		if (textarea !== null) {
+			onCleanup(
+				observeTextareaSelection(textarea, () => {
+					const range = normalizedTextareaSelection(textarea)
+					setCaretIndex(activeTextareaSelectionIndex(textarea))
+					setTextSelectionRange(range)
+					setTextSelectionCollapsed(range.selectionStart === range.selectionEnd)
+				}),
+			)
+		}
+		onCleanup(
+			workspace.actions.registerTextCanvasFocusRestorer(() => {
+				const focused = textareaRef.current
+				if (focused === null || focused.disabled) return
+				const start = focused.selectionStart
+				const end = focused.selectionEnd
+				const direction = focused.selectionDirection
+				focused.focus({ preventScroll: true })
+				if (start !== null && end !== null)
+					focused.setSelectionRange(start, end, direction)
+			}),
+		)
+	})
+	onCleanup(() => {
+		window.removeEventListener("keydown", updateModifier)
+		window.removeEventListener("keyup", updateModifier)
+		window.removeEventListener("blur", resetModifiers)
+		window.removeEventListener("blur", resetTransformCursor)
+		window.removeEventListener("keydown", startMomentaryPreview)
+		window.removeEventListener("keyup", endMomentaryPreview)
+		window.removeEventListener("blur", clearMomentaryPreview)
+		document.removeEventListener(
+			"visibilitychange",
+			clearHiddenMomentaryPreview,
+		)
+		penPreviewPublisher.cancel()
+		shapePreviewPublisher.cancel()
+		shapeHoverPublisher.cancel()
+		penHoverRef.current = null
+		const shape = shapeGestureRef.current
+		shapeGestureRef.current = null
+		if (shape !== null) releaseShapeCapture(shape)
+		const gesture = penGestureRef.current
+		penGestureRef.current = null
+		if (gesture !== null) releasePenCapture(gesture)
+		cancelDirectDrag()
+		// The scene previews live in the workspace and outlive this canvas.
+		setDraggedPoint(null)
+		setDraggedHandle(null)
+		setCornerProfilePreview(null)
+		setTransformPreview(null)
+		dispose(glyphCanvasActiveSnapsAtoms, id)
+		dispose(glyphCanvasJoinTargetAtoms, id)
+		dispose(glyphCanvasShiftHeldAtoms, id)
+		dispose(glyphCanvasTextareaFocusedAtoms, id)
+		dispose(glyphCanvasHandleConstraintGuideAtoms, id)
+		dispose(glyphCanvasTangentGuideAtoms, id)
+		dispose(glyphCanvasPenPointerAtoms, id)
+		dispose(glyphCanvasPenGestureAtoms, id)
+		dispose(glyphCanvasPenContourAtoms, id)
+		dispose(glyphCanvasPenDirectionAtoms, id)
+		dispose(glyphCanvasShapeGestureSnapsAtoms, id)
+		dispose(glyphCanvasShapeHoverSnapsAtoms, id)
+		dispose(glyphCanvasTransformCursorAtoms, id)
+		dispose(glyphCanvasMomentaryPreviewAtoms, id)
+		dispose(glyphCanvasGesturePreviewAtoms, id)
+		dispose(glyphCanvasStatusAtoms, id)
+		dispose(glyphCanvasPendingRulePointAtoms, id)
+		dispose(glyphCanvasRuleHoverPointAtoms, id)
+	})
+
+	// A different glyph, master, tool, or mode abandons every gesture in flight.
+	onCommit(
+		() =>
+			`${getActiveGlyphId()}|${getActiveMasterId()}|${getActiveTool()}|${getEditingTextIndex()}`,
+		() => {
+			tangentDirectionRef.current = null
+			penPreviewPublisher.cancel()
+			shapePreviewPublisher.cancel()
+			shapeHoverPublisher.cancel()
+			penHoverRef.current = null
+			const shape = shapeGestureRef.current
+			shapeGestureRef.current = null
+			if (shape !== null) releaseShapeCapture(shape)
+			const gesture = penGestureRef.current
+			penGestureRef.current = null
+			if (gesture !== null) releasePenCapture(gesture)
+			setPenContour(null)
+			setPenDirection("append")
+			setPenPointer(null)
+			setPenGesture(null)
+			setShapeGestureSnaps(null)
+			setShapeHoverSnaps([])
+			setActiveSnaps([])
+			cancelPointDrag()
+			cancelHandleDrag()
+			cancelGroupDrag()
+			setDraggedHandle(null)
+			setHandleConstraintGuide(null)
+			setTangentGuide(null)
+			setTransformPreview(null)
+			setJoinTarget(null)
+			setTransformCursor(null)
+			setMomentaryPreview(false)
+			setPendingRulePoint(null)
+			setRuleHoverPoint(null)
+			cancelledGroupDrag.current = null
+		},
+	)
+	// The measured surface initializes the view and becomes the viewport.
+	onCommit(
+		() => {
+			const size = getSize()
+			const viewport = getCanvasViewport()
+			return size.usable
+				? `${size.width}x${size.height}|${viewport.width}x${viewport.height}`
+				: null
+		},
+		(measured) => {
+			if (measured === null) return
+			const size = getSize()
+			const previousViewport = getCanvasViewport()
+			const nextViewport = { width: size.width, height: size.height }
+			setView((current) =>
+				initializeCanvasView(current, previousViewport, nextViewport),
+			)
+			setCanvasViewport((current) =>
+				current.width === nextViewport.width &&
+				current.height === nextViewport.height
+					? current
+					: nextViewport,
+			)
+		},
+	)
+	// Typing mode owns the keyboard: focus the text field when it begins.
+	onCommit(
+		() => getEditingTextIndex() === null,
+		(typing) => {
+			if (!typing) return
+			const frame = requestAnimationFrame(() => textareaRef.current?.focus())
+			return () => cancelAnimationFrame(frame)
+		},
+	)
+	// Text replaced from outside the canvas can leave the caret past its end.
+	onCommit(
+		() => getCaretIndex() > getText().length,
+		(overflowing) => {
+			if (!overflowing) return
+			preferredCaretXRef.current = null
+			setCaretIndex(getText().length)
+		},
+	)
+	onCommit(
+		() => getActiveTool() !== "transform" || getTransformBounds() === null,
+		(inactive) => {
+			if (inactive) setTransformCursor(null)
+		},
+	)
+	// Rules removed from the glyph leave the rule selection.
+	onCommit(
+		() =>
+			getSelectedRules().length === getSelectedRuleIds().length &&
+			getSelectedRules().every(
+				(rule, index) => rule.id === getSelectedRuleIds()[index],
+			),
+		(consistent) => {
+			if (consistent) return
+			setSelectedRuleIds(
+				Object.freeze(getSelectedRules().map((rule) => rule.id)),
+			)
+		},
+	)
+	onCommit(
+		() => getTangentSelectionIdentity(),
+		() => {
+			tangentDirectionRef.current = null
+		},
+	)
+	return {
+		activateNearestCanvasDoubleClick,
+		addHandlesToSegment,
+		altHeldRef,
+		applyActiveFontVectorIntent,
+		applyHandleDrag,
+		applyPointDrag,
+		beginGroupDrag,
+		beginPenGesture,
+		beginSegmentGroupDrag,
+		beginShapeGesture,
+		beginTransform,
+		cancelCornerProfileDrag,
+		cancelDirectDrag,
+		cancelHandleDrag,
+		cancelPenGesture,
+		cancelPointDrag,
+		cancelShapeGesture,
+		cancelTransform,
+		cancelledGroupDrag,
+		clearPenHoverPreview,
+		clearShapeHoverGuides,
+		commitFixedHandleMove,
+		commitGroupDrag,
+		commitHandle,
+		commitPointOrJoin,
+		commitTangentSlide,
+		commitTransform,
+		cornerProfileDragRef,
+		cutContourSegment,
+		deleteSelected,
+		directDragCapture,
+		directDragCaptureTargetRef,
+		directDragPointerRef,
+		directDragStartPointerRef,
+		enterGlyphEdit,
+		exitGlyphEdit,
+		finalizePointDrag,
+		finishCancelledTarget,
+		finishPenGesture,
+		finishShapeGesture,
+		focusTypingAt,
+		fontTransformHandle,
+		getActiveCompatibilityPoints,
+		getActiveGlyphId,
+		getActiveMasterId,
+		getActiveShapeKind,
+		getActiveSnapGuideExtent,
+		getActiveTool,
+		getAdvanceWidth,
+		getAllPoints,
+		getCaret,
+		getClosedFontVectorObject,
+		getCombinedPreview,
+		getComparisonCompatibilityPoints,
+		getComparisonContours,
+		getCompatibility,
+		getCompatibilityGhostOffset,
+		getCompatibilityTraceStyle,
+		getContourPaintPaths,
+		getContours,
+		getCornerProfilePreview,
+		getCurvatureComb,
+		getCurvatureOpacity,
+		getDebugControlRegions,
+		getDiffBaselineContours,
+		getDiffGhostOffset,
+		getDiffTargetContours,
+		getDiffView,
+		getDisabled,
+		getEditingPosition,
+		getEditingTextIndex,
+		getGlyph,
+		getGroupedMetricLines,
+		getHandleConstraintGuide,
+		getHasRotationAffordance,
+		getHitControlRadii,
+		getIncompatibleActivePaths,
+		getIncompatibleComparisonPaths,
+		getInitialRuleResolution,
+		getInverseScale,
+		getJoinTarget,
+		getLayer,
+		getLayout,
+		getMasterIds,
+		getMetricGuides,
+		getMetrics,
+		getMomentaryPreview,
+		getOpenFontVectorObject,
+		getOvershootBandSegments,
+		getPalette,
+		getPenAnchor,
+		getPenCandidateNode,
+		getPenContourId,
+		getPenDirection,
+		getPenHandles,
+		getPenPendingPath,
+		getPendingRulePoint,
+		getPendingRulePreview,
+		getReplacedPenEndpointHandle,
+		getRotationAngleDegrees,
+		getRotationHandlePosition,
+		getRuleExtent,
+		getRuleMeasurements,
+		getRules,
+		getSelectedCornerControls,
+		getSelectedPoint,
+		getSelectedRuleIds,
+		getSelectedRules,
+		getSelection,
+		getSelectionRects,
+		getSharedGesturePreview,
+		getSharedVisibleSnapGuides,
+		getShowMeasures,
+		getShowNodes,
+		getSize,
+		getStatusMessage,
+		getTangentGuide,
+		getText,
+		getTextareaFocused,
+		getTransformBounds,
+		getTransformCursor,
+		getVersionControl,
+		getView,
+		getVisibleContourIds,
+		getVisibleContours,
+		getVisibleSnaps,
+		getVisualDebug,
+		getWorldScale,
+		groupDragRef,
+		handleDragRef,
+		isCommittableHandle,
+		nextClipboardEntityId,
+		nextRuleId,
+		penGestureRef,
+		plotRulePoint,
+		pointDragRef,
+		pointerInEditingGlyph,
+		preferredCaretXRef,
+		previewGroupDrag,
+		previewTransformDrag,
+		releaseDirectDragCapture,
+		releaseGroupDragCapture,
+		rememberDirectDragPointer,
+		rememberTangentDirection,
+		reportGeometryCommitError,
+		rootRef,
+		scene,
+		selectNearestCanvasControl,
+		selectTarget,
+		selectionBoxRef,
+		setActiveSnaps,
+		setCaretIndex,
+		setClipboardStatus,
+		setCornerProfilePreview,
+		setDraggedHandle,
+		setDraggedPoint,
+		setHandleConstraintGuide,
+		setJoinTarget,
+		setPendingRulePoint,
+		setRuleHoverPoint,
+		setSelectedFontCornerProfileSettings,
+		setSelectedFontCornerProfiles,
+		setSelectedRuleIds,
+		setSelection,
+		setSharedGesturePreview,
+		setShiftHeld,
+		setShowNodes,
+		setText,
+		setTextSelectionCollapsed,
+		setTextSelectionRange,
+		setTextareaFocused,
+		setTransformCursor,
+		setTransformPreview,
+		setView,
+		shapeGestureRef,
+		sharedGesturePolicy,
+		sharedGestureRef,
+		sharedMousePointer,
+		splitContourSegment,
+		surfaceRef,
+		tangentDirectionFor,
+		targetsInside,
+		textareaRef,
+		toggleNodeMode,
+		toggleSelectedNodeModes,
+		transformDragRef,
+		updatePenPointer,
+		updateRuleHover,
+		updateShapePointer,
+		workspace,
+	}
+}
+
+type GlyphCanvasModel = ReturnType<typeof useGlyphCanvasModel>
+
+export function GlyphCanvas(props: GlyphCanvasProps): Children {
+	const canvas = useGlyphCanvasModel(props)
+	const {
+		activateNearestCanvasDoubleClick,
+		applyActiveFontVectorIntent,
+		beginPenGesture,
+		beginShapeGesture,
+		cancelCornerProfileDrag,
+		cancelDirectDrag,
+		cancelHandleDrag,
+		cancelPenGesture,
+		cancelPointDrag,
+		cancelShapeGesture,
+		cancelTransform,
+		cancelledGroupDrag,
+		clearPenHoverPreview,
+		clearShapeHoverGuides,
+		commitTangentSlide,
+		deleteSelected,
+		directDragCaptureTargetRef,
+		directDragPointerRef,
+		directDragStartPointerRef,
+		exitGlyphEdit,
+		finishPenGesture,
+		finishShapeGesture,
+		focusTypingAt,
+		getActiveGlyphId,
+		getActiveMasterId,
+		getActiveShapeKind,
+		getActiveTool,
+		getAllPoints,
+		getCaret,
+		getCombinedPreview,
+		getContourPaintPaths,
+		getDisabled,
+		getEditingPosition,
+		getEditingTextIndex,
+		getGlyph,
+		getHasRotationAffordance,
+		getInverseScale,
+		getLayer,
+		getLayout,
+		getMasterIds,
+		getMetrics,
+		getMomentaryPreview,
+		getPalette,
+		getPendingRulePoint,
+		getRuleMeasurements,
+		getRules,
+		getSelectedCornerControls,
+		getSelectedPoint,
+		getSelectedRules,
+		getSelection,
+		getSelectionRects,
+		getShowMeasures,
+		getSize,
+		getStatusMessage,
+		getText,
+		getTextareaFocused,
+		getTransformCursor,
+		getView,
+		getVisibleContours,
+		getWorldScale,
+		groupDragRef,
+		nextClipboardEntityId,
+		nextRuleId,
+		penGestureRef,
+		plotRulePoint,
+		pointerInEditingGlyph,
+		preferredCaretXRef,
+		releaseGroupDragCapture,
+		rememberTangentDirection,
+		rootRef,
+		selectNearestCanvasControl,
+		selectionBoxRef,
+		setActiveSnaps,
+		setCaretIndex,
+		setClipboardStatus,
+		setDraggedHandle,
+		setDraggedPoint,
+		setJoinTarget,
+		setPendingRulePoint,
+		setRuleHoverPoint,
+		setSelectedFontCornerProfiles,
+		setSelectedRuleIds,
+		setSelection,
+		setSharedGesturePreview,
+		setShowNodes,
+		setText,
+		setTextSelectionCollapsed,
+		setTextSelectionRange,
+		setTextareaFocused,
+		setTransformPreview,
+		setView,
+		shapeGestureRef,
+		sharedGesturePolicy,
+		sharedGestureRef,
+		sharedMousePointer,
+		surfaceRef,
+		tangentDirectionFor,
+		targetsInside,
+		textareaRef,
+		toggleSelectedNodeModes,
+		updatePenPointer,
+		updateRuleHover,
+		updateShapePointer,
+		workspace,
+	} = canvas
 	return (
 		<glyph-canvas
-			ref={rootRef}
+			ref={(node) => {
+				rootRef.current = node
+			}}
 			className={css.class}
 			role="application"
 			aria-label="Text layout and outline editor"
 			aria-describedby="canvas-instructions"
 			aria-keyshortcuts="Escape BracketLeft BracketRight Enter Delete Backspace Alt+Delete Alt+Backspace Meta+A Control+A Meta+C Control+C Meta+X Control+X Meta+V Control+V Shift+A E ArrowUp ArrowDown ArrowLeft ArrowRight"
 			tabIndex={0}
-			onContextMenu={(event: React.MouseEvent<HTMLElement>) => {
+			onContextMenu={(event) => {
 				if (cancelDirectDrag() || cancelCornerProfileDrag())
 					event.preventDefault()
 			}}
-			onCopy={(event: React.ClipboardEvent<HTMLElement>) => {
+			onCopy={(event) => {
+				const editingTextIndex = getEditingTextIndex()
+				const activeGlyphId = getActiveGlyphId()
+				const glyph = getGlyph()
+				const selectedRules = getSelectedRules()
+				const activeMasterId = getActiveMasterId()
+				const selection = getSelection()
+				const layer = getLayer()
+
 				if (
 					editingTextIndex === null ||
 					activeGlyphId === null ||
@@ -3852,7 +4269,16 @@ export function GlyphCanvas({
 					`Copied ${pointCount} outline node${pointCount === 1 ? "" : "s"}.`,
 				)
 			}}
-			onCut={(event: React.ClipboardEvent<HTMLElement>) => {
+			onCut={(event) => {
+				const editingTextIndex = getEditingTextIndex()
+				const activeGlyphId = getActiveGlyphId()
+				const glyph = getGlyph()
+				const selectedRules = getSelectedRules()
+				const rules = getRules()
+				const activeMasterId = getActiveMasterId()
+				const selection = getSelection()
+				const layer = getLayer()
+
 				if (
 					editingTextIndex === null ||
 					activeGlyphId === null ||
@@ -3936,7 +4362,14 @@ export function GlyphCanvas({
 					`Cut ${pointCount} outline node${pointCount === 1 ? "" : "s"}.`,
 				)
 			}}
-			onPaste={(event: React.ClipboardEvent<HTMLElement>) => {
+			onPaste={(event) => {
+				const momentaryPreview = getMomentaryPreview()
+				const editingTextIndex = getEditingTextIndex()
+				const activeGlyphId = getActiveGlyphId()
+				const rules = getRules()
+				const activeMasterId = getActiveMasterId()
+				const masterIds = getMasterIds()
+
 				if (momentaryPreview) {
 					event.preventDefault()
 					return
@@ -4031,7 +4464,19 @@ export function GlyphCanvas({
 					`Pasted ${paste.value.selectedPointIds.length} outline node${paste.value.selectedPointIds.length === 1 ? "" : "s"}.`,
 				)
 			}}
-			onKeyDown={(event: React.KeyboardEvent<HTMLElement>) => {
+			onKeyDown={(event) => {
+				const momentaryPreview = getMomentaryPreview()
+				const pendingRulePoint = getPendingRulePoint()
+				const editingTextIndex = getEditingTextIndex()
+				const activeTool = getActiveTool()
+				const rules = getRules()
+				const allPoints = getAllPoints()
+				const selection = getSelection()
+				const selectedRules = getSelectedRules()
+				const selectedPoint = getSelectedPoint()
+				const activeGlyphId = getActiveGlyphId()
+				const visibleContours = getVisibleContours()
+
 				if (momentaryPreview) {
 					event.preventDefault()
 					return
@@ -4118,7 +4563,7 @@ export function GlyphCanvas({
 					event.target instanceof HTMLButtonElement
 				)
 					return
-				if (event.nativeEvent.isComposing) return
+				if (event.isComposing) return
 				if (
 					editingTextIndex !== null &&
 					(event.metaKey || event.ctrlKey) &&
@@ -4287,12 +4732,16 @@ export function GlyphCanvas({
 			}}
 		>
 			<textarea
-				ref={textareaRef}
-				value={text}
-				disabled={disabled}
-				spellCheck={false}
+				ref={(node) => {
+					textareaRef.current = node
+				}}
+				value={getText()}
+				disabled={getDisabled()}
+				spellcheck={false}
 				aria-label="Text canvas contents"
-				onKeyDown={(event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+				onKeyDown={(event) => {
+					const layout = getLayout()
+
 					if (
 						event.altKey &&
 						(event.key === "ArrowLeft" || event.key === "ArrowRight")
@@ -4354,7 +4803,7 @@ export function GlyphCanvas({
 						movement.selectionStart === movement.selectionEnd,
 					)
 				}}
-				onInput={(event: React.FormEvent<HTMLTextAreaElement>) => {
+				onInput={(event) => {
 					const textarea = event.currentTarget
 					const range = normalizedTextareaSelection(textarea)
 					preferredCaretXRef.current = null
@@ -4363,7 +4812,7 @@ export function GlyphCanvas({
 					setTextSelectionRange(range)
 					setTextSelectionCollapsed(range.selectionStart === range.selectionEnd)
 				}}
-				onSelect={(event: React.SyntheticEvent<HTMLTextAreaElement, Event>) => {
+				onSelect={(event) => {
 					const textarea = event.currentTarget
 					const range = normalizedTextareaSelection(textarea)
 					setCaretIndex(activeTextareaSelectionIndex(textarea))
@@ -4374,15 +4823,21 @@ export function GlyphCanvas({
 				onBlur={() => setTextareaFocused(false)}
 			/>
 			<canvas-surface
-				ref={ref}
-				data-tool={activeTool}
-				data-editing={editingTextIndex === null ? "false" : "true"}
-				style={{ cursor: transformCursor ?? canvasToolCursor(activeTool) }}
+				ref={surfaceRef}
+				data-tool={getActiveTool()}
+				data-editing={getEditingTextIndex() === null ? "false" : "true"}
+				style={styleString({
+					cursor: getTransformCursor() ?? canvasToolCursor(getActiveTool()),
+				})}
 			>
 				<Stage
-					width={width}
-					height={height}
+					width={getSize().width}
+					height={getSize().height}
 					onPointerDown={(event: KonvaEventObject<PointerEvent>) => {
+						const momentaryPreview = getMomentaryPreview()
+						const activeTool = getActiveTool()
+						const activeShapeKind = getActiveShapeKind()
+
 						if (momentaryPreview) return
 						if (activeTool === "rule") {
 							plotRulePoint(event)
@@ -4407,6 +4862,14 @@ export function GlyphCanvas({
 						)
 					}}
 					onMouseDown={(event: KonvaEventObject<MouseEvent>) => {
+						const momentaryPreview = getMomentaryPreview()
+						const editingTextIndex = getEditingTextIndex()
+						const activeTool = getActiveTool()
+						const activeShapeKind = getActiveShapeKind()
+						const layout = getLayout()
+						const view = getView()
+						const worldScale = getWorldScale()
+
 						if (momentaryPreview) return
 						if (editingTextIndex !== null) {
 							if (activeTool === "pen" || activeShapeKind !== null) return
@@ -4426,13 +4889,13 @@ export function GlyphCanvas({
 							)
 							sharedGestureRef.current = transition.state
 							setSharedGesturePreview(transition.preview)
-							setSelectionBox({
+							selectionBoxRef.current = {
 								startX: point.x,
 								startY: point.y,
 								endX: point.x,
 								endY: point.y,
 								mode: marqueeSelectionMode(event.evt),
-							})
+							}
 							return
 						}
 						if (event.target.name() !== "canvas-background") return
@@ -4447,6 +4910,12 @@ export function GlyphCanvas({
 						)
 					}}
 					onMouseMove={(event: KonvaEventObject<MouseEvent>) => {
+						const momentaryPreview = getMomentaryPreview()
+						const editingTextIndex = getEditingTextIndex()
+						const activeTool = getActiveTool()
+						const activeShapeKind = getActiveShapeKind()
+						const selectionBox = selectionBoxRef.current
+
 						if (momentaryPreview) return
 						if (
 							editingTextIndex !== null &&
@@ -4470,13 +4939,17 @@ export function GlyphCanvas({
 							sharedGestureRef.current = transition.state
 							setSharedGesturePreview(transition.preview)
 						}
-						setSelectionBox((current) =>
-							current === null
-								? null
-								: { ...current, endX: point.x, endY: point.y },
-						)
+						selectionBoxRef.current = {
+							...selectionBox,
+							endX: point.x,
+							endY: point.y,
+						}
 					}}
 					onMouseLeave={() => {
+						const activeTool = getActiveTool()
+						const activeShapeKind = getActiveShapeKind()
+						const selectionBox = selectionBoxRef.current
+
 						if (activeTool === "pen" && penGestureRef.current === null)
 							clearPenHoverPreview()
 						if (activeShapeKind !== null && shapeGestureRef.current === null)
@@ -4491,10 +4964,15 @@ export function GlyphCanvas({
 							)
 							sharedGestureRef.current = null
 							setSharedGesturePreview(null)
-							setSelectionBox(null)
+							selectionBoxRef.current = null
 						}
 					}}
 					onPointerMove={(event: KonvaEventObject<PointerEvent>) => {
+						const momentaryPreview = getMomentaryPreview()
+						const editingTextIndex = getEditingTextIndex()
+						const activeTool = getActiveTool()
+						const activeShapeKind = getActiveShapeKind()
+
 						if (momentaryPreview) return
 						if (editingTextIndex !== null && activeTool === "pen")
 							updatePenPointer(event)
@@ -4504,6 +4982,10 @@ export function GlyphCanvas({
 							updateRuleHover(event)
 					}}
 					onPointerUp={(event: KonvaEventObject<PointerEvent>) => {
+						const momentaryPreview = getMomentaryPreview()
+						const activeTool = getActiveTool()
+						const activeShapeKind = getActiveShapeKind()
+
 						if (momentaryPreview) return
 						if (activeTool === "pen") finishPenGesture(event)
 						else if (activeShapeKind !== null) finishShapeGesture(event)
@@ -4527,6 +5009,9 @@ export function GlyphCanvas({
 						cancelCornerProfileDrag()
 					}}
 					onMouseUp={() => {
+						const momentaryPreview = getMomentaryPreview()
+						const selectionBox = selectionBoxRef.current
+
 						if (momentaryPreview) return
 						if (selectionBox === null) return
 						const shared = sharedGestureRef.current
@@ -4558,11 +5043,14 @@ export function GlyphCanvas({
 						setSelection((current) =>
 							combineMarqueeSelection(current, boxed, selectionBox.mode),
 						)
-						setSelectionBox(null)
+						selectionBoxRef.current = null
 						sharedGestureRef.current = null
 						setSharedGesturePreview(null)
 					}}
 					onTouchStart={(event: KonvaEventObject<TouchEvent>) => {
+						const momentaryPreview = getMomentaryPreview()
+						const editingTextIndex = getEditingTextIndex()
+
 						if (momentaryPreview) return
 						if (
 							editingTextIndex !== null &&
@@ -4574,10 +5062,14 @@ export function GlyphCanvas({
 					<Layer>
 						<Rect
 							name="canvas-background"
-							width={width}
-							height={height}
-							fill={palette.surface}
+							width={getSize().width}
+							height={getSize().height}
+							fill={getPalette().surface}
 							onPointerDown={(event: KonvaEventObject<PointerEvent>) => {
+								const momentaryPreview = getMomentaryPreview()
+								const editingTextIndex = getEditingTextIndex()
+								const activeTool = getActiveTool()
+
 								if (momentaryPreview) return
 								if (editingTextIndex !== null && activeTool === "rule") {
 									plotRulePoint(event)
@@ -4589,13 +5081,13 @@ export function GlyphCanvas({
 							}}
 						/>
 						<Group
-							x={view.x}
-							y={view.y}
-							scaleX={worldScale}
-							scaleY={worldScale}
+							x={getView().x}
+							y={getView().y}
+							scaleX={getWorldScale()}
+							scaleY={getWorldScale()}
 						>
-							{editingTextIndex === null
-								? selectionRects.map((selectionRect, index) => (
+							{getEditingTextIndex() === null
+								? getSelectionRects().map((selectionRect, index) => (
 										<Rect
 											key={`typing-selection:${index}`}
 											name="typing-selection"
@@ -4603,1768 +5095,95 @@ export function GlyphCanvas({
 											y={selectionRect.y}
 											width={selectionRect.width}
 											height={selectionRect.height}
-											fill={palette.accent}
-											opacity={textareaFocused ? 0.3 : 0.18}
+											fill={getPalette().accent}
+											opacity={getTextareaFocused() ? 0.3 : 0.18}
 											listening={false}
 										/>
 									))
 								: null}
-							{layout.glyphs.map((position) => {
-								const isEditing = position.item.textStart === editingTextIndex
-								const typingFillPath =
-									position.item.glyph === null
-										? (position.item.sourcePreview?.path ?? "")
-										: contoursToPath(position.item.glyph.contours)
-								const typingOpenPath =
-									position.item.sourcePreview?.openPath ?? ""
-								const placeCaret = (
-									event: KonvaEventObject<MouseEvent | TouchEvent>,
-								): void => {
-									if (editingTextIndex !== null) return
-									const pointer = event.target.getStage()?.getPointerPosition()
-									if (pointer === null || pointer === undefined) return
-									const worldX = (pointer.x - view.x) / worldScale
-									focusTypingAt(
-										worldX < position.x + position.advance / 2
-											? position.item.textStart
-											: position.item.textEnd,
-									)
-								}
-								return (
+							{getLayout().glyphs.map((position) => (
+								<TypedGlyph
+									key={`glyph:${position.item.textStart}`}
+									canvas={canvas}
+									position={position}
+								/>
+							))}
+							{(() => {
+								const editingTextIndex = getEditingTextIndex()
+								const caret = getCaret()
+								const metrics = getMetrics()
+								const palette = getPalette()
+								const inverseScale = getInverseScale()
+
+								return editingTextIndex === null && caret !== undefined ? (
+									<Line
+										points={[
+											caret.x,
+											caret.baseline - metrics.ascender,
+											caret.x,
+											caret.baseline - metrics.descender,
+										]}
+										stroke={palette.accent}
+										strokeWidth={2 * inverseScale}
+										listening={false}
+									/>
+								) : null
+							})()}
+							{(() => {
+								const editingPosition = getEditingPosition()
+								const layer = getLayer()
+								const momentaryPreview = getMomentaryPreview()
+								const combinedPreview = getCombinedPreview()
+								const palette = getPalette()
+								const contourPaintPaths = getContourPaintPaths()
+								const inverseScale = getInverseScale()
+
+								return editingPosition === undefined ||
+									layer === null ||
+									!momentaryPreview ? null : (
 									<Group
-										key={`glyph:${position.item.textStart}`}
-										x={position.x}
-										y={position.baseline}
+										x={editingPosition.x}
+										y={editingPosition.baseline}
 										scaleY={-1}
 									>
-										{isEditing ? null : (
-											<>
-												<Path
-													name="typing-glyph-fill"
-													data={typingFillPath}
-													fill={palette.previewInk}
-													opacity={editingTextIndex === null ? 1 : 0.42}
-													listening={false}
-												/>
-												<Path
-													name="typing-open-contour-stroke"
-													data={typingOpenPath}
-													fillEnabled={false}
-													stroke={palette.outline}
-													strokeWidth={1.25 * inverseScale}
-													opacity={editingTextIndex === null ? 1 : 0.42}
-													listening={false}
-												/>
-											</>
-										)}
-										{isEditing ? null : (
-											<Rect
-												name="typed-glyph"
-												y={metrics.descender}
-												width={position.advance}
-												height={metrics.ascender - metrics.descender}
-												fill="rgb(0 0 0 / 0.001)"
-												onPointerDown={(
-													event: KonvaEventObject<PointerEvent>,
-												) => {
-													if (
-														editingTextIndex !== null &&
-														activeTool === "pen" &&
-														penPointerAction("typed-glyph") === "place"
-													)
-														beginPenGesture(event)
-												}}
-												onMouseDown={placeCaret}
-												onTouchStart={placeCaret}
-												onDblClick={() =>
-													enterGlyphEdit(
-														position.item.textStart,
-														position.item.glyphId,
-													)
-												}
-												onDblTap={() =>
-													enterGlyphEdit(
-														position.item.textStart,
-														position.item.glyphId,
-													)
-												}
-											/>
-										)}
+										<Path
+											name="momentary-glyph-preview"
+											data={combinedPreview.path}
+											fill={palette.previewInk}
+											listening={false}
+										/>
+										<Path
+											name="momentary-open-contour-stroke"
+											data={contourPaintPaths.openPath}
+											fillEnabled={false}
+											stroke={palette.outline}
+											strokeWidth={1.25 * inverseScale}
+											listening={false}
+										/>
 									</Group>
 								)
-							})}
-							{editingTextIndex === null && caret !== undefined ? (
-								<Line
-									points={[
-										caret.x,
-										caret.baseline - metrics.ascender,
-										caret.x,
-										caret.baseline - metrics.descender,
-									]}
-									stroke={palette.accent}
-									strokeWidth={2 * inverseScale}
-									listening={false}
-								/>
-							) : null}
-							{editingPosition === undefined ||
-							layer === null ||
-							!momentaryPreview ? null : (
-								<Group
-									x={editingPosition.x}
-									y={editingPosition.baseline}
-									scaleY={-1}
-								>
-									<Path
-										name="momentary-glyph-preview"
-										data={combinedPreview.path}
-										fill={palette.previewInk}
-										listening={false}
-									/>
-									<Path
-										name="momentary-open-contour-stroke"
-										data={contourPaintPaths.openPath}
-										fillEnabled={false}
-										stroke={palette.outline}
-										strokeWidth={1.25 * inverseScale}
-										listening={false}
-									/>
-								</Group>
-							)}
-							{editingPosition === undefined ||
-							layer === null ||
-							momentaryPreview ? null : (
-								<Group
-									x={editingPosition.x}
-									y={editingPosition.baseline}
-									scaleY={-1}
-								>
-									{ruleMeasurements.map(({ rule, measurement }) => {
-										const selected = selectedRuleIds.includes(rule.id)
-										return (
-											<Group key={rule.id} name="glyph-rule">
-												<Line
-													name="glyph-rule-line"
-													points={[...ruleViewportEndpoints(rule, ruleExtent)]}
-													stroke={palette.accent}
-													opacity={selected ? 0.3 : 0.1}
-													strokeWidth={(selected ? 1.5 : 1) * inverseScale}
-													hitStrokeWidth={12 * inverseScale}
-													onPointerDown={(event) => {
-														if (
-															activeTool !== "select" &&
-															activeTool !== "rule"
-														)
-															return
-														event.cancelBubble = true
-														setSelection(Object.freeze([]))
-														setSelectedRuleIds(
-															Object.freeze(
-																event.evt.shiftKey
-																	? selected
-																		? selectedRuleIds.filter(
-																				(id) => id !== rule.id,
-																			)
-																		: [...selectedRuleIds, rule.id]
-																	: [rule.id],
-															),
-														)
-													}}
-												/>
-												{showMeasures
-													? measurement.measures.map((measure, index) => (
-															<Group
-																key={`${rule.id}:measure:${index}`}
-																listening={false}
-															>
-																<Line
-																	name="rule-measure"
-																	points={[
-																		measure.from.x,
-																		measure.from.y,
-																		measure.to.x,
-																		measure.to.y,
-																	]}
-																	stroke={palette.guideStrong}
-																	strokeWidth={3 * inverseScale}
-																	opacity={0.85}
-																/>
-																<Text
-																	name="rule-measure-label"
-																	x={(measure.from.x + measure.to.x) / 2}
-																	y={(measure.from.y + measure.to.y) / 2}
-																	offsetX={
-																		measure.label.length * 3 * inverseScale
-																	}
-																	offsetY={-6 * inverseScale}
-																	scaleY={-1}
-																	text={measure.label}
-																	fontSize={11 * inverseScale}
-																	fill={palette.guideStrong}
-																/>
-															</Group>
-														))
-													: null}
-												{showMeasures
-													? measurement.events.map((event, index) => (
-															<Circle
-																key={`${rule.id}:event:${index}`}
-																name={`rule-${event.kind}`}
-																x={event.x}
-																y={event.y}
-																radius={3.5 * inverseScale}
-																fill={
-																	event.kind === "entry"
-																		? palette.accent
-																		: palette.surface
-																}
-																stroke={palette.accent}
-																strokeWidth={inverseScale}
-																listening={false}
-															/>
-														))
-													: null}
-											</Group>
-										)
-									})}
-									{initialRuleResolution === null ? null : (
-										<Circle
-											name="rule-hover-point-a"
-											x={initialRuleResolution.x}
-											y={initialRuleResolution.y}
-											radius={5 * inverseScale}
-											fill={palette.surface}
-											stroke={palette.accent}
-											strokeWidth={1.5 * inverseScale}
-											opacity={0.85}
-											listening={false}
-										/>
-									)}
-									{pendingRulePreview === null ? null : (
-										<Group name="rule-hover-preview" listening={false}>
-											<Line
-												name="rule-hover-preview-line"
-												points={[
-													...ruleViewportEndpoints(
-														pendingRulePreview.rule,
-														ruleExtent,
-													),
-												]}
-												stroke={palette.accent}
-												strokeWidth={1.5 * inverseScale}
-												dash={[8 * inverseScale, 5 * inverseScale]}
-												opacity={0.72}
-											/>
-											{showMeasures
-												? pendingRulePreview.measurement.measures.map(
-														(measure, index) => (
-															<Group
-																key={`pending-rule:measure:${index}`}
-																listening={false}
-															>
-																<Line
-																	name="rule-hover-measure"
-																	points={[
-																		measure.from.x,
-																		measure.from.y,
-																		measure.to.x,
-																		measure.to.y,
-																	]}
-																	stroke={palette.guideStrong}
-																	strokeWidth={3 * inverseScale}
-																	opacity={0.6}
-																/>
-																<Text
-																	name="rule-hover-measure-label"
-																	x={(measure.from.x + measure.to.x) / 2}
-																	y={(measure.from.y + measure.to.y) / 2}
-																	offsetX={
-																		measure.label.length * 3 * inverseScale
-																	}
-																	offsetY={-6 * inverseScale}
-																	scaleY={-1}
-																	text={measure.label}
-																	fontSize={11 * inverseScale}
-																	fill={palette.guideStrong}
-																	opacity={0.75}
-																/>
-															</Group>
-														),
-													)
-												: null}
-											{showMeasures
-												? pendingRulePreview.measurement.events.map(
-														(event, index) => (
-															<Circle
-																key={`pending-rule:event:${index}`}
-																name={`rule-hover-${event.kind}`}
-																x={event.x}
-																y={event.y}
-																radius={3.5 * inverseScale}
-																fill={
-																	event.kind === "entry"
-																		? palette.accent
-																		: palette.surface
-																}
-																stroke={palette.accent}
-																strokeWidth={inverseScale}
-																opacity={0.72}
-															/>
-														),
-													)
-												: null}
-											<Circle
-												name="rule-hover-point-b"
-												x={pendingRulePreview.rule.b.x}
-												y={pendingRulePreview.rule.b.y}
-												radius={5 * inverseScale}
-												fill={palette.accent}
-												stroke={palette.surface}
-												strokeWidth={inverseScale}
-											/>
-										</Group>
-									)}
-									{pendingRulePoint === null ? null : (
-										<Circle
-											name="rule-pending-point-a"
-											x={pendingRulePoint.x}
-											y={pendingRulePoint.y}
-											radius={5 * inverseScale}
-											fill={palette.surface}
-											stroke={palette.accent}
-											strokeWidth={1.5 * inverseScale}
-											listening={false}
-										/>
-									)}
-									{overshootBandSegments.map((segment) => {
-										const metricIds = segment.lines.map((line) => line.id)
-										return (
-											<Rect
-												key={`overshoot-band:${segment.minY}:${segment.maxY}:${metricIds.join(":")}`}
-												name={`overshoot-band ${metricIds.map((id) => `overshoot-${id}`).join(" ")}`}
-												x={-200}
-												y={segment.minY}
-												width={advanceWidth + 400}
-												height={segment.maxY - segment.minY}
-												fill={palette.accent}
-												opacity={0.09}
-												listening={false}
-											/>
-										)
-									})}
-									{metricGuides.flatMap((guide) =>
-										guide.kind === "band"
-											? [
-													<Group key={`metric-band:${guide.id}`}>
-														<Rect
-															x={-200}
-															y={guide.minY}
-															width={advanceWidth + 400}
-															height={Math.max(
-																guide.maxY - guide.minY,
-																inverseScale,
-															)}
-															fill={palette.guideSoft}
-															opacity={0.12}
-															listening={false}
-														/>
-														<Text
-															x={advanceWidth + 12 * inverseScale}
-															y={guide.maxY - 4 * inverseScale}
-															scaleY={-1}
-															text={guide.label}
-															fontSize={9 * inverseScale}
-															fill={palette.guideStrong}
-															listening={false}
-														/>
-													</Group>,
-												]
-											: [],
-									)}
-									{groupedMetricLines.map(({ y, lines }) => {
-										const isBaseline = lines.some(
-											(line) => line.id === "baseline",
-										)
-										const isPrimary = lines.some(
-											(line) =>
-												line.id === "capHeight" || line.id === "xHeight",
-										)
-										return (
-											<Group key={`metric-lines:${y}`}>
-												<Line
-													points={[-200, y, advanceWidth + 200, y]}
-													stroke={
-														isBaseline
-															? palette.guideStrong
-															: isPrimary
-																? palette.guideMid
-																: palette.guideSoft
-													}
-													strokeWidth={(isBaseline ? 1.2 : 1) * inverseScale}
-													{...(isBaseline || isPrimary
-														? {}
-														: { dash: [5 * inverseScale, 4 * inverseScale] })}
-													listening={false}
-												/>
-												<Text
-													x={-195}
-													y={y - 4 * inverseScale}
-													scaleY={-1}
-													text={lines.map((line) => line.label).join(" · ")}
-													fontSize={10 * inverseScale}
-													fill={palette.guideStrong}
-													listening={false}
-												/>
-											</Group>
-										)
-									})}
-									{[0, advanceWidth].map((x) => (
-										<Line
-											key={`vertical-guide:${x}`}
-											points={[x, metrics.descender, x, metrics.ascender]}
-											stroke={palette.guideSoft}
-											strokeWidth={inverseScale}
-											listening={false}
-										/>
-									))}
-									{handleConstraintGuide === null ? null : (
-										<Line
-											name="handle-constraint-guide"
-											points={(() => {
-												const length = Math.hypot(
-													handleConstraintGuide.vector.x,
-													handleConstraintGuide.vector.y,
-												)
-												return [
-													handleConstraintGuide.x,
-													handleConstraintGuide.y,
-													handleConstraintGuide.x +
-														(handleConstraintGuide.vector.x / length) *
-															activeSnapGuideExtent,
-													handleConstraintGuide.y +
-														(handleConstraintGuide.vector.y / length) *
-															activeSnapGuideExtent,
-												]
-											})()}
-											stroke={palette.accent}
-											strokeWidth={1.5 * inverseScale}
-											dash={[7 * inverseScale, 4 * inverseScale]}
-											listening={false}
-										/>
-									)}
-									{tangentGuide === null ? null : (
-										<Line
-											name="tangent-slide-guide"
-											points={(() => {
-												if (tangentGuide.end !== null) {
-													return [
-														tangentGuide.start.x,
-														tangentGuide.start.y,
-														tangentGuide.end.x,
-														tangentGuide.end.y,
-													]
-												}
-												const direction = tangentGuide.direction
-												if (direction === null) return []
-												const length = Math.hypot(direction.x, direction.y)
-												return [
-													tangentGuide.start.x,
-													tangentGuide.start.y,
-													tangentGuide.start.x +
-														(direction.x / length) * activeSnapGuideExtent,
-													tangentGuide.start.y +
-														(direction.y / length) * activeSnapGuideExtent,
-												]
-											})()}
-											stroke={palette.accent}
-											strokeWidth={1.5 * inverseScale}
-											dash={[7 * inverseScale, 4 * inverseScale]}
-											listening={false}
-										/>
-									)}
-									<VectorSnapGuides
-										guides={sharedVisibleSnapGuides}
-										inverseScale={inverseScale}
-										color={palette.accent}
-									/>
-									{visibleSnaps.map((snap) => {
-										const anchorLabel =
-											snap.axis === "projection" || snap.anchor === undefined
-												? snap.label
-												: `Group ${
-														snap.axis === "x"
-															? snap.anchor === "min"
-																? "left"
-																: snap.anchor === "max"
-																	? "right"
-																	: "center"
-															: snap.anchor === "min"
-																? "bottom"
-																: snap.anchor === "max"
-																	? "top"
-																	: "center"
-													} → ${snap.label}`
-										return (
-											<Group
-												key={`active-snap:${snap.axis}:${snap.kind}:${snap.id}`}
-												name={`active-snap-label active-snap-label-${snap.axis}`}
-											>
-												<Text
-													x={
-														snap.axis === "projection"
-															? snap.origin.x + 5 * inverseScale
-															: snap.axis === "x"
-																? snap.value + 5 * inverseScale
-																: -195
-													}
-													y={
-														snap.axis === "projection"
-															? snap.origin.y + 5 * inverseScale
-															: snap.axis === "x"
-																? metrics.ascender +
-																	metrics.lineGap +
-																	10 * inverseScale
-																: snap.value + 5 * inverseScale
-													}
-													scaleY={-1}
-													text={anchorLabel}
-													fontSize={10 * inverseScale}
-													fill={palette.accent}
-													listening={false}
-												/>
-											</Group>
-										)
-									})}
-									{!diffView ? null : (
-										<Group name="version-control-diff" listening={false}>
-											<Group x={diffGhostOffset.x} y={diffGhostOffset.y}>
-												{diffBaselineContours.map((contour) => (
-													<Path
-														key={`diff-baseline:${contour.id}`}
-														name="diff-baseline-path"
-														data={editorContourToPath(
-															contour.nodes,
-															contour.closed,
-														)}
-														fill="#c43d4d"
-														fillEnabled={contour.closed}
-														opacity={0.16}
-														stroke="#c43d4d"
-														strokeWidth={1.75 * inverseScale}
-														dash={[6 * inverseScale, 4 * inverseScale]}
-													/>
-												))}
-												<Text
-													x={0}
-													y={metrics.ascender + 18 * inverseScale}
-													scaleY={-1}
-													text={`Reference · ${versionControl?.comparison?.base.label ?? "ref"}`}
-													fontSize={10 * inverseScale}
-													fill="#c43d4d"
-												/>
-											</Group>
-											{diffTargetContours.map((contour) => (
-												<Path
-													key={`diff-current:${contour.id}`}
-													name="diff-current-path"
-													data={editorContourToPath(
-														contour.nodes,
-														contour.closed,
-													)}
-													fill="#16834b"
-													fillEnabled={contour.closed}
-													opacity={0.08}
-													stroke="#16834b"
-													strokeWidth={1.5 * inverseScale}
-												/>
-											))}
-										</Group>
-									)}
-									{!visualDebug.compatibility ||
-									compatibility === null ? null : (
-										<Group name="master-compatibility" listening={false}>
-											{comparisonContours.map((contour, pathIndex) => (
-												<Path
-													key={`compatibility-ghost:${contour.id}`}
-													name="compatibility-ghost-path"
-													x={compatibilityGhostOffset.x}
-													y={compatibilityGhostOffset.y}
-													data={editorContourToPath(
-														contour.nodes,
-														contour.closed,
-													)}
-													fill={compatibilityPathColor(pathIndex)}
-													fillEnabled={contour.closed}
-													opacity={0.24}
-													stroke={
-														incompatibleComparisonPaths.has(pathIndex)
-															? "#ef4444"
-															: compatibilityPathColor(pathIndex)
-													}
-													strokeWidth={
-														(incompatibleComparisonPaths.has(pathIndex)
-															? 3
-															: 1.5) * inverseScale
-													}
-													dash={[5 * inverseScale, 4 * inverseScale]}
-												/>
-											))}
-											{compatibility.paths.flatMap((path) =>
-												path.nodes.map((node) => {
-													const reference = comparisonCompatibilityPoints.get(
-														node.referencePointId,
-													)
-													const active = activeCompatibilityPoints.get(
-														node.comparisonPointId,
-													)
-													if (reference === undefined || active === undefined)
-														return null
-													const points = [
-														reference.x + compatibilityGhostOffset.x,
-														reference.y + compatibilityGhostOffset.y,
-														active.x,
-														active.y,
-													]
-													return (
-														<Group
-															key={`compatibility-map:${path.pathIndex}:${node.nodeIndex}`}
-															name="compatibility-node-trace"
-														>
-															<Line
-																name="compatibility-node-mapping-halo"
-																points={points}
-																stroke={palette.surface}
-																strokeWidth={compatibilityTraceStyle.haloWidth}
-																dash={compatibilityTraceStyle.dash}
-																lineCap="round"
-																opacity={0.95}
-															/>
-															<Line
-																name="compatibility-node-mapping"
-																points={points}
-																stroke={compatibilityPathColor(path.pathIndex)}
-																strokeWidth={
-																	compatibilityTraceStyle.strokeWidth
-																}
-																dash={compatibilityTraceStyle.dash}
-																lineCap="round"
-																opacity={0.95}
-															/>
-														</Group>
-													)
-												}),
-											)}
-											{visibleContours.map((contour, pathIndex) => (
-												<Path
-													key={`compatibility-active:${contour.id}`}
-													name="compatibility-active-path"
-													data={editorContourToPath(
-														contour.nodes,
-														contour.closed,
-													)}
-													fill={compatibilityPathColor(pathIndex)}
-													fillEnabled={contour.closed}
-													opacity={0.2}
-													stroke={
-														incompatibleActivePaths.has(pathIndex)
-															? "#ef4444"
-															: compatibilityPathColor(pathIndex)
-													}
-													strokeWidth={
-														(incompatibleActivePaths.has(pathIndex) ? 3 : 1.5) *
-														inverseScale
-													}
-												/>
-											))}
-											{compatibility.diagnostics.flatMap(
-												(diagnostic, index) => {
-													const referenceContour =
-														comparisonContours[diagnostic.reference.pathIndex]
-													const activeContour =
-														visibleContours[diagnostic.comparison.pathIndex]
-													const reference = referenceContour?.nodes[0]
-													const active = activeContour?.nodes[0]
-													return [
-														reference === undefined ? null : (
-															<Circle
-																key={`compatibility-error-reference:${index}`}
-																x={reference.x + compatibilityGhostOffset.x}
-																y={reference.y + compatibilityGhostOffset.y}
-																radius={6 * inverseScale}
-																fill="#ef4444"
-																stroke="#ffffff"
-																strokeWidth={1.5 * inverseScale}
-															/>
-														),
-														active === undefined ? null : (
-															<Circle
-																key={`compatibility-error-active:${index}`}
-																x={active.x}
-																y={active.y}
-																radius={6 * inverseScale}
-																fill="#ef4444"
-																stroke="#ffffff"
-																strokeWidth={1.5 * inverseScale}
-															/>
-														),
-													]
-												},
-											)}
-										</Group>
-									)}
-									{curvatureComb.length === 0 ? null : (
-										<Group
-											name="curvature-comb"
-											opacity={curvatureOpacity}
-											listening={false}
-										>
-											{curvatureComb.map((cell, index) => (
-												<Path
-													key={`curvature-comb:${index}`}
-													name="curvature-comb-cell"
-													data={cell.path}
-													fill={cell.color}
-													strokeEnabled={false}
-													listening={false}
-												/>
-											))}
-										</Group>
-									)}
-									<Path
-										name="glyph-fill-preview"
-										data={combinedPreview.path}
-										fill={palette.previewInk}
-										opacity={0.1}
-										listening={false}
-									/>
-									{closedFontVectorObject ===
-									null ? null : contourPaintPaths.overflowPath === "" ? (
-										<VectorContourPath
-											name="closed-contour-outline"
-											object={closedFontVectorObject}
-											fillEnabled={false}
-											stroke={palette.outline}
-											strokeWidth={1.25 * inverseScale}
-											listening={false}
-										/>
-									) : (
-										<>
-											<Path
-												name="closed-contour-outline"
-												data={contourPaintPaths.closedPath}
-												fillEnabled={false}
-												stroke={palette.outline}
-												strokeWidth={1.25 * inverseScale}
-												listening={false}
-											/>
-											<Path
-												name="open-corner-overflow-guide"
-												data={contourPaintPaths.overflowPath}
-												fillEnabled={false}
-												stroke={palette.guideMid}
-												strokeWidth={1.25 * inverseScale}
-												listening={false}
-											/>
-										</>
-									)}
-									{openFontVectorObject === null ? null : (
-										<VectorContourPath
-											name="open-contour-stroke"
-											object={openFontVectorObject}
-											fillEnabled={false}
-											stroke={palette.outline}
-											strokeWidth={1.25 * inverseScale}
-											listening={false}
-										/>
-									)}
-									{sharedGesturePreview?.kind === "shape" ? (
-										<VectorShapePreview
-											preview={sharedGesturePreview}
-											inverseScale={inverseScale}
-											color={palette.accent}
-										/>
-									) : null}
-									{sharedGesturePreview?.kind === "pen" ? (
-										<VectorPenPreview
-											preview={sharedGesturePreview}
-											preceding={penAnchor === null ? [] : [penAnchor]}
-											inverseScale={inverseScale}
-											color={palette.accent}
-										/>
-									) : penCandidateNode === null ? null : (
-										<Group listening={false}>
-											{penPendingPath === "" ? null : (
-												<Path
-													name="pen-placement-segment"
-													data={penPendingPath}
-													fillEnabled={false}
-													stroke={palette.accent}
-													strokeWidth={1.5 * inverseScale}
-													dash={[5 * inverseScale, 4 * inverseScale]}
-												/>
-											)}
-											<VectorControlHandles
-												node={{
-													id: penCandidateNode.pointId,
-													x: penCandidateNode.x,
-													y: penCandidateNode.y,
-													mode: penCandidateNode.mode,
-													...(penHandles?.incoming === undefined
-														? {}
-														: { incoming: penHandles.incoming }),
-													...(penHandles?.outgoing === undefined
-														? {}
-														: { outgoing: penHandles.outgoing }),
-												}}
-												inverseScale={inverseScale}
-												color={palette.accent}
-											/>
-										</Group>
-									)}
-									{visibleContours.flatMap((contour) => {
-										const path = editorContourToPath(
-											contour.nodes,
-											contour.closed,
-										)
-										const listening =
-											activeTool === "select" ||
-											activeTool === "pen" ||
-											activeTool === "knife"
-										const onPointerDown = (
-											event: KonvaEventObject<PointerEvent>,
-										): void => {
-											rememberDirectDragPointer(event)
-											if (activeTool !== "pen") return
-											event.cancelBubble = true
-											if (penPointerAction("segment") === "split")
-												splitContourSegment(contour, event)
-										}
-										const onClick = (
-											event: KonvaEventObject<MouseEvent>,
-										): void => {
-											if (activeTool !== "knife") return
-											event.cancelBubble = true
-											cutContourSegment(contour, event)
-										}
-										const onTap = (
-											event: KonvaEventObject<MouseEvent | TouchEvent>,
-										): void => {
-											if (activeTool !== "knife") return
-											event.cancelBubble = true
-											cutContourSegment(contour, event)
-										}
-										const onMouseDown = (
-											event: KonvaEventObject<MouseEvent>,
-										): void => {
-											if (activeTool !== "select") return
-											const action = segmentPointerAction(activeTool, event.evt)
-											if (action === "add-handles")
-												addHandlesToSegment(contour, event)
-										}
-										const onDragStart = (
-											event: KonvaEventObject<DragEvent>,
-										): void => {
-											if (
-												activeTool !== "select" ||
-												!beginSegmentGroupDrag(contour, event)
-											) {
-												event.target.stopDrag()
-												event.target.position({ x: 0, y: 0 })
-											}
-										}
-										const onDragMove = (
-											event: KonvaEventObject<DragEvent>,
-										): void => {
-											previewGroupDrag(event)
-										}
-										const onDragEnd = (
-											event: KonvaEventObject<DragEvent>,
-										): void => {
-											commitGroupDrag(event)
-										}
-										const shared = {
-											data: path,
-											fillEnabled: false,
-											stroke: "rgb(0 0 0 / 0.001)",
-											strokeWidth: inverseScale,
-											listening,
-											draggable: activeTool === "select",
-											onPointerDown,
-											onClick,
-											onTap,
-											onMouseDown,
-											onDragStart,
-											onDragMove,
-											onDragEnd,
-										}
-										return [
-											<Path
-												key={`segment-hit:${contour.id}`}
-												{...shared}
-												name="outline-segment-helper"
-												hitStrokeWidth={
-													SEGMENT_HIT_RADIUS_PX * 2 * inverseScale
-												}
-											/>,
-											<Path
-												key={`segment-direct:${contour.id}`}
-												{...shared}
-												name="outline-segment"
-												hitStrokeWidth={2.5 * inverseScale}
-											/>,
-										]
-									})}
-									{joinTarget === null ? null : (
-										<Circle
-											name="endpoint-join-candidate"
-											x={joinTarget.x}
-											y={joinTarget.y}
-											radius={10 * inverseScale}
-											fill="rgb(0 0 0 / 0)"
-											stroke={palette.accent}
-											strokeWidth={2 * inverseScale}
-											listening={false}
-										/>
-									)}
-									{showNodes
-										? visibleContours.map((contour, contourIndex) => {
-												const direction = contourStartDirection(contour.nodes)
-												const directionRadians =
-													((direction?.angle ?? 0) * Math.PI) / 180
-												return (
-													<Group key={`handles:${contourIndex}`}>
-														{contour.nodes.map((point, pointIndex) => {
-															const sourcePoint =
-																contours[contourIndex]?.nodes[pointIndex] ??
-																point
-															const isPathEndpoint =
-																!contour.closed &&
-																(pointIndex === 0 ||
-																	pointIndex === contour.nodes.length - 1)
-															const endpointNormal = isPathEndpoint
-																? (contourEndpointNormal(
-																		contour.nodes,
-																		pointIndex,
-																		contour.closed,
-																	) ?? { x: 0, y: 1 })
-																: null
-															const metricAlignment =
-																resolveVerticalMetricAlignment(
-																	point.y,
-																	metricGuides,
-																)
-															const nodeTarget: EditorSelectionTarget = {
-																kind: "node",
-																pointId: point.pointId,
-															}
-															const controlHitRadius = (
-																target: EditorSelectionTarget,
-																penRadiusPx: number,
-															): number =>
-																(activeTool === "pen"
-																	? penRadiusPx
-																	: (hitControlRadii.get(
-																			selectionKey(target),
-																		) ?? CONTROL_HIT_RADIUS_PX)) * inverseScale
-															const selectPoint = (
-																event?: KonvaEventObject<
-																	MouseEvent | PointerEvent | TouchEvent
-																>,
-															): void => {
-																if (!shouldActivateEditorControl(activeTool)) {
-																	if (event !== undefined)
-																		event.cancelBubble = true
-																	return
-																}
-																selectTarget(nodeTarget, event?.evt)
-															}
-															const selectHandle = (
-																handle: EditorHandleKind,
-																event?: KonvaEventObject<
-																	MouseEvent | PointerEvent | TouchEvent
-																>,
-															): void => {
-																if (!shouldActivateEditorControl(activeTool)) {
-																	if (event !== undefined)
-																		event.cancelBubble = true
-																	return
-																}
-																selectTarget(
-																	{
-																		kind: "handle",
-																		pointId: point.pointId,
-																		handle,
-																	},
-																	event?.evt,
-																)
-															}
-															const togglePointMode = (
-																event: KonvaEventObject<
-																	MouseEvent | TouchEvent
-																>,
-															): void => {
-																event.cancelBubble = true
-																if (!shouldActivateEditorControl(activeTool))
-																	return
-																setSelection(Object.freeze([nodeTarget]))
-																toggleNodeMode(point.pointId, point.mode)
-															}
-															const rawHandleEndpoint = (
-																drag: HandleDrag,
-																event: KonvaEventObject<DragEvent>,
-															): Readonly<{ x: number; y: number }> => {
-																const pointer = pointerInEditingGlyph(event)
-																return pointer === null
-																	? { x: event.target.x(), y: event.target.y() }
-																	: {
-																			x:
-																				drag.startEndpoint.x +
-																				(pointer.x - drag.startPointer.x),
-																			y:
-																				drag.startEndpoint.y +
-																				(pointer.y - drag.startPointer.y),
-																		}
-															}
-															const beginHandleDrag = (
-																handle: EditorHandleKind,
-																vector: Readonly<{ x: number; y: number }>,
-																event: KonvaEventObject<DragEvent>,
-															): void => {
-																selectHandle(handle, event)
-																const startEndpoint = {
-																	x: point.x + vector.x,
-																	y: point.y + vector.y,
-																}
-																const capture = directDragCapture()
-																handleDragRef.current = {
-																	...capture,
-																	pointId: point.pointId,
-																	handle,
-																	node: point,
-																	startEndpoint,
-																	startPointer:
-																		pointerInEditingGlyph(event) ??
-																		startEndpoint,
-																	target: event.target,
-																	lastRawEndpoint: null,
-																}
-																setShiftHeld(event.evt.shiftKey)
-															}
-															const rawPointForDrag = (
-																drag: PointDrag,
-																event: KonvaEventObject<DragEvent>,
-															): Readonly<{ x: number; y: number }> => {
-																const pointer = pointerInEditingGlyph(event)
-																return pointer === null
-																	? { x: event.target.x(), y: event.target.y() }
-																	: {
-																			x:
-																				drag.origin.x +
-																				(pointer.x - drag.startPointer.x),
-																			y:
-																				drag.origin.y +
-																				(pointer.y - drag.startPointer.y),
-																		}
-															}
-															const beginPointDrag = (
-																event: KonvaEventObject<DragEvent>,
-															): void => {
-																if (activeGlyphId === null) {
-																	event.target.stopDrag()
-																	return
-																}
-																selectPoint(event)
-																const startPointer = pointerInEditingGlyph(
-																	event,
-																) ?? {
-																	x: point.x,
-																	y: point.y,
-																}
-																const capture = directDragCapture()
-																pointDragRef.current = {
-																	...capture,
-																	glyphId: activeGlyphId,
-																	masterId: activeMasterId,
-																	pointId: point.pointId,
-																	contourId: contour.id,
-																	joinEligible: isPathEndpoint,
-																	fixedHandleNode:
-																		point.mode === "hard" &&
-																		(point.incoming !== undefined ||
-																			point.outgoing !== undefined)
-																			? point
-																			: null,
-																	origin: { x: point.x, y: point.y },
-																	startPointer,
-																	projectionCandidates:
-																		incidentStraightProjectionCandidates(
-																			contours,
-																			point.pointId,
-																		),
-																	target: event.target,
-																	tangentEligible:
-																		point.mode === "soft" &&
-																		(point.incoming !== undefined ||
-																			point.outgoing !== undefined),
-																	tangentConstraint: tangentSlideConstraint(
-																		contour.nodes,
-																		pointIndex,
-																		contour.closed,
-																		tangentDirectionFor(point),
-																		contour.tangentNodes,
-																	),
-																	lastRawPoint: null,
-																	joinTarget: null,
-																}
-																setShiftHeld(event.evt.shiftKey)
-																setAltHeld(event.evt.altKey)
-															}
-															const nodeProps = {
-																id: point.pointId,
-																name: "outline-point",
-																x: point.x,
-																y: point.y,
-																fill: palette.nodeFill,
-																stroke: palette.nodeStroke,
-																strokeWidth: 1.25 * inverseScale,
-																draggable: activeTool === "select",
-																onPointerDown: (
-																	event: KonvaEventObject<PointerEvent>,
-																) => {
-																	rememberDirectDragPointer(event)
-																	if (activeTool !== "pen") return
-																	event.cancelBubble = true
-																	const isClosureTarget =
-																		contour.id === penContourId &&
-																		pointIndex ===
-																			(penDirection === "prepend"
-																				? contour.nodes.length - 1
-																				: 0) &&
-																		contour.nodes.length >= 3
-																	const action = penPointerAction(
-																		isClosureTarget
-																			? "first-node"
-																			: isPathEndpoint
-																				? "open-endpoint"
-																				: "control",
-																	)
-																	if (action === "close") {
-																		beginPenGesture(event, {
-																			pointId: point.pointId,
-																			x: point.x,
-																			y: point.y,
-																		})
-																	} else if (action === "resume") {
-																		beginPenGesture(event, undefined, {
-																			contourId: contour.id,
-																			pointId: point.pointId,
-																			x: point.x,
-																			y: point.y,
-																			side: resolvePenEndpointSide({
-																				pointIndex,
-																				pointCount: contour.nodes.length,
-																				direction: penDirection,
-																			}),
-																			mode: sourcePoint.mode,
-																			...(sourcePoint.incoming === undefined
-																				? {}
-																				: { incoming: sourcePoint.incoming }),
-																			...(sourcePoint.outgoing === undefined
-																				? {}
-																				: { outgoing: sourcePoint.outgoing }),
-																		})
-																	}
-																},
-																onDblClick: togglePointMode,
-																onDblTap: togglePointMode,
-																onDragStart: (
-																	event: KonvaEventObject<DragEvent>,
-																) => {
-																	if (
-																		!beginGroupDrag(
-																			nodeTarget,
-																			point.x,
-																			point.y,
-																			event.target,
-																		)
-																	) {
-																		beginPointDrag(event)
-																	}
-																},
-																onDragMove: (
-																	event: KonvaEventObject<DragEvent>,
-																) => {
-																	if (previewGroupDrag(event)) return
-																	const drag = pointDragRef.current
-																	if (drag?.pointId !== point.pointId) return
-																	applyPointDrag(
-																		drag,
-																		rawPointForDrag(drag, event),
-																		event.evt.shiftKey,
-																		event.evt.altKey,
-																	)
-																},
-																onDragEnd: (
-																	event: KonvaEventObject<DragEvent>,
-																) => {
-																	if (commitGroupDrag(event)) return
-																	const drag = pointDragRef.current
-																	if (drag?.pointId !== point.pointId) return
-																	if (
-																		event.evt === undefined ||
-																		activeGlyphId !== drag.glyphId ||
-																		activeMasterId !== drag.masterId ||
-																		activeTool !== "select"
-																	) {
-																		finalizePointDrag(drag, {
-																			restoreTarget: true,
-																		})
-																		return
-																	}
-																	let didCommit = false
-																	try {
-																		const committed = applyPointDrag(
-																			drag,
-																			rawPointForDrag(drag, event),
-																			event.evt.shiftKey,
-																			event.evt.altKey,
-																		)
-																		if (committed.kind === "tangent") {
-																			commitTangentSlide(committed.resolution)
-																			didCommit = true
-																		} else if (
-																			committed.kind === "fixed-handles"
-																		) {
-																			commitFixedHandleMove(
-																				drag,
-																				committed.resolution,
-																			)
-																			didCommit = true
-																		} else if (committed.kind === "point") {
-																			commitPointOrJoin(drag, committed.point)
-																			didCommit = true
-																		}
-																	} catch (error) {
-																		reportGeometryCommitError(error)
-																	} finally {
-																		finalizePointDrag(drag, {
-																			restoreTarget: !didCommit,
-																		})
-																	}
-																},
-															}
-															const beginSharedHandleDrag = (
-																handle: EditorHandleKind,
-																event: KonvaEventObject<DragEvent>,
-															): void => {
-																const vector = point[handle]
-																if (vector === undefined) return
-																const startedGroup = beginGroupDrag(
-																	{
-																		kind: "handle",
-																		pointId: point.pointId,
-																		handle,
-																	},
-																	point.x + vector.x,
-																	point.y + vector.y,
-																	event.target,
-																)
-																if (!startedGroup)
-																	beginHandleDrag(handle, vector, event)
-															}
-															const moveSharedHandle = (
-																handle: EditorHandleKind,
-																event: KonvaEventObject<DragEvent>,
-															): void => {
-																if (previewGroupDrag(event)) return
-																const drag = handleDragRef.current
-																if (
-																	drag?.pointId !== point.pointId ||
-																	drag.handle !== handle
-																)
-																	return
-																applyHandleDrag(
-																	drag,
-																	rawHandleEndpoint(drag, event),
-																	event.evt.shiftKey,
-																)
-															}
-															const finishSharedHandle = (
-																handle: EditorHandleKind,
-																event: KonvaEventObject<DragEvent>,
-															): void => {
-																if (commitGroupDrag(event)) return
-																const drag = handleDragRef.current
-																if (
-																	drag?.pointId !== point.pointId ||
-																	drag.handle !== handle
-																)
-																	return
-																let committedSuccessfully = false
-																try {
-																	const committed = applyHandleDrag(
-																		drag,
-																		rawHandleEndpoint(drag, event),
-																		event.evt.shiftKey,
-																	)
-																	if (isCommittableHandle(committed))
-																		commitHandle(committed)
-																	committedSuccessfully =
-																		isCommittableHandle(committed)
-																} catch (error) {
-																	reportGeometryCommitError(error)
-																} finally {
-																	releaseDirectDragCapture(drag)
-																	handleDragRef.current = null
-																	directDragPointerRef.current = null
-																	directDragStartPointerRef.current = null
-																	directDragCaptureTargetRef.current = null
-																	setDraggedHandle(null)
-																	setHandleConstraintGuide(null)
-																	if (!committedSuccessfully)
-																		finishCancelledTarget(
-																			drag.target,
-																			drag.startEndpoint,
-																		)
-																}
-															}
-															return (
-																<Group key={`node:${point.pointId}`}>
-																	{metricAlignment?.kind === "line" ? (
-																		<Rect
-																			name={`metric-alignment metric-alignment-line ${metricAlignment.lines
-																				.map((match) => `metric-${match.id}`)
-																				.join(" ")}`}
-																			x={point.x}
-																			y={point.y}
-																			width={14 * inverseScale}
-																			height={14 * inverseScale}
-																			offsetX={7 * inverseScale}
-																			offsetY={7 * inverseScale}
-																			rotation={45}
-																			stroke={palette.accent}
-																			strokeWidth={1.5 * inverseScale}
-																			opacity={0.82}
-																			listening={false}
-																		/>
-																	) : metricAlignment?.kind === "overshoot" ? (
-																		<Circle
-																			name={`metric-alignment metric-alignment-overshoot ${metricAlignment.lines
-																				.map((match) => `metric-${match.id}`)
-																				.join(" ")}`}
-																			x={point.x}
-																			y={point.y}
-																			radius={7.5 * inverseScale}
-																			stroke={palette.accent}
-																			strokeWidth={1.5 * inverseScale}
-																			opacity={0.82}
-																			listening={false}
-																		/>
-																	) : null}
-																	<VectorControlHandles
-																		key={`controls:${point.pointId}`}
-																		node={{
-																			id: point.pointId,
-																			x: point.x,
-																			y: point.y,
-																			mode: point.mode,
-																			...(point.incoming === undefined
-																				? {}
-																				: { incoming: point.incoming }),
-																			...(point.outgoing === undefined
-																				? {}
-																				: { outgoing: point.outgoing }),
-																		}}
-																		inverseScale={inverseScale}
-																		color={palette.accent}
-																		fill={palette.nodeFill}
-																		stroke={palette.nodeStroke}
-																		handleColor={palette.accent}
-																		handleOpacity={
-																			replacedPenEndpointHandle?.pointId ===
-																			point.pointId
-																				? {
-																						[replacedPenEndpointHandle.handle]: 0.55,
-																					}
-																				: {}
-																		}
-																		nodeHitRadius={controlHitRadius(
-																			nodeTarget,
-																			6.5,
-																		)}
-																		handleHitRadius={{
-																			...(point.incoming === undefined
-																				? {}
-																				: {
-																						incoming: controlHitRadius(
-																							{
-																								kind: "handle",
-																								pointId: point.pointId,
-																								handle: "incoming",
-																							},
-																							3.5,
-																						),
-																					}),
-																			...(point.outgoing === undefined
-																				? {}
-																				: {
-																						outgoing: controlHitRadius(
-																							{
-																								kind: "handle",
-																								pointId: point.pointId,
-																								handle: "outgoing",
-																							},
-																							3.5,
-																						),
-																					}),
-																		}}
-																		selected={isSelected(nodeTarget)}
-																		selectedHandles={(
-																			["incoming", "outgoing"] as const
-																		).filter((handle) =>
-																			isSelected({
-																				kind: "handle",
-																				pointId: point.pointId,
-																				handle,
-																			}),
-																		)}
-																		listening
-																		draggable={activeTool === "select"}
-																		nodeShape={
-																			endpointNormal !== null
-																				? "endpoint"
-																				: point.mode === "soft"
-																					? "circle"
-																					: "square"
-																		}
-																		{...(endpointNormal === null
-																			? {}
-																			: { endpointNormal })}
-																		onNodePointerDown={nodeProps.onPointerDown}
-																		onNodeDoubleClick={togglePointMode}
-																		onNodeDragStart={nodeProps.onDragStart}
-																		onNodeDragMove={nodeProps.onDragMove}
-																		onNodeDragEnd={nodeProps.onDragEnd}
-																		onHandlePointerDown={(handle, event) => {
-																			rememberDirectDragPointer(event)
-																			if (activeTool === "pen")
-																				selectHandle(handle, event)
-																		}}
-																		onHandleDoubleClick={(handle, event) => {
-																			event.cancelBubble = true
-																			if (activeTool === "select")
-																				selectHandle(handle, event)
-																		}}
-																		onHandleDragStart={beginSharedHandleDrag}
-																		onHandleDragMove={moveSharedHandle}
-																		onHandleDragEnd={finishSharedHandle}
-																	/>
-																	{activeTool === "select" &&
-																	isSelected(nodeTarget) &&
-																	contour.closed &&
-																	point.mode === "hard"
-																		? (() => {
-																				const previous =
-																					contour.nodes[
-																						(pointIndex -
-																							1 +
-																							contour.nodes.length) %
-																							contour.nodes.length
-																					]
-																				const next =
-																					contour.nodes[
-																						(pointIndex + 1) %
-																							contour.nodes.length
-																					]
-																				if (
-																					previous === undefined ||
-																					next === undefined
-																				)
-																					return null
-																				return (
-																					<VectorCornerHandle
-																						node={{
-																							id: point.pointId,
-																							...point,
-																						}}
-																						previous={{
-																							id: previous.pointId,
-																							...previous,
-																						}}
-																						next={{
-																							id: next.pointId,
-																							...next,
-																						}}
-																						{...(cornerProfilePreview?.draggedPointId ===
-																						point.pointId
-																							? {
-																									position:
-																										cornerProfilePreview.handlePosition,
-																								}
-																							: {})}
-																						inverseScale={inverseScale}
-																						color={palette.accent}
-																						listening
-																						draggable
-																						onPointerDown={(event) => {
-																							event.cancelBubble = true
-																						}}
-																						onPointerCancel={() => {
-																							cancelCornerProfileDrag()
-																						}}
-																						onLostPointerCapture={() => {
-																							cancelCornerProfileDrag()
-																						}}
-																						onDragStart={(event) => {
-																							const pointIds = new Set(
-																								selectedCornerControls.map(
-																									({ point: selectedPoint }) =>
-																										selectedPoint.pointId,
-																								),
-																							)
-																							const handlePosition = {
-																								x: event.target.x(),
-																								y: event.target.y(),
-																							}
-																							const originalSettings = new Map(
-																								selectedCornerControls.map(
-																									({ point: selectedPoint }) =>
-																										[
-																											selectedPoint.pointId,
-																											{
-																												profile:
-																													selectedPoint.corner
-																														?.profile ??
-																													"circular",
-																												amount:
-																													selectedPoint.corner
-																														?.amount ?? 0,
-																											},
-																										] as const,
-																								),
-																							)
-																							const drag: CornerProfileDrag = {
-																								pointIds,
-																								draggedPointId: point.pointId,
-																								originalSettings,
-																								startDistance: Math.hypot(
-																									handlePosition.x - point.x,
-																									handlePosition.y - point.y,
-																								),
-																							}
-																							cornerProfileDragRef.current =
-																								drag
-																							setCornerProfilePreview({
-																								...drag,
-																								handlePosition,
-																								settings: drag.originalSettings,
-																							})
-																						}}
-																						onDragMove={(event) => {
-																							const drag =
-																								cornerProfileDragRef.current
-																							if (drag === null) return
-																							const handlePosition = {
-																								x: event.target.x(),
-																								y: event.target.y(),
-																							}
-																							const delta =
-																								Math.hypot(
-																									handlePosition.x - point.x,
-																									handlePosition.y - point.y,
-																								) - drag.startDistance
-																							setCornerProfilePreview({
-																								...drag,
-																								handlePosition,
-																								settings:
-																									offsetCornerProfileSettings(
-																										drag.originalSettings,
-																										delta,
-																									),
-																							})
-																						}}
-																						onDragEnd={(event) => {
-																							const drag =
-																								cornerProfileDragRef.current
-																							cornerProfileDragRef.current =
-																								null
-																							setCornerProfilePreview(null)
-																							if (drag === null) return
-																							const delta =
-																								Math.hypot(
-																									event.target.x() - point.x,
-																									event.target.y() - point.y,
-																								) - drag.startDistance
-																							setSelectedFontCornerProfileSettings(
-																								offsetCornerProfileSettings(
-																									drag.originalSettings,
-																									delta,
-																								),
-																							)
-																						}}
-																					/>
-																				)
-																			})()
-																		: null}
-																	{pointIndex === 0 && direction !== null ? (
-																		<Line
-																			key={`direction:${point.pointId}`}
-																			x={
-																				point.x +
-																				Math.cos(directionRadians) *
-																					9 *
-																					inverseScale
-																			}
-																			y={
-																				point.y +
-																				Math.sin(directionRadians) *
-																					9 *
-																					inverseScale
-																			}
-																			points={[
-																				4 * inverseScale,
-																				0,
-																				-3 * inverseScale,
-																				3 * inverseScale,
-																				-3 * inverseScale,
-																				-3 * inverseScale,
-																			]}
-																			rotation={direction.angle}
-																			closed
-																			fill={palette.accent}
-																			stroke={palette.nodeStroke}
-																			strokeWidth={1.25 * inverseScale}
-																			listening={false}
-																		/>
-																	) : null}
-																</Group>
-															)
-														})}
-													</Group>
-												)
-											})
-										: null}
-									{activeTool !== "transform" ||
-									transformBounds === null ? null : (
-										<>
-											<VectorSelectionBounds
-												bounds={transformBounds}
-												inverseScale={inverseScale}
-												color={palette.accent}
-												handles={["nw", "n", "ne", "e", "se", "s", "sw", "w"]}
-												rotation={hasRotationAffordance}
-												yAxis="up"
-												draggable
-												onHandleDragStart={(handle, event) => {
-													const fontHandle = fontTransformHandle(handle)
-													setTransformCursor(
-														handle === "rotation"
-															? "grabbing"
-															: transformHandleCursor(fontHandle),
-													)
-													beginTransform(
-														fontHandle,
-														handle === "rotation"
-															? event.target.position()
-															: undefined,
-													)
-												}}
-												onHandleDragMove={(_handle, event) =>
-													previewTransformDrag(event)
-												}
-												onHandleDragEnd={(_handle, event) => {
-													commitTransform(event)
-													setTransformCursor(null)
-												}}
-												onHandlePointerEnter={(handle) =>
-													setTransformCursor(
-														handle === "rotation"
-															? "grab"
-															: transformHandleCursor(
-																	fontTransformHandle(handle),
-																),
-													)
-												}
-												onHandlePointerLeave={() => {
-													if (transformDrag === null) setTransformCursor(null)
-												}}
-											/>
-											{rotationAngleDegrees === null ||
-											rotationHandlePosition === null ? null : (
-												<Text
-													name="transform-rotation-angle"
-													x={rotationHandlePosition.x + 12 * inverseScale}
-													y={rotationHandlePosition.y + 6 * inverseScale}
-													text={`${rotationAngleDegrees}°${sharedGestureRef.current?.modifiers.shiftKey ? " · snapped" : ""}`}
-													fontSize={11 * inverseScale}
-													fill={palette.accent}
-													scaleY={-1}
-													listening={false}
-												/>
-											)}
-										</>
-									)}
-									{visualDebug["hit-targets"] && activeTool === "select" ? (
-										<Group name="visual-debug-hit-targets" listening={false}>
-											{visibleContours.map((contour) => (
-												<Path
-													key={`visual-debug-segment:${contour.id}`}
-													name="visual-debug-segment-hit"
-													data={editorContourToPath(
-														contour.nodes,
-														contour.closed,
-													)}
-													fillEnabled={false}
-													stroke="#228b22"
-													strokeWidth={SEGMENT_HIT_RADIUS_PX * 2 * inverseScale}
-													opacity={0.12}
-													listening={false}
-												/>
-											))}
-											{debugControlRegions.flatMap((region) =>
-												region.radiusPx === 0
-													? []
-													: [
-															<Circle
-																key={`visual-debug-control:${region.key}`}
-																name="visual-debug-control-hit"
-																x={region.x}
-																y={region.y}
-																radius={region.radiusPx * inverseScale}
-																fill="#228b22"
-																stroke="#166534"
-																strokeWidth={inverseScale}
-																opacity={0.18}
-																listening={false}
-															/>,
-														],
-											)}
-										</Group>
-									) : null}
-									{sharedGesturePreview?.kind !== "select-marquee" ? null : (
-										<VectorSelectionBounds
-											bounds={sharedGesturePreview.bounds}
-											inverseScale={inverseScale}
-											color={palette.accent}
-											handles={[]}
-											listening={false}
-										/>
-									)}
-								</Group>
+							})()}
+							{getEditingPosition() === undefined ||
+							getLayer() === null ||
+							getMomentaryPreview() ? null : (
+								<GlyphEditLayer canvas={canvas} />
 							)}
 						</Group>
 					</Layer>
 				</Stage>
 			</canvas-surface>
-			{activeTool !== "select" || selectedCornerControls.length === 0
+			{getActiveTool() !== "select" || getSelectedCornerControls().length === 0
 				? null
 				: (() => {
+						const selectedCornerControls = getSelectedCornerControls()
+
 						const first = selectedCornerControls[0]!.point.corner
 						const profile = first?.profile ?? "sharp"
 						const amount = first?.amount ?? 0
 						return (
 							<fieldset
 								aria-label={`Corner profile controls for ${selectedCornerControls.length} selected corner${selectedCornerControls.length === 1 ? "" : "s"}`}
-								data-corner-profile-controls
+								data-corner-profile-controls="true"
 							>
 								<legend>Corner profile</legend>
 								<label>
@@ -6383,9 +5202,15 @@ export function GlyphCanvas({
 											)
 										}}
 									>
-										<option value="sharp">Sharp / right angle</option>
-										<option value="circular">Circular</option>
-										<option value="squircle">Squircle</option>
+										<option value="sharp" selected={profile === "sharp"}>
+											Sharp / right angle
+										</option>
+										<option value="circular" selected={profile === "circular"}>
+											Circular
+										</option>
+										<option value="squircle" selected={profile === "squircle"}>
+											Squircle
+										</option>
 									</select>
 								</label>
 								<label>
@@ -6397,7 +5222,7 @@ export function GlyphCanvas({
 										step={1}
 										value={amount}
 										disabled={profile === "sharp"}
-										onChange={(event) =>
+										onInput={(event) =>
 											setSelectedFontCornerProfiles(
 												profile,
 												event.currentTarget.valueAsNumber,
@@ -6408,7 +5233,7 @@ export function GlyphCanvas({
 							</fieldset>
 						)
 					})()}
-			{activeTool === "transform" && hasRotationAffordance ? (
+			{getActiveTool() === "transform" && getHasRotationAffordance() ? (
 				<span
 					className="sr-only"
 					tabIndex={0}
@@ -6417,7 +5242,7 @@ export function GlyphCanvas({
 					Rotation handle
 				</span>
 			) : null}
-			{ruleMeasurements.map(({ rule, measurement }, ruleIndex) => (
+			{getRuleMeasurements().map(({ rule, measurement }, ruleIndex) => (
 				<span
 					key={`accessible:${rule.id}`}
 					className="sr-only"
@@ -6425,7 +5250,7 @@ export function GlyphCanvas({
 				>
 					Rule {ruleIndex + 1}, A {rule.a.x.toFixed(1)}, {rule.a.y.toFixed(1)}{" "}
 					to B {rule.b.x.toFixed(1)}, {rule.b.y.toFixed(1)}.
-					{showMeasures
+					{getShowMeasures()
 						? ` Measures: ${measurement.measures.map((measure) => `${measure.label} units`).join(", ") || "none"}.`
 						: " Measures hidden."}
 				</span>
@@ -6468,48 +5293,1999 @@ export function GlyphCanvas({
 				one-decimal labels without hiding rules.
 			</p>
 			<output role="status" aria-live="polite">
-				{pendingRulePreview !== null
-					? `Rule preview from A ${pendingRulePreview.rule.a.x.toFixed(1)}, ${pendingRulePreview.rule.a.y.toFixed(1)} to B ${pendingRulePreview.rule.b.x.toFixed(1)}, ${pendingRulePreview.rule.b.y.toFixed(1)}${
-							shiftHeld
-								? `, snapped to ${RULE_ANGLE_SNAP_DEGREES} degree increments`
-								: pendingRuleResolution === null ||
-									  pendingRuleResolution.snaps.length === 0
-									? ""
-									: `, snapped to ${pendingRuleResolution.snaps
-											.map((snap) => snap.label.toLowerCase())
-											.join(" and ")}`
-						}.`
-					: initialRuleResolution !== null
-						? `Rule point A preview at ${initialRuleResolution.x.toFixed(1)}, ${initialRuleResolution.y.toFixed(1)}${
-								initialRuleResolution.snaps.length === 0
-									? ""
-									: `, snapped to ${initialRuleResolution.snaps
-											.map((snap) => snap.label.toLowerCase())
-											.join(" and ")}`
-							}.`
-						: (clipboardStatus ??
-							(momentaryPreview
-								? `Momentary preview of ${glyph?.name ?? "glyph"}.`
-								: editingTextIndex === null
-									? textSelectionRange.selectionStart ===
-										textSelectionRange.selectionEnd
-										? `Typing mode at text position ${caretIndex}.`
-										: `Typing mode with text positions ${textSelectionRange.selectionStart} through ${textSelectionRange.selectionEnd} selected; focus at ${caretIndex}.`
-									: joinTarget !== null
-										? `Release to join endpoint ${joinTarget.pointId}.`
-										: activeTool === "pen" && penPlacement !== null
-											? `Pen ${penGestureResolution?.kind === "curve" ? "curve " : ""}preview at ${penPlacement.x}, ${penPlacement.y}.`
-											: sharedGesturePreview?.kind === "shape"
-												? `${sharedGesturePreview.shape === "rect" ? "Rect" : "Ellipse"} preview from ${sharedGesturePreview.bounds.minX}, ${sharedGesturePreview.bounds.minY} to ${sharedGesturePreview.bounds.maxX}, ${sharedGesturePreview.bounds.maxY}.`
-												: rotationAngleDegrees !== null
-													? `Rotation preview ${rotationAngleDegrees} degrees${transformDrag?.shiftKey ? `, snapped to ${TRANSFORM_ROTATION_SNAP_DEGREES} degree increments` : ""}.`
-													: selection.length === 0
-														? `Editing ${glyph?.name ?? "glyph"}; no outline controls selected.`
-														: selection.length === 1 &&
-															  selectedPoint !== undefined
-															? `${selectedPoint.mode === "soft" ? "Soft" : "Hard"} node ${allPoints.indexOf(selectedPoint) + 1} selected at ${selectedPoint.x}, ${selectedPoint.y}.`
-															: `${selection.length} outline controls selected.`))}
+				{getStatusMessage()}
 			</output>
 		</glyph-canvas>
 	)
 }
+
+/* eslint-disable lasertag/render-tag-with-own-name -- The components below return Konva scene nodes, not DOM custom elements. */
+/** One glyph of the typed text, drawn at its layout position. */
+function TypedGlyph(props: {
+	key: string
+	canvas: GlyphCanvasModel
+	position: ReturnType<typeof layoutTextRun>["glyphs"][number]
+}): Children {
+	const {
+		beginPenGesture,
+		enterGlyphEdit,
+		focusTypingAt,
+		getActiveTool,
+		getEditingTextIndex,
+		getInverseScale,
+		getMetrics,
+		getPalette,
+		getView,
+		getWorldScale,
+	} = props.canvas
+	const getIsEditing = () => {
+		const position = props.position
+		const editingTextIndex = getEditingTextIndex()
+		return position.item.textStart === editingTextIndex
+	}
+	const getTypingFillPath = () => {
+		const position = props.position
+		return position.item.glyph === null
+			? (position.item.sourcePreview?.path ?? "")
+			: contoursToPath(position.item.glyph.contours)
+	}
+	const getTypingOpenPath = () => {
+		const position = props.position
+		return position.item.sourcePreview?.openPath ?? ""
+	}
+	const placeCaret = (
+		event: KonvaEventObject<MouseEvent | TouchEvent>,
+	): void => {
+		const editingTextIndex = getEditingTextIndex()
+		const view = getView()
+		const worldScale = getWorldScale()
+		const position = props.position
+
+		if (editingTextIndex !== null) return
+		const pointer = event.target.getStage()?.getPointerPosition()
+		if (pointer === null || pointer === undefined) return
+		const worldX = (pointer.x - view.x) / worldScale
+		focusTypingAt(
+			worldX < position.x + position.advance / 2
+				? position.item.textStart
+				: position.item.textEnd,
+		)
+	}
+	return (
+		<Group x={props.position.x} y={props.position.baseline} scaleY={-1}>
+			{getIsEditing() ? null : (
+				<>
+					<Path
+						name="typing-glyph-fill"
+						data={getTypingFillPath()}
+						fill={getPalette().previewInk}
+						opacity={getEditingTextIndex() === null ? 1 : 0.42}
+						listening={false}
+					/>
+					<Path
+						name="typing-open-contour-stroke"
+						data={getTypingOpenPath()}
+						fillEnabled={false}
+						stroke={getPalette().outline}
+						strokeWidth={1.25 * getInverseScale()}
+						opacity={getEditingTextIndex() === null ? 1 : 0.42}
+						listening={false}
+					/>
+				</>
+			)}
+			{getIsEditing() ? null : (
+				<Rect
+					name="typed-glyph"
+					y={getMetrics().descender}
+					width={props.position.advance}
+					height={getMetrics().ascender - getMetrics().descender}
+					fill="rgb(0 0 0 / 0.001)"
+					onPointerDown={(event: KonvaEventObject<PointerEvent>) => {
+						const editingTextIndex = getEditingTextIndex()
+						const activeTool = getActiveTool()
+
+						if (
+							editingTextIndex !== null &&
+							activeTool === "pen" &&
+							penPointerAction("typed-glyph") === "place"
+						)
+							beginPenGesture(event)
+					}}
+					onMouseDown={placeCaret}
+					onTouchStart={placeCaret}
+					onDblClick={() =>
+						enterGlyphEdit(
+							props.position.item.textStart,
+							props.position.item.glyphId,
+						)
+					}
+					onDblTap={() =>
+						enterGlyphEdit(
+							props.position.item.textStart,
+							props.position.item.glyphId,
+						)
+					}
+				/>
+			)}
+		</Group>
+	)
+}
+
+/** Guides, previews, and controls of the glyph being edited, in glyph units. */
+function GlyphEditLayer(props: { canvas: GlyphCanvasModel }): Children {
+	const canvas = props.canvas
+	const {
+		beginTransform,
+		commitTransform,
+		fontTransformHandle,
+		getActiveCompatibilityPoints,
+		getActiveSnapGuideExtent,
+		getActiveTool,
+		getAdvanceWidth,
+		getClosedFontVectorObject,
+		getCombinedPreview,
+		getComparisonCompatibilityPoints,
+		getComparisonContours,
+		getCompatibility,
+		getCompatibilityGhostOffset,
+		getCompatibilityTraceStyle,
+		getContourPaintPaths,
+		getCurvatureComb,
+		getCurvatureOpacity,
+		getDebugControlRegions,
+		getDiffBaselineContours,
+		getDiffGhostOffset,
+		getDiffTargetContours,
+		getDiffView,
+		getEditingPosition,
+		getGroupedMetricLines,
+		getHandleConstraintGuide,
+		getHasRotationAffordance,
+		getIncompatibleActivePaths,
+		getIncompatibleComparisonPaths,
+		getInitialRuleResolution,
+		getInverseScale,
+		getJoinTarget,
+		getMetricGuides,
+		getMetrics,
+		getOpenFontVectorObject,
+		getOvershootBandSegments,
+		getPalette,
+		getPenAnchor,
+		getPenCandidateNode,
+		getPenHandles,
+		getPenPendingPath,
+		getPendingRulePoint,
+		getPendingRulePreview,
+		getRotationAngleDegrees,
+		getRotationHandlePosition,
+		getRuleExtent,
+		getRules,
+		getSharedGesturePreview,
+		getSharedVisibleSnapGuides,
+		getShowMeasures,
+		getShowNodes,
+		getTangentGuide,
+		getTransformBounds,
+		getVersionControl,
+		getVisibleContourIds,
+		getVisibleContours,
+		getVisibleSnaps,
+		getVisualDebug,
+		previewTransformDrag,
+		setTransformCursor,
+		sharedGestureRef,
+		transformDragRef,
+	} = canvas
+	return (
+		<Group
+			x={getEditingPosition()?.x ?? 0}
+			y={getEditingPosition()?.baseline ?? 0}
+			scaleY={-1}
+		>
+			{getRules().map((rule) => (
+				<GlyphRule key={rule.id} canvas={canvas} />
+			))}
+			{(() => {
+				const initialRuleResolution = getInitialRuleResolution()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return initialRuleResolution === null ? null : (
+					<Circle
+						name="rule-hover-point-a"
+						x={initialRuleResolution.x}
+						y={initialRuleResolution.y}
+						radius={5 * inverseScale}
+						fill={palette.surface}
+						stroke={palette.accent}
+						strokeWidth={1.5 * inverseScale}
+						opacity={0.85}
+						listening={false}
+					/>
+				)
+			})()}
+			{(() => {
+				const pendingRulePreview = getPendingRulePreview()
+				const ruleExtent = getRuleExtent()
+				const palette = getPalette()
+				const inverseScale = getInverseScale()
+				const showMeasures = getShowMeasures()
+
+				return pendingRulePreview === null ? null : (
+					<Group name="rule-hover-preview" listening={false}>
+						<Line
+							name="rule-hover-preview-line"
+							points={[
+								...ruleViewportEndpoints(pendingRulePreview.rule, ruleExtent),
+							]}
+							stroke={palette.accent}
+							strokeWidth={1.5 * inverseScale}
+							dash={[8 * inverseScale, 5 * inverseScale]}
+							opacity={0.72}
+						/>
+						{showMeasures
+							? pendingRulePreview.measurement.measures.map(
+									(measure, index) => (
+										<Group
+											key={`pending-rule:measure:${index}`}
+											listening={false}
+										>
+											<Line
+												name="rule-hover-measure"
+												points={[
+													measure.from.x,
+													measure.from.y,
+													measure.to.x,
+													measure.to.y,
+												]}
+												stroke={palette.guideStrong}
+												strokeWidth={3 * inverseScale}
+												opacity={0.6}
+											/>
+											<Text
+												name="rule-hover-measure-label"
+												x={(measure.from.x + measure.to.x) / 2}
+												y={(measure.from.y + measure.to.y) / 2}
+												offsetX={measure.label.length * 3 * inverseScale}
+												offsetY={-6 * inverseScale}
+												scaleY={-1}
+												text={measure.label}
+												fontSize={11 * inverseScale}
+												fill={palette.guideStrong}
+												opacity={0.75}
+											/>
+										</Group>
+									),
+								)
+							: null}
+						{showMeasures
+							? pendingRulePreview.measurement.events.map((event, index) => (
+									<Circle
+										key={`pending-rule:event:${index}`}
+										name={`rule-hover-${event.kind}`}
+										x={event.x}
+										y={event.y}
+										radius={3.5 * inverseScale}
+										fill={
+											event.kind === "entry" ? palette.accent : palette.surface
+										}
+										stroke={palette.accent}
+										strokeWidth={inverseScale}
+										opacity={0.72}
+									/>
+								))
+							: null}
+						<Circle
+							name="rule-hover-point-b"
+							x={pendingRulePreview.rule.b.x}
+							y={pendingRulePreview.rule.b.y}
+							radius={5 * inverseScale}
+							fill={palette.accent}
+							stroke={palette.surface}
+							strokeWidth={inverseScale}
+						/>
+					</Group>
+				)
+			})()}
+			{(() => {
+				const pendingRulePoint = getPendingRulePoint()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return pendingRulePoint === null ? null : (
+					<Circle
+						name="rule-pending-point-a"
+						x={pendingRulePoint.x}
+						y={pendingRulePoint.y}
+						radius={5 * inverseScale}
+						fill={palette.surface}
+						stroke={palette.accent}
+						strokeWidth={1.5 * inverseScale}
+						listening={false}
+					/>
+				)
+			})()}
+			{getOvershootBandSegments().map((segment) => {
+				const advanceWidth = getAdvanceWidth()
+				const palette = getPalette()
+
+				const metricIds = segment.lines.map((line) => line.id)
+				return (
+					<Rect
+						key={`overshoot-band:${segment.minY}:${segment.maxY}:${metricIds.join(":")}`}
+						name={`overshoot-band ${metricIds.map((id) => `overshoot-${id}`).join(" ")}`}
+						x={-200}
+						y={segment.minY}
+						width={advanceWidth + 400}
+						height={segment.maxY - segment.minY}
+						fill={palette.accent}
+						opacity={0.09}
+						listening={false}
+					/>
+				)
+			})}
+			{getMetricGuides().flatMap((guide) =>
+				guide.kind === "band"
+					? [
+							<Group key={`metric-band:${guide.id}`}>
+								<Rect
+									x={-200}
+									y={guide.minY}
+									width={getAdvanceWidth() + 400}
+									height={Math.max(guide.maxY - guide.minY, getInverseScale())}
+									fill={getPalette().guideSoft}
+									opacity={0.12}
+									listening={false}
+								/>
+								<Text
+									x={getAdvanceWidth() + 12 * getInverseScale()}
+									y={guide.maxY - 4 * getInverseScale()}
+									scaleY={-1}
+									text={guide.label}
+									fontSize={9 * getInverseScale()}
+									fill={getPalette().guideStrong}
+									listening={false}
+								/>
+							</Group>,
+						]
+					: [],
+			)}
+			{getGroupedMetricLines().map(({ y, lines }) => {
+				const advanceWidth = getAdvanceWidth()
+				const palette = getPalette()
+				const inverseScale = getInverseScale()
+
+				const isBaseline = lines.some((line) => line.id === "baseline")
+				const isPrimary = lines.some(
+					(line) => line.id === "capHeight" || line.id === "xHeight",
+				)
+				return (
+					<Group key={`metric-lines:${y}`}>
+						<Line
+							points={[-200, y, advanceWidth + 200, y]}
+							stroke={
+								isBaseline
+									? palette.guideStrong
+									: isPrimary
+										? palette.guideMid
+										: palette.guideSoft
+							}
+							strokeWidth={(isBaseline ? 1.2 : 1) * inverseScale}
+							{...(isBaseline || isPrimary
+								? {}
+								: { dash: [5 * inverseScale, 4 * inverseScale] })}
+							listening={false}
+						/>
+						<Text
+							x={-195}
+							y={y - 4 * inverseScale}
+							scaleY={-1}
+							text={lines.map((line) => line.label).join(" · ")}
+							fontSize={10 * inverseScale}
+							fill={palette.guideStrong}
+							listening={false}
+						/>
+					</Group>
+				)
+			})}
+			{[0, getAdvanceWidth()].map((x) => (
+				<Line
+					key={`vertical-guide:${x}`}
+					points={[x, getMetrics().descender, x, getMetrics().ascender]}
+					stroke={getPalette().guideSoft}
+					strokeWidth={getInverseScale()}
+					listening={false}
+				/>
+			))}
+			{(() => {
+				const handleConstraintGuide = getHandleConstraintGuide()
+				const activeSnapGuideExtent = getActiveSnapGuideExtent()
+				const palette = getPalette()
+				const inverseScale = getInverseScale()
+
+				return handleConstraintGuide === null ? null : (
+					<Line
+						name="handle-constraint-guide"
+						points={(() => {
+							const length = Math.hypot(
+								handleConstraintGuide.vector.x,
+								handleConstraintGuide.vector.y,
+							)
+							return [
+								handleConstraintGuide.x,
+								handleConstraintGuide.y,
+								handleConstraintGuide.x +
+									(handleConstraintGuide.vector.x / length) *
+										activeSnapGuideExtent,
+								handleConstraintGuide.y +
+									(handleConstraintGuide.vector.y / length) *
+										activeSnapGuideExtent,
+							]
+						})()}
+						stroke={palette.accent}
+						strokeWidth={1.5 * inverseScale}
+						dash={[7 * inverseScale, 4 * inverseScale]}
+						listening={false}
+					/>
+				)
+			})()}
+			{(() => {
+				const tangentGuide = getTangentGuide()
+				const activeSnapGuideExtent = getActiveSnapGuideExtent()
+				const palette = getPalette()
+				const inverseScale = getInverseScale()
+
+				return tangentGuide === null ? null : (
+					<Line
+						name="tangent-slide-guide"
+						points={(() => {
+							if (tangentGuide.end !== null) {
+								return [
+									tangentGuide.start.x,
+									tangentGuide.start.y,
+									tangentGuide.end.x,
+									tangentGuide.end.y,
+								]
+							}
+							const direction = tangentGuide.direction
+							if (direction === null) return []
+							const length = Math.hypot(direction.x, direction.y)
+							return [
+								tangentGuide.start.x,
+								tangentGuide.start.y,
+								tangentGuide.start.x +
+									(direction.x / length) * activeSnapGuideExtent,
+								tangentGuide.start.y +
+									(direction.y / length) * activeSnapGuideExtent,
+							]
+						})()}
+						stroke={palette.accent}
+						strokeWidth={1.5 * inverseScale}
+						dash={[7 * inverseScale, 4 * inverseScale]}
+						listening={false}
+					/>
+				)
+			})()}
+			<VectorSnapGuides
+				guides={getSharedVisibleSnapGuides()}
+				inverseScale={getInverseScale()}
+				color={getPalette().accent}
+			/>
+			{getVisibleSnaps().map((snap) => {
+				const inverseScale = getInverseScale()
+				const metrics = getMetrics()
+				const palette = getPalette()
+
+				const anchorLabel =
+					snap.axis === "projection" || snap.anchor === undefined
+						? snap.label
+						: `Group ${
+								snap.axis === "x"
+									? snap.anchor === "min"
+										? "left"
+										: snap.anchor === "max"
+											? "right"
+											: "center"
+									: snap.anchor === "min"
+										? "bottom"
+										: snap.anchor === "max"
+											? "top"
+											: "center"
+							} → ${snap.label}`
+				return (
+					<Group
+						key={`active-snap:${snap.axis}:${snap.kind}:${snap.id}`}
+						name={`active-snap-label active-snap-label-${snap.axis}`}
+					>
+						<Text
+							x={
+								snap.axis === "projection"
+									? snap.origin.x + 5 * inverseScale
+									: snap.axis === "x"
+										? snap.value + 5 * inverseScale
+										: -195
+							}
+							y={
+								snap.axis === "projection"
+									? snap.origin.y + 5 * inverseScale
+									: snap.axis === "x"
+										? metrics.ascender + metrics.lineGap + 10 * inverseScale
+										: snap.value + 5 * inverseScale
+							}
+							scaleY={-1}
+							text={anchorLabel}
+							fontSize={10 * inverseScale}
+							fill={palette.accent}
+							listening={false}
+						/>
+					</Group>
+				)
+			})}
+			{!getDiffView() ? null : (
+				<Group name="version-control-diff" listening={false}>
+					<Group x={getDiffGhostOffset().x} y={getDiffGhostOffset().y}>
+						{getDiffBaselineContours().map((contour) => (
+							<Path
+								key={`diff-baseline:${contour.id}`}
+								name="diff-baseline-path"
+								data={editorContourToPath(contour.nodes, contour.closed)}
+								fill="#c43d4d"
+								fillEnabled={contour.closed}
+								opacity={0.16}
+								stroke="#c43d4d"
+								strokeWidth={1.75 * getInverseScale()}
+								dash={[6 * getInverseScale(), 4 * getInverseScale()]}
+							/>
+						))}
+						<Text
+							x={0}
+							y={getMetrics().ascender + 18 * getInverseScale()}
+							scaleY={-1}
+							text={`Reference · ${getVersionControl()?.comparison?.base.label ?? "ref"}`}
+							fontSize={10 * getInverseScale()}
+							fill="#c43d4d"
+						/>
+					</Group>
+					{getDiffTargetContours().map((contour) => (
+						<Path
+							key={`diff-current:${contour.id}`}
+							name="diff-current-path"
+							data={editorContourToPath(contour.nodes, contour.closed)}
+							fill="#16834b"
+							fillEnabled={contour.closed}
+							opacity={0.08}
+							stroke="#16834b"
+							strokeWidth={1.5 * getInverseScale()}
+						/>
+					))}
+				</Group>
+			)}
+			{!getVisualDebug().compatibility || getCompatibility() === null
+				? null
+				: (() => {
+						const compatibility = getCompatibility()
+						const comparisonContours = getComparisonContours()
+						const compatibilityGhostOffset = getCompatibilityGhostOffset()
+						const incompatibleComparisonPaths = getIncompatibleComparisonPaths()
+						const inverseScale = getInverseScale()
+						const comparisonCompatibilityPoints =
+							getComparisonCompatibilityPoints()
+						const activeCompatibilityPoints = getActiveCompatibilityPoints()
+						const palette = getPalette()
+						const compatibilityTraceStyle = getCompatibilityTraceStyle()
+						const visibleContours = getVisibleContours()
+						const incompatibleActivePaths = getIncompatibleActivePaths()
+
+						if (compatibility === null) return null
+						return (
+							<Group name="master-compatibility" listening={false}>
+								{comparisonContours.map((contour, pathIndex) => (
+									<Path
+										key={`compatibility-ghost:${contour.id}`}
+										name="compatibility-ghost-path"
+										x={compatibilityGhostOffset.x}
+										y={compatibilityGhostOffset.y}
+										data={editorContourToPath(contour.nodes, contour.closed)}
+										fill={compatibilityPathColor(pathIndex)}
+										fillEnabled={contour.closed}
+										opacity={0.24}
+										stroke={
+											incompatibleComparisonPaths.has(pathIndex)
+												? "#ef4444"
+												: compatibilityPathColor(pathIndex)
+										}
+										strokeWidth={
+											(incompatibleComparisonPaths.has(pathIndex) ? 3 : 1.5) *
+											inverseScale
+										}
+										dash={[5 * inverseScale, 4 * inverseScale]}
+									/>
+								))}
+								{compatibility.paths.flatMap((path) =>
+									path.nodes.map((node) => {
+										const reference = comparisonCompatibilityPoints.get(
+											node.referencePointId,
+										)
+										const active = activeCompatibilityPoints.get(
+											node.comparisonPointId,
+										)
+										if (reference === undefined || active === undefined)
+											return null
+										const points = [
+											reference.x + compatibilityGhostOffset.x,
+											reference.y + compatibilityGhostOffset.y,
+											active.x,
+											active.y,
+										]
+										return (
+											<Group
+												key={`compatibility-map:${path.pathIndex}:${node.nodeIndex}`}
+												name="compatibility-node-trace"
+											>
+												<Line
+													name="compatibility-node-mapping-halo"
+													points={points}
+													stroke={palette.surface}
+													strokeWidth={compatibilityTraceStyle.haloWidth}
+													dash={compatibilityTraceStyle.dash}
+													lineCap="round"
+													opacity={0.95}
+												/>
+												<Line
+													name="compatibility-node-mapping"
+													points={points}
+													stroke={compatibilityPathColor(path.pathIndex)}
+													strokeWidth={compatibilityTraceStyle.strokeWidth}
+													dash={compatibilityTraceStyle.dash}
+													lineCap="round"
+													opacity={0.95}
+												/>
+											</Group>
+										)
+									}),
+								)}
+								{visibleContours.map((contour, pathIndex) => (
+									<Path
+										key={`compatibility-active:${contour.id}`}
+										name="compatibility-active-path"
+										data={editorContourToPath(contour.nodes, contour.closed)}
+										fill={compatibilityPathColor(pathIndex)}
+										fillEnabled={contour.closed}
+										opacity={0.2}
+										stroke={
+											incompatibleActivePaths.has(pathIndex)
+												? "#ef4444"
+												: compatibilityPathColor(pathIndex)
+										}
+										strokeWidth={
+											(incompatibleActivePaths.has(pathIndex) ? 3 : 1.5) *
+											inverseScale
+										}
+									/>
+								))}
+								{compatibility.diagnostics.flatMap((diagnostic, index) => {
+									const referenceContour =
+										comparisonContours[diagnostic.reference.pathIndex]
+									const activeContour =
+										visibleContours[diagnostic.comparison.pathIndex]
+									const reference = referenceContour?.nodes[0]
+									const active = activeContour?.nodes[0]
+									return [
+										reference === undefined ? null : (
+											<Circle
+												key={`compatibility-error-reference:${index}`}
+												x={reference.x + compatibilityGhostOffset.x}
+												y={reference.y + compatibilityGhostOffset.y}
+												radius={6 * inverseScale}
+												fill="#ef4444"
+												stroke="#ffffff"
+												strokeWidth={1.5 * inverseScale}
+											/>
+										),
+										active === undefined ? null : (
+											<Circle
+												key={`compatibility-error-active:${index}`}
+												x={active.x}
+												y={active.y}
+												radius={6 * inverseScale}
+												fill="#ef4444"
+												stroke="#ffffff"
+												strokeWidth={1.5 * inverseScale}
+											/>
+										),
+									]
+								})}
+							</Group>
+						)
+					})()}
+			{getCurvatureComb().length === 0 ? null : (
+				<Group
+					name="curvature-comb"
+					opacity={getCurvatureOpacity()}
+					listening={false}
+				>
+					{getCurvatureComb().map((cell, index) => (
+						<Path
+							key={`curvature-comb:${index}`}
+							name="curvature-comb-cell"
+							data={cell.path}
+							fill={cell.color}
+							strokeEnabled={false}
+							listening={false}
+						/>
+					))}
+				</Group>
+			)}
+			<Path
+				name="glyph-fill-preview"
+				data={getCombinedPreview().path}
+				fill={getPalette().previewInk}
+				opacity={0.1}
+				listening={false}
+			/>
+			{(() => {
+				const closedFontVectorObject = getClosedFontVectorObject()
+				const contourPaintPaths = getContourPaintPaths()
+				const palette = getPalette()
+				const inverseScale = getInverseScale()
+
+				return closedFontVectorObject ===
+					null ? null : contourPaintPaths.overflowPath === "" ? (
+					<VectorContourPath
+						name="closed-contour-outline"
+						object={closedFontVectorObject}
+						fillEnabled={false}
+						stroke={palette.outline}
+						strokeWidth={1.25 * inverseScale}
+						listening={false}
+					/>
+				) : (
+					<>
+						<Path
+							name="closed-contour-outline"
+							data={contourPaintPaths.closedPath}
+							fillEnabled={false}
+							stroke={palette.outline}
+							strokeWidth={1.25 * inverseScale}
+							listening={false}
+						/>
+						<Path
+							name="open-corner-overflow-guide"
+							data={contourPaintPaths.overflowPath}
+							fillEnabled={false}
+							stroke={palette.guideMid}
+							strokeWidth={1.25 * inverseScale}
+							listening={false}
+						/>
+					</>
+				)
+			})()}
+			{(() => {
+				const openFontVectorObject = getOpenFontVectorObject()
+				const palette = getPalette()
+				const inverseScale = getInverseScale()
+
+				return openFontVectorObject === null ? null : (
+					<VectorContourPath
+						name="open-contour-stroke"
+						object={openFontVectorObject}
+						fillEnabled={false}
+						stroke={palette.outline}
+						strokeWidth={1.25 * inverseScale}
+						listening={false}
+					/>
+				)
+			})()}
+			{(() => {
+				const sharedGesturePreview = getSharedGesturePreview()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return sharedGesturePreview?.kind === "shape" ? (
+					<VectorShapePreview
+						preview={sharedGesturePreview}
+						inverseScale={inverseScale}
+						color={palette.accent}
+					/>
+				) : null
+			})()}
+			{(() => {
+				const sharedGesturePreview = getSharedGesturePreview()
+				const penAnchor = getPenAnchor()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+				const penCandidateNode = getPenCandidateNode()
+				const penPendingPath = getPenPendingPath()
+				const penHandles = getPenHandles()
+
+				return sharedGesturePreview?.kind === "pen" ? (
+					<VectorPenPreview
+						preview={sharedGesturePreview}
+						preceding={penAnchor === null ? [] : [penAnchor]}
+						inverseScale={inverseScale}
+						color={palette.accent}
+					/>
+				) : penCandidateNode === null ? null : (
+					<Group listening={false}>
+						{penPendingPath === "" ? null : (
+							<Path
+								name="pen-placement-segment"
+								data={penPendingPath}
+								fillEnabled={false}
+								stroke={palette.accent}
+								strokeWidth={1.5 * inverseScale}
+								dash={[5 * inverseScale, 4 * inverseScale]}
+							/>
+						)}
+						<VectorControlHandles
+							node={{
+								id: penCandidateNode.pointId,
+								x: penCandidateNode.x,
+								y: penCandidateNode.y,
+								mode: penCandidateNode.mode,
+								...(penHandles?.incoming === undefined
+									? {}
+									: { incoming: penHandles.incoming }),
+								...(penHandles?.outgoing === undefined
+									? {}
+									: { outgoing: penHandles.outgoing }),
+							}}
+							inverseScale={inverseScale}
+							color={palette.accent}
+						/>
+					</Group>
+				)
+			})()}
+			{getVisibleContourIds().map((contourId) => (
+				<ContourSegment key={["segment", contourId]} canvas={canvas} />
+			))}
+			{(() => {
+				const joinTarget = getJoinTarget()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return joinTarget === null ? null : (
+					<Circle
+						name="endpoint-join-candidate"
+						x={joinTarget.x}
+						y={joinTarget.y}
+						radius={10 * inverseScale}
+						fill="rgb(0 0 0 / 0)"
+						stroke={palette.accent}
+						strokeWidth={2 * inverseScale}
+						listening={false}
+					/>
+				)
+			})()}
+			{getShowNodes()
+				? getVisibleContourIds().map((contourId) => (
+						<ContourControls key={["controls", contourId]} canvas={canvas} />
+					))
+				: null}
+			{(() => {
+				const activeTool = getActiveTool()
+				const transformBounds = getTransformBounds()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+				const hasRotationAffordance = getHasRotationAffordance()
+				const rotationAngleDegrees = getRotationAngleDegrees()
+				const rotationHandlePosition = getRotationHandlePosition()
+
+				return activeTool !== "transform" || transformBounds === null ? null : (
+					<>
+						<VectorSelectionBounds
+							bounds={transformBounds}
+							inverseScale={inverseScale}
+							color={palette.accent}
+							handles={["nw", "n", "ne", "e", "se", "s", "sw", "w"]}
+							rotation={hasRotationAffordance}
+							yAxis="up"
+							draggable
+							onHandleDragStart={(handle, event) => {
+								const fontHandle = fontTransformHandle(handle)
+								setTransformCursor(
+									handle === "rotation"
+										? "grabbing"
+										: transformHandleCursor(fontHandle),
+								)
+								beginTransform(
+									fontHandle,
+									handle === "rotation" ? event.target.position() : undefined,
+								)
+							}}
+							onHandleDragMove={(_handle, event) => previewTransformDrag(event)}
+							onHandleDragEnd={(_handle, event) => {
+								commitTransform(event)
+								setTransformCursor(null)
+							}}
+							onHandlePointerEnter={(handle) =>
+								setTransformCursor(
+									handle === "rotation"
+										? "grab"
+										: transformHandleCursor(fontTransformHandle(handle)),
+								)
+							}
+							onHandlePointerLeave={() => {
+								if (transformDragRef.current === null) setTransformCursor(null)
+							}}
+						/>
+						{rotationAngleDegrees === null ||
+						rotationHandlePosition === null ? null : (
+							<Text
+								name="transform-rotation-angle"
+								x={rotationHandlePosition.x + 12 * inverseScale}
+								y={rotationHandlePosition.y + 6 * inverseScale}
+								text={`${rotationAngleDegrees}°${sharedGestureRef.current?.modifiers.shiftKey ? " · snapped" : ""}`}
+								fontSize={11 * inverseScale}
+								fill={palette.accent}
+								scaleY={-1}
+								listening={false}
+							/>
+						)}
+					</>
+				)
+			})()}
+			{getVisualDebug()["hit-targets"] && getActiveTool() === "select" ? (
+				<Group name="visual-debug-hit-targets" listening={false}>
+					{getVisibleContours().map((contour) => (
+						<Path
+							key={`visual-debug-segment:${contour.id}`}
+							name="visual-debug-segment-hit"
+							data={editorContourToPath(contour.nodes, contour.closed)}
+							fillEnabled={false}
+							stroke="#228b22"
+							strokeWidth={SEGMENT_HIT_RADIUS_PX * 2 * getInverseScale()}
+							opacity={0.12}
+							listening={false}
+						/>
+					))}
+					{getDebugControlRegions().flatMap((region) =>
+						region.radiusPx === 0
+							? []
+							: [
+									<Circle
+										key={`visual-debug-control:${region.key}`}
+										name="visual-debug-control-hit"
+										x={region.x}
+										y={region.y}
+										radius={region.radiusPx * getInverseScale()}
+										fill="#228b22"
+										stroke="#166534"
+										strokeWidth={getInverseScale()}
+										opacity={0.18}
+										listening={false}
+									/>,
+								],
+					)}
+				</Group>
+			) : null}
+			{(() => {
+				const sharedGesturePreview = getSharedGesturePreview()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return sharedGesturePreview?.kind !== "select-marquee" ? null : (
+					<VectorSelectionBounds
+						bounds={sharedGesturePreview.bounds}
+						inverseScale={inverseScale}
+						color={palette.accent}
+						handles={[]}
+						listening={false}
+					/>
+				)
+			})()}
+		</Group>
+	)
+}
+
+/** One measuring rule, keyed by its rule ID. */
+function GlyphRule(props: { key: RuleId; canvas: GlyphCanvasModel }): Children {
+	const {
+		getActiveTool,
+		getInverseScale,
+		getPalette,
+		getRuleExtent,
+		getSelectedRuleIds,
+		getShowMeasures,
+		scene,
+		setSelectedRuleIds,
+		setSelection,
+	} = props.canvas
+	const getMeasured = useGetter(scene.ruleMeasurement, props.key)
+	const getSelected = useGetter(scene.ruleSelected, props.key)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(scene.ruleMeasurement, props.key)
+		dispose(scene.ruleSelected, props.key)
+	})
+	// The rule may leave the glyph a moment before this instance is removed.
+	let measured = getMeasured()!
+	const getRuleMeasurement = (): CanvasRuleMeasurement =>
+		(measured = getMeasured() ?? measured)
+	return (
+		<Group name="glyph-rule">
+			<Line
+				name="glyph-rule-line"
+				points={[
+					...ruleViewportEndpoints(getRuleMeasurement().rule, getRuleExtent()),
+				]}
+				stroke={getPalette().accent}
+				opacity={getSelected() ? 0.3 : 0.1}
+				strokeWidth={(getSelected() ? 1.5 : 1) * getInverseScale()}
+				hitStrokeWidth={12 * getInverseScale()}
+				onPointerDown={(event) => {
+					const activeTool = getActiveTool()
+					const selected = getSelected()
+					const selectedRuleIds = getSelectedRuleIds()
+					const rule = getRuleMeasurement().rule
+
+					if (activeTool !== "select" && activeTool !== "rule") return
+					event.cancelBubble = true
+					setSelection(Object.freeze([]))
+					setSelectedRuleIds(
+						Object.freeze(
+							event.evt.shiftKey
+								? selected
+									? selectedRuleIds.filter((id) => id !== rule.id)
+									: [...selectedRuleIds, rule.id]
+								: [rule.id],
+						),
+					)
+				}}
+			/>
+			{getShowMeasures()
+				? getRuleMeasurement().measurement.measures.map((measure, index) => (
+						<Group
+							key={`${getRuleMeasurement().rule.id}:measure:${index}`}
+							listening={false}
+						>
+							<Line
+								name="rule-measure"
+								points={[
+									measure.from.x,
+									measure.from.y,
+									measure.to.x,
+									measure.to.y,
+								]}
+								stroke={getPalette().guideStrong}
+								strokeWidth={3 * getInverseScale()}
+								opacity={0.85}
+							/>
+							<Text
+								name="rule-measure-label"
+								x={(measure.from.x + measure.to.x) / 2}
+								y={(measure.from.y + measure.to.y) / 2}
+								offsetX={measure.label.length * 3 * getInverseScale()}
+								offsetY={-6 * getInverseScale()}
+								scaleY={-1}
+								text={measure.label}
+								fontSize={11 * getInverseScale()}
+								fill={getPalette().guideStrong}
+							/>
+						</Group>
+					))
+				: null}
+			{getShowMeasures()
+				? getRuleMeasurement().measurement.events.map((event, index) => (
+						<Circle
+							key={`${getRuleMeasurement().rule.id}:event:${index}`}
+							name={`rule-${event.kind}`}
+							x={event.x}
+							y={event.y}
+							radius={3.5 * getInverseScale()}
+							fill={
+								event.kind === "entry"
+									? getPalette().accent
+									: getPalette().surface
+							}
+							stroke={getPalette().accent}
+							strokeWidth={getInverseScale()}
+							listening={false}
+						/>
+					))
+				: null}
+		</Group>
+	)
+}
+
+/** The hit targets along one visible contour, keyed by its contour ID. */
+function ContourSegment(props: {
+	key: readonly ["segment", ContourId]
+	canvas: GlyphCanvasModel
+}): Children {
+	const {
+		addHandlesToSegment,
+		beginSegmentGroupDrag,
+		commitGroupDrag,
+		cutContourSegment,
+		getActiveTool,
+		getInverseScale,
+		previewGroupDrag,
+		rememberDirectDragPointer,
+		scene,
+		splitContourSegment,
+	} = props.canvas
+	const getVisibleContour = useGetter(scene.visibleContour, props.key[1])
+	// The contour may leave the layer a moment before this instance is removed.
+	let known = getVisibleContour()!
+	const getContour = (): EditorCanvasContour =>
+		(known = getVisibleContour() ?? known)
+	const getPath = () => {
+		const contour = getContour()
+		return editorContourToPath(contour.nodes, contour.closed)
+	}
+	const getListening = () => {
+		const activeTool = getActiveTool()
+		return (
+			activeTool === "select" || activeTool === "pen" || activeTool === "knife"
+		)
+	}
+	const onPointerDown = (event: KonvaEventObject<PointerEvent>): void => {
+		const activeTool = getActiveTool()
+		const contour = getContour()
+
+		rememberDirectDragPointer(event)
+		if (activeTool !== "pen") return
+		event.cancelBubble = true
+		if (penPointerAction("segment") === "split")
+			splitContourSegment(contour, event)
+	}
+	const onClick = (event: KonvaEventObject<MouseEvent>): void => {
+		const activeTool = getActiveTool()
+		const contour = getContour()
+
+		if (activeTool !== "knife") return
+		event.cancelBubble = true
+		cutContourSegment(contour, event)
+	}
+	const onTap = (event: KonvaEventObject<MouseEvent | TouchEvent>): void => {
+		const activeTool = getActiveTool()
+		const contour = getContour()
+
+		if (activeTool !== "knife") return
+		event.cancelBubble = true
+		cutContourSegment(contour, event)
+	}
+	const onMouseDown = (event: KonvaEventObject<MouseEvent>): void => {
+		const activeTool = getActiveTool()
+		const contour = getContour()
+
+		if (activeTool !== "select") return
+		const action = segmentPointerAction(activeTool, event.evt)
+		if (action === "add-handles") addHandlesToSegment(contour, event)
+	}
+	const onDragStart = (event: KonvaEventObject<DragEvent>): void => {
+		const activeTool = getActiveTool()
+		const contour = getContour()
+
+		if (activeTool !== "select" || !beginSegmentGroupDrag(contour, event)) {
+			event.target.stopDrag()
+			event.target.position({ x: 0, y: 0 })
+		}
+	}
+	const onDragMove = (event: KonvaEventObject<DragEvent>): void => {
+		previewGroupDrag(event)
+	}
+	const onDragEnd = (event: KonvaEventObject<DragEvent>): void => {
+		commitGroupDrag(event)
+	}
+	return (
+		<>
+			<Path
+				name="outline-segment-helper"
+				data={getPath()}
+				fillEnabled={false}
+				stroke="rgb(0 0 0 / 0.001)"
+				strokeWidth={getInverseScale()}
+				listening={getListening()}
+				draggable={getActiveTool() === "select"}
+				onPointerDown={onPointerDown}
+				onClick={onClick}
+				onTap={onTap}
+				onMouseDown={onMouseDown}
+				onDragStart={onDragStart}
+				onDragMove={onDragMove}
+				onDragEnd={onDragEnd}
+				hitStrokeWidth={SEGMENT_HIT_RADIUS_PX * 2 * getInverseScale()}
+			/>
+			<Path
+				name="outline-segment"
+				data={getPath()}
+				fillEnabled={false}
+				stroke="rgb(0 0 0 / 0.001)"
+				strokeWidth={getInverseScale()}
+				listening={getListening()}
+				draggable={getActiveTool() === "select"}
+				onPointerDown={onPointerDown}
+				onClick={onClick}
+				onTap={onTap}
+				onMouseDown={onMouseDown}
+				onDragStart={onDragStart}
+				onDragMove={onDragMove}
+				onDragEnd={onDragEnd}
+				hitStrokeWidth={2.5 * getInverseScale()}
+			/>
+		</>
+	)
+}
+
+/** The node controls of one visible contour, keyed by its contour ID. */
+function ContourControls(props: {
+	key: readonly ["controls", ContourId]
+	canvas: GlyphCanvasModel
+}): Children {
+	const getVisibleContour = useGetter(
+		props.canvas.scene.visibleContour,
+		props.key[1],
+	)
+	// The contour may leave the layer a moment before this instance is removed.
+	let known = getVisibleContour()!
+	const getContour = (): EditorCanvasContour =>
+		(known = getVisibleContour() ?? known)
+	return (
+		<Group>
+			{getContour().nodes.map((node) => (
+				<OutlineNode key={node.pointId} canvas={props.canvas} />
+			))}
+		</Group>
+	)
+}
+
+/** One outline node with its handles, keyed by its point ID. */
+function OutlineNode(props: {
+	key: PointId
+	canvas: GlyphCanvasModel
+}): Children {
+	const {
+		altHeldRef,
+		applyHandleDrag,
+		applyPointDrag,
+		beginGroupDrag,
+		beginPenGesture,
+		cancelCornerProfileDrag,
+		commitFixedHandleMove,
+		commitGroupDrag,
+		commitHandle,
+		commitPointOrJoin,
+		commitTangentSlide,
+		cornerProfileDragRef,
+		directDragCapture,
+		directDragCaptureTargetRef,
+		directDragPointerRef,
+		directDragStartPointerRef,
+		finalizePointDrag,
+		finishCancelledTarget,
+		getActiveGlyphId,
+		getActiveMasterId,
+		getActiveTool,
+		getContours,
+		getCornerProfilePreview,
+		getHitControlRadii,
+		getInverseScale,
+		getMetricGuides,
+		getPalette,
+		getPenContourId,
+		getPenDirection,
+		getReplacedPenEndpointHandle,
+		getSelectedCornerControls,
+		handleDragRef,
+		isCommittableHandle,
+		pointDragRef,
+		pointerInEditingGlyph,
+		previewGroupDrag,
+		releaseDirectDragCapture,
+		rememberDirectDragPointer,
+		reportGeometryCommitError,
+		scene,
+		selectTarget,
+		setCornerProfilePreview,
+		setDraggedHandle,
+		setHandleConstraintGuide,
+		setSelectedFontCornerProfileSettings,
+		setSelection,
+		setShiftHeld,
+		tangentDirectionFor,
+		toggleNodeMode,
+	} = props.canvas
+	const getNodePlacement = useGetter(scene.nodePlacement, props.key)
+	const nodeTarget: EditorSelectionTarget = { kind: "node", pointId: props.key }
+	const getSelectionBits = useGetter(scene.nodeSelection, props.key)
+	const getNodeSelected = (): boolean =>
+		(getSelectionBits() & NODE_SELECTED) !== 0
+	const getIncomingSelected = (): boolean =>
+		(getSelectionBits() & INCOMING_HANDLE_SELECTED) !== 0
+	const getOutgoingSelected = (): boolean =>
+		(getSelectionBits() & OUTGOING_HANDLE_SELECTED) !== 0
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(scene.nodePlacement, props.key)
+		dispose(scene.nodeSelection, props.key)
+	})
+	// The node may leave the layer a moment before this instance is removed.
+	let placement = getNodePlacement()!
+	const getPlacement = (): CanvasNodePlacement =>
+		(placement = getNodePlacement() ?? placement)
+	const getContour = (): EditorCanvasContour => getPlacement().contour
+	const getPointIndex = (): number => getPlacement().index
+	const getPoint = (): EditorLayerNode => {
+		const { contour, index } = getPlacement()
+		return contour.nodes[index]!
+	}
+	/** The committed node, without the gesture previews laid over it. */
+	const getSourcePoint = (): EditorLayerNode => {
+		for (const committed of getContours()) {
+			const node = committed.nodes.find(
+				(candidate) => candidate.pointId === props.key,
+			)
+			if (node !== undefined) return node
+		}
+		return getPoint()
+	}
+	const getIsPathEndpoint = (): boolean => {
+		const { contour, index } = getPlacement()
+		return (
+			!contour.closed && (index === 0 || index === contour.nodes.length - 1)
+		)
+	}
+	const getEndpointNormal = (): Readonly<{ x: number; y: number }> | null => {
+		const { contour, index } = getPlacement()
+		return !contour.closed &&
+			(index === 0 || index === contour.nodes.length - 1)
+			? (contourEndpointNormal(contour.nodes, index, contour.closed) ??
+					ENDPOINT_NORMAL)
+			: null
+	}
+	const getMetricAlignment = () =>
+		resolveVerticalMetricAlignment(getPoint().y, getMetricGuides())
+	const getDirection = () => {
+		const contour = getContour()
+		return contourStartDirection(contour.nodes)
+	}
+	const getDirectionRadians = () => {
+		const direction = getDirection()
+		return ((direction?.angle ?? 0) * Math.PI) / 180
+	}
+	const controlHitRadius = (
+		target: EditorSelectionTarget,
+		penRadiusPx: number,
+	): number =>
+		(getActiveTool() === "pen"
+			? penRadiusPx
+			: (getHitControlRadii().get(selectionKey(target)) ??
+				CONTROL_HIT_RADIUS_PX)) * getInverseScale()
+	const selectPoint = (
+		event?: KonvaEventObject<MouseEvent | PointerEvent | TouchEvent>,
+	): void => {
+		const activeTool = getActiveTool()
+
+		if (!shouldActivateEditorControl(activeTool)) {
+			if (event !== undefined) event.cancelBubble = true
+			return
+		}
+		selectTarget(nodeTarget, event?.evt)
+	}
+	const selectHandle = (
+		handle: EditorHandleKind,
+		event?: KonvaEventObject<MouseEvent | PointerEvent | TouchEvent>,
+	): void => {
+		const activeTool = getActiveTool()
+		const point = getPoint()
+
+		if (!shouldActivateEditorControl(activeTool)) {
+			if (event !== undefined) event.cancelBubble = true
+			return
+		}
+		selectTarget(
+			{
+				kind: "handle",
+				pointId: point.pointId,
+				handle,
+			},
+			event?.evt,
+		)
+	}
+	const togglePointMode = (
+		event: KonvaEventObject<MouseEvent | TouchEvent>,
+	): void => {
+		const activeTool = getActiveTool()
+		const point = getPoint()
+
+		event.cancelBubble = true
+		if (!shouldActivateEditorControl(activeTool)) return
+		setSelection(Object.freeze([nodeTarget]))
+		toggleNodeMode(point.pointId, point.mode)
+	}
+	const rawHandleEndpoint = (
+		drag: HandleDrag,
+		event: KonvaEventObject<DragEvent>,
+	): Readonly<{ x: number; y: number }> => {
+		const pointer = pointerInEditingGlyph(event)
+		return pointer === null
+			? {
+					x: event.target.x(),
+					y: event.target.y(),
+				}
+			: {
+					x: drag.startEndpoint.x + (pointer.x - drag.startPointer.x),
+					y: drag.startEndpoint.y + (pointer.y - drag.startPointer.y),
+				}
+	}
+	const beginHandleDrag = (
+		handle: EditorHandleKind,
+		vector: Readonly<{ x: number; y: number }>,
+		event: KonvaEventObject<DragEvent>,
+	): void => {
+		const point = getPoint()
+
+		selectHandle(handle, event)
+		const startEndpoint = {
+			x: point.x + vector.x,
+			y: point.y + vector.y,
+		}
+		const capture = directDragCapture()
+		handleDragRef.current = {
+			...capture,
+			pointId: point.pointId,
+			handle,
+			node: point,
+			startEndpoint,
+			startPointer: pointerInEditingGlyph(event) ?? startEndpoint,
+			target: event.target,
+			lastRawEndpoint: null,
+		}
+		setShiftHeld(event.evt.shiftKey)
+	}
+	const rawPointForDrag = (
+		drag: PointDrag,
+		event: KonvaEventObject<DragEvent>,
+	): Readonly<{ x: number; y: number }> => {
+		const pointer = pointerInEditingGlyph(event)
+		return pointer === null
+			? {
+					x: event.target.x(),
+					y: event.target.y(),
+				}
+			: {
+					x: drag.origin.x + (pointer.x - drag.startPointer.x),
+					y: drag.origin.y + (pointer.y - drag.startPointer.y),
+				}
+	}
+	const beginPointDrag = (event: KonvaEventObject<DragEvent>): void => {
+		const activeGlyphId = getActiveGlyphId()
+		const point = getPoint()
+		const activeMasterId = getActiveMasterId()
+		const contour = getContour()
+		const isPathEndpoint = getIsPathEndpoint()
+		const contours = getContours()
+		const pointIndex = getPointIndex()
+
+		if (activeGlyphId === null) {
+			event.target.stopDrag()
+			return
+		}
+		selectPoint(event)
+		const startPointer = pointerInEditingGlyph(event) ?? {
+			x: point.x,
+			y: point.y,
+		}
+		const capture = directDragCapture()
+		pointDragRef.current = {
+			...capture,
+			glyphId: activeGlyphId,
+			masterId: activeMasterId,
+			pointId: point.pointId,
+			contourId: contour.id,
+			joinEligible: isPathEndpoint,
+			fixedHandleNode:
+				point.mode === "hard" &&
+				(point.incoming !== undefined || point.outgoing !== undefined)
+					? point
+					: null,
+			origin: { x: point.x, y: point.y },
+			startPointer,
+			projectionCandidates: incidentStraightProjectionCandidates(
+				contours,
+				point.pointId,
+			),
+			target: event.target,
+			tangentEligible:
+				point.mode === "soft" &&
+				(point.incoming !== undefined || point.outgoing !== undefined),
+			tangentConstraint: tangentSlideConstraint(
+				contour.nodes,
+				pointIndex,
+				contour.closed,
+				tangentDirectionFor(point),
+				contour.tangentNodes,
+			),
+			lastRawPoint: null,
+			joinTarget: null,
+		}
+		setShiftHeld(event.evt.shiftKey)
+		altHeldRef.current = event.evt.altKey
+	}
+	const nodeProps = {
+		onPointerDown: (event: KonvaEventObject<PointerEvent>) => {
+			const activeTool = getActiveTool()
+			const contour = getContour()
+			const penContourId = getPenContourId()
+			const pointIndex = getPointIndex()
+			const penDirection = getPenDirection()
+			const isPathEndpoint = getIsPathEndpoint()
+			const point = getPoint()
+			const sourcePoint = getSourcePoint()
+
+			rememberDirectDragPointer(event)
+			if (activeTool !== "pen") return
+			event.cancelBubble = true
+			const isClosureTarget =
+				contour.id === penContourId &&
+				pointIndex ===
+					(penDirection === "prepend" ? contour.nodes.length - 1 : 0) &&
+				contour.nodes.length >= 3
+			const action = penPointerAction(
+				isClosureTarget
+					? "first-node"
+					: isPathEndpoint
+						? "open-endpoint"
+						: "control",
+			)
+			if (action === "close") {
+				beginPenGesture(event, {
+					pointId: point.pointId,
+					x: point.x,
+					y: point.y,
+				})
+			} else if (action === "resume") {
+				beginPenGesture(event, undefined, {
+					contourId: contour.id,
+					pointId: point.pointId,
+					x: point.x,
+					y: point.y,
+					side: resolvePenEndpointSide({
+						pointIndex,
+						pointCount: contour.nodes.length,
+						direction: penDirection,
+					}),
+					mode: sourcePoint.mode,
+					...(sourcePoint.incoming === undefined
+						? {}
+						: { incoming: sourcePoint.incoming }),
+					...(sourcePoint.outgoing === undefined
+						? {}
+						: { outgoing: sourcePoint.outgoing }),
+				})
+			}
+		},
+		onDblClick: togglePointMode,
+		onDblTap: togglePointMode,
+		onDragStart: (event: KonvaEventObject<DragEvent>) => {
+			const point = getPoint()
+
+			if (!beginGroupDrag(nodeTarget, point.x, point.y, event.target)) {
+				beginPointDrag(event)
+			}
+		},
+		onDragMove: (event: KonvaEventObject<DragEvent>) => {
+			const point = getPoint()
+
+			if (previewGroupDrag(event)) return
+			const drag = pointDragRef.current
+			if (drag?.pointId !== point.pointId) return
+			applyPointDrag(
+				drag,
+				rawPointForDrag(drag, event),
+				event.evt.shiftKey,
+				event.evt.altKey,
+			)
+		},
+		onDragEnd: (event: KonvaEventObject<DragEvent>) => {
+			const point = getPoint()
+			const activeGlyphId = getActiveGlyphId()
+			const activeMasterId = getActiveMasterId()
+			const activeTool = getActiveTool()
+
+			if (commitGroupDrag(event)) return
+			const drag = pointDragRef.current
+			if (drag?.pointId !== point.pointId) return
+			if (
+				event.evt === undefined ||
+				activeGlyphId !== drag.glyphId ||
+				activeMasterId !== drag.masterId ||
+				activeTool !== "select"
+			) {
+				finalizePointDrag(drag, {
+					restoreTarget: true,
+				})
+				return
+			}
+			let didCommit = false
+			try {
+				const committed = applyPointDrag(
+					drag,
+					rawPointForDrag(drag, event),
+					event.evt.shiftKey,
+					event.evt.altKey,
+				)
+				if (committed.kind === "tangent") {
+					commitTangentSlide(committed.resolution)
+					didCommit = true
+				} else if (committed.kind === "fixed-handles") {
+					commitFixedHandleMove(drag, committed.resolution)
+					didCommit = true
+				} else if (committed.kind === "point") {
+					commitPointOrJoin(drag, committed.point)
+					didCommit = true
+				}
+			} catch (error) {
+				reportGeometryCommitError(error)
+			} finally {
+				finalizePointDrag(drag, {
+					restoreTarget: !didCommit,
+				})
+			}
+		},
+	}
+	const beginSharedHandleDrag = (
+		handle: EditorHandleKind,
+		event: KonvaEventObject<DragEvent>,
+	): void => {
+		const point = getPoint()
+
+		const vector = point[handle]
+		if (vector === undefined) return
+		const startedGroup = beginGroupDrag(
+			{
+				kind: "handle",
+				pointId: point.pointId,
+				handle,
+			},
+			point.x + vector.x,
+			point.y + vector.y,
+			event.target,
+		)
+		if (!startedGroup) beginHandleDrag(handle, vector, event)
+	}
+	const moveSharedHandle = (
+		handle: EditorHandleKind,
+		event: KonvaEventObject<DragEvent>,
+	): void => {
+		const point = getPoint()
+
+		if (previewGroupDrag(event)) return
+		const drag = handleDragRef.current
+		if (drag?.pointId !== point.pointId || drag.handle !== handle) return
+		applyHandleDrag(drag, rawHandleEndpoint(drag, event), event.evt.shiftKey)
+	}
+	const finishSharedHandle = (
+		handle: EditorHandleKind,
+		event: KonvaEventObject<DragEvent>,
+	): void => {
+		const point = getPoint()
+
+		if (commitGroupDrag(event)) return
+		const drag = handleDragRef.current
+		if (drag?.pointId !== point.pointId || drag.handle !== handle) return
+		let committedSuccessfully = false
+		try {
+			const committed = applyHandleDrag(
+				drag,
+				rawHandleEndpoint(drag, event),
+				event.evt.shiftKey,
+			)
+			if (isCommittableHandle(committed)) commitHandle(committed)
+			committedSuccessfully = isCommittableHandle(committed)
+		} catch (error) {
+			reportGeometryCommitError(error)
+		} finally {
+			releaseDirectDragCapture(drag)
+			handleDragRef.current = null
+			directDragPointerRef.current = null
+			directDragStartPointerRef.current = null
+			directDragCaptureTargetRef.current = null
+			setDraggedHandle(null)
+			setHandleConstraintGuide(null)
+			if (!committedSuccessfully)
+				finishCancelledTarget(drag.target, drag.startEndpoint)
+		}
+	}
+	const replacedHandleOpacity = (): Partial<
+		Record<EditorHandleKind, number>
+	> => {
+		const replacedPenEndpointHandle = getReplacedPenEndpointHandle()
+		const point = getPoint()
+
+		return replacedPenEndpointHandle?.pointId === point.pointId
+			? { [replacedPenEndpointHandle.handle]: 0.55 }
+			: {}
+	}
+	const vectorNode = () => {
+		const point = getPoint()
+
+		return {
+			id: point.pointId,
+			x: point.x,
+			y: point.y,
+			mode: point.mode,
+			...(point.incoming === undefined ? {} : { incoming: point.incoming }),
+			...(point.outgoing === undefined ? {} : { outgoing: point.outgoing }),
+		}
+	}
+	const handleHitRadius = () => {
+		const point = getPoint()
+
+		return {
+			...(point.incoming === undefined
+				? {}
+				: {
+						incoming: controlHitRadius(
+							{
+								kind: "handle",
+								pointId: point.pointId,
+								handle: "incoming",
+							},
+							3.5,
+						),
+					}),
+			...(point.outgoing === undefined
+				? {}
+				: {
+						outgoing: controlHitRadius(
+							{
+								kind: "handle",
+								pointId: point.pointId,
+								handle: "outgoing",
+							},
+							3.5,
+						),
+					}),
+		}
+	}
+	return (
+		<Group>
+			{(() => {
+				const metricAlignment = getMetricAlignment()
+				const point = getPoint()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return metricAlignment?.kind === "line" ? (
+					<Rect
+						name={`metric-alignment metric-alignment-line ${metricAlignment.lines
+							.map((match) => `metric-${match.id}`)
+							.join(" ")}`}
+						x={point.x}
+						y={point.y}
+						width={14 * inverseScale}
+						height={14 * inverseScale}
+						offsetX={7 * inverseScale}
+						offsetY={7 * inverseScale}
+						rotation={45}
+						stroke={palette.accent}
+						strokeWidth={1.5 * inverseScale}
+						opacity={0.82}
+						listening={false}
+					/>
+				) : metricAlignment?.kind === "overshoot" ? (
+					<Circle
+						name={`metric-alignment metric-alignment-overshoot ${metricAlignment.lines
+							.map((match) => `metric-${match.id}`)
+							.join(" ")}`}
+						x={point.x}
+						y={point.y}
+						radius={7.5 * inverseScale}
+						stroke={palette.accent}
+						strokeWidth={1.5 * inverseScale}
+						opacity={0.82}
+						listening={false}
+					/>
+				) : null
+			})()}
+			<VectorControlHandles
+				node={vectorNode()}
+				inverseScale={getInverseScale()}
+				color={getPalette().accent}
+				fill={getPalette().nodeFill}
+				stroke={getPalette().nodeStroke}
+				handleColor={getPalette().accent}
+				handleOpacity={replacedHandleOpacity()}
+				nodeHitRadius={controlHitRadius(nodeTarget, 6.5)}
+				handleHitRadius={handleHitRadius()}
+				selected={getNodeSelected()}
+				selectedHandles={(["incoming", "outgoing"] as const).filter((handle) =>
+					handle === "incoming" ? getIncomingSelected() : getOutgoingSelected(),
+				)}
+				listening
+				draggable={getActiveTool() === "select"}
+				nodeShape={
+					getEndpointNormal() !== null
+						? "endpoint"
+						: getPoint().mode === "soft"
+							? "circle"
+							: "square"
+				}
+				endpointNormal={getEndpointNormal() ?? ENDPOINT_NORMAL}
+				onNodePointerDown={nodeProps.onPointerDown}
+				onNodeDoubleClick={togglePointMode}
+				onNodeDragStart={nodeProps.onDragStart}
+				onNodeDragMove={nodeProps.onDragMove}
+				onNodeDragEnd={nodeProps.onDragEnd}
+				onHandlePointerDown={(handle, event) => {
+					const activeTool = getActiveTool()
+
+					rememberDirectDragPointer(event)
+					if (activeTool === "pen") selectHandle(handle, event)
+				}}
+				onHandleDoubleClick={(handle, event) => {
+					const activeTool = getActiveTool()
+
+					event.cancelBubble = true
+					if (activeTool === "select") selectHandle(handle, event)
+				}}
+				onHandleDragStart={beginSharedHandleDrag}
+				onHandleDragMove={moveSharedHandle}
+				onHandleDragEnd={finishSharedHandle}
+			/>
+			{getActiveTool() === "select" &&
+			getNodeSelected() &&
+			getContour().closed &&
+			getPoint().mode === "hard"
+				? (() => {
+						const contour = getContour()
+						const pointIndex = getPointIndex()
+						const point = getPoint()
+						const cornerProfilePreview = getCornerProfilePreview()
+						const inverseScale = getInverseScale()
+						const palette = getPalette()
+						const selectedCornerControls = getSelectedCornerControls()
+
+						const previous =
+							contour.nodes[
+								(pointIndex - 1 + contour.nodes.length) % contour.nodes.length
+							]
+						const next = contour.nodes[(pointIndex + 1) % contour.nodes.length]
+						if (previous === undefined || next === undefined) return null
+						return (
+							<VectorCornerHandle
+								node={{
+									id: point.pointId,
+									...point,
+								}}
+								previous={{
+									id: previous.pointId,
+									...previous,
+								}}
+								next={{
+									id: next.pointId,
+									...next,
+								}}
+								{...(cornerProfilePreview?.draggedPointId === point.pointId
+									? {
+											position: cornerProfilePreview.handlePosition,
+										}
+									: {})}
+								inverseScale={inverseScale}
+								color={palette.accent}
+								listening
+								draggable
+								onPointerDown={(event) => {
+									event.cancelBubble = true
+								}}
+								onPointerCancel={() => {
+									cancelCornerProfileDrag()
+								}}
+								onLostPointerCapture={() => {
+									cancelCornerProfileDrag()
+								}}
+								onDragStart={(event) => {
+									const pointIds = new Set(
+										selectedCornerControls.map(
+											({ point: selectedPoint }) => selectedPoint.pointId,
+										),
+									)
+									const handlePosition = {
+										x: event.target.x(),
+										y: event.target.y(),
+									}
+									const originalSettings = new Map(
+										selectedCornerControls.map(
+											({ point: selectedPoint }) =>
+												[
+													selectedPoint.pointId,
+													{
+														profile:
+															selectedPoint.corner?.profile ?? "circular",
+														amount: selectedPoint.corner?.amount ?? 0,
+													},
+												] as const,
+										),
+									)
+									const drag: CornerProfileDrag = {
+										pointIds,
+										draggedPointId: point.pointId,
+										originalSettings,
+										startDistance: Math.hypot(
+											handlePosition.x - point.x,
+											handlePosition.y - point.y,
+										),
+									}
+									cornerProfileDragRef.current = drag
+									setCornerProfilePreview({
+										...drag,
+										handlePosition,
+										settings: drag.originalSettings,
+									})
+								}}
+								onDragMove={(event) => {
+									const drag = cornerProfileDragRef.current
+									if (drag === null) return
+									const handlePosition = {
+										x: event.target.x(),
+										y: event.target.y(),
+									}
+									const delta =
+										Math.hypot(
+											handlePosition.x - point.x,
+											handlePosition.y - point.y,
+										) - drag.startDistance
+									setCornerProfilePreview({
+										...drag,
+										handlePosition,
+										settings: offsetCornerProfileSettings(
+											drag.originalSettings,
+											delta,
+										),
+									})
+								}}
+								onDragEnd={(event) => {
+									const drag = cornerProfileDragRef.current
+									cornerProfileDragRef.current = null
+									setCornerProfilePreview(null)
+									if (drag === null) return
+									const delta =
+										Math.hypot(
+											event.target.x() - point.x,
+											event.target.y() - point.y,
+										) - drag.startDistance
+									setSelectedFontCornerProfileSettings(
+										offsetCornerProfileSettings(drag.originalSettings, delta),
+									)
+								}}
+							/>
+						)
+					})()
+				: null}
+			{(() => {
+				const pointIndex = getPointIndex()
+				const direction = getDirection()
+				const point = getPoint()
+				const directionRadians = getDirectionRadians()
+				const inverseScale = getInverseScale()
+				const palette = getPalette()
+
+				return pointIndex === 0 && direction !== null ? (
+					<Line
+						x={point.x + Math.cos(directionRadians) * 9 * inverseScale}
+						y={point.y + Math.sin(directionRadians) * 9 * inverseScale}
+						points={[
+							4 * inverseScale,
+							0,
+							-3 * inverseScale,
+							3 * inverseScale,
+							-3 * inverseScale,
+							-3 * inverseScale,
+						]}
+						rotation={direction.angle}
+						closed
+						fill={palette.accent}
+						stroke={palette.nodeStroke}
+						strokeWidth={1.25 * inverseScale}
+						listening={false}
+					/>
+				) : null
+			})()}
+		</Group>
+	)
+}
+/* eslint-enable lasertag/render-tag-with-own-name */

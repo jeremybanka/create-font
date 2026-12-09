@@ -2,7 +2,7 @@
 
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { CurvatureCombControls } from "../src/CurvatureCombControls.tsx"

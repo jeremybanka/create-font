@@ -4,7 +4,8 @@ import {
 	type EditorFontSource,
 	type VerticalAlignmentMetricId,
 } from "@create-font/states"
-import { useO } from "@atom.io/react"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter } from "@atom.io/spa"
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./FontInfo.module.css"
 import { NumericInput } from "@create-art/editor"
@@ -18,20 +19,24 @@ type Metadata = EditorFontSource["metadata"]
 type Metrics = EditorFontSource["metrics"]
 type Style = EditorFontSource["style"]
 
-export function FontInfo({ workspace }: FontInfoProps) {
-	const names = useO(workspace.font.atoms.names) ?? workspace.document.names
-	const metadata =
-		useO(workspace.font.atoms.metadata) ?? workspace.document.metadata
-	const metrics =
-		useO(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const style = useO(workspace.font.atoms.style) ?? workspace.document.style
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
-	const masters = useO(workspace.font.selectors.editorMastersSource) ?? []
-	const instances = useO(workspace.font.selectors.editorInstancesSource) ?? []
+export function FontInfo(props: FontInfoProps): SpaElement {
+	const workspace = props.workspace
+	const getNames = useGetter(workspace.font.atoms.names)
+	const getMetadata = useGetter(workspace.font.atoms.metadata)
+	const getMetrics = useGetter(workspace.font.atoms.metrics)
+	const getStyle = useGetter(workspace.font.atoms.style)
+	const getAxes = useGetter(workspace.font.selectors.editorAxesSource)
+	const getMasters = useGetter(workspace.font.selectors.editorMastersSource)
+	const getInstances = useGetter(workspace.font.selectors.editorInstancesSource)
+	const names = (): Names => getNames() ?? workspace.document.names
+	const metadata = (): Metadata => getMetadata() ?? workspace.document.metadata
+	const metrics = (): Metrics => getMetrics() ?? workspace.document.metrics
+	const style = (): Style => getStyle() ?? workspace.document.style
+	const axes = () => getAxes() ?? []
 	const setNames = <Key extends keyof Names>(key: Key, value: Names[Key]) => {
 		workspace.font.silo.setState(
 			workspace.font.atoms.names,
-			Object.freeze({ ...names, [key]: value }),
+			Object.freeze({ ...names(), [key]: value }),
 		)
 		workspace.font.actions.markDocumentChanged()
 	}
@@ -41,7 +46,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 	) => {
 		workspace.font.silo.setState(
 			workspace.font.atoms.metadata,
-			Object.freeze({ ...metadata, [key]: value }),
+			Object.freeze({ ...metadata(), [key]: value }),
 		)
 		workspace.font.actions.markDocumentChanged()
 	}
@@ -51,14 +56,14 @@ export function FontInfo({ workspace }: FontInfoProps) {
 	) => {
 		workspace.font.silo.setState(
 			workspace.font.atoms.metrics,
-			Object.freeze({ ...metrics, [key]: value }),
+			Object.freeze({ ...metrics(), [key]: value }),
 		)
 		workspace.font.actions.markDocumentChanged()
 	}
 	const setStyle = <Key extends keyof Style>(key: Key, value: Style[Key]) => {
 		workspace.font.silo.setState(
 			workspace.font.atoms.style,
-			Object.freeze({ ...style, [key]: value }),
+			Object.freeze({ ...style(), [key]: value }),
 		)
 		workspace.font.actions.markDocumentChanged()
 	}
@@ -66,11 +71,12 @@ export function FontInfo({ workspace }: FontInfoProps) {
 		key: VerticalAlignmentMetricId,
 		value: number,
 	): void => {
+		const current = metrics()
 		workspace.font.silo.setState(
 			workspace.font.atoms.metrics,
 			Object.freeze({
-				...metrics,
-				overshoots: Object.freeze({ ...metrics.overshoots, [key]: value }),
+				...current,
+				overshoots: Object.freeze({ ...current.overshoots, [key]: value }),
 			}),
 		)
 		workspace.font.actions.markDocumentChanged()
@@ -97,42 +103,42 @@ export function FontInfo({ workspace }: FontInfoProps) {
 					<field-grid>
 						<TextField
 							label="Family"
-							value={names.family}
+							value={names().family}
 							onInput={(value) => setNames("family", value)}
 						/>
 						<TextField
 							label="Subfamily"
-							value={names.subfamily}
+							value={names().subfamily}
 							onInput={(value) => setNames("subfamily", value)}
 						/>
 						<TextField
 							label="Typographic family"
-							value={names.typographicFamily}
+							value={names().typographicFamily}
 							onInput={(value) => setNames("typographicFamily", value)}
 						/>
 						<TextField
 							label="Typographic subfamily"
-							value={names.typographicSubfamily}
+							value={names().typographicSubfamily}
 							onInput={(value) => setNames("typographicSubfamily", value)}
 						/>
 						<TextField
 							label="Full name"
-							value={names.fullName}
+							value={names().fullName}
 							onInput={(value) => setNames("fullName", value)}
 						/>
 						<TextField
 							label="PostScript name"
-							value={names.postScriptName}
+							value={names().postScriptName}
 							onInput={(value) => setNames("postScriptName", value)}
 						/>
 						<TextField
 							label="Unique ID"
-							value={names.uniqueId}
+							value={names().uniqueId}
 							onInput={(value) => setNames("uniqueId", value)}
 						/>
 						<TextField
 							label="Version string"
-							value={names.version}
+							value={names().version}
 							onInput={(value) => setNames("version", value)}
 						/>
 					</field-grid>
@@ -148,39 +154,39 @@ export function FontInfo({ workspace }: FontInfoProps) {
 					<field-grid>
 						<NumberField
 							label="Units per em"
-							value={metadata.unitsPerEm}
+							value={metadata().unitsPerEm}
 							onInput={(value) => setMetadata("unitsPerEm", value)}
 						/>
 						<NumberField
 							label="Font revision"
 							step={0.001}
-							value={metadata.fontRevision}
+							value={metadata().fontRevision}
 							onInput={(value) => setMetadata("fontRevision", value)}
 						/>
 						<TextField
 							label="Vendor ID"
-							value={metadata.vendorId}
+							value={metadata().vendorId}
 							onInput={(value) => setMetadata("vendorId", value)}
 						/>
 						<NumberField
 							label="Lowest PPEM"
-							value={metadata.lowestPpem}
+							value={metadata().lowestPpem}
 							onInput={(value) => setMetadata("lowestPpem", value)}
 						/>
 						<NumberField
 							label="Weight class"
-							value={style.weightClass}
+							value={style().weightClass}
 							onInput={(value) => setStyle("weightClass", value)}
 						/>
 						<NumberField
 							label="Width class"
-							value={style.widthClass}
+							value={style().widthClass}
 							onInput={(value) => setStyle("widthClass", value)}
 						/>
 						<NumberField
 							label="Italic angle"
 							step={0.1}
-							value={style.italicAngle}
+							value={style().italicAngle}
 							onInput={(value) => setStyle("italicAngle", value)}
 						/>
 						<flag-group>
@@ -188,7 +194,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							<label>
 								<input
 									type="checkbox"
-									checked={style.bold}
+									checked={style().bold}
 									onChange={(event) =>
 										setStyle("bold", event.currentTarget.checked)
 									}
@@ -198,7 +204,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							<label>
 								<input
 									type="checkbox"
-									checked={style.italic}
+									checked={style().italic}
 									onChange={(event) =>
 										setStyle("italic", event.currentTarget.checked)
 									}
@@ -208,7 +214,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							<label>
 								<input
 									type="checkbox"
-									checked={style.oblique}
+									checked={style().oblique}
 									onChange={(event) =>
 										setStyle("oblique", event.currentTarget.checked)
 									}
@@ -243,7 +249,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							<NumberField
 								key={key}
 								label={label}
-								value={metrics[key]}
+								value={metrics()[key]}
 								onInput={(value) => setMetrics(key, value)}
 							/>
 						))}
@@ -259,7 +265,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							<NumberField
 								key={`overshoot:${key}`}
 								label={`${overshootLabel(key)} overshoot`}
-								value={metrics.overshoots[key]}
+								value={metrics().overshoots[key]}
 								min={0}
 								max={MAX_OVERSHOOT_DEPTH}
 								onInput={(value) => setOvershoot(key, value)}
@@ -278,7 +284,7 @@ export function FontInfo({ workspace }: FontInfoProps) {
 					<design-space-grid>
 						<entity-list>
 							<h3>Axes</h3>
-							{axes.map((axis) => (
+							{axes().map((axis) => (
 								<article key={axis.id}>
 									<strong>{axis.name}</strong>
 									<code>{axis.tag}</code>
@@ -290,14 +296,14 @@ export function FontInfo({ workspace }: FontInfoProps) {
 						</entity-list>
 						<entity-list>
 							<h3>Masters</h3>
-							{masters.map((master) => (
+							{(getMasters() ?? []).map((master) => (
 								<article key={master.id}>
 									<strong>{master.name}</strong>
 									<code>{master.kind}</code>
 									<span>
 										{master.kind === "default"
 											? "Default source"
-											: axes
+											: axes()
 													.map(
 														(axis) =>
 															`${axis.tag} ${master.location[axis.id] ?? axis.default}`,
@@ -309,12 +315,12 @@ export function FontInfo({ workspace }: FontInfoProps) {
 						</entity-list>
 						<entity-list>
 							<h3>Instances</h3>
-							{instances.map((instance) => (
+							{(getInstances() ?? []).map((instance) => (
 								<article key={instance.id}>
 									<strong>{instance.name}</strong>
 									<code>{instance.elidable ? "elidable" : "named"}</code>
 									<span>
-										{axes
+										{axes()
 											.map(
 												(axis) =>
 													`${axis.tag} ${instance.coordinates[axis.id] ?? axis.default}`,
@@ -331,57 +337,46 @@ export function FontInfo({ workspace }: FontInfoProps) {
 	)
 }
 
-function TextField({
-	label,
-	onInput,
-	value,
-}: {
+function TextField(props: {
 	readonly label: string
 	readonly onInput: (value: string) => void
 	readonly value: string
-}) {
+}): SpaElement {
 	return (
 		<text-field>
 			<label>
-				<span>{label}</span>
+				<span>{props.label}</span>
 				<input
 					type="text"
-					value={value}
-					onInput={(event) => onInput(event.currentTarget.value)}
+					value={props.value}
+					onInput={(event) => props.onInput(event.currentTarget.value)}
 				/>
 			</label>
 		</text-field>
 	)
 }
 
-function NumberField({
-	label,
-	max,
-	min,
-	onInput,
-	step = 1,
-	value,
-}: {
+function NumberField(props: {
 	readonly label: string
 	readonly max?: number
 	readonly min?: number
 	readonly onInput: (value: number) => void
 	readonly step?: number | "any"
 	readonly value: number
-}) {
+}): SpaElement {
 	return (
 		<number-field>
 			<label>
-				<span>{label}</span>
+				<span>{props.label}</span>
 				<NumericInput
-					aria-label={label}
+					aria-label={props.label}
 					appearance="roomy"
-					{...(min === undefined ? {} : { min })}
-					{...(max === undefined ? {} : { max })}
-					step={step}
+					{...(props.min === undefined ? {} : { min: props.min })}
+					{...(props.max === undefined ? {} : { max: props.max })}
+					step={props.step ?? 1}
 					arrowStep={1}
-					value={value}
-					onCommit={onInput}
+					value={props.value}
+					onCommit={(value) => props.onInput(value)}
 				/>
 			</label>
 		</number-field>

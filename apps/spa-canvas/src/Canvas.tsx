@@ -336,9 +336,13 @@ function SceneObject(props: {
 			draggable={!props.object.vector.locked}
 			onPointerDown={(event) => props.onSelect(props.object.vector.id, event)}
 			onDragEnd={(event) => {
-				if (event.target !== event.currentTarget) return
-				const delta = event.target.position()
-				event.target.position({ x: 0, y: 0 })
+				// Konva types a drag target as a shape or the stage; a dragged group
+				// is its own target.
+				const group = event.currentTarget
+				const target: unknown = event.target
+				if (target !== group) return
+				const delta = group.position()
+				group.position({ x: 0, y: 0 })
 				props.model.moveObject(props.object.vector.id, delta)
 			}}
 		>

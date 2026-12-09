@@ -2,12 +2,12 @@
 
 import type { GlyphId } from "@create-font/states"
 import { Silo } from "atom.io"
-import { StoreProvider, useO, useTL } from "@atom.io/react"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { Root, useGetter, useTimeline } from "@atom.io/spa"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { AppShell } from "../src/AppShell.tsx"
-import { oGlyphId } from "../src/demo-font.ts"
+import { aGlyphId, oGlyphId } from "../src/demo-font.ts"
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
 
 const hosts: HTMLElement[] = []
@@ -21,7 +21,7 @@ afterEach(() => {
 	vi.unstubAllGlobals()
 })
 
-describe("atom.io React integration", () => {
+describe("atom.io SPA integration", () => {
 	it("places UI layout management in the tile HUD instead of the header", async () => {
 		vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
 			function (this: HTMLCanvasElement) {
@@ -60,7 +60,7 @@ describe("atom.io React integration", () => {
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(AppShell, { workspace }),
 				}),
@@ -89,7 +89,7 @@ describe("atom.io React integration", () => {
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(AppShell, {
 						workspace,
@@ -125,7 +125,7 @@ describe("atom.io React integration", () => {
 
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(AppShell, {
 						workspace,
@@ -260,17 +260,19 @@ describe("atom.io React integration", () => {
 		workspace.font.silo.setState(workspace.ui.activeTool, "pen")
 		const snapshots: Array<readonly [string | null, string]> = []
 		function Harness() {
-			const glyphId = useO(workspace.ui.selectedGlyphId)
-			const tool = useO(workspace.ui.activeTool)
-			snapshots.push([glyphId, tool])
-			return null
+			const getGlyphId = useGetter(workspace.ui.selectedGlyphId)
+			const getTool = useGetter(workspace.ui.activeTool)
+			return () => {
+				snapshots.push([getGlyphId(), getTool()])
+				return null
+			}
 		}
 		const host = document.createElement("div")
 		document.body.append(host)
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(Harness, {}),
 				}),
@@ -290,22 +292,31 @@ describe("atom.io React integration", () => {
 			workspace.font.glyphHistoryTimelines,
 			oGlyphId,
 		)
-		function GlyphHistory({ glyphId }: { readonly glyphId: GlyphId }) {
-			useTL(workspace.font.glyphHistoryTimelines, glyphId)
-			return null
+		function GlyphHistory(props: { readonly glyphId: GlyphId }) {
+			const history = useTimeline(
+				workspace.font.glyphHistoryTimelines,
+				props.glyphId,
+			)
+			return () => {
+				history.getCursor()
+				return null
+			}
 		}
 		function Harness() {
-			const activeGlyphId = useO(workspace.ui.activeGlyphId)
-			return activeGlyphId === null
-				? null
-				: h(GlyphHistory, { glyphId: activeGlyphId })
+			const getActiveGlyphId = useGetter(workspace.ui.activeGlyphId)
+			return () => {
+				const activeGlyphId = getActiveGlyphId()
+				return activeGlyphId === null
+					? null
+					: h(GlyphHistory, { key: activeGlyphId, glyphId: activeGlyphId })
+			}
 		}
 		const host = document.createElement("div")
 		document.body.append(host)
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(Harness, {}),
 				}),
@@ -330,6 +341,97 @@ describe("atom.io React integration", () => {
 		)
 	})
 
+	it("follows the active glyph's history without remounting the hotbar", async () => {
+		vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+			function (this: HTMLCanvasElement) {
+				const context = {
+					canvas: this,
+					createImageData: (width: number, height: number) => ({
+						data: new Uint8ClampedArray(width * height * 4),
+						height,
+						width,
+					}),
+					getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+					measureText: () => ({ width: 0 }),
+				}
+				return new Proxy(context, {
+					get: (target, key) =>
+						key in target
+							? target[key as keyof typeof target]
+							: () => undefined,
+				}) as unknown as CanvasRenderingContext2D
+			},
+		)
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => Response.json({ sources: [] })),
+		)
+		const workspace = createEditorWorkspace()
+		workspace.actions.navigate("/")
+		workspace.actions.enterGlyphEdit(2, oGlyphId)
+		const masterId = workspace.font.silo.getState(workspace.ui.activeMasterId)
+		const advanceWidth = (): number | undefined =>
+			workspace.font.read
+				.editorGlyphSource(oGlyphId)
+				?.layers.find((layer) => layer.masterId === masterId)?.advanceWidth
+		const initialWidth = advanceWidth()
+		if (initialWidth === undefined) throw new Error("Fixture layer is missing.")
+		const host = document.createElement("div")
+		document.body.append(host)
+		hosts.push(host)
+		act(() =>
+			render(
+				h(Root, {
+					store: workspace.font.silo.store,
+					children: h(AppShell, { workspace }),
+				}),
+				host,
+			),
+		)
+		await act(async () => Promise.resolve())
+		const hotbar = host.querySelector("action-hotbar-group")
+		const undo = (): Element | null =>
+			host.querySelector('action-hotbar button[aria-label="Undo"]')
+		const pressUndo = (): void =>
+			act(() => {
+				window.dispatchEvent(
+					new KeyboardEvent("keydown", {
+						key: "z",
+						ctrlKey: true,
+						bubbles: true,
+						cancelable: true,
+					}),
+				)
+			})
+		expect(hotbar).not.toBeNull()
+		expect(undo()?.getAttribute("aria-disabled")).toBe("true")
+
+		act(() =>
+			workspace.font.actions.setHorizontalMetrics({
+				masterId,
+				glyphId: oGlyphId,
+				advanceWidth: initialWidth + 40,
+			}),
+		)
+		expect(advanceWidth()).toBe(initialWidth + 40)
+		expect(undo()?.getAttribute("aria-disabled")).toBe("false")
+
+		// Another glyph has its own, empty history; the hotbar stays mounted.
+		act(() => workspace.actions.exitGlyphEdit())
+		act(() => workspace.actions.enterGlyphEdit(0, aGlyphId))
+		expect(host.querySelector("action-hotbar-group")).toBe(hotbar)
+		expect(undo()?.getAttribute("aria-disabled")).toBe("true")
+		pressUndo()
+		expect(advanceWidth()).toBe(initialWidth + 40)
+
+		act(() => workspace.actions.exitGlyphEdit())
+		act(() => workspace.actions.enterGlyphEdit(2, oGlyphId))
+		expect(undo()?.getAttribute("aria-disabled")).toBe("false")
+		pressUndo()
+		expect(advanceWidth()).toBe(initialWidth)
+		expect(undo()?.getAttribute("aria-disabled")).toBe("true")
+	})
+
 	it("preserves shell-local state when active glyph history disappears", () => {
 		const workspace = createEditorWorkspace()
 		workspace.actions.navigate("/glyphs")
@@ -338,7 +440,7 @@ describe("atom.io React integration", () => {
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(AppShell, { workspace }),
 				}),

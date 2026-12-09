@@ -1,4 +1,6 @@
 /* eslint-disable lasertag/export-own-component-only, lasertag/render-tag-with-own-name -- Shared Konva scene components intentionally return renderer nodes. */
+import type { SpaElement } from "@atom.io/spa"
+
 import {
 	Circle,
 	Group,
@@ -6,7 +8,8 @@ import {
 	Line,
 	Path,
 	Rect,
-} from "@create-art/editor"
+} from "./canvas-renderer.ts"
+import { omitProps } from "./jsx-utils.ts"
 
 import type {
 	VectorGesturePreview,
@@ -21,14 +24,7 @@ import {
 } from "./vector-scene.ts"
 import type { VectorNode, VectorObject, VectorPoint } from "./vector-editing.ts"
 
-export function VectorContourPath({
-	object,
-	name,
-	selected = false,
-	selectionStroke = "#e17352",
-	selectionStrokeWidth = 1,
-	...props
-}: {
+export function VectorContourPath(props: {
 	readonly object: VectorObject
 	readonly name: string
 	readonly fill?: string
@@ -53,25 +49,32 @@ export function VectorContourPath({
 	) => void
 	readonly onPointerEnter?: (event: KonvaEventObject<PointerEvent>) => void
 	readonly onPointerLeave?: (event: KonvaEventObject<PointerEvent>) => void
-}) {
-	const { onDoubleClick, ...pathProps } = props
-	const data = vectorObjectPath(object)
+}): SpaElement {
+	const data = (): string => vectorObjectPath(props.object)
 	return (
 		<>
 			<Path
-				{...pathProps}
-				name={`vector-contour-path ${name}`}
-				data={data}
-				onDblClick={(event) => onDoubleClick?.(event)}
-				onDblTap={(event) => onDoubleClick?.(event)}
+				{...omitProps(
+					props,
+					"object",
+					"name",
+					"selected",
+					"selectionStroke",
+					"selectionStrokeWidth",
+					"onDoubleClick",
+				)}
+				name={`vector-contour-path ${props.name}`}
+				data={data()}
+				onDblClick={(event) => props.onDoubleClick?.(event)}
+				onDblTap={(event) => props.onDoubleClick?.(event)}
 			/>
-			{selected ? (
+			{props.selected ? (
 				<Path
 					name="vector-contour-selection"
-					data={data}
+					data={data()}
 					fillEnabled={false}
-					stroke={selectionStroke}
-					strokeWidth={selectionStrokeWidth}
+					stroke={props.selectionStroke ?? "#e17352"}
+					strokeWidth={props.selectionStrokeWidth ?? 1}
 					listening={false}
 				/>
 			) : null}
@@ -79,37 +82,7 @@ export function VectorContourPath({
 	)
 }
 
-export function VectorControlHandles({
-	node,
-	inverseScale,
-	color,
-	selected = false,
-	selectedHandles = [],
-	listening = false,
-	draggable = false,
-	nodeShape = "circle",
-	nodeSize,
-	nodeStrokeWidth,
-	selectedFill,
-	showSelectedNodeHalo = true,
-	endpointNormal,
-	fill = "#fff",
-	stroke = color,
-	handleColor = color,
-	handleOpacity = {},
-	nodeHitRadius,
-	handleHitRadius,
-	onNodePointerDown,
-	onNodeDoubleClick,
-	onNodeDragStart,
-	onNodeDragMove,
-	onNodeDragEnd,
-	onHandlePointerDown,
-	onHandleDoubleClick,
-	onHandleDragStart,
-	onHandleDragMove,
-	onHandleDragEnd,
-}: {
+export function VectorControlHandles(props: {
 	readonly node: VectorNode
 	readonly inverseScale: number
 	readonly color: string
@@ -164,127 +137,153 @@ export function VectorControlHandles({
 		handle: "incoming" | "outgoing",
 		event: KonvaEventObject<DragEvent>,
 	) => void
-}) {
-	const nodeProps = {
-		id: node.id,
-		name: "vector-node outline-point",
-		x: node.x,
-		y: node.y,
-		fill: selected ? (selectedFill ?? fill) : fill,
-		stroke,
-		strokeWidth: (nodeStrokeWidth ?? (selected ? 2 : 1.5)) * inverseScale,
-		draggable,
+}): SpaElement {
+	const selected = (): boolean => props.selected ?? false
+	const stroke = (): string => props.stroke ?? props.color
+	const handleColor = (): string => props.handleColor ?? props.color
+	const draggable = (): boolean => props.draggable ?? false
+	// Handlers are created once and read the current callbacks when invoked.
+	const nodeHandlers = {
 		onPointerDown: (event: KonvaEventObject<PointerEvent>) =>
-			onNodePointerDown?.(event),
+			props.onNodePointerDown?.(event),
 		onDblClick: (event: KonvaEventObject<MouseEvent>) =>
-			onNodeDoubleClick?.(event),
+			props.onNodeDoubleClick?.(event),
 		onDblTap: (event: KonvaEventObject<MouseEvent | TouchEvent>) =>
-			onNodeDoubleClick?.(event),
+			props.onNodeDoubleClick?.(event),
 		onDragStart: (event: KonvaEventObject<DragEvent>) =>
-			onNodeDragStart?.(event),
-		onDragMove: (event: KonvaEventObject<DragEvent>) => onNodeDragMove?.(event),
-		onDragEnd: (event: KonvaEventObject<DragEvent>) => onNodeDragEnd?.(event),
+			props.onNodeDragStart?.(event),
+		onDragMove: (event: KonvaEventObject<DragEvent>) =>
+			props.onNodeDragMove?.(event),
+		onDragEnd: (event: KonvaEventObject<DragEvent>) =>
+			props.onNodeDragEnd?.(event),
 	}
+	const nodeProps = () => ({
+		id: props.node.id,
+		name: "vector-node outline-point",
+		x: props.node.x,
+		y: props.node.y,
+		fill: selected()
+			? (props.selectedFill ?? props.fill ?? "#fff")
+			: (props.fill ?? "#fff"),
+		stroke: stroke(),
+		strokeWidth:
+			(props.nodeStrokeWidth ?? (selected() ? 2 : 1.5)) * props.inverseScale,
+		draggable: draggable(),
+	})
 	return (
-		<Group name="vector-controls" listening={listening}>
+		<Group name="vector-controls" listening={props.listening ?? false}>
 			{(["incoming", "outgoing"] as const).map((handle) => {
-				const vector = node[handle]
+				const vector = props.node[handle]
 				if (vector === undefined) return null
-				const endpoint = { x: node.x + vector.x, y: node.y + vector.y }
+				const endpoint = {
+					x: props.node.x + vector.x,
+					y: props.node.y + vector.y,
+				}
 				return (
 					<Group key={handle}>
 						<Line
 							name={`vector-handle-line vector-handle-${handle}`}
-							points={[node.x, node.y, endpoint.x, endpoint.y]}
-							stroke={color}
-							strokeWidth={inverseScale}
-							opacity={handleOpacity[handle] ?? 1}
+							points={[props.node.x, props.node.y, endpoint.x, endpoint.y]}
+							stroke={props.color}
+							strokeWidth={props.inverseScale}
+							opacity={props.handleOpacity?.[handle] ?? 1}
 							listening={false}
 						/>
-						{handleHitRadius?.[handle] === undefined ? null : (
+						{props.handleHitRadius?.[handle] === undefined ? null : (
 							<Circle
 								name="outline-control-helper"
 								x={endpoint.x}
 								y={endpoint.y}
-								radius={handleHitRadius[handle]}
+								radius={props.handleHitRadius?.[handle]}
 								fill="rgb(0 0 0 / 0.001)"
-								onPointerDown={(event) => onHandlePointerDown?.(handle, event)}
+								onPointerDown={(event) =>
+									props.onHandlePointerDown?.(handle, event)
+								}
 							/>
 						)}
 						<Circle
 							name={`vector-handle vector-handle-${handle} bezier-handle`}
 							x={endpoint.x}
 							y={endpoint.y}
-							radius={3.5 * inverseScale}
-							fill={handleColor}
-							stroke={stroke}
-							strokeWidth={inverseScale}
-							opacity={handleOpacity[handle] ?? 1}
-							draggable={draggable}
-							onPointerDown={(event) => onHandlePointerDown?.(handle, event)}
-							onDblClick={(event) => onHandleDoubleClick?.(handle, event)}
-							onDblTap={(event) => onHandleDoubleClick?.(handle, event)}
-							onDragStart={(event) => onHandleDragStart?.(handle, event)}
-							onDragMove={(event) => onHandleDragMove?.(handle, event)}
-							onDragEnd={(event) => onHandleDragEnd?.(handle, event)}
+							radius={3.5 * props.inverseScale}
+							fill={handleColor()}
+							stroke={stroke()}
+							strokeWidth={props.inverseScale}
+							opacity={props.handleOpacity?.[handle] ?? 1}
+							draggable={draggable()}
+							onPointerDown={(event) =>
+								props.onHandlePointerDown?.(handle, event)
+							}
+							onDblClick={(event) => props.onHandleDoubleClick?.(handle, event)}
+							onDblTap={(event) => props.onHandleDoubleClick?.(handle, event)}
+							onDragStart={(event) => props.onHandleDragStart?.(handle, event)}
+							onDragMove={(event) => props.onHandleDragMove?.(handle, event)}
+							onDragEnd={(event) => props.onHandleDragEnd?.(handle, event)}
 						/>
-						{selectedHandles.includes(handle) ? (
+						{(props.selectedHandles ?? []).includes(handle) ? (
 							<Circle
 								name={`vector-handle-selection vector-handle-selection-${handle}`}
 								x={endpoint.x}
 								y={endpoint.y}
-								radius={8 * inverseScale}
-								stroke={color}
-								strokeWidth={2 * inverseScale}
+								radius={8 * props.inverseScale}
+								stroke={props.color}
+								strokeWidth={2 * props.inverseScale}
 								listening={false}
 							/>
 						) : null}
 					</Group>
 				)
 			})}
-			{selected && showSelectedNodeHalo ? (
+			{selected() && (props.showSelectedNodeHalo ?? true) ? (
 				<Circle
 					name="vector-node-selection"
-					x={node.x}
-					y={node.y}
-					radius={10 * inverseScale}
-					stroke={color}
-					strokeWidth={2 * inverseScale}
+					x={props.node.x}
+					y={props.node.y}
+					radius={10 * props.inverseScale}
+					stroke={props.color}
+					strokeWidth={2 * props.inverseScale}
 					listening={false}
 				/>
 			) : null}
-			{nodeHitRadius === undefined ? null : (
+			{props.nodeHitRadius === undefined ? null : (
 				<Circle
 					name="outline-control-helper"
-					x={node.x}
-					y={node.y}
-					radius={nodeHitRadius}
+					x={props.node.x}
+					y={props.node.y}
+					radius={props.nodeHitRadius}
 					fill="rgb(0 0 0 / 0.001)"
-					onPointerDown={(event) => onNodePointerDown?.(event)}
+					onPointerDown={(event) => props.onNodePointerDown?.(event)}
 				/>
 			)}
-			{nodeShape === "endpoint" && endpointNormal !== undefined ? (
+			{(props.nodeShape ?? "circle") === "endpoint" &&
+			props.endpointNormal !== undefined ? (
 				<Line
-					{...nodeProps}
+					{...nodeHandlers}
+					{...nodeProps()}
 					points={[
-						-endpointNormal.x * 6 * inverseScale,
-						-endpointNormal.y * 6 * inverseScale,
-						endpointNormal.x * 6 * inverseScale,
-						endpointNormal.y * 6 * inverseScale,
+						-(props.endpointNormal?.x ?? 0) * 6 * props.inverseScale,
+						-(props.endpointNormal?.y ?? 0) * 6 * props.inverseScale,
+						(props.endpointNormal?.x ?? 0) * 6 * props.inverseScale,
+						(props.endpointNormal?.y ?? 0) * 6 * props.inverseScale,
 					]}
-					strokeWidth={2 * inverseScale}
+					strokeWidth={2 * props.inverseScale}
 					lineCap="round"
 				/>
-			) : nodeShape === "square" ? (
+			) : props.nodeShape === "square" ? (
 				<Rect
-					{...nodeProps}
-					width={(nodeSize ?? 9) * inverseScale}
-					height={(nodeSize ?? 9) * inverseScale}
-					offsetX={((nodeSize ?? 9) / 2) * inverseScale}
-					offsetY={((nodeSize ?? 9) / 2) * inverseScale}
+					{...nodeHandlers}
+					{...nodeProps()}
+					width={(props.nodeSize ?? 9) * props.inverseScale}
+					height={(props.nodeSize ?? 9) * props.inverseScale}
+					offsetX={((props.nodeSize ?? 9) / 2) * props.inverseScale}
+					offsetY={((props.nodeSize ?? 9) / 2) * props.inverseScale}
 				/>
 			) : (
-				<Circle {...nodeProps} radius={((nodeSize ?? 10) / 2) * inverseScale} />
+				<Circle
+					{...nodeHandlers}
+					{...nodeProps()}
+					radius={((props.nodeSize ?? 10) / 2) * props.inverseScale}
+				/>
 			)}
 		</Group>
 	)
@@ -333,22 +332,7 @@ export function vectorCornerHandlePosition(
 	}
 }
 
-export function VectorCornerHandle({
-	node,
-	previous,
-	next,
-	position,
-	inverseScale,
-	color,
-	listening = false,
-	draggable = false,
-	onPointerDown,
-	onPointerCancel,
-	onLostPointerCapture,
-	onDragStart,
-	onDragMove,
-	onDragEnd,
-}: {
+export function VectorCornerHandle(props: {
 	readonly node: VectorNode
 	readonly previous: VectorNode
 	readonly next: VectorNode
@@ -365,53 +349,43 @@ export function VectorCornerHandle({
 	readonly onDragStart?: (event: KonvaEventObject<DragEvent>) => void
 	readonly onDragMove?: (event: KonvaEventObject<DragEvent>) => void
 	readonly onDragEnd?: (event: KonvaEventObject<DragEvent>) => void
-}) {
-	const point =
-		position ?? vectorCornerHandlePosition(node, previous, next, inverseScale)
-	if (point === null) return null
-	return (
-		<Circle
-			id={`corner-profile:${node.id}`}
-			name="vector-corner-profile-handle"
-			x={point.x}
-			y={point.y}
-			radius={5 * inverseScale}
-			fill="#fff"
-			stroke={color}
-			strokeWidth={1.5 * inverseScale}
-			hitStrokeWidth={16 * inverseScale}
-			listening={listening}
-			draggable={draggable}
-			onPointerDown={(event) => onPointerDown?.(event)}
-			onPointerCancel={(event) => onPointerCancel?.(event)}
-			onLostPointerCapture={(event) => onLostPointerCapture?.(event)}
-			onDragStart={(event) => onDragStart?.(event)}
-			onDragMove={(event) => onDragMove?.(event)}
-			onDragEnd={(event) => onDragEnd?.(event)}
-		/>
-	)
+}): SpaElement {
+	const point = (): Readonly<{ x: number; y: number }> | null =>
+		props.position ??
+		vectorCornerHandlePosition(
+			props.node,
+			props.previous,
+			props.next,
+			props.inverseScale,
+		)
+	const handle = (at: Readonly<{ x: number; y: number }> | null) =>
+		at === null ? null : (
+			<Circle
+				id={`corner-profile:${props.node.id}`}
+				name="vector-corner-profile-handle"
+				x={at.x}
+				y={at.y}
+				radius={5 * props.inverseScale}
+				fill="#fff"
+				stroke={props.color}
+				strokeWidth={1.5 * props.inverseScale}
+				hitStrokeWidth={16 * props.inverseScale}
+				listening={props.listening ?? false}
+				draggable={props.draggable ?? false}
+				onPointerDown={(event) => props.onPointerDown?.(event)}
+				onPointerCancel={(event) => props.onPointerCancel?.(event)}
+				onLostPointerCapture={(event: KonvaEventObject<PointerEvent>) =>
+					props.onLostPointerCapture?.(event)
+				}
+				onDragStart={(event) => props.onDragStart?.(event)}
+				onDragMove={(event) => props.onDragMove?.(event)}
+				onDragEnd={(event) => props.onDragEnd?.(event)}
+			/>
+		)
+	return <>{handle(point())}</>
 }
 
-export function VectorPenPreview({
-	preview,
-	preceding = [],
-	inverseScale,
-	color,
-	fill,
-	fillEnabled = false,
-	stroke,
-	strokeWidth,
-	lineCap,
-	lineJoin,
-	miterLimit,
-	dash,
-	dashOffset,
-	selectionStroke,
-	selectionStrokeWidth = inverseScale,
-	hangingPoint,
-	hangingConnected = false,
-	handleFill = "#fff",
-}: {
+export function VectorPenPreview(props: {
 	readonly preview: Extract<VectorGesturePreview, { readonly kind: "pen" }>
 	readonly preceding?: readonly (VectorPoint &
 		Partial<Pick<VectorNode, "incoming" | "outgoing" | "mode">>)[]
@@ -434,21 +408,25 @@ export function VectorPenPreview({
 	/** Indicates that clicking the prospective endpoint will connect the draft. */
 	readonly hangingConnected?: boolean
 	readonly handleFill?: string
-}) {
-	const node: VectorNode = {
+}): SpaElement {
+	const preceding = () => props.preceding ?? []
+	const selectionStrokeWidth = (): number =>
+		props.selectionStrokeWidth ?? props.inverseScale
+	const handleFill = (): string => props.handleFill ?? "#fff"
+	const node = (): VectorNode => ({
 		id: "pen-preview",
-		x: preview.point.x,
-		y: preview.point.y,
-		mode: preview.mode,
-		...(preview.handles?.incoming === undefined
+		x: props.preview.point.x,
+		y: props.preview.point.y,
+		mode: props.preview.mode,
+		...(props.preview.handles?.incoming === undefined
 			? {}
-			: { incoming: preview.handles.incoming }),
-		...(preview.handles?.outgoing === undefined
+			: { incoming: props.preview.handles.incoming }),
+		...(props.preview.handles?.outgoing === undefined
 			? {}
-			: { outgoing: preview.handles.outgoing }),
-	}
-	const nodes: readonly VectorNode[] = [
-		...preceding.map((point, index) => ({
+			: { outgoing: props.preview.handles.outgoing }),
+	})
+	const nodes = (): readonly VectorNode[] => [
+		...preceding().map((point, index) => ({
 			id: `pen-preview:${index}`,
 			mode:
 				point.mode ??
@@ -460,13 +438,41 @@ export function VectorPenPreview({
 			...(point.incoming === undefined ? {} : { incoming: point.incoming }),
 			...(point.outgoing === undefined ? {} : { outgoing: point.outgoing }),
 		})),
-		node,
+		node(),
 	]
-	const renderedStroke =
-		stroke ?? (selectionStroke === undefined ? color : undefined)
+	const renderedStroke = (): string | undefined =>
+		props.stroke ??
+		(props.selectionStroke === undefined ? props.color : undefined)
+	const hanging = (
+		point: (VectorPoint & Partial<Pick<VectorNode, "incoming">>) | undefined,
+	) =>
+		point === undefined ? null : (
+			<Path
+				name="pen-preview-hanging"
+				data={vectorPenSegmentPath(node(), point)}
+				stroke={props.selectionStroke ?? props.color}
+				strokeWidth={selectionStrokeWidth()}
+				listening={false}
+			/>
+		)
+	const connection = (
+		point: (VectorPoint & Partial<Pick<VectorNode, "incoming">>) | undefined,
+	) =>
+		point === undefined || !props.hangingConnected ? null : (
+			<Circle
+				name="pen-preview-connection"
+				x={point.x}
+				y={point.y}
+				radius={5 * props.inverseScale}
+				fill={handleFill()}
+				stroke={props.selectionStroke ?? props.color}
+				strokeWidth={2 * props.inverseScale}
+				listening={false}
+			/>
+		)
 	return (
 		<Group name="vector-pen-preview" listening={false}>
-			{preceding.length === 0 ? null : (
+			{preceding().length === 0 ? null : (
 				<VectorContourPath
 					name="pen-preview-path"
 					object={{
@@ -477,68 +483,54 @@ export function VectorPenPreview({
 							{
 								id: "pen-preview:contour",
 								closed: false,
-								nodes,
+								nodes: nodes(),
 							},
 						],
 					}}
-					{...(fill === undefined ? {} : { fill })}
-					fillEnabled={fillEnabled}
-					{...(renderedStroke === undefined ? {} : { stroke: renderedStroke })}
-					strokeWidth={strokeWidth ?? 1.5 * inverseScale}
-					{...(lineCap === undefined ? {} : { lineCap })}
-					{...(lineJoin === undefined ? {} : { lineJoin })}
-					{...(miterLimit === undefined ? {} : { miterLimit })}
-					{...(dash === undefined ? {} : { dash })}
-					{...(dashOffset === undefined ? {} : { dashOffset })}
-					selected={selectionStroke !== undefined}
-					{...(selectionStroke === undefined ? {} : { selectionStroke })}
-					selectionStrokeWidth={selectionStrokeWidth}
+					{...(props.fill === undefined ? {} : { fill: props.fill })}
+					fillEnabled={props.fillEnabled ?? false}
+					{...(renderedStroke() === undefined
+						? {}
+						: { stroke: renderedStroke() as string })}
+					strokeWidth={props.strokeWidth ?? 1.5 * props.inverseScale}
+					{...(props.lineCap === undefined ? {} : { lineCap: props.lineCap })}
+					{...(props.lineJoin === undefined
+						? {}
+						: { lineJoin: props.lineJoin })}
+					{...(props.miterLimit === undefined
+						? {}
+						: { miterLimit: props.miterLimit })}
+					{...(props.dash === undefined ? {} : { dash: props.dash })}
+					{...(props.dashOffset === undefined
+						? {}
+						: { dashOffset: props.dashOffset })}
+					selected={props.selectionStroke !== undefined}
+					{...(props.selectionStroke === undefined
+						? {}
+						: { selectionStroke: props.selectionStroke })}
+					selectionStrokeWidth={selectionStrokeWidth()}
 					listening={false}
 				/>
 			)}
-			{hangingPoint === undefined ? null : (
-				<Path
-					name="pen-preview-hanging"
-					data={vectorPenSegmentPath(node, hangingPoint)}
-					stroke={selectionStroke ?? color}
-					strokeWidth={selectionStrokeWidth}
-					listening={false}
-				/>
-			)}
-			{hangingPoint === undefined || !hangingConnected ? null : (
-				<Circle
-					name="pen-preview-connection"
-					x={hangingPoint.x}
-					y={hangingPoint.y}
-					radius={5 * inverseScale}
-					fill={handleFill}
-					stroke={selectionStroke ?? color}
-					strokeWidth={2 * inverseScale}
-					listening={false}
-				/>
-			)}
+			{hanging(props.hangingPoint)}
+			{connection(props.hangingPoint)}
 			<VectorControlHandles
-				node={node}
-				inverseScale={inverseScale}
-				color={color}
-				fill={handleFill}
+				node={node()}
+				inverseScale={props.inverseScale}
+				color={props.color}
+				fill={handleFill()}
 			/>
 		</Group>
 	)
 }
 
-export function VectorShapePreview({
-	preview,
-	inverseScale,
-	color,
-	fill = color,
-}: {
+export function VectorShapePreview(props: {
 	readonly preview: Extract<VectorGesturePreview, { readonly kind: "shape" }>
 	readonly inverseScale: number
 	readonly color: string
 	readonly fill?: string
-}) {
-	const object: VectorObject = {
+}): SpaElement {
+	const object = (): VectorObject => ({
 		id: "shape-preview",
 		name: "Shape preview",
 		style: { kind: "neutral" },
@@ -546,23 +538,25 @@ export function VectorShapePreview({
 			{
 				id: "shape-preview:contour",
 				closed: true,
-				nodes: vectorShapeNodes(preview.shape, preview.bounds),
+				nodes: vectorShapeNodes(props.preview.shape, props.preview.bounds),
 			},
 		],
-	}
+	})
 	return (
 		<VectorContourPath
 			name="shape-placement-preview"
-			object={object}
-			fill={fill}
+			object={object()}
+			fill={props.fill ?? props.color}
 			opacity={0.12}
-			stroke={color}
-			strokeWidth={1.5 * inverseScale}
-			dash={[5 * inverseScale, 4 * inverseScale]}
+			stroke={props.color}
+			strokeWidth={1.5 * props.inverseScale}
+			dash={[5 * props.inverseScale, 4 * props.inverseScale]}
 			listening={false}
 		/>
 	)
 }
+
+const DEFAULT_SELECTION_HANDLES = ["nw", "ne", "se", "sw"] as const
 
 const handlePoint = (
 	bounds: VectorBounds,
@@ -580,24 +574,7 @@ const handlePoint = (
 			: (bounds.minY + bounds.maxY) / 2,
 })
 
-export function VectorSelectionBounds({
-	bounds,
-	inverseScale,
-	color,
-	handles = ["nw", "ne", "se", "sw"],
-	rotation = false,
-	listening = true,
-	yAxis = "down",
-	draggable = false,
-	fillOpacity = 0.06,
-	strokeWidth = 1.5 * inverseScale,
-	onHandlePointerDown,
-	onHandleDragStart,
-	onHandleDragMove,
-	onHandleDragEnd,
-	onHandlePointerEnter,
-	onHandlePointerLeave,
-}: {
+export function VectorSelectionBounds(props: {
 	readonly bounds: VectorBounds
 	readonly inverseScale: number
 	readonly color: string
@@ -629,123 +606,127 @@ export function VectorSelectionBounds({
 	) => void
 	readonly onHandlePointerEnter?: (handle: VectorTransformHandle) => void
 	readonly onHandlePointerLeave?: (handle: VectorTransformHandle) => void
-}) {
-	const orientedBounds =
-		yAxis === "down"
-			? bounds
+}): SpaElement {
+	const yAxis = (): "up" | "down" => props.yAxis ?? "down"
+	const draggable = (): boolean => props.draggable ?? false
+	const orientedBounds = (): VectorBounds =>
+		yAxis() === "down"
+			? props.bounds
 			: {
-					minX: bounds.minX,
-					maxX: bounds.maxX,
-					minY: bounds.maxY,
-					maxY: bounds.minY,
+					minX: props.bounds.minX,
+					maxX: props.bounds.maxX,
+					minY: props.bounds.maxY,
+					maxY: props.bounds.minY,
 				}
-	const rotationPoint = {
-		x: (bounds.minX + bounds.maxX) / 2,
+	const rotationPoint = (): VectorPoint => ({
+		x: (props.bounds.minX + props.bounds.maxX) / 2,
 		y:
-			yAxis === "down"
-				? bounds.minY - 28 * inverseScale
-				: bounds.maxY + 28 * inverseScale,
-	}
+			yAxis() === "down"
+				? props.bounds.minY - 28 * props.inverseScale
+				: props.bounds.maxY + 28 * props.inverseScale,
+	})
 	return (
-		<Group name="vector-selection-bounds" listening={listening}>
+		<Group name="vector-selection-bounds" listening={props.listening ?? true}>
 			<Rect
 				name="transform-selection-box"
-				x={bounds.minX}
-				y={bounds.minY}
-				width={bounds.maxX - bounds.minX}
-				height={bounds.maxY - bounds.minY}
-				fill={color}
-				opacity={fillOpacity}
-				stroke={color}
-				strokeWidth={strokeWidth}
-				draggable={draggable}
-				onPointerDown={(event) => onHandlePointerDown?.("move", event)}
-				onDragStart={(event) => onHandleDragStart?.("move", event)}
-				onDragMove={(event) => onHandleDragMove?.("move", event)}
-				onDragEnd={(event) => onHandleDragEnd?.("move", event)}
-				onMouseEnter={() => onHandlePointerEnter?.("move")}
-				onMouseLeave={() => onHandlePointerLeave?.("move")}
+				x={props.bounds.minX}
+				y={props.bounds.minY}
+				width={props.bounds.maxX - props.bounds.minX}
+				height={props.bounds.maxY - props.bounds.minY}
+				fill={props.color}
+				opacity={props.fillOpacity ?? 0.06}
+				stroke={props.color}
+				strokeWidth={props.strokeWidth ?? 1.5 * props.inverseScale}
+				draggable={draggable()}
+				onPointerDown={(event) => props.onHandlePointerDown?.("move", event)}
+				onDragStart={(event) => props.onHandleDragStart?.("move", event)}
+				onDragMove={(event) => props.onHandleDragMove?.("move", event)}
+				onDragEnd={(event) => props.onHandleDragEnd?.("move", event)}
+				onMouseEnter={() => props.onHandlePointerEnter?.("move")}
+				onMouseLeave={() => props.onHandlePointerLeave?.("move")}
 			/>
-			{handles.map((handle) => {
-				const point = handlePoint(orientedBounds, handle)
+			{(props.handles ?? DEFAULT_SELECTION_HANDLES).map((handle) => {
+				const point = handlePoint(orientedBounds(), handle)
 				return (
 					<Rect
 						key={handle}
 						name={`transform-handle transform-handle-${handle}`}
 						x={point.x}
 						y={point.y}
-						width={10 * inverseScale}
-						height={10 * inverseScale}
-						offsetX={5 * inverseScale}
-						offsetY={5 * inverseScale}
+						width={10 * props.inverseScale}
+						height={10 * props.inverseScale}
+						offsetX={5 * props.inverseScale}
+						offsetY={5 * props.inverseScale}
 						fill="#fff"
-						stroke={color}
-						strokeWidth={1.5 * inverseScale}
-						draggable={draggable}
-						onPointerDown={(event) => onHandlePointerDown?.(handle, event)}
-						onDragStart={(event) => onHandleDragStart?.(handle, event)}
-						onDragMove={(event) => onHandleDragMove?.(handle, event)}
-						onDragEnd={(event) => onHandleDragEnd?.(handle, event)}
-						onMouseEnter={() => onHandlePointerEnter?.(handle)}
-						onMouseLeave={() => onHandlePointerLeave?.(handle)}
+						stroke={props.color}
+						strokeWidth={1.5 * props.inverseScale}
+						draggable={draggable()}
+						onPointerDown={(event) =>
+							props.onHandlePointerDown?.(handle, event)
+						}
+						onDragStart={(event) => props.onHandleDragStart?.(handle, event)}
+						onDragMove={(event) => props.onHandleDragMove?.(handle, event)}
+						onDragEnd={(event) => props.onHandleDragEnd?.(handle, event)}
+						onMouseEnter={() => props.onHandlePointerEnter?.(handle)}
+						onMouseLeave={() => props.onHandlePointerLeave?.(handle)}
 					/>
 				)
 			})}
-			{rotation ? (
-				<>
-					<Line
-						name="transform-rotation-stem"
-						points={[
-							(bounds.minX + bounds.maxX) / 2,
-							yAxis === "down" ? bounds.minY : bounds.maxY,
-							rotationPoint.x,
-							rotationPoint.y,
-						]}
-						stroke={color}
-						strokeWidth={1.5 * inverseScale}
-						listening={false}
-					/>
-					<Circle
-						name="transform-rotation"
-						x={rotationPoint.x}
-						y={rotationPoint.y}
-						radius={7 * inverseScale}
-						fill="#fff"
-						stroke={color}
-						strokeWidth={1.5 * inverseScale}
-						draggable={draggable}
-						onPointerDown={(event) => onHandlePointerDown?.("rotation", event)}
-						onDragStart={(event) => onHandleDragStart?.("rotation", event)}
-						onDragMove={(event) => onHandleDragMove?.("rotation", event)}
-						onDragEnd={(event) => onHandleDragEnd?.("rotation", event)}
-						onMouseEnter={() => onHandlePointerEnter?.("rotation")}
-						onMouseLeave={() => onHandlePointerLeave?.("rotation")}
-					/>
-				</>
+			{props.rotation ? (
+				<Line
+					key="rotation-stem"
+					name="transform-rotation-stem"
+					points={[
+						(props.bounds.minX + props.bounds.maxX) / 2,
+						yAxis() === "down" ? props.bounds.minY : props.bounds.maxY,
+						rotationPoint().x,
+						rotationPoint().y,
+					]}
+					stroke={props.color}
+					strokeWidth={1.5 * props.inverseScale}
+					listening={false}
+				/>
+			) : null}
+			{props.rotation ? (
+				<Circle
+					key="rotation"
+					name="transform-rotation"
+					x={rotationPoint().x}
+					y={rotationPoint().y}
+					radius={7 * props.inverseScale}
+					fill="#fff"
+					stroke={props.color}
+					strokeWidth={1.5 * props.inverseScale}
+					draggable={draggable()}
+					onPointerDown={(event) =>
+						props.onHandlePointerDown?.("rotation", event)
+					}
+					onDragStart={(event) => props.onHandleDragStart?.("rotation", event)}
+					onDragMove={(event) => props.onHandleDragMove?.("rotation", event)}
+					onDragEnd={(event) => props.onHandleDragEnd?.("rotation", event)}
+					onMouseEnter={() => props.onHandlePointerEnter?.("rotation")}
+					onMouseLeave={() => props.onHandlePointerLeave?.("rotation")}
+				/>
 			) : null}
 		</Group>
 	)
 }
 
-export function VectorSnapGuides({
-	guides,
-	inverseScale,
-	color,
-}: {
+export function VectorSnapGuides(props: {
 	readonly guides: readonly VectorSnapGuide[]
 	readonly inverseScale: number
 	readonly color: string
-}) {
+}): SpaElement {
 	return (
 		<Group name="vector-snap-guides" listening={false}>
-			{guides.map((guide) => (
+			{props.guides.map((guide) => (
 				<Line
 					key={guide.id}
 					name={`active-snap active-snap-${guide.axis}`}
 					points={[...guide.points]}
-					stroke={color}
-					strokeWidth={inverseScale}
-					dash={[4 * inverseScale, 3 * inverseScale]}
+					stroke={props.color}
+					strokeWidth={props.inverseScale}
+					dash={[4 * props.inverseScale, 3 * props.inverseScale]}
 				/>
 			))}
 		</Group>

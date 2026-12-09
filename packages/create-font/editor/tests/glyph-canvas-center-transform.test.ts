@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { MasterId } from "@create-font/states"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { createRequire } from "node:module"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -12,7 +12,7 @@ import {
 	contourSelectionTargets,
 	selectionKey,
 } from "../src/outline-selection.ts"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const requireFromRenderer = createRequire(
 	`${process.cwd()}/../../create-art/editor/package.json`,
@@ -71,7 +71,7 @@ function mountTransformSelection() {
 	hosts.push(host)
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(GlyphCanvas, { workspace }),
 			}),
@@ -403,9 +403,11 @@ describe("GlyphCanvas center transform", () => {
 		handle.position({ x: origin.x + 40, y: origin.y - 20 })
 		handle.fire("dragmove", { evt: { altKey: false, shiftKey: false } })
 		act(() => {
-			host.firstElementChild?.dispatchEvent(
-				new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }),
-			)
+			host
+				.querySelector("glyph-canvas")
+				?.dispatchEvent(
+					new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }),
+				)
 		})
 		handle.fire("dragend", {
 			evt: { altKey: false, shiftKey: false, type: "pointercancel" },

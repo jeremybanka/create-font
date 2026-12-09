@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 
 import { DesignTileContent } from "../src/DesignTileContent.tsx"
 import { createInitialDocument } from "../src/document.ts"

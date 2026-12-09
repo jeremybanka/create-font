@@ -1,4 +1,4 @@
-import { createElement as h } from "react"
+import { h } from "../../../../scripts/spa-test-render.ts"
 import { describe, expect, it } from "vite-plus/test"
 
 import {

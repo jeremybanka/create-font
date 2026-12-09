@@ -6,8 +6,19 @@ import {
 	type SourceChangeGroup,
 	type SourceComparison,
 } from "@create-art/source-rpc"
+import type { Accessor } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+	useStore,
+} from "@atom.io/spa"
 import type { SourceReviewController } from "@create-art/editor"
-import { useEffect, useMemo, useState } from "react"
+import { atomFamily } from "atom.io"
+import { seekInStore } from "atom.io/internal"
 
 export type DesignSourceReviewChange = SourceChangeGroup
 export type DesignSourceReviewController =
@@ -43,7 +54,7 @@ function comparisonError(error: unknown): string {
 }
 
 /**
- * Owns the asynchronous review state independently of Preact. Sequence guards
+ * Owns the asynchronous review state independently of the renderer. Sequence guards
  * keep late ref responses from replacing newer comparisons, and source events
  * refresh only the live working-source selection.
  */
@@ -141,31 +152,59 @@ export function createDesignVersionControlStore(
 	}
 }
 
-export function useDesignVersionControl(
-	session: DesignVersionControlSession | undefined,
-): DesignSourceReviewController | undefined {
-	const store = useMemo(
-		() =>
-			session === undefined
-				? undefined
-				: createDesignVersionControlStore(session),
-		[session],
-	)
-	const [controller, setController] = useState<DesignSourceReviewController>()
+/** The review controller published for one `useDesignVersionControl` caller. */
+export const designVersionControlControllerAtoms = atomFamily<
+	DesignSourceReviewController | undefined,
+	string
+>({
+	key: "designVersionControlController",
+	default: undefined,
+})
 
-	useEffect(() => {
-		if (store === undefined) {
-			setController(undefined)
+/**
+ * Setup helper: call once while a component is set up. `session` is tracked,
+ * so the review store is replaced when it returns another session. The
+ * returned accessor is tracked inside JSX.
+ */
+export function useDesignVersionControl(
+	session: () => DesignVersionControlSession | undefined,
+): Accessor<DesignSourceReviewController | undefined> {
+	const id = useId()
+	const getController = useGetter(designVersionControlControllerAtoms, id)
+	const setController = useSetter(designVersionControlControllerAtoms, id)
+	// A member exists once it has been read; disposing one the caller never
+	// read is reported as an error, so it is looked for first.
+	const store = useStore()
+	const dispose = useDisposal()
+	let disposed = false
+	onCleanup(() => {
+		disposed = true
+		if (
+			seekInStore(store, designVersionControlControllerAtoms, id) !== undefined
+		)
+			dispose(designVersionControlControllerAtoms, id)
+	})
+	const publish = (
+		controller: DesignSourceReviewController | undefined,
+	): void => {
+		// A comparison that settles late must not recreate the disposed member.
+		if (!disposed) setController(controller)
+	}
+
+	onCommit(session, (current) => {
+		if (current === undefined) {
+			publish(undefined)
 			return
 		}
-		setController(store.controller())
-		const unsubscribeState = store.subscribe(setController)
+		const store = createDesignVersionControlStore(current)
+		publish(store.controller())
+		const unsubscribeState = store.subscribe(publish)
 		const stop = store.start()
 		return () => {
 			stop()
 			unsubscribeState()
 		}
-	}, [store])
+	})
 
-	return controller
+	return getController
 }

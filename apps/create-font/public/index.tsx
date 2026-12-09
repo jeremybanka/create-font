@@ -15,7 +15,8 @@ import {
 	assembleEditorFontSource,
 	initializeFeaParser,
 } from "@create-font/source/browser"
-import { createRoot, type Root } from "react-dom/client"
+import { render, type SpaElement, type SpaRoot, useGetter } from "@atom.io/spa"
+import { atom, setState } from "atom.io"
 
 import { BootstrapScreen } from "./BootstrapScreen.tsx"
 import {
@@ -192,7 +193,14 @@ if (
 	window.history.replaceState({ font: activeProjectId }, ``, url)
 }
 
-let bootstrapRoot: Root | null = createRoot(applicationMount)
+const bootstrapStateAtom = atom<BootstrapState>({
+	key: `createFontBootstrapState`,
+	default: INITIAL_BOOTSTRAP_STATE,
+})
+let bootstrapRoot: SpaRoot | null = render(
+	() => <BootstrapRoot />,
+	applicationMount,
+)
 const sourceSyncWorker = createSourceSyncWorkerClient()
 let sourceState: SourceSyncState | null = null
 let saveQueue = Promise.resolve()
@@ -288,12 +296,18 @@ function retrySource(): void {
 		})
 }
 
+function BootstrapRoot(): SpaElement {
+	const getBootstrapState = useGetter(bootstrapStateAtom)
+	return <BootstrapScreen state={getBootstrapState()} onAction={retrySource} />
+}
+
 function renderBootstrap(): void {
 	const finish = startupTimeline.startPhase(`bootstrap-render`)
 	document.title = bootstrapDocumentTitle(bootstrapState)
-	bootstrapRoot?.render(
-		<BootstrapScreen state={bootstrapState} onAction={retrySource} />,
-	)
+	if (bootstrapRoot !== null) {
+		setState(bootstrapStateAtom, bootstrapState)
+		bootstrapRoot.flush()
+	}
 	finish()
 	startupTimeline.mark(`bootstrap-rendered`)
 }
@@ -504,9 +518,9 @@ async function showSource(
 				}),
 	}
 	if (mountedEditor === null) {
-		// The bootstrap and editor artifacts intentionally own separate React
-		// renderers. Fully unmount bootstrap before handing the host over.
-		bootstrapRoot?.unmount()
+		// The bootstrap and editor artifacts intentionally own separate SPA
+		// runtimes. Fully dispose bootstrap before handing the host over.
+		bootstrapRoot?.dispose()
 		bootstrapRoot = null
 		mountedEditor = editorModule.mountEditor(applicationMount, options)
 	} else {

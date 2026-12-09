@@ -1,5 +1,5 @@
-import { createElement } from "react"
-import { createRoot } from "react-dom/client"
+import { jsx } from "@atom.io/spa/jsx-runtime"
+import { mountRoot, type MountedRoot } from "@create-art/editor"
 
 import type {
 	DesignEditorBrowserOptions,
@@ -17,7 +17,7 @@ export function mountDesignEditor(
 	} catch {
 		// Layout persistence is best-effort in restricted browser contexts.
 	}
-	const root = createRoot(host)
+	let root: MountedRoot | undefined
 	let mounted = true
 	let graphRevision = 0
 	let previousOptions: DesignEditorBrowserOptions | undefined
@@ -31,12 +31,13 @@ export function mountDesignEditor(
 		)
 			graphRevision += 1
 		previousOptions = nextOptions
-		root.render(
-			createElement(DesignApplication, {
-				...nextOptions,
-				key: `design-editor:${graphRevision}`,
-			}),
-		)
+		// The root content is a reactive child, so a new key remounts the editor.
+		const content = jsx(DesignApplication, {
+			...nextOptions,
+			key: `design-editor:${graphRevision}`,
+		})
+		if (root === undefined) root = mountRoot(host, content)
+		else root.update(content)
 	}
 	update(options)
 	return {
@@ -44,7 +45,7 @@ export function mountDesignEditor(
 		unmount() {
 			if (!mounted) return
 			mounted = false
-			root.unmount()
+			root?.dispose()
 		},
 	}
 }

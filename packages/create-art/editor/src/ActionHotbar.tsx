@@ -1,6 +1,13 @@
-import { PlusIcon } from "@radix-ui/react-icons"
-import type * as React from "react"
-import { useEffect, useRef, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import { atomFamily } from "atom.io"
 
 import {
 	assignHotbarSlot,
@@ -14,6 +21,7 @@ import {
 import css from "./ActionHotbar.module.css"
 import { EditorIcon } from "./EditorIcon.tsx"
 import type { PaletteCommand } from "./command-palette.ts"
+import { PlusIcon } from "./icons.ts"
 import { ALT_KEY_LABEL } from "./platform.ts"
 import { TooltipButton } from "./TooltipButton.tsx"
 
@@ -39,6 +47,12 @@ export interface ActionHotbarProps {
 	readonly onSlotsChange: (slots: HotbarSlots) => void
 }
 
+/** Whether one hotbar group is showing its alternate (Alt) bar. */
+export const actionHotbarAlternateActiveAtoms = atomFamily<boolean, string>({
+	key: "actionHotbarAlternateActive",
+	default: false,
+})
+
 function isEditableTarget(target: EventTarget | null): boolean {
 	return (
 		target instanceof HTMLInputElement ||
@@ -48,25 +62,14 @@ function isEditableTarget(target: EventTarget | null): boolean {
 	)
 }
 
-export function ActionHotbar({
-	alternateSlots,
-	commands,
-	enabled,
-	paletteOpen,
-	slots,
-	onAlternateAssignCommand,
-	onAlternateSlotsChange,
-	onAssignCommand,
-	onOpenCommands,
-	onSlotsChange,
-}: ActionHotbarProps) {
-	const slotsRef = useRef(slots)
-	slotsRef.current = slots
-	const alternateSlotsRef = useRef(alternateSlots)
-	alternateSlotsRef.current = alternateSlots
-	const [alternateActive, setAlternateActive] = useState(false)
+export function ActionHotbar(props: ActionHotbarProps): SpaElement {
+	const id = useId()
+	const getAlternateActive = useGetter(actionHotbarAlternateActiveAtoms, id)
+	const setAlternateActive = useSetter(actionHotbarAlternateActiveAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => dispose(actionHotbarAlternateActiveAtoms, id))
 
-	useEffect(() => {
+	onMount(() => {
 		const pressedAltCodes = new Set<string>()
 		const reset = (): void => {
 			pressedAltCodes.clear()
@@ -88,49 +91,54 @@ export function ActionHotbar({
 		const handleVisibilityChange = (): void => {
 			if (document.visibilityState !== "visible") reset()
 		}
-		window.addEventListener("keydown", handleModifierKeyDown)
-		window.addEventListener("keyup", handleModifierKeyUp)
-		window.addEventListener("blur", reset)
-		document.addEventListener("visibilitychange", handleVisibilityChange)
-		return () => {
-			window.removeEventListener("keydown", handleModifierKeyDown)
-			window.removeEventListener("keyup", handleModifierKeyUp)
-			window.removeEventListener("blur", reset)
-			document.removeEventListener("visibilitychange", handleVisibilityChange)
-		}
-	}, [])
-
-	useEffect(() => {
-		if (!enabled) return
+		// Props are read when a key arrives, so they are current.
 		const handleKeyDown = (event: KeyboardEvent): void => {
-			if (isEditableTarget(event.target)) return
+			if (!props.enabled || isEditableTarget(event.target)) return
 			const kind: HotbarKind = event.altKey ? "alternate" : "primary"
 			const index = hotbarSlotIndexForKeyboardEvent(event, kind)
 			if (index === null) return
 			const commandId =
-				kind === "alternate"
-					? alternateSlotsRef.current[index]
-					: slotsRef.current[index]
+				kind === "alternate" ? props.alternateSlots[index] : props.slots[index]
 			if (commandId === null || commandId === undefined) return
-			const command = commands.find((candidate) => candidate.id === commandId)
+			const command = props.commands.find(
+				(candidate) => candidate.id === commandId,
+			)
 			if (command === undefined) return
 			event.preventDefault()
 			if (!command.disabled) command.do()
 		}
+		window.addEventListener("keydown", handleModifierKeyDown)
+		window.addEventListener("keyup", handleModifierKeyUp)
+		window.addEventListener("blur", reset)
+		document.addEventListener("visibilitychange", handleVisibilityChange)
 		window.addEventListener("keydown", handleKeyDown)
-		return () => window.removeEventListener("keydown", handleKeyDown)
-	}, [commands, enabled])
+		onCleanup(() => {
+			window.removeEventListener("keydown", handleModifierKeyDown)
+			window.removeEventListener("keyup", handleModifierKeyUp)
+			window.removeEventListener("blur", reset)
+			document.removeEventListener("visibilitychange", handleVisibilityChange)
+			window.removeEventListener("keydown", handleKeyDown)
+		})
+	})
+
+	const slotsOf = (kind: HotbarKind): HotbarSlots =>
+		kind === "alternate" ? props.alternateSlots : props.slots
+	const changeSlots = (kind: HotbarKind, next: HotbarSlots): void => {
+		if (kind === "alternate") props.onAlternateSlotsChange(next)
+		else props.onSlotsChange(next)
+	}
 
 	const dropIntoSlot = (
-		event: React.DragEvent<HTMLElement>,
+		event: DragEvent,
 		kind: HotbarKind,
 		slotIndex: number,
 	): void => {
 		event.preventDefault()
 		const commandId = event.dataTransfer?.getData(HOTBAR_COMMAND_MIME) ?? ""
 		if (commandId.length > 0) {
-			if (kind === "alternate") onAlternateAssignCommand(commandId, slotIndex)
-			else onAssignCommand(commandId, slotIndex)
+			if (kind === "alternate")
+				props.onAlternateAssignCommand(commandId, slotIndex)
+			else props.onAssignCommand(commandId, slotIndex)
 			return
 		}
 		const [sourceKind, sourceIndexValue] = (
@@ -138,41 +146,41 @@ export function ActionHotbar({
 		).split(":")
 		const sourceIndex = Number(sourceIndexValue)
 		if (!Number.isInteger(sourceIndex)) return
-		const targetSlots = kind === "alternate" ? alternateSlots : slots
+		const targetSlots = slotsOf(kind)
 		if (sourceKind === kind) {
-			const next = swapHotbarSlots(targetSlots, sourceIndex, slotIndex)
-			if (kind === "alternate") onAlternateSlotsChange(next)
-			else onSlotsChange(next)
+			changeSlots(kind, swapHotbarSlots(targetSlots, sourceIndex, slotIndex))
 			return
 		}
-		const sourceSlots = sourceKind === "alternate" ? alternateSlots : slots
+		const sourceSlots = slotsOf(
+			sourceKind === "alternate" ? "alternate" : "primary",
+		)
 		const sourceCommandId = sourceSlots[sourceIndex]
 		if (sourceCommandId === null || sourceCommandId === undefined) return
 		// Cross-bar dragging deliberately copies. It never clears or reorders the
 		// source bar, keeping the two persisted layouts independent.
-		const next = assignHotbarSlot(targetSlots, slotIndex, sourceCommandId)
-		if (kind === "alternate") onAlternateSlotsChange(next)
-		else onSlotsChange(next)
+		changeSlots(kind, assignHotbarSlot(targetSlots, slotIndex, sourceCommandId))
 	}
 
-	const renderHotbar = (kind: HotbarKind, hotbarSlots: HotbarSlots) => (
+	const renderHotbar = (kind: HotbarKind) => (
 		<action-hotbar
 			className={css.class}
 			aria-label={
 				kind === "alternate" ? "Alternate action hotbar" : "Action hotbar"
 			}
 			aria-hidden={
-				kind === "alternate" && !alternateActive ? "true" : undefined
+				kind === "alternate" && !getAlternateActive() ? "true" : undefined
 			}
 			data-hotbar-kind={kind}
 			data-visible={
-				kind === "alternate" && alternateActive ? "true" : undefined
+				kind === "alternate" && getAlternateActive() ? "true" : undefined
 			}
-			inert={kind === "alternate" && !alternateActive}
+			inert={kind === "alternate" && !getAlternateActive()}
 		>
 			{HOTBAR_KEYS.map((key, index) => {
-				const commandId = hotbarSlots[index]
-				const command = commands.find((candidate) => candidate.id === commandId)
+				const commandId = slotsOf(kind)[index]
+				const command = props.commands.find(
+					(candidate) => candidate.id === commandId,
+				)
 				const altLabel = kind === "alternate" ? `${ALT_KEY_LABEL}+` : ""
 				const shortcut = {
 					ariaKeyShortcuts: kind === "alternate" ? `Alt+${key}` : key,
@@ -183,18 +191,16 @@ export function ActionHotbar({
 						key={key}
 						data-empty={command === undefined ? "true" : "false"}
 						draggable={command !== undefined}
-						onContextMenu={(event: React.MouseEvent<HTMLElement>) => {
+						onContextMenu={(event) => {
 							event.preventDefault()
-							const next = assignHotbarSlot(hotbarSlots, index, null)
-							if (kind === "alternate") onAlternateSlotsChange(next)
-							else onSlotsChange(next)
+							changeSlots(kind, assignHotbarSlot(slotsOf(kind), index, null))
 						}}
-						onDragStart={(event: React.DragEvent<HTMLElement>) => {
+						onDragStart={(event) => {
 							if (command === undefined || event.dataTransfer === null) return
 							event.dataTransfer.effectAllowed = "move"
 							event.dataTransfer.setData(HOTBAR_SLOT_MIME, `${kind}:${index}`)
 						}}
-						onDragOver={(event: React.DragEvent<HTMLElement>) => {
+						onDragOver={(event) => {
 							event.preventDefault()
 							if (event.dataTransfer !== null) {
 								event.dataTransfer.dropEffect =
@@ -203,9 +209,7 @@ export function ActionHotbar({
 										: "move"
 							}
 						}}
-						onDrop={(event: React.DragEvent<HTMLElement>) =>
-							dropIntoSlot(event, kind, index)
-						}
+						onDrop={(event) => dropIntoSlot(event, kind, index)}
 					>
 						{command === undefined ? (
 							<TooltipButton
@@ -217,7 +221,7 @@ export function ActionHotbar({
 								}
 								shortcut={shortcut}
 								placement="top"
-								onClick={onOpenCommands}
+								onClick={() => props.onOpenCommands()}
 							>
 								<svg.Plus aria-hidden="true" />
 							</TooltipButton>
@@ -247,11 +251,11 @@ export function ActionHotbar({
 	return (
 		<action-hotbar-group
 			className={css.class}
-			data-alternate-active={alternateActive ? "true" : "false"}
-			data-palette-open={paletteOpen ? "true" : "false"}
+			data-alternate-active={getAlternateActive() ? "true" : "false"}
+			data-palette-open={props.paletteOpen ? "true" : "false"}
 		>
-			{renderHotbar("alternate", alternateSlots)}
-			{renderHotbar("primary", slots)}
+			{renderHotbar("alternate")}
+			{renderHotbar("primary")}
 		</action-hotbar-group>
 	)
 }

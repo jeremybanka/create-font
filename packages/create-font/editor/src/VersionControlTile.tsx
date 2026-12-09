@@ -1,3 +1,4 @@
+import type { SpaElement } from "@atom.io/spa"
 import type { GlyphId } from "@create-font/states"
 
 import { FontDiffViewControl } from "./FontDiffViewControl.tsx"
@@ -19,26 +20,24 @@ export interface VersionControlTileProps {
  * Font-owned tile wrapper. Shared review behavior receives a font navigation
  * adapter while Diff View remains explicitly coupled to glyph rendering here.
  */
-export function VersionControlTile({
-	diffView,
-	onDiffViewChange,
-	onReviewGlyph,
-	versionControl,
-}: VersionControlTileProps) {
+export function VersionControlTile(props: VersionControlTileProps): SpaElement {
+	const review = createFontSourceReviewAdapter((glyphId) =>
+		props.onReviewGlyph(glyphId),
+	)
 	return (
 		<version-control-tile className={css.class}>
 			<SourceReviewSurface
-				review={createFontSourceReviewAdapter(onReviewGlyph)}
+				review={review}
 				visualComparison={
 					<FontDiffViewControl
-						diffView={diffView}
-						disabled={versionControl?.comparison === undefined}
-						onDiffViewChange={onDiffViewChange}
+						diffView={props.diffView}
+						disabled={props.versionControl?.comparison === undefined}
+						onDiffViewChange={(enabled) => props.onDiffViewChange(enabled)}
 					/>
 				}
-				{...(versionControl === undefined
+				{...(props.versionControl === undefined
 					? {}
-					: { controller: versionControl })}
+					: { controller: props.versionControl })}
 			/>
 		</version-control-tile>
 	)

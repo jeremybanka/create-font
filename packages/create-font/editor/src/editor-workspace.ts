@@ -3,7 +3,9 @@ import {
 	type AxisId,
 	type ContourId,
 	type EditorFontSource,
+	type EditorGlyphLayerSource,
 	type EditorGlyphSource,
+	type EditorMasterSource,
 	type FontLoadCoWrite,
 	type EditorLayerNode,
 	type EditorLocationSource,
@@ -11,21 +13,45 @@ import {
 	type GlyphId,
 	type InstanceId,
 	type MasterId,
+	type PointId,
 	type RuleId,
 } from "@create-font/states"
-import type { RegularAtomToken } from "atom.io"
+import {
+	installUiStates,
+	parseHotbarSlots,
+	type HotbarSlots,
+	type TileCommandRequest,
+	type TilingLayout,
+} from "@create-art/editor"
+import type { AtomEffect, RegularAtomToken } from "atom.io"
+
+import {
+	ALTERNATE_HOTBAR_STORAGE_KEY,
+	DEFAULT_ALTERNATE_HOTBAR_SLOTS,
+	DEFAULT_HOTBAR_SLOTS,
+	HOTBAR_STORAGE_KEY,
+} from "./action-hotbar.ts"
 
 import { makeDemoFont } from "./demo-font.ts"
 import type { EditorFeatureSubstitution } from "./browser-api.ts"
+import { createCanvasScene } from "./canvas-scene.ts"
 import type { CanvasView } from "./canvas-view.ts"
 import type { CurvatureSide } from "./curvature-comb.ts"
 import { createFontFaviconPreview } from "./document-metadata.ts"
+import type { FontTileKind } from "./font-tile-registry.ts"
 import { createGlyphPreview, type GlyphPreview } from "./glyph-preview.ts"
 import { createLiveFontCompiler } from "./live-font-compilation.ts"
 import { resolveVariableGlyph, type ResolvedGlyph } from "./geometry.ts"
-import type { EditorSelectionTarget } from "./outline-selection.ts"
+import {
+	boundsOfControls,
+	resolveSelectionControls,
+	type EditorSelectionTarget,
+	type ResolvedSelectionControl,
+	type SelectionBounds,
+} from "./outline-selection.ts"
 import type { TextareaSelectionRange } from "./textarea-selection.ts"
 import { isRoute, type Pathname, type Route, routeName } from "./routing.ts"
+import { fontEditorUiStates } from "./ui-states.ts"
 import {
 	COMPATIBILITY_GHOST_OFFSET,
 	DEFAULT_VISUAL_DEBUG_STATE,
@@ -135,12 +161,39 @@ function validationStatus(
 	return Object.freeze({ ok: compilation.ok, issueCount })
 }
 
+function readStoredHotbarSlots(
+	storageKey: string,
+	fallback: HotbarSlots,
+): HotbarSlots {
+	if (typeof window === "undefined") return fallback
+	try {
+		return parseHotbarSlots(localStorage.getItem(storageKey)) ?? fallback
+	} catch {
+		return fallback
+	}
+}
+
+/** Keeps one hotbar's assignments in local storage as they change. */
+function storeHotbarSlots(storageKey: string): AtomEffect<HotbarSlots> {
+	return ({ onSet }) => {
+		onSet(({ newValue }) => {
+			try {
+				localStorage.setItem(storageKey, JSON.stringify(newValue))
+			} catch {
+				// Hotbar persistence is best-effort in restricted browsing contexts.
+			}
+		})
+	}
+}
+
 export function createEditorWorkspace(
 	source: EditorFontSource = makeDemoFont(),
 	initialValidation?: EditorValidationStatus,
 	initialFeatureSubstitutions: readonly EditorFeatureSubstitution[] = [],
 ) {
 	const font = createFontEditorState({ key: "create-font/editor/font" })
+	// The editor's components keep their own state in this store as well.
+	installUiStates(font.silo, fontEditorUiStates)
 	font.actions.load(source)
 	const document = font.read.editorSource()
 	if (document === null)
@@ -912,6 +965,149 @@ export function createEditorWorkspace(
 			})
 		},
 	})
+	const activeMasterSelector = font.silo.selector<EditorMasterSource | null>({
+		key: "activeMaster",
+		get: ({ get }) =>
+			get(font.selectors.editorMasterSource, get(activeMasterIdAtom)),
+	})
+	const glyphPreviewSelectors = font.silo.selectorFamily<
+		GlyphPreview | null,
+		GlyphId
+	>({
+		key: "glyphPreview",
+		get:
+			(glyphId) =>
+			({ get }) => {
+				const glyph = get(font.selectors.editorGlyphSource, glyphId)
+				if (glyph === null) return null
+				const metrics = get(font.atoms.metrics) ?? document.metrics
+				const metadata = get(font.atoms.metadata) ?? document.metadata
+				return createGlyphPreview(
+					glyph,
+					get(activeMasterIdAtom),
+					metrics,
+					metadata.unitsPerEm,
+				)
+			},
+	})
+	const activeSourceLayerSelector =
+		font.silo.selector<EditorGlyphLayerSource | null>({
+			key: "activeSourceLayer",
+			get: ({ get }) => {
+				const masterId = get(activeMasterIdAtom)
+				return (
+					get(activeGlyphSourceSelector)?.layers.find(
+						(layer) => layer.masterId === masterId,
+					) ?? null
+				)
+			},
+		})
+	const activeContourCountSelector = font.silo.selector<number>({
+		key: "activeContourCount",
+		get: ({ get }) =>
+			get(activeLayerSelector)?.contours.length ??
+			get(activeSourceLayerSelector)?.contours.length ??
+			0,
+	})
+	const activePointIdsSelector = font.silo.selector<readonly PointId[]>({
+		key: "activePointIds",
+		get: ({ get }) =>
+			Object.freeze(
+				get(activeLayerSelector)?.contours.flatMap((contour) =>
+					contour.nodes.map((node) => node.pointId),
+				) ??
+					get(activeSourceLayerSelector)?.contours.flatMap((contour) =>
+						contour.points.map((point) => point.id),
+					) ??
+					[],
+			),
+	})
+	/** The most recently selected outline node of the active layer. */
+	const selectedNodeSelector = font.silo.selector<EditorLayerNode | null>({
+		key: "selectedNode",
+		get: ({ get }) => {
+			const pointId = get(selectionAtom).at(-1)?.pointId
+			if (pointId === undefined) return null
+			for (const contour of get(activeLayerSelector)?.contours ?? []) {
+				const node = contour.nodes.find((item) => item.pointId === pointId)
+				if (node !== undefined) return node
+			}
+			return null
+		},
+	})
+	const selectionControlsSelector = font.silo.selector<
+		readonly ResolvedSelectionControl[]
+	>({
+		key: "selectionControls",
+		get: ({ get }) =>
+			resolveSelectionControls(
+				get(activeLayerSelector)?.contours.flatMap(
+					(contour) => contour.nodes,
+				) ?? [],
+				get(selectionAtom),
+			),
+	})
+	const selectionBoundsSelector = font.silo.selector<SelectionBounds | null>({
+		key: "selectionBounds",
+		get: ({ get }) => boundsOfControls(get(selectionControlsSelector)),
+	})
+	const addingGlyphsAtom = font.silo.atom<boolean>({
+		key: "addingGlyphs",
+		default: false,
+	})
+	const commandPaletteOpenAtom = font.silo.atom<boolean>({
+		key: "commandPaletteOpen",
+		default: false,
+	})
+	const hotbarSlotsAtom = font.silo.atom<HotbarSlots>({
+		key: "hotbarSlots",
+		default: () =>
+			readStoredHotbarSlots(HOTBAR_STORAGE_KEY, DEFAULT_HOTBAR_SLOTS),
+		effects: [storeHotbarSlots(HOTBAR_STORAGE_KEY)],
+	})
+	const alternateHotbarSlotsAtom = font.silo.atom<HotbarSlots>({
+		key: "alternateHotbarSlots",
+		default: () =>
+			readStoredHotbarSlots(
+				ALTERNATE_HOTBAR_STORAGE_KEY,
+				DEFAULT_ALTERNATE_HOTBAR_SLOTS,
+			),
+		effects: [storeHotbarSlots(ALTERNATE_HOTBAR_STORAGE_KEY)],
+	})
+	const diffViewAtom = font.silo.atom<boolean>({
+		key: "diffView",
+		default: false,
+	})
+	/** A layout applied over the one the shell started with; null until then. */
+	const tilingLayoutAtom = font.silo.atom<TilingLayout<FontTileKind> | null>({
+		key: "tilingLayout",
+		default: null,
+	})
+	const tilingDirtyAtom = font.silo.atom<boolean>({
+		key: "tilingDirty",
+		default: false,
+	})
+	const tilingManagementAtom = font.silo.atom<boolean>({
+		key: "tilingManagement",
+		default: false,
+	})
+	const tileCommandRequestAtom =
+		font.silo.atom<TileCommandRequest<FontTileKind> | null>({
+			key: "tileCommandRequest",
+			default: null,
+		})
+	/**
+	 * Position of the timeline that undo and redo act on. Timelines are not
+	 * readable from selectors; the shell publishes the bound timeline here.
+	 */
+	const historyCursorAtom = font.silo.atom<number>({
+		key: "historyCursor",
+		default: 0,
+	})
+	const historyLengthAtom = font.silo.atom<number>({
+		key: "historyLength",
+		default: 0,
+	})
 	const loadReconciledSource = (nextSource: EditorFontSource): void => {
 		const previousAxisIds = font.silo.getState(font.atoms.axisIds)
 		const firstMasterId = nextSource.masters[0]?.id
@@ -1112,6 +1308,22 @@ export function createEditorWorkspace(
 			dispose: liveFontCompiler.dispose,
 		},
 		document,
+		/** Gesture previews and derived geometry for the glyph canvas. */
+		canvas: createCanvasScene(font, document, {
+			activeLayer: activeLayerSelector,
+			activeGlyphSource: activeGlyphSourceSelector,
+			activeMasterId: activeMasterIdAtom,
+			comparisonMasterId: comparisonMasterIdAtom,
+			selection: selectionAtom,
+			selectedRuleIds: selectedRuleIdsAtom,
+			previewRun: previewRunSelector,
+			textSelectionRange: textSelectionRangeAtom,
+			showNodes: showNodesAtom,
+			showCurvature: showCurvatureAtom,
+			curvatureGain: curvatureGainAtom,
+			curvatureSide: curvatureSideAtom,
+			canvasView: canvasViewAtom,
+		}),
 		ui: {
 			selectedGlyphId: selectedGlyphIdAtom,
 			activeGlyphId: activeGlyphIdSelector,
@@ -1150,6 +1362,24 @@ export function createEditorWorkspace(
 			activeKerningPair: activeKerningPairSelector,
 			glyphIndex: glyphIndexSelector,
 			faviconPreview: faviconPreviewSelector,
+			activeMaster: activeMasterSelector,
+			glyphPreview: glyphPreviewSelectors,
+			activeContourCount: activeContourCountSelector,
+			activePointIds: activePointIdsSelector,
+			selectedNode: selectedNodeSelector,
+			selectionControls: selectionControlsSelector,
+			selectionBounds: selectionBoundsSelector,
+			addingGlyphs: addingGlyphsAtom,
+			commandPaletteOpen: commandPaletteOpenAtom,
+			hotbarSlots: hotbarSlotsAtom,
+			alternateHotbarSlots: alternateHotbarSlotsAtom,
+			diffView: diffViewAtom,
+			tilingLayout: tilingLayoutAtom,
+			tilingDirty: tilingDirtyAtom,
+			tilingManagement: tilingManagementAtom,
+			tileCommandRequest: tileCommandRequestAtom,
+			historyCursor: historyCursorAtom,
+			historyLength: historyLengthAtom,
 		},
 		actions: {
 			toggleCurvature(): void {

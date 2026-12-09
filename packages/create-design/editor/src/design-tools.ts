@@ -7,7 +7,7 @@ import {
 	SquareIcon,
 	TextIcon,
 	TransformIcon,
-} from "@radix-ui/react-icons"
+} from "@create-art/editor"
 
 import type { DesignTool } from "./types.ts"
 

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { PreviewTile } from "../src/PreviewTile.tsx"
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const hosts: HTMLElement[] = []
 
@@ -39,7 +39,7 @@ function mountTwo() {
 	const workspace = createEditorWorkspace()
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h("div", {}, [
 					h(PreviewTile, {

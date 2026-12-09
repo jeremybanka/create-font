@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { createRequire } from "node:module"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { DEFAULT_DESIGN_STROKE_STYLE } from "@create-design/source"
 
@@ -60,6 +60,47 @@ const { default: Konva } = await import(
 )
 
 const hosts: HTMLElement[] = []
+
+// SPA moves keyed rows with a Range around their sibling markers. happy-dom
+// resolves every Range boundary by walking the whole document, which costs
+// hundreds of milliseconds per moved row in a tree this large. Sibling ranges
+// need no such walk, so they are extracted directly; any other use of these
+// methods falls through to happy-dom.
+const rangeSiblings = new WeakMap<Range, { start?: Node; end?: Node }>()
+const nativeRange = {
+	setStartBefore: Range.prototype.setStartBefore,
+	setEndAfter: Range.prototype.setEndAfter,
+	extractContents: Range.prototype.extractContents,
+}
+Range.prototype.setStartBefore = function (this: Range, node: Node): void {
+	rangeSiblings.set(this, { ...rangeSiblings.get(this), start: node })
+}
+Range.prototype.setEndAfter = function (this: Range, node: Node): void {
+	rangeSiblings.set(this, { ...rangeSiblings.get(this), end: node })
+}
+Range.prototype.extractContents = function (this: Range): DocumentFragment {
+	const { start, end } = rangeSiblings.get(this) ?? {}
+	rangeSiblings.delete(this)
+	const parent = start?.parentNode ?? null
+	if (
+		start === undefined ||
+		end === undefined ||
+		parent === null ||
+		end.parentNode !== parent
+	) {
+		if (start !== undefined) nativeRange.setStartBefore.call(this, start)
+		if (end !== undefined) nativeRange.setEndAfter.call(this, end)
+		return nativeRange.extractContents.call(this)
+	}
+	const fragment = parent.ownerDocument!.createDocumentFragment()
+	const children = [...parent.childNodes]
+	for (const node of children.slice(
+		children.indexOf(start as ChildNode),
+		children.indexOf(end as ChildNode) + 1,
+	))
+		fragment.appendChild(node)
+	return fragment
+}
 
 function loadedTextLayout(object: DesignObject): DesignTextLayout | null {
 	if (object.geometry.kind !== "text") return null
@@ -1603,11 +1644,13 @@ describe("create-design shared vector scene", () => {
 		} as const
 		for (const [name, cursor] of Object.entries(cursorByHandle)) {
 			act(() => stage.findOne(`.transform-handle-${name}`).fire("mouseenter"))
-			expect(stage.container().style.cursor).toBe(cursor)
+			expect(stage.container().closest("canvas-stage").style.cursor).toBe(
+				cursor,
+			)
 			act(() => stage.findOne(`.transform-handle-${name}`).fire("mouseleave"))
 		}
 		act(() => stage.findOne(".transform-rotation").fire("mouseenter"))
-		expect(stage.container().style.cursor).toBe("grab")
+		expect(stage.container().closest("canvas-stage").style.cursor).toBe("grab")
 
 		vi.spyOn(stage, "getPointerPosition").mockReturnValue({ x: 480, y: 360 })
 		await act(async () => {
@@ -1750,7 +1793,9 @@ describe("create-design shared vector scene", () => {
 		} as const
 		for (const [name, cursor] of Object.entries(cursorByHandle)) {
 			act(() => stage.findOne(`.perspective-handle-${name}`).fire("mouseenter"))
-			expect(stage.container().style.cursor).toBe(cursor)
+			expect(stage.container().closest("canvas-stage").style.cursor).toBe(
+				cursor,
+			)
 			act(() => stage.findOne(`.perspective-handle-${name}`).fire("mouseleave"))
 		}
 	})
@@ -6171,7 +6216,11 @@ describe("create-design shared vector scene", () => {
 					shiftKey: true,
 				}),
 			)
-			width.blur()
+			await Promise.resolve()
+		})
+		// SPA applies the committed width in a microtask, not inside the event.
+		await act(async () => {
+			input("width").blur()
 			await Promise.resolve()
 		})
 

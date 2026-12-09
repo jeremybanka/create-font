@@ -1,54 +1,50 @@
-import type { ReactNode } from "react"
-import { useId } from "react"
+import type { Children, SpaElement } from "@atom.io/spa"
+import { useId } from "@atom.io/spa"
 
 import { NumericInput, type NumericInputProps } from "./NumericInput.tsx"
+import { omitProps } from "./jsx-utils.ts"
 import css from "./TileNumericField.module.css"
 
 export type TileNumericFieldProps = Omit<NumericInputProps, "aria-label"> &
 	Readonly<{
-		description?: ReactNode
+		description?: Children
 		disabled?: boolean
-		error?: ReactNode
+		error?: Children
 		id?: string
-		label: ReactNode
+		label: Children
 	}>
 
-export function TileNumericField({
-	description,
-	disabled,
-	error,
-	id: providedId,
-	label,
-	...numericProps
-}: TileNumericFieldProps) {
+export function TileNumericField(props: TileNumericFieldProps): SpaElement {
 	const generatedId = useId()
-	const id = providedId ?? generatedId
-	const descriptionId = `${id}-description`
+	const id = (): string => props.id ?? generatedId
+	const annotated = (): boolean =>
+		props.description !== undefined || props.error !== undefined
 	return (
 		<tile-numeric-field
 			className={css.class}
-			data-disabled={disabled || undefined}
+			data-disabled={props.disabled || undefined}
 		>
-			<label htmlFor={id}>
-				<span>{label}</span>
+			<label htmlFor={id()}>
+				<span>{props.label}</span>
 				<NumericInput
-					{...numericProps}
-					id={id}
-					{...(disabled === undefined ? {} : { disabled })}
-					aria-label={typeof label === "string" ? label : "Numeric value"}
-					{...(description === undefined && error === undefined
-						? {}
-						: { "aria-describedby": descriptionId })}
+					{...omitProps(props, "description", "error", "label")}
+					id={id()}
+					aria-label={
+						typeof props.label === "string" ? props.label : "Numeric value"
+					}
+					{...(annotated()
+						? { "aria-describedby": `${id()}-description` }
+						: {})}
 				/>
 			</label>
-			{description === undefined && error === undefined ? null : (
+			{annotated() ? (
 				<small
-					id={descriptionId}
-					data-error={error === undefined ? undefined : true}
+					id={`${id()}-description`}
+					data-error={props.error === undefined ? undefined : true}
 				>
-					{error ?? description}
+					{props.error ?? props.description}
 				</small>
-			)}
+			) : null}
 		</tile-numeric-field>
 	)
 }

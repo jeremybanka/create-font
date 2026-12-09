@@ -1,57 +1,47 @@
-import type * as React from "react"
-import type { ReactNode } from "react"
-import { useId } from "react"
+import type { Children, SpaElement } from "@atom.io/spa"
+import { useId } from "@atom.io/spa"
+import type { JSX } from "@atom.io/spa/jsx-runtime"
 
+import { omitProps } from "./jsx-utils.ts"
 import css from "./TileTextField.module.css"
 
 export type TileTextFieldProps = Omit<
-	React.InputHTMLAttributes<HTMLInputElement>,
+	JSX.IntrinsicElements["input"],
 	"children" | "label" | "size"
 > &
 	Readonly<{
-		description?: ReactNode
-		error?: ReactNode
-		label: ReactNode
+		description?: Children
+		error?: Children
+		label: Children
 	}>
 
-export function TileTextField({
-	description,
-	disabled,
-	error,
-	id: providedId,
-	label,
-	...inputProps
-}: TileTextFieldProps) {
+export function TileTextField(props: TileTextFieldProps): SpaElement {
 	const generatedId = useId()
-	const id = providedId ?? generatedId
-	const descriptionId = `${id}-description`
+	const id = (): string => props.id ?? generatedId
+	const annotated = (): boolean =>
+		props.description !== undefined || props.error !== undefined
 	return (
 		<tile-text-field
 			className={css.class}
-			data-disabled={disabled || undefined}
+			data-disabled={props.disabled || undefined}
 		>
-			<label htmlFor={id}>
-				<span>{label}</span>
+			<label htmlFor={id()}>
+				<span>{props.label}</span>
 				<input
-					{...inputProps}
-					id={id}
-					disabled={disabled}
-					aria-invalid={error === undefined ? undefined : true}
-					aria-describedby={
-						description === undefined && error === undefined
-							? undefined
-							: descriptionId
-					}
+					{...omitProps(props, "description", "error", "label")}
+					id={id()}
+					aria-invalid={props.error === undefined ? undefined : true}
+					aria-describedby={annotated() ? `${id()}-description` : undefined}
 				/>
 			</label>
-			{description === undefined && error === undefined ? null : (
+			{annotated() ? (
 				<small
-					id={descriptionId}
-					data-error={error === undefined ? undefined : true}
+					id={`${id()}-description`}
+					data-error={props.error === undefined ? undefined : true}
 				>
-					{error ?? description}
+					{props.error ?? props.description}
 				</small>
-			)}
+			) : null}
 		</tile-text-field>
 	)
 }

@@ -6,15 +6,26 @@ import {
 	shift,
 	type Placement,
 } from "@floating-ui/dom"
-import type * as React from "react"
-import type { Ref } from "react"
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import type { JSX, Ref } from "@atom.io/spa/jsx-runtime"
+import { atomFamily } from "atom.io"
+
+import { omitProps, styleString } from "./jsx-utils.ts"
 
 import css from "./TooltipButton.module.css"
 import {
 	INITIAL_TOOLTIP_INTENT,
 	nextTooltipIntent,
 	tooltipWantsToOpen,
+	type TooltipIntentState,
 	type TooltipIntentEvent,
 } from "./tooltip-interaction.ts"
 
@@ -26,8 +37,8 @@ export interface TooltipShortcut {
 }
 
 export type TooltipButtonProps = Omit<
-	React.ButtonHTMLAttributes<HTMLButtonElement>,
-	"aria-label" | "disabled" | "title"
+	JSX.IntrinsicElements["button"],
+	"aria-label" | "disabled" | "ref" | "title"
 > &
 	Readonly<{
 		buttonRef?: Ref<HTMLButtonElement>
@@ -39,72 +50,89 @@ export type TooltipButtonProps = Omit<
 		shortcut?: TooltipShortcut
 	}>
 
-function assignRef(
-	ref: Ref<HTMLButtonElement> | undefined,
-	value: HTMLButtonElement | null,
-): void {
-	if (typeof ref === "function") ref(value)
-	else if (ref !== null && ref !== undefined) ref.current = value
-}
+export const tooltipIntentAtoms = atomFamily<TooltipIntentState, string>({
+	key: "tooltipIntent",
+	default: INITIAL_TOOLTIP_INTENT,
+})
+export const tooltipVisibleAtoms = atomFamily<boolean, string>({
+	key: "tooltipVisible",
+	default: false,
+})
+export const tooltipPositionAtoms = atomFamily<
+	Readonly<{ left: number; top: number }> | null,
+	string
+>({
+	key: "tooltipPosition",
+	default: null,
+})
 
 /**
  * An icon-friendly button whose accessible name, explanation, shortcut, and
  * disabled reason stay available without consuming permanent toolbar space.
  */
-export function TooltipButton({
-	buttonRef,
-	children,
-	description,
-	disabled = false,
-	disabledReason,
-	label,
-	onBlur,
-	onClick,
-	onFocus,
-	onKeyDown,
-	placement = "right",
-	shortcut,
-	...buttonProps
-}: TooltipButtonProps) {
-	const id = `tooltip-${useId().replaceAll(`:`, ``)}`
-	const buttonElementRef = useRef<HTMLButtonElement>(null)
-	const tooltipRef = useRef<HTMLElement>(null)
-	const [intent, setIntent] = useState(INITIAL_TOOLTIP_INTENT)
-	const [visible, setVisible] = useState(false)
-	const [position, setPosition] = useState<
-		Readonly<{ left: number; top: number }> | undefined
-	>()
-	const explainedDisabled = disabled && disabledReason !== undefined
-	const tooltipDescription = explainedDisabled ? disabledReason : description
-	const wantsToOpen = tooltipWantsToOpen(
-		intent,
-		disabled && disabledReason === undefined,
-	)
+export function TooltipButton(props: TooltipButtonProps): SpaElement {
+	const id = `tooltip-${useId()}`
+	let buttonElement: HTMLButtonElement | null = null
+	let tooltipElement: HTMLElement | null = null
+	const getIntent = useGetter(tooltipIntentAtoms, id)
+	const setIntent = useSetter(tooltipIntentAtoms, id)
+	const getVisible = useGetter(tooltipVisibleAtoms, id)
+	const setVisible = useSetter(tooltipVisibleAtoms, id)
+	const getPosition = useGetter(tooltipPositionAtoms, id)
+	const setPosition = useSetter(tooltipPositionAtoms, id)
+	// Members exist once read; disposal reports one that was never created.
+	getIntent()
+	getVisible()
+	getPosition()
+	const dispose = useDisposal()
+	let disposed = false
+	onCleanup(() => {
+		disposed = true
+		dispose(tooltipIntentAtoms, id)
+		dispose(tooltipVisibleAtoms, id)
+		dispose(tooltipPositionAtoms, id)
+	})
+	const disabled = (): boolean => props.disabled ?? false
+	const explainedDisabled = (): boolean =>
+		disabled() && props.disabledReason !== undefined
+	const wantsToOpen = (): boolean =>
+		tooltipWantsToOpen(
+			getIntent(),
+			disabled() && props.disabledReason === undefined,
+		)
 	const dispatch = (event: TooltipIntentEvent): void => {
 		setIntent((current) => nextTooltipIntent(current, event))
 	}
 
-	useEffect(() => {
-		if (!disabled || explainedDisabled) return
-		dispatch("disable")
-		setVisible(false)
-	}, [disabled, explainedDisabled])
-
-	useEffect(() => {
-		if (!wantsToOpen) {
+	// A control disabled without a reason forgets the intent that preceded it.
+	onCommit(
+		() => disabled() && !explainedDisabled(),
+		(unexplained) => {
+			if (!unexplained) return
+			dispatch("disable")
 			setVisible(false)
-			setPosition(undefined)
-			return
-		}
-		if (visible) return
-		const timeout = window.setTimeout(
-			() => setVisible(true),
-			TOOLTIP_OPEN_DELAY,
-		)
-		return () => window.clearTimeout(timeout)
-	}, [visible, wantsToOpen])
+		},
+	)
 
-	useEffect(() => {
+	onCommit(wantsToOpen, (wants) => {
+		if (wants) return
+		setVisible(false)
+		setPosition(null)
+	})
+
+	onCommit(
+		() => wantsToOpen() && !getVisible(),
+		(pending) => {
+			if (!pending) return
+			const timeout = window.setTimeout(
+				() => setVisible(true),
+				TOOLTIP_OPEN_DELAY,
+			)
+			return () => window.clearTimeout(timeout)
+		},
+	)
+
+	onCommit(getVisible, (visible) => {
 		if (!visible) return
 		const dismissOnEscape = (event: KeyboardEvent): void => {
 			if (event.key !== "Escape") return
@@ -113,81 +141,97 @@ export function TooltipButton({
 		}
 		window.addEventListener("keydown", dismissOnEscape)
 		return () => window.removeEventListener("keydown", dismissOnEscape)
-	}, [visible])
+	})
 
-	useLayoutEffect(() => {
-		const trigger = buttonElementRef.current
-		const tooltip = tooltipRef.current
-		if (!visible || trigger === null || tooltip === null) return
-		try {
-			tooltip.showPopover()
-		} catch {
-			// A browser may already have promoted this manually managed popover.
-		}
-		const update = (): void => {
-			void computePosition(trigger, tooltip, {
-				middleware: [offset(9), flip({ padding: 8 }), shift({ padding: 8 })],
-				placement,
-				strategy: "fixed",
-			}).then(({ x, y }) => setPosition({ left: x, top: y }))
-		}
-		const stopUpdating = autoUpdate(trigger, tooltip, update)
-		return () => {
-			stopUpdating()
+	onCommit(
+		() => (getVisible() ? (props.placement ?? "right") : null),
+		(placement) => {
+			const trigger = buttonElement
+			const tooltip = tooltipElement
+			if (placement === null || trigger === null || tooltip === null) return
 			try {
-				tooltip.hidePopover()
+				tooltip.showPopover()
 			} catch {
-				// Removing a popover from the document also closes it.
+				// A browser may already have promoted this manually managed popover.
 			}
-		}
-	}, [placement, visible])
+			const update = (): void => {
+				void computePosition(trigger, tooltip, {
+					middleware: [offset(9), flip({ padding: 8 }), shift({ padding: 8 })],
+					placement,
+					strategy: "fixed",
+				}).then(({ x, y }) => {
+					if (!disposed) setPosition({ left: x, top: y })
+				})
+			}
+			const stopUpdating = autoUpdate(trigger, tooltip, update)
+			return () => {
+				stopUpdating()
+				try {
+					tooltip.hidePopover()
+				} catch {
+					// Removing a popover from the document also closes it.
+				}
+			}
+		},
+	)
 
 	return (
 		<tooltip-button
 			className={css.class}
-			data-disabled-reason={explainedDisabled ? "true" : "false"}
-			role={explainedDisabled ? "group" : undefined}
-			aria-label={explainedDisabled ? `${label} unavailable` : undefined}
-			aria-disabled={explainedDisabled ? "true" : undefined}
-			aria-describedby={explainedDisabled && visible ? id : undefined}
-			tabIndex={explainedDisabled ? 0 : undefined}
+			data-disabled-reason={explainedDisabled() ? "true" : "false"}
+			role={explainedDisabled() ? "group" : undefined}
+			aria-label={
+				explainedDisabled() ? `${props.label} unavailable` : undefined
+			}
+			aria-disabled={explainedDisabled() ? "true" : undefined}
+			aria-describedby={explainedDisabled() && getVisible() ? id : undefined}
+			tabIndex={explainedDisabled() ? 0 : undefined}
 			onPointerEnter={() => dispatch("pointer-enter")}
 			onPointerLeave={() => dispatch("pointer-leave")}
-			onFocus={() => {
-				if (explainedDisabled) dispatch("focus")
+			onFocusIn={() => {
+				if (explainedDisabled()) dispatch("focus")
 			}}
-			onBlur={() => {
-				if (explainedDisabled) dispatch("blur")
+			onFocusOut={() => {
+				if (explainedDisabled()) dispatch("blur")
 			}}
-			onKeyDown={(event: React.KeyboardEvent<HTMLElement>) => {
-				if (!explainedDisabled || event.key !== "Escape") return
+			onKeyDown={(event) => {
+				if (!explainedDisabled() || event.key !== "Escape") return
 				dispatch("escape")
 				setVisible(false)
 				event.stopPropagation()
 			}}
 		>
 			<button
-				{...buttonProps}
+				{...omitProps(
+					props,
+					"buttonRef",
+					"children",
+					"description",
+					"disabledReason",
+					"label",
+					"placement",
+					"shortcut",
+				)}
 				ref={(node) => {
-					buttonElementRef.current = node
-					assignRef(buttonRef, node)
+					buttonElement = node
+					props.buttonRef?.(node)
 				}}
-				type={buttonProps.type ?? "button"}
-				aria-label={label}
-				aria-hidden={explainedDisabled ? "true" : undefined}
-				aria-describedby={visible ? id : buttonProps["aria-describedby"]}
+				type={props.type ?? "button"}
+				aria-label={props.label}
+				aria-hidden={explainedDisabled() ? "true" : undefined}
+				aria-describedby={getVisible() ? id : props["aria-describedby"]}
 				aria-keyshortcuts={
-					shortcut?.ariaKeyShortcuts ?? buttonProps["aria-keyshortcuts"]
+					props.shortcut?.ariaKeyShortcuts ?? props["aria-keyshortcuts"]
 				}
-				title={explainedDisabled ? disabledReason : undefined}
-				disabled={disabled}
+				title={explainedDisabled() ? props.disabledReason : undefined}
+				disabled={disabled()}
 				onFocus={(event) => {
 					dispatch("focus")
-					onFocus?.(event)
+					props.onFocus?.(event)
 				}}
 				onBlur={(event) => {
 					dispatch("blur")
-					onBlur?.(event)
+					props.onBlur?.(event)
 				}}
 				onKeyDown={(event) => {
 					if (event.key === "Escape") {
@@ -196,30 +240,35 @@ export function TooltipButton({
 						event.stopPropagation()
 						return
 					}
-					onKeyDown?.(event)
+					props.onKeyDown?.(event)
 				}}
 				onClick={(event) => {
 					dispatch("activate")
 					setVisible(false)
-					onClick?.(event)
+					props.onClick?.(event)
 				}}
 			>
-				{children}
+				{props.children}
 			</button>
-			{visible ? (
+			{getVisible() ? (
 				<tooltip-popover
-					ref={tooltipRef}
+					ref={(node) => {
+						tooltipElement = node
+					}}
 					id={id}
 					role="tooltip"
 					popover="manual"
-					data-positioned={position === undefined ? "false" : "true"}
-					style={position}
+					data-positioned={getPosition() === null ? "false" : "true"}
+					style={styleString(getPosition() ?? {})}
 				>
-					<strong aria-hidden="true">{label}</strong>
-					<span>{tooltipDescription}</span>
-					{shortcut === undefined || shortcut.keycaps.length === 0 ? null : (
+					<strong aria-hidden="true">{props.label}</strong>
+					<span>
+						{explainedDisabled() ? props.disabledReason : props.description}
+					</span>
+					{props.shortcut === undefined ||
+					props.shortcut.keycaps.length === 0 ? null : (
 						<shortcut-keycaps aria-hidden="true">
-							{shortcut.keycaps.map((keycap) => (
+							{props.shortcut.keycaps.map((keycap) => (
 								<kbd key={keycap}>{keycap}</kbd>
 							))}
 						</shortcut-keycaps>

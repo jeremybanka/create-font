@@ -1,7 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { DesignTileContent } from "../src/DesignTileContent.tsx"
@@ -156,6 +156,8 @@ describe("PDF preview tile", () => {
 			zoom: 1,
 		}
 		const host = window.document.createElement("div")
+		// Checkbox activation only reports a change on a connected element.
+		window.document.body.append(host)
 		act(() => render(h(DesignTileContent, { context, kind: "export" }), host))
 		const scope = host.querySelector<HTMLSelectElement>("[data-export-scope]")!
 		act(() => {
@@ -329,5 +331,6 @@ describe("PDF preview tile", () => {
 		expect(resolvedPdfButton.disabled).toBe(false)
 		act(() => render(null, resolvedHost))
 		act(() => render(null, host))
+		host.remove()
 	})
 })

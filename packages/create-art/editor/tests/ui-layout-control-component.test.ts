@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import type { UiLayoutRecordV1 } from "@create-art/ui-layout"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { UiLayoutControl } from "../src/UiLayoutControl.tsx"

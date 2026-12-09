@@ -1,6 +1,6 @@
 import { resolve } from "node:path"
 
-import react from "@vitejs/plugin-react"
+import spa from "@atom.io/spa/vite"
 import { defineConfig } from "vite-plus"
 
 import { DEFAULT_DEV_PORT } from "../../scripts/dev-ports.ts"
@@ -14,7 +14,9 @@ if (!Number.isInteger(backendPort) || backendPort < 1 || backendPort > 65_535) {
 const backend = `http://127.0.0.1:${backendPort}`
 
 export default defineConfig({
-	plugins: [react()],
+	plugins: [spa()],
+	// Workers reach shared editor modules whose components are SPA JSX.
+	worker: { plugins: () => [spa()] },
 	resolve: {
 		alias: {
 			"@create-art/editor": resolve(

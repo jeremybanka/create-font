@@ -1,5 +1,18 @@
-import { useEffect, useId, useMemo, useState } from "react"
-import type { KeyboardEvent } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+	useStore,
+} from "@atom.io/spa"
+import { seekInStore } from "atom.io/internal"
+import {
+	designFontComboboxActiveFontAtoms,
+	designFontComboboxOpenAtoms,
+	designFontComboboxQueryAtoms,
+} from "./design-tile-states.ts"
 
 import type { DesignFontReference } from "@create-design/source"
 import css from "./DesignFontCombobox.module.css"
@@ -24,70 +37,104 @@ function matchingFonts(
 			)
 }
 
-export function DesignFontCombobox({
-	disabled = false,
-	fonts,
-	label,
-	onSelect,
-	selectedFontId,
-}: DesignFontComboboxProps) {
+function selectedFontOf(
+	fonts: readonly DesignFontReference[],
+	selectedFontId: string | null,
+): DesignFontReference | null {
+	return fonts.find(({ id }) => id === selectedFontId) ?? fonts[0] ?? null
+}
+
+export function DesignFontCombobox(props: DesignFontComboboxProps): SpaElement {
 	const listboxId = useId()
-	const selectedFont =
-		fonts.find(({ id }) => id === selectedFontId) ?? fonts[0] ?? null
-	const [query, setQuery] = useState(selectedFont?.family ?? "")
-	const [open, setOpen] = useState(false)
-	const filtered = useMemo(() => matchingFonts(fonts, query), [fonts, query])
-	const [activeFontId, setActiveFontId] = useState<string | null>(
-		selectedFont?.id ?? null,
+	const getOpen = useGetter(designFontComboboxOpenAtoms, listboxId)
+	const setOpen = useSetter(designFontComboboxOpenAtoms, listboxId)
+	const getTypedQuery = useGetter(designFontComboboxQueryAtoms, listboxId)
+	const setTypedQuery = useSetter(designFontComboboxQueryAtoms, listboxId)
+	const getHighlightedFontId = useGetter(
+		designFontComboboxActiveFontAtoms,
+		listboxId,
 	)
+	const setHighlightedFontId = useSetter(
+		designFontComboboxActiveFontAtoms,
+		listboxId,
+	)
+	// A member exists once it has been read; disposing one that was never
+	// shown is reported as an error, so those are looked for first.
+	const store = useStore()
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(designFontComboboxOpenAtoms, listboxId)
+		if (
+			seekInStore(store, designFontComboboxQueryAtoms, listboxId) !== undefined
+		)
+			dispose(designFontComboboxQueryAtoms, listboxId)
+		if (
+			seekInStore(store, designFontComboboxActiveFontAtoms, listboxId) !==
+			undefined
+		)
+			dispose(designFontComboboxActiveFontAtoms, listboxId)
+	})
 
-	useEffect(() => {
-		if (open) return
-		setQuery(selectedFont?.family ?? "")
-		setActiveFontId(selectedFont?.id ?? null)
-	}, [open, selectedFont?.family, selectedFont?.id])
+	const disabled = (): boolean => props.disabled ?? false
+	const selectedFont = (): DesignFontReference | null =>
+		selectedFontOf(props.fonts, props.selectedFontId)
+	// A closed combobox shows the selection; typing only matters while open.
+	const query = (): string =>
+		getOpen() ? getTypedQuery() : (selectedFont()?.family ?? "")
+	const filtered = (): readonly DesignFontReference[] =>
+		matchingFonts(props.fonts, query())
+	const activeFontId = (): string | null => {
+		const candidate = getOpen()
+			? getHighlightedFontId()
+			: (selectedFont()?.id ?? null)
+		const matches = filtered()
+		return matches.some(({ id }) => id === candidate)
+			? candidate
+			: (matches[0]?.id ?? null)
+	}
 
-	useEffect(() => {
-		if (filtered.some(({ id }) => id === activeFontId)) return
-		setActiveFontId(filtered[0]?.id ?? null)
-	}, [activeFontId, filtered])
-
+	const open = (): void => {
+		if (getOpen()) return
+		setTypedQuery(selectedFont()?.family ?? "")
+		setHighlightedFontId(selectedFont()?.id ?? null)
+		setOpen(true)
+	}
 	const choose = (font: DesignFontReference): void => {
-		onSelect(font.id)
-		setQuery(font.family)
-		setActiveFontId(font.id)
+		props.onSelect(font.id)
 		setOpen(false)
 	}
 	const move = (direction: -1 | 1): void => {
-		if (filtered.length === 0) return
-		const current = filtered.findIndex(({ id }) => id === activeFontId)
+		const matches = filtered()
+		if (matches.length === 0) return
+		const active = activeFontId()
+		const current = matches.findIndex(({ id }) => id === active)
 		const index =
 			current < 0
 				? direction > 0
 					? 0
-					: filtered.length - 1
-				: (current + direction + filtered.length) % filtered.length
-		setActiveFontId(filtered[index]?.id ?? null)
+					: matches.length - 1
+				: (current + direction + matches.length) % matches.length
+		setHighlightedFontId(matches[index]?.id ?? null)
 	}
-	const keyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
-		if (disabled) return
+	const keyDown = (event: KeyboardEvent): void => {
+		if (disabled()) return
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault()
-			setOpen(true)
+			open()
 			move(event.key === "ArrowDown" ? 1 : -1)
 			return
 		}
-		if (event.key === "Enter" && open) {
-			const font = filtered.find(({ id }) => id === activeFontId)
+		if (event.key === "Enter" && getOpen()) {
+			const active = activeFontId()
+			const font = filtered().find(({ id }) => id === active)
 			if (font !== undefined) {
 				event.preventDefault()
 				choose(font)
 			}
 			return
 		}
-		if (event.key === "Escape" && open) {
+		if (event.key === "Escape" && getOpen()) {
 			event.preventDefault()
-			setQuery(selectedFont?.family ?? "")
 			setOpen(false)
 		}
 	}
@@ -95,34 +142,44 @@ export function DesignFontCombobox({
 	return (
 		<design-font-combobox
 			className={css.class}
-			data-disabled={disabled || undefined}
-			onBlur={(event) => {
-				if (event.currentTarget.contains(event.relatedTarget)) return
-				setQuery(selectedFont?.family ?? "")
+			data-disabled={disabled() || undefined}
+			onFocusOut={(event) => {
+				if (event.currentTarget.contains(event.relatedTarget as Node | null))
+					return
 				setOpen(false)
 			}}
 		>
 			<input
 				type="text"
 				role="combobox"
-				aria-label={label}
+				aria-label={props.label}
 				aria-autocomplete="list"
 				aria-controls={listboxId}
-				aria-expanded={!disabled && open}
+				aria-expanded={!disabled() && getOpen()}
 				aria-activedescendant={
-					!open || activeFontId === null
+					!getOpen() || activeFontId() === null
 						? undefined
-						: `${listboxId}-${encodeURIComponent(activeFontId)}`
+						: `${listboxId}-${encodeURIComponent(activeFontId() ?? "")}`
 				}
-				autoComplete="off"
-				disabled={disabled}
+				autocomplete="off"
+				disabled={disabled()}
 				placeholder={
-					disabled ? "No workspace fonts available" : "Find a workspace font"
+					disabled() ? "No workspace fonts available" : "Find a workspace font"
 				}
-				value={query}
-				onFocus={() => setOpen(true)}
-				onChange={(event) => {
-					setQuery(event.currentTarget.value)
+				value={query()}
+				onFocus={open}
+				onInput={(event) => {
+					const typed = event.currentTarget.value
+					// The highlight a narrower list no longer contains moves to its
+					// first match and stays there when the list widens again.
+					const highlighted = activeFontId()
+					const matches = matchingFonts(props.fonts, typed)
+					setHighlightedFontId(
+						matches.some(({ id }) => id === highlighted)
+							? highlighted
+							: (matches[0]?.id ?? null),
+					)
+					setTypedQuery(typed)
 					setOpen(true)
 				}}
 				onKeyDown={keyDown}
@@ -130,19 +187,19 @@ export function DesignFontCombobox({
 			<font-option-list
 				id={listboxId}
 				role="listbox"
-				hidden={disabled || !open}
+				hidden={disabled() || !getOpen()}
 			>
-				{filtered.length === 0 ? (
-					<p role="status">No loaded fonts match “{query}”.</p>
+				{filtered().length === 0 ? (
+					<p role="status">No loaded fonts match “{query()}”.</p>
 				) : (
-					filtered.map((font) => (
+					filtered().map((font) => (
 						<button
 							key={font.id}
 							id={`${listboxId}-${encodeURIComponent(font.id)}`}
 							type="button"
 							role="option"
-							aria-selected={font.id === selectedFont?.id}
-							data-active={font.id === activeFontId || undefined}
+							aria-selected={font.id === selectedFont()?.id}
+							data-active={font.id === activeFontId() || undefined}
 							onMouseDown={(event) => event.preventDefault()}
 							onClick={() => choose(font)}
 						>

@@ -1,4 +1,4 @@
-import { createElement } from "react"
+import { jsx } from "@atom.io/spa/jsx-runtime"
 
 import { CanvasToolbar } from "./CanvasToolbar.tsx"
 import { CompatibilityTile } from "./CompatibilityTile.tsx"
@@ -47,7 +47,7 @@ const registrations = [
 		defaultFill: true,
 		defaultPlacement: { column: 2, fill: true },
 		render: ({ context }) =>
-			createElement(VersionControlTile, {
+			jsx(VersionControlTile, {
 				diffView: context.diffView,
 				onDiffViewChange: context.onDiffViewChange,
 				onReviewGlyph: context.onReviewGlyph,
@@ -62,7 +62,7 @@ const registrations = [
 		description: "Navigate font masters and named instances.",
 		defaultPlacement: { column: 1, fill: true },
 		render: ({ context }) =>
-			createElement(FontNavigator, { workspace: context.workspace }),
+			jsx(FontNavigator, { workspace: context.workspace }),
 	},
 	{
 		kind: "canvas-toolbar",
@@ -70,7 +70,7 @@ const registrations = [
 		description: "Control design-space coordinates and the canvas viewport.",
 		defaultPlacement: { column: 3 },
 		render: ({ context }) =>
-			createElement(CanvasToolbar, { workspace: context.workspace }),
+			jsx(CanvasToolbar, { workspace: context.workspace }),
 	},
 	{
 		kind: "curvature-comb",
@@ -79,14 +79,13 @@ const registrations = [
 		defaultPlacement: { column: 3 },
 		command: { category: "View", icon: "Half2Icon" },
 		render: ({ context }) =>
-			createElement(CurvatureCombTile, { workspace: context.workspace }),
+			jsx(CurvatureCombTile, { workspace: context.workspace }),
 	},
 	{
 		kind: "kerning",
 		name: "Kerning",
 		description: "Inspect and edit the glyph pair at the text cursor.",
-		render: ({ context }) =>
-			createElement(KerningTile, { workspace: context.workspace }),
+		render: ({ context }) => jsx(KerningTile, { workspace: context.workspace }),
 	},
 	{
 		kind: "preview",
@@ -94,7 +93,7 @@ const registrations = [
 		description: "Proof custom text, samples, and variation settings.",
 		defaultFill: true,
 		render: ({ context, tile }) =>
-			createElement(PreviewTile, {
+			jsx(PreviewTile, {
 				workspace: context.workspace,
 				tileId: tile.id,
 			}),
@@ -104,7 +103,7 @@ const registrations = [
 		name: "Master compatibility",
 		description: "Compare master topology, offset overlays, and reorder paths.",
 		render: ({ context }) =>
-			createElement(CompatibilityTile, { workspace: context.workspace }),
+			jsx(CompatibilityTile, { workspace: context.workspace }),
 	},
 	{
 		kind: "glyph-attributes",
@@ -112,14 +111,14 @@ const registrations = [
 		description: "Inspect glyph metrics, selection, and preview state.",
 		defaultPlacement: { column: 4 },
 		render: ({ context }) =>
-			createElement(GlyphInspector, { workspace: context.workspace }),
+			jsx(GlyphInspector, { workspace: context.workspace }),
 	},
 	{
 		kind: "selection-dimensions",
 		name: "Selection dimensions",
 		description: "Inspect and transform a selection from nine origins.",
 		render: ({ context }) =>
-			createElement(SelectionDimensions, { workspace: context.workspace }),
+			jsx(SelectionDimensions, { workspace: context.workspace }),
 	},
 ] as const satisfies readonly TileRegistration<FontTileKind, FontTileContext>[]
 

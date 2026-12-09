@@ -2,13 +2,13 @@
 
 import { createRequire } from "node:module"
 import type { PointId } from "@create-font/states"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { GlyphCanvas } from "../src/GlyphCanvas.tsx"
 import { oGlyphId } from "../src/demo-font.ts"
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const requireFromRenderer = createRequire(
 	`${process.cwd()}/../../create-art/editor/package.json`,
@@ -80,7 +80,7 @@ function mountWithSelectedNodes(count = 2, hard = false) {
 	hosts.push(host)
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(GlyphCanvas, { workspace }),
 			}),

@@ -1,24 +1,22 @@
-import type { ReactNode } from "react"
+import type { Children, SpaElement } from "@atom.io/spa"
 
 import css from "./TileButtonGroup.module.css"
 
-export function TileButtonGroup({
-	"aria-label": ariaLabel,
-	children,
-	compact = false,
-}: Readonly<{
-	"aria-label": string
-	children: ReactNode
-	compact?: boolean
-}>) {
+export function TileButtonGroup(
+	props: Readonly<{
+		"aria-label": string
+		children: Children
+		compact?: boolean
+	}>,
+): SpaElement {
 	return (
 		<tile-button-group
 			className={css.class}
 			role="group"
-			aria-label={ariaLabel}
-			data-compact={compact || undefined}
+			aria-label={props["aria-label"]}
+			data-compact={props.compact || undefined}
 		>
-			{children}
+			{props.children}
 		</tile-button-group>
 	)
 }

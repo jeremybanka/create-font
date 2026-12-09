@@ -1,7 +1,7 @@
 # @create-font/editor
 
 `@create-font/editor` is the first browser client for the create-font font state
-model. It exports the React `EditorApplicationRoot` consumed by the public
+model. It exports the SPA `EditorApplicationRoot` consumed by the public
 `create-font` application package. The Glyphs-style workspace centers on one
 multiline text canvas. The same glyph occurrence that participates in the live
 variable layout becomes the outline editor in place, alongside glyph navigation,
@@ -15,16 +15,16 @@ other character in the preview visibly exercises `.notdef`.
 
 ## Stack
 
-- The application shell and all DOM UI are React. Vite compiles the browser
-  entry, TypeScript, JSX, global CSS, and CSS Modules for published assets and
-  serves the same workspace sources during development.
+- The application shell and all DOM UI are `@atom.io/spa` components. Vite
+  compiles the browser entry, TypeScript, JSX, global CSS, and CSS Modules for
+  published assets and serves the same workspace sources during development.
 - `@create-font/states` owns all editable font facts, its isolated atom.io Silo,
   transactions, selector graph, ingestion proof, and one undo timeline per
   glyph.
 - A small set of UI atoms lives in that same Silo: active glyph and master,
   multiline text, caret and editing occurrence, axis coordinates, node
   selection, and node visibility.
-- `react-konva` renders the unified canvas through the narrow renderer surface
+- Konva renders the unified canvas through the narrow SPA renderer surface
   owned by `@create-art/editor`. That boundary registers only the Konva shapes
   shared by the product editors and preserves their full-size Stage host.
 - Lasertag supplies the structural CSS Modules convention and validation. Each
@@ -49,11 +49,13 @@ editing target and restores textarea focus and the virtual caret.
 Axes, names, and metrics are exposed through the workspace document structure;
 the glyph list and cmap can grow through the add-glyph dialog. Components
 subscribe only to narrow atoms and selectors. An edit to `.notdef`, for
-example, does not invalidate an `O` preview. The editor supplies its Silo to
-atom.io's standard `StoreProvider` and uses its standard hooks directly in the
-React UI. A conditional glyph-history component calls atom.io's streamlined
-`useTL(family, glyphId)` overload only for a real active glyph. Kerning history
-has its own component, while the no-history branch invokes no timeline hook.
+example, does not invalidate an `O` preview. The editor supplies its Silo
+through SPA's `Root` boundary and uses SPA's hooks directly in the UI. List
+items are keyed by their state key and bind family hooks to `props.key`. A
+headless history component, keyed by the active glyph or by kerning, calls
+`useTimeline` for that identity and publishes its cursor and length to
+workspace atoms, so the shell stays mounted when the active glyph changes; the
+no-history branch invokes no timeline hook.
 Editor-owned revision bookkeeping stays at the undo and redo command
 boundaries.
 
@@ -68,7 +70,7 @@ passes a validated tuple of those atom values into the font load transaction,
 so document and interaction reconciliation share one rollback boundary.
 
 Toolbar and keyboard history controls select the active glyph from the
-workspace's timeline family with atom.io's `useTL`. Switching glyphs switches
+workspace's timeline family with SPA's `useTimeline`. Switching glyphs switches
 timeline cursors without combining their edits.
 
 ## Run
@@ -85,7 +87,7 @@ pnpm --filter @create-font/editor build
 The editor is not a self-starting application. Its package build publishes
 `dist/browser/editor.js` and `editor.css`. The `@create-font/editor/browser`
 entry exposes `mountEditor`, `update`, and `unmount` through an imperative
-boundary so this artifact owns its React root. `create-font` serves and
+boundary so this artifact owns its SPA root. `create-font` serves and
 dynamically imports these files from its installed production dependency.
 
 The initial slice intentionally has no inert save or export affordances. The UI

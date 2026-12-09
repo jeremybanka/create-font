@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { CompatibilityTile } from "../src/CompatibilityTile.tsx"
 import { oGlyphId } from "../src/demo-font.ts"
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
 import { contourSelectionTargets } from "../src/outline-selection.ts"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const hosts: HTMLElement[] = []
 
@@ -27,7 +27,7 @@ function mountCompatibilityTile() {
 	act(() => workspace.actions.enterGlyphEdit(2, oGlyphId))
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(CompatibilityTile, { workspace }),
 			}),

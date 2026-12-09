@@ -16,7 +16,6 @@ minimumReleaseAgeExclude:
   # Keep aligned with the npm rule in renovate.json.
   - agents.yaml
   - "@atom.io/eslint-plugin"
-  - "@atom.io/react"
   - "@atom.io/spa"
   - atom.io
   - comline
@@ -42,7 +41,6 @@ peerDependencyRules:
     - vite
     - vitest
   allowedVersions:
-    "lasertag>@types/react": 19.2.18
     typescript: ^5.0.0 || ^6.0.0 || ^7.0.0
     vite: "*"
     vitest: "*"

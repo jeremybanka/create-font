@@ -1,34 +1,27 @@
-import type * as React from "react"
+import type { SpaElement } from "@atom.io/spa"
+import type { JSX } from "@atom.io/spa/jsx-runtime"
 
+import { omitProps } from "./jsx-utils.ts"
 import css from "./TileButton.module.css"
 
 export type TileButtonTone = "default" | "primary" | "danger"
 
-export type TileButtonProps = Omit<
-	React.ComponentPropsWithRef<"button">,
-	"size"
-> &
+export type TileButtonProps = Omit<JSX.IntrinsicElements["button"], "size"> &
 	Readonly<{
 		compact?: boolean
 		iconOnly?: boolean
 		tone?: TileButtonTone
 	}>
 
-export function TileButton({
-	compact = false,
-	iconOnly = false,
-	tone = "default",
-	type = "button",
-	...props
-}: TileButtonProps) {
+export function TileButton(props: TileButtonProps): SpaElement {
 	return (
 		<tile-button className={css.class}>
 			<button
-				{...props}
-				data-compact={compact || undefined}
-				data-icon-only={iconOnly || undefined}
-				data-tone={tone}
-				type={type}
+				{...omitProps(props, "compact", "iconOnly", "tone")}
+				data-compact={props.compact || undefined}
+				data-icon-only={props.iconOnly || undefined}
+				data-tone={props.tone ?? "default"}
+				type={props.type ?? "button"}
 			/>
 		</tile-button>
 	)

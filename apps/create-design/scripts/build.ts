@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises"
 import { resolve } from "node:path"
 
+import spa from "@atom.io/spa/vite"
 import { build } from "vite"
 
 const packageRoot = resolve(import.meta.dirname, `..`)
@@ -13,6 +14,8 @@ const externalPackage = /^[^./]|^\.[^./]|^\.\.[^/]/
 await Promise.all([
 	build({
 		configFile: false,
+		// The CLIs reach shared editor modules whose components are SPA JSX.
+		plugins: [spa()],
 		build: {
 			emptyOutDir: false,
 			lib: {

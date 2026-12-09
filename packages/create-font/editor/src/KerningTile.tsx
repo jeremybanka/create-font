@@ -1,32 +1,33 @@
-import { useO } from "@atom.io/react"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter } from "@atom.io/spa"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./KerningTile.module.css"
 import { NumericInput } from "@create-art/editor"
 
-export function KerningTile({
-	workspace,
-}: {
+export function KerningTile(props: {
 	readonly workspace: EditorWorkspace
-}) {
-	const pair = useO(workspace.ui.activeKerningPair)
+}): SpaElement {
+	const workspace = props.workspace
+	const getPair = useGetter(workspace.ui.activeKerningPair)
 	const setKerningAndRestoreCanvas = (value: number | null): void => {
 		workspace.actions.setActiveKerning(value)
 		workspace.actions.restoreTextCanvasFocus()
 	}
+	const explicit = (): boolean => getPair()?.value != null
 	return (
 		<kerning-tile
 			className={css.class}
-			data-state={pair?.value == null ? "absent" : "explicit"}
+			data-state={explicit() ? "explicit" : "absent"}
 		>
 			<kerning-heading>
 				<span>Pair inspector</span>
 				<status-dot
 					aria-hidden="true"
-					data-state={pair?.value == null ? "absent" : "explicit"}
+					data-state={explicit() ? "explicit" : "absent"}
 				/>
 			</kerning-heading>
-			{pair === null ? (
+			{getPair() === null ? (
 				<kerning-section>
 					<h2>Pair</h2>
 					<p>Place the text cursor between two glyphs to edit their kerning.</p>
@@ -37,24 +38,24 @@ export function KerningTile({
 						<h2>Pair</h2>
 						<dl>
 							<dt>Left</dt>
-							<dd>{pair.left.slice(6)}</dd>
+							<dd>{getPair()?.left.slice(6)}</dd>
 							<dt>Right</dt>
-							<dd>{pair.right.slice(6)}</dd>
+							<dd>{getPair()?.right.slice(6)}</dd>
 							<dt>Status</dt>
 							<dd role="status">
-								Kerning: {pair.value === null ? "Absent" : "Explicit"}
+								Kerning: {explicit() ? "Explicit" : "Absent"}
 							</dd>
 						</dl>
 					</kerning-section>
 
-					<kerning-section data-accent={pair.value === null ? "false" : "true"}>
+					<kerning-section data-accent={explicit() ? "true" : "false"}>
 						<h2>Adjustment</h2>
 						<kerning-field>
 							<label>
 								<span>Amount</span>
 								<NumericInput
 									aria-label="Kerning amount"
-									value={pair.value ?? 0}
+									value={getPair()?.value ?? 0}
 									min={-32768}
 									max={32767}
 									step={1}
@@ -64,7 +65,7 @@ export function KerningTile({
 							</label>
 							<button
 								type="button"
-								disabled={pair.value === null}
+								disabled={!explicit()}
 								onClick={() => setKerningAndRestoreCanvas(null)}
 							>
 								Remove kerning

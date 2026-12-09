@@ -1,4 +1,10 @@
-import { useO } from "@atom.io/react"
+import type {
+	EditorLocationSource,
+	InstanceId,
+	MasterId,
+} from "@create-font/states"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter } from "@atom.io/spa"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./FontNavigator.module.css"
@@ -7,10 +13,10 @@ export interface FontNavigatorProps {
 	readonly workspace: EditorWorkspace
 }
 
-export function FontNavigator({ workspace }: FontNavigatorProps) {
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const masterIds = useO(workspace.font.atoms.masterIds)
-	const instanceIds = useO(workspace.font.atoms.instanceIds)
+export function FontNavigator(props: FontNavigatorProps): SpaElement {
+	const workspace = props.workspace
+	const getMasterIds = useGetter(workspace.font.atoms.masterIds)
+	const getInstanceIds = useGetter(workspace.font.atoms.instanceIds)
 
 	return (
 		<font-navigator className={css.class}>
@@ -18,16 +24,13 @@ export function FontNavigator({ workspace }: FontNavigatorProps) {
 				<navigation-section>
 					<section-heading>
 						<span>Masters</span>
-						<data value={masterIds.length}>{masterIds.length}</data>
+						<data value={String(getMasterIds().length)}>
+							{getMasterIds().length}
+						</data>
 					</section-heading>
 					<ul>
-						{masterIds.map((masterId) => (
-							<MasterNavigationItem
-								key={masterId}
-								workspace={workspace}
-								masterId={masterId}
-								active={masterId === activeMasterId}
-							/>
+						{getMasterIds().map((masterId) => (
+							<MasterNavigationItem key={masterId} workspace={workspace} />
 						))}
 					</ul>
 				</navigation-section>
@@ -35,15 +38,13 @@ export function FontNavigator({ workspace }: FontNavigatorProps) {
 				<navigation-section>
 					<section-heading>
 						<span>Instances</span>
-						<data value={instanceIds.length}>{instanceIds.length}</data>
+						<data value={String(getInstanceIds().length)}>
+							{getInstanceIds().length}
+						</data>
 					</section-heading>
 					<ul>
-						{instanceIds.map((instanceId) => (
-							<InstanceNavigationItem
-								key={instanceId}
-								workspace={workspace}
-								instanceId={instanceId}
-							/>
+						{getInstanceIds().map((instanceId) => (
+							<InstanceNavigationItem key={instanceId} workspace={workspace} />
 						))}
 					</ul>
 				</navigation-section>
@@ -52,28 +53,30 @@ export function FontNavigator({ workspace }: FontNavigatorProps) {
 	)
 }
 
-function MasterNavigationItem({
-	workspace,
-	masterId,
-	active,
-}: {
+function MasterNavigationItem(props: {
+	readonly key: MasterId
 	readonly workspace: EditorWorkspace
-	readonly masterId: Parameters<EditorWorkspace["actions"]["selectMaster"]>[0]
-	readonly active: boolean
-}) {
-	const master = useO(workspace.font.selectors.editorMasterSource, masterId)
+}): SpaElement {
+	const workspace = props.workspace
+	const getMaster = useGetter(
+		workspace.font.selectors.editorMasterSource,
+		props.key,
+	)
+	const getActiveMasterId = useGetter(workspace.ui.activeMasterId)
 	return (
 		<master-navigation-item>
-			{master === null ? null : (
+			{getMaster() === null ? null : (
 				<li>
 					<button
 						type="button"
-						aria-pressed={active}
-						onClick={() => workspace.actions.selectMaster(masterId)}
+						aria-pressed={props.key === getActiveMasterId()}
+						onClick={() => workspace.actions.selectMaster(props.key)}
 					>
-						<master-swatch data-master={master.kind} />
-						<span>{master.name}</span>
-						<small>{master.kind === "default" ? "Default" : "Source"}</small>
+						<master-swatch data-master={getMaster()?.kind} />
+						<span>{getMaster()?.name}</span>
+						<small>
+							{getMaster()?.kind === "default" ? "Default" : "Source"}
+						</small>
 					</button>
 				</li>
 			)}
@@ -81,42 +84,41 @@ function MasterNavigationItem({
 	)
 }
 
-function InstanceNavigationItem({
-	workspace,
-	instanceId,
-}: {
+function InstanceNavigationItem(props: {
+	readonly key: InstanceId
 	readonly workspace: EditorWorkspace
-	readonly instanceId: Parameters<
-		EditorWorkspace["actions"]["selectInstance"]
-	>[0]
-}) {
-	const instance = useO(
+}): SpaElement {
+	const workspace = props.workspace
+	const getInstance = useGetter(
 		workspace.font.selectors.editorInstanceSource,
-		instanceId,
+		props.key,
 	)
-	const location = useO(workspace.ui.previewLocation)
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
-	const coordinates = instance?.coordinates ?? {}
-	const isActive = axes.every(
-		(axis) =>
-			(coordinates[axis.id] ?? axis.default) ===
-			(location[axis.id] ?? axis.default),
-	)
-	const locationLabel = axes
-		.map((axis) => coordinates[axis.id] ?? axis.default)
-		.join("/")
+	const getLocation = useGetter(workspace.ui.previewLocation)
+	const getAxes = useGetter(workspace.font.selectors.editorAxesSource)
+	const coordinates = (): EditorLocationSource =>
+		getInstance()?.coordinates ?? {}
+	const isActive = (): boolean =>
+		(getAxes() ?? []).every(
+			(axis) =>
+				(coordinates()[axis.id] ?? axis.default) ===
+				(getLocation()[axis.id] ?? axis.default),
+		)
+	const locationLabel = (): string =>
+		(getAxes() ?? [])
+			.map((axis) => coordinates()[axis.id] ?? axis.default)
+			.join("/")
 	return (
 		<instance-navigation-item>
-			{instance === null ? null : (
+			{getInstance() === null ? null : (
 				<li>
 					<button
 						type="button"
-						aria-pressed={isActive}
-						onClick={() => workspace.actions.selectInstance(instanceId)}
+						aria-pressed={isActive()}
+						onClick={() => workspace.actions.selectInstance(props.key)}
 					>
 						<instance-mark />
-						<span>{instance.name}</span>
-						<small>{locationLabel}</small>
+						<span>{getInstance()?.name}</span>
+						<small>{locationLabel()}</small>
 					</button>
 				</li>
 			)}

@@ -1,4 +1,13 @@
-import type * as React from "react"
+import type { Children, SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+	useStore,
+} from "@atom.io/spa"
+import type { TargetedEvent } from "@atom.io/spa/jsx-runtime"
 import {
 	AlignBottomIcon,
 	AlignCenterHorizontallyIcon,
@@ -16,8 +25,7 @@ import {
 	SpaceBetweenHorizontallyIcon,
 	SpaceBetweenVerticallyIcon,
 	TrashIcon,
-} from "@radix-ui/react-icons"
-import {
+	styleString,
 	TileButton,
 	TileButtonGroup,
 	CurvatureCombControls,
@@ -27,7 +35,6 @@ import {
 	TooltipButton,
 	NumericInput,
 } from "@create-art/editor"
-import { useEffect, useMemo, useRef, useState } from "react"
 import {
 	DEFAULT_DESIGN_ARTBOARD_BORDER_COLOR,
 	DESIGN_LAYER_UI_COLORS,
@@ -72,11 +79,7 @@ import { PdfPreview } from "./PdfPreview.tsx"
 import { SvgPreview } from "./SvgPreview.tsx"
 import { PngPreview } from "./PngPreview.tsx"
 import { preflightPngExport, type PngExportRequest } from "@create-design/png"
-import {
-	preflightSvgExport,
-	type SvgDiagnostic,
-	type SvgExportTarget,
-} from "@create-design/svg"
+import { preflightSvgExport, type SvgExportTarget } from "@create-design/svg"
 import { resolvePdfArtboards, type PdfExportRequest } from "@create-design/pdf"
 import { preflightPdfExport } from "@create-design/pdf"
 import {
@@ -88,6 +91,7 @@ import { DesignVersionControlTile } from "./DesignVersionControlTile.tsx"
 import { DesignFontCombobox } from "./DesignFontCombobox.tsx"
 import type {
 	ColorDefinition,
+	DesignArtboard,
 	DesignDocument,
 	DesignBlend,
 	DesignLayer,
@@ -99,6 +103,34 @@ import type {
 	DesignTool,
 } from "./types.ts"
 import { designLayerUiColorCss } from "./design-layer-ui-color.ts"
+import { seekInStore } from "atom.io/internal"
+import {
+	artboardNameDraftAtoms,
+	blendNameDraftAtoms,
+	exportTileCheckOutsideArtworkAtoms,
+	exportTileFormatAtoms,
+	exportTileIncludeBleedAtoms,
+	exportTilePdfPreviewEnabledAtoms,
+	exportTilePngBackgroundAtoms,
+	exportTilePngPreviewEnabledAtoms,
+	exportTilePngScaleAtoms,
+	exportTileRangeEndAtoms,
+	exportTileRangeStartAtoms,
+	exportTileScopeAtoms,
+	exportTileSelectedArtboardIdsAtoms,
+	exportTileSvgImportDiagnosticsAtoms,
+	exportTileSvgPreviewEnabledAtoms,
+	layersTileDraggedRowAtoms,
+	layersTileDropRowAtoms,
+	layersTileFocusedRowAtoms,
+	layersTileLayerNameDraftAtoms,
+	layersTileLinkedArtboardChoiceAtoms,
+	layersTileMoveParentChoiceAtoms,
+	layersTileToggledBranchesAtoms,
+	strokeDashArrayDraftAtoms,
+	transformTileConstrainProportionsAtoms,
+	transformTileOriginAtoms,
+} from "./design-tile-states.ts"
 
 const svg = {
 	AlignBottom: AlignBottomIcon,
@@ -117,25 +149,30 @@ const svg = {
 	Trash: TrashIcon,
 }
 
-function ArtboardNameInput({
-	context,
-}: {
+function ArtboardNameInput(props: {
 	readonly context: DesignTileContext
-}) {
-	const [name, setName] = useState(context.activeArtboard.name)
+}): SpaElement {
+	const id = useId()
+	const getDraft = useGetter(artboardNameDraftAtoms, id)
+	const setDraft = useSetter(artboardNameDraftAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(artboardNameDraftAtoms, id)
+	})
+	const name = (): string => getDraft() ?? props.context.activeArtboard.name
 	const commit = (): void => {
-		const trimmed = name.trim()
-		if (trimmed.length === 0) setName(context.activeArtboard.name)
-		else if (trimmed !== context.activeArtboard.name)
-			context.setArtboardProperty({ name: trimmed })
+		const trimmed = name().trim()
+		if (trimmed.length === 0) setDraft(null)
+		else if (trimmed !== props.context.activeArtboard.name)
+			props.context.setArtboardProperty({ name: trimmed })
 	}
 	return (
 		<artboard-name-input>
 			<label data-field>
 				<span>Artboard name</span>
 				<input
-					value={name}
-					onInput={(event) => setName(event.currentTarget.value)}
+					value={name()}
+					onInput={(event) => setDraft(event.currentTarget.value)}
 					onBlur={commit}
 					onKeyDown={(event) => {
 						if (event.key !== "Enter") return
@@ -148,65 +185,64 @@ function ArtboardNameInput({
 	)
 }
 
-function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
-	const artboard = context.activeArtboard
-	const index = context.document.artboards.findIndex(
-		({ id }) => id === artboard.id,
-	)
+function DesignPagesTile(props: {
+	readonly context: DesignTileContext
+}): SpaElement {
+	const artboard = (): DesignArtboard => props.context.activeArtboard
+	const index = (): number =>
+		props.context.document.artboards.findIndex(({ id }) => id === artboard().id)
 	const setNumber = (
 		property: "x" | "y" | "width" | "height",
 		value: number,
 	): void => {
 		if (!Number.isFinite(value)) return
 		if ((property === "width" || property === "height") && value <= 0) return
-		context.setArtboardProperty({ [property]: value })
+		props.context.setArtboardProperty({ [property]: value })
 	}
 	return (
 		<design-pages-tile aria-label="Document artboards">
 			<page-actions role="toolbar" aria-label="Artboard actions">
-				<button type="button" onClick={context.createArtboard}>
+				<button type="button" onClick={props.context.createArtboard}>
 					New
 				</button>
-				<button type="button" onClick={context.duplicateArtboard}>
+				<button type="button" onClick={props.context.duplicateArtboard}>
 					Duplicate
 				</button>
 				<button
 					type="button"
-					disabled={context.document.artboards.length === 1}
-					onClick={context.deleteArtboard}
+					disabled={props.context.document.artboards.length === 1}
+					onClick={props.context.deleteArtboard}
 				>
 					Delete
 				</button>
 			</page-actions>
 			<artboard-list role="listbox" aria-label="Artboards">
-				{context.document.artboards.map((candidate, candidateIndex) => (
+				{props.context.document.artboards.map((candidate, candidateIndex) => (
 					<button
 						key={candidate.id}
 						type="button"
 						role="option"
-						aria-selected={candidate.id === artboard.id}
-						aria-current={candidate.id === artboard.id ? "page" : undefined}
-						onClick={() => context.activateArtboard(candidate, true)}
+						aria-selected={candidate.id === artboard().id}
+						aria-current={candidate.id === artboard().id ? "page" : undefined}
+						onClick={() => props.context.activateArtboard(candidate, true)}
 						onKeyDown={(event) => {
 							const direction =
 								event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0
 							if (direction === 0) return
 							event.preventDefault()
 							const next =
-								context.document.artboards[candidateIndex + direction]
-							if (next !== undefined) context.activateArtboard(next)
+								props.context.document.artboards[candidateIndex + direction]
+							if (next !== undefined) props.context.activateArtboard(next)
 						}}
 					>
 						<page-thumbnail
 							data-transparent={candidate.backgroundColor === undefined}
-							style={{
+							style={styleString({
 								aspectRatio: `${candidate.width} / ${candidate.height}`,
 								borderColor:
 									candidate.borderColor ?? DEFAULT_DESIGN_ARTBOARD_BORDER_COLOR,
-								...(candidate.backgroundColor === undefined
-									? {}
-									: { background: candidate.backgroundColor }),
-							}}
+								background: candidate.backgroundColor,
+							})}
 						/>
 						<span>
 							<strong>{candidate.name}</strong>
@@ -217,16 +253,19 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 					</button>
 				))}
 			</artboard-list>
-			<ArtboardNameInput key={artboard.id + artboard.name} context={context} />
+			<ArtboardNameInput
+				key={artboard().id + artboard().name}
+				context={props.context}
+			/>
 			<artboard-appearance-fields>
 				<label data-field>
 					<span>Background</span>
 					<input
 						type="color"
 						aria-label="Artboard background color"
-						value={artboard.backgroundColor ?? "#ffffff"}
+						value={artboard().backgroundColor ?? "#ffffff"}
 						onInput={(event) =>
-							context.setArtboardProperty({
+							props.context.setArtboardProperty({
 								backgroundColor: event.currentTarget.value,
 							})
 						}
@@ -234,9 +273,9 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 				</label>
 				<button
 					type="button"
-					disabled={artboard.backgroundColor === undefined}
+					disabled={artboard().backgroundColor === undefined}
 					onClick={() =>
-						context.setArtboardProperty({ backgroundColor: undefined })
+						props.context.setArtboardProperty({ backgroundColor: undefined })
 					}
 				>
 					Transparent
@@ -246,9 +285,11 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 					<input
 						type="color"
 						aria-label="Artboard border color"
-						value={artboard.borderColor ?? DEFAULT_DESIGN_ARTBOARD_BORDER_COLOR}
+						value={
+							artboard().borderColor ?? DEFAULT_DESIGN_ARTBOARD_BORDER_COLOR
+						}
 						onInput={(event) =>
-							context.setArtboardProperty({
+							props.context.setArtboardProperty({
 								borderColor: event.currentTarget.value,
 							})
 						}
@@ -256,9 +297,9 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 				</label>
 				<button
 					type="button"
-					disabled={artboard.borderColor === undefined}
+					disabled={artboard().borderColor === undefined}
 					onClick={() =>
-						context.setArtboardProperty({ borderColor: undefined })
+						props.context.setArtboardProperty({ borderColor: undefined })
 					}
 				>
 					Reset border
@@ -273,10 +314,12 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 						const preset = artboardPreset(
 							event.currentTarget.value as DesignArtboardPresetId,
 						)
-						context.setArtboardProperty({
+						props.context.setArtboardProperty({
 							width: preset.width,
 							height: preset.height,
 						})
+						// The control is a menu: it always shows its placeholder.
+						event.currentTarget.value = ""
 					}}
 				>
 					<option value="" disabled>
@@ -302,8 +345,8 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 						<input
 							type="number"
 							step="any"
-							value={artboard[property]}
-							onChange={(event) =>
+							value={artboard()[property]}
+							onInput={(event) =>
 								setNumber(property, event.currentTarget.valueAsNumber)
 							}
 						/>
@@ -314,9 +357,9 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 				<button
 					type="button"
 					onClick={() =>
-						context.setArtboardProperty({
-							width: artboard.height,
-							height: artboard.width,
+						props.context.setArtboardProperty({
+							width: artboard().height,
+							height: artboard().width,
 						})
 					}
 				>
@@ -324,33 +367,35 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 				</button>
 				<button
 					type="button"
-					disabled={index === 0}
-					onClick={() => context.reorderArtboard(-1)}
+					disabled={index() === 0}
+					onClick={() => props.context.reorderArtboard(-1)}
 				>
 					Move up
 				</button>
 				<button
 					type="button"
-					disabled={index === context.document.artboards.length - 1}
-					onClick={() => context.reorderArtboard(1)}
+					disabled={index() === props.context.document.artboards.length - 1}
+					onClick={() => props.context.reorderArtboard(1)}
 				>
 					Move down
 				</button>
 			</page-actions>
 			<page-actions role="toolbar" aria-label="Fit artboards">
-				<button type="button" onClick={context.focusCanvas}>
+				<button type="button" onClick={props.context.focusCanvas}>
 					Fit active
 				</button>
-				<button type="button" onClick={context.fitAllArtboards}>
+				<button type="button" onClick={props.context.fitAllArtboards}>
 					Fit all
 				</button>
 			</page-actions>
 			<label data-artwork-preference>
 				<input
 					type="checkbox"
-					checked={context.moveArtworkWithArtboard}
+					checked={props.context.moveArtworkWithArtboard}
 					onChange={(event) =>
-						context.setMoveArtworkWithArtboard(event.currentTarget.checked)
+						props.context.setMoveArtworkWithArtboard(
+							event.currentTarget.checked,
+						)
 					}
 				/>
 				<span>Move intersecting artwork with artboard</span>
@@ -359,186 +404,286 @@ function DesignPagesTile({ context }: { readonly context: DesignTileContext }) {
 	)
 }
 
-function DesignLayersTile({
-	context,
-}: {
-	readonly context: DesignTileContext
-}) {
-	type TreeRow = Readonly<{
-		key: string
-		kind: "layer" | "group" | "object"
-		name: string
-		depth: number
-		parentKey: string | null
-		hasChildren: boolean
-		layerId: string | null
-		groupScope: readonly string[]
-		object?: DesignObject
-		descendantCount?: number
-	}>
-	const groups = useMemo(
-		() => new Map(context.document.groups.map((group) => [group.id, group])),
-		[context.document.groups],
+type TreeRow = Readonly<{
+	key: string
+	kind: "layer" | "group" | "object"
+	name: string
+	depth: number
+	parentKey: string | null
+	hasChildren: boolean
+	layerId: string | null
+	groupScope: readonly string[]
+	object?: DesignObject
+	descendantCount?: number
+}>
+type DesignGroup = DesignDocument["groups"][number]
+
+const groupsByList = new WeakMap<
+	DesignDocument["groups"],
+	ReadonlyMap<string, DesignGroup>
+>()
+/** The document's groups by id; one map serves one `groups` list. */
+function groupsById(
+	document: DesignDocument,
+): ReadonlyMap<string, DesignGroup> {
+	let groups = groupsByList.get(document.groups)
+	if (groups === undefined) {
+		groups = new Map(document.groups.map((group) => [group.id, group]))
+		groupsByList.set(document.groups, groups)
+	}
+	return groups
+}
+
+const objectsByList = new WeakMap<
+	DesignDocument["objects"],
+	ReadonlyMap<string, DesignObject>
+>()
+/** The document's objects by id; one map serves one `objects` list. */
+function objectsById(
+	document: DesignDocument,
+): ReadonlyMap<string, DesignObject> {
+	let objects = objectsByList.get(document.objects)
+	if (objects === undefined) {
+		objects = new Map(document.objects.map((object) => [object.id, object]))
+		objectsByList.set(document.objects, objects)
+	}
+	return objects
+}
+
+type DesignEffectiveHierarchy = ReturnType<
+	typeof projectDesignEffectiveHierarchy
+>
+const effectiveHierarchies = new WeakMap<
+	DesignDocument,
+	DesignEffectiveHierarchy
+>()
+/** The effective visibility and locking of a document, projected once. */
+function effectiveHierarchyOf(
+	document: DesignDocument,
+): DesignEffectiveHierarchy {
+	let effective = effectiveHierarchies.get(document)
+	if (effective === undefined) {
+		effective = projectDesignEffectiveHierarchy(document)
+		effectiveHierarchies.set(document, effective)
+	}
+	return effective
+}
+
+function descendantObjectIds(
+	groups: ReadonlyMap<string, DesignGroup>,
+	children: readonly DesignSceneChild[],
+): string[] {
+	return children.flatMap((child) =>
+		child.kind === "object"
+			? [child.id]
+			: descendantObjectIds(groups, groups.get(child.id)?.children ?? []),
 	)
-	const objects = useMemo(
-		() =>
-			new Map(context.document.objects.map((object) => [object.id, object])),
-		[context.document.objects],
-	)
-	const effective = useMemo(
-		() => projectDesignEffectiveHierarchy(context.document),
-		[context.document],
-	)
-	const descendantIds = (children: readonly DesignSceneChild[]): string[] =>
-		children.flatMap((child) =>
-			child.kind === "object"
-				? [child.id]
-				: descendantIds(groups.get(child.id)?.children ?? []),
-		)
-	const branchKeys = useMemo(
-		() => [
-			...context.document.layers.map(({ id }) => `layer:${id}`),
-			...context.document.groups.map(({ id }) => `group:${id}`),
-		],
-		[context.document.groups, context.document.layers],
-	)
-	const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
-	const knownBranches = useRef(new Set(branchKeys))
-	useEffect(() => {
-		const additions = branchKeys.filter(
-			(key) => !knownBranches.current.has(key),
-		)
-		knownBranches.current = new Set(branchKeys)
-		if (additions.length > 0)
-			setExpanded((current) => new Set([...current, ...additions]))
-	}, [branchKeys])
-	const rows = useMemo(() => {
-		const result: TreeRow[] = []
-		const appendChildren = (
-			children: readonly DesignSceneChild[],
-			layer: DesignLayer,
-			parentKey: string,
-			depth: number,
-			parentScope: readonly string[],
-		): void => {
-			for (const child of [...children].reverse()) {
-				if (child.kind === "object") {
-					const object = objects.get(child.id)
-					if (object !== undefined)
-						result.push({
-							key: `object:${object.id}`,
-							kind: "object",
-							name: object.name,
-							depth,
-							parentKey,
-							hasChildren: false,
-							layerId: layer.id,
-							groupScope: parentScope,
-							object,
-						})
-					continue
-				}
-				const group = groups.get(child.id)
-				if (group === undefined) continue
-				const key = `group:${group.id}`
-				const groupScope = [...parentScope, group.id]
-				result.push({
-					key,
-					kind: "group",
-					name: group.name,
-					depth,
-					parentKey,
-					hasChildren: group.children.length > 0,
-					layerId: layer.id,
-					groupScope,
-					descendantCount: descendantIds(group.children).length,
-				})
-				if (expanded.has(key))
-					appendChildren(group.children, layer, key, depth + 1, groupScope)
+}
+
+/** The visible rows of the layer tree, top of the stack first. */
+function layerTreeRows(
+	document: DesignDocument,
+	isExpanded: (key: string) => boolean,
+): readonly TreeRow[] {
+	const groups = groupsById(document)
+	const objects = objectsById(document)
+	const result: TreeRow[] = []
+	const appendChildren = (
+		children: readonly DesignSceneChild[],
+		layer: DesignLayer,
+		parentKey: string,
+		depth: number,
+		parentScope: readonly string[],
+	): void => {
+		for (const child of [...children].reverse()) {
+			if (child.kind === "object") {
+				const object = objects.get(child.id)
+				if (object !== undefined)
+					result.push({
+						key: `object:${object.id}`,
+						kind: "object",
+						name: object.name,
+						depth,
+						parentKey,
+						hasChildren: false,
+						layerId: layer.id,
+						groupScope: parentScope,
+						object,
+					})
+				continue
 			}
-		}
-		for (const layer of [...context.document.layers].reverse()) {
-			const key = `layer:${layer.id}`
+			const group = groups.get(child.id)
+			if (group === undefined) continue
+			const key = `group:${group.id}`
+			const groupScope = [...parentScope, group.id]
 			result.push({
 				key,
-				kind: "layer",
-				name: layer.name,
-				depth: 1,
-				parentKey: null,
-				hasChildren: layer.children.length > 0,
+				kind: "group",
+				name: group.name,
+				depth,
+				parentKey,
+				hasChildren: group.children.length > 0,
 				layerId: layer.id,
-				groupScope: [],
-				descendantCount: descendantIds(layer.children).length,
+				groupScope,
+				descendantCount: descendantObjectIds(groups, group.children).length,
 			})
-			if (expanded.has(key)) appendChildren(layer.children, layer, key, 2, [])
+			if (isExpanded(key))
+				appendChildren(group.children, layer, key, depth + 1, groupScope)
 		}
-		return result
-	}, [context.document, expanded, groups, objects])
-	const [focusedKey, setFocusedKey] = useState(
-		() => `layer:${context.document.layers.at(-1)!.id}`,
+	}
+	for (const layer of [...document.layers].reverse()) {
+		const key = `layer:${layer.id}`
+		result.push({
+			key,
+			kind: "layer",
+			name: layer.name,
+			depth: 1,
+			parentKey: null,
+			hasChildren: layer.children.length > 0,
+			layerId: layer.id,
+			groupScope: [],
+			descendantCount: descendantObjectIds(groups, layer.children).length,
+		})
+		if (isExpanded(key)) appendChildren(layer.children, layer, key, 2, [])
+	}
+	return result
+}
+
+function hierarchyNodeForRow(row: TreeRow): DesignHierarchyNode | null {
+	return row.kind === "layer"
+		? null
+		: { kind: row.kind, id: row.key.slice(row.kind.length + 1) }
+}
+
+function hierarchyParentForKey(key: string): DesignHierarchyParent {
+	const separator = key.indexOf(":")
+	return {
+		kind: key.slice(0, separator) as DesignHierarchyParent["kind"],
+		id: key.slice(separator + 1),
+	}
+}
+
+function DesignLayersTile(props: {
+	readonly context: DesignTileContext
+}): SpaElement {
+	const id = useId()
+	const getToggledBranches = useGetter(layersTileToggledBranchesAtoms, id)
+	const setToggledBranches = useSetter(layersTileToggledBranchesAtoms, id)
+	const getFocusedRow = useGetter(layersTileFocusedRowAtoms, id)
+	const setFocusedKey = useSetter(layersTileFocusedRowAtoms, id)
+	const getDraggedKey = useGetter(layersTileDraggedRowAtoms, id)
+	const setDraggedKey = useSetter(layersTileDraggedRowAtoms, id)
+	const getDropKey = useGetter(layersTileDropRowAtoms, id)
+	const setDropKey = useSetter(layersTileDropRowAtoms, id)
+	const getLayerNameDraft = useGetter(layersTileLayerNameDraftAtoms, id)
+	const setLayerNameDraft = useSetter(layersTileLayerNameDraftAtoms, id)
+	const getMoveParentChoice = useGetter(layersTileMoveParentChoiceAtoms, id)
+	const setMoveParentChoice = useSetter(layersTileMoveParentChoiceAtoms, id)
+	const getLinkedArtboardChoiceKey = useGetter(
+		layersTileLinkedArtboardChoiceAtoms,
+		id,
 	)
-	const [draggedKey, setDraggedKey] = useState<string | null>(null)
-	const [dropKey, setDropKey] = useState<string | null>(null)
-	const rowRefs = useRef(new Map<string, HTMLElement>())
-	useEffect(() => {
-		if (!rows.some(({ key }) => key === focusedKey) && rows[0] !== undefined)
-			setFocusedKey(rows[0].key)
-	}, [focusedKey, rows])
+	const setLinkedArtboardChoiceKey = useSetter(
+		layersTileLinkedArtboardChoiceAtoms,
+		id,
+	)
+	// A member exists once it has been read; disposing one that was never
+	// shown is reported as an error, so those are looked for first.
+	const store = useStore()
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(layersTileToggledBranchesAtoms, id)
+		dispose(layersTileFocusedRowAtoms, id)
+		dispose(layersTileDraggedRowAtoms, id)
+		dispose(layersTileDropRowAtoms, id)
+		dispose(layersTileLayerNameDraftAtoms, id)
+		if (seekInStore(store, layersTileMoveParentChoiceAtoms, id) !== undefined)
+			dispose(layersTileMoveParentChoiceAtoms, id)
+		dispose(layersTileLinkedArtboardChoiceAtoms, id)
+	})
+	// Branches present at mount start collapsed; later ones start expanded.
+	const initialBranches: ReadonlySet<string> = new Set([
+		...props.context.document.layers.map((layer) => `layer:${layer.id}`),
+		...props.context.document.groups.map((group) => `group:${group.id}`),
+	])
+	const rowElements = new Map<string, HTMLElement>()
+
+	const groups = (): ReadonlyMap<string, DesignGroup> =>
+		groupsById(props.context.document)
+	const effective = (): DesignEffectiveHierarchy =>
+		effectiveHierarchyOf(props.context.document)
+	const isExpanded = (key: string): boolean =>
+		getToggledBranches().has(key) === initialBranches.has(key)
+	// The rows last built, with the document and disclosures they were built
+	// from, so that every reader in one update shares one build.
+	let builtFrom: DesignDocument | undefined
+	let builtWith: ReadonlySet<string> | undefined
+	let builtRows: readonly TreeRow[] = []
+	let builtKeys: ReadonlySet<string> = new Set()
+	const rows = (): readonly TreeRow[] => {
+		const document = props.context.document
+		const toggled = getToggledBranches()
+		if (document !== builtFrom || toggled !== builtWith) {
+			builtRows = layerTreeRows(document, isExpanded)
+			builtKeys = new Set(builtRows.map(({ key }) => key))
+			builtFrom = document
+			builtWith = toggled
+		}
+		return builtRows
+	}
+	// Focus stays on the row that last took it; a row that is gone hands it
+	// to the first row.
+	const focusedKey = (): string | null => {
+		const focused = getFocusedRow()
+		const first = rows()[0]
+		return focused !== null && builtKeys.has(focused)
+			? focused
+			: (first?.key ?? focused)
+	}
 	const focusRow = (key: string): void => {
 		setFocusedKey(key)
-		rowRefs.current.get(key)?.focus()
-		requestAnimationFrame(() => rowRefs.current.get(key)?.focus())
+		rowElements.get(key)?.focus()
+		requestAnimationFrame(() => rowElements.get(key)?.focus())
 	}
 	const toggle = (key: string): void =>
-		setExpanded((current) => {
+		setToggledBranches((current) => {
 			const next = new Set(current)
 			if (next.has(key)) next.delete(key)
 			else next.add(key)
 			return next
 		})
 	const selectRow = (row: TreeRow, additive = false): void => {
-		if (row.kind === "layer") context.selectLayer(row.layerId!)
+		if (row.kind === "layer") props.context.selectLayer(row.layerId!)
 		else if (row.kind === "group")
-			context.selectHierarchyGroup(
+			props.context.selectHierarchyGroup(
 				row.key.slice("group:".length),
 				row.layerId!,
 				row.groupScope.slice(0, -1),
 			)
 		else if (row.object !== undefined)
-			context.selectHierarchyObject(
+			props.context.selectHierarchyObject(
 				row.object,
 				row.layerId!,
 				row.groupScope,
 				additive,
 			)
 	}
-	const nodeForRow = (row: TreeRow): DesignHierarchyNode | null =>
-		row.kind === "layer"
-			? null
-			: { kind: row.kind, id: row.key.slice(row.kind.length + 1) }
-	const parentForKey = (key: string): DesignHierarchyParent => {
-		const separator = key.indexOf(":")
-		return {
-			kind: key.slice(0, separator) as DesignHierarchyParent["kind"],
-			id: key.slice(separator + 1),
-		}
-	}
 	const childrenForParent = (
 		parent: DesignHierarchyParent,
 	): readonly DesignSceneChild[] =>
 		parent.kind === "layer"
-			? (context.document.layers.find(({ id }) => id === parent.id)?.children ??
-				[])
-			: (groups.get(parent.id)?.children ?? [])
+			? (props.context.document.layers.find(({ id }) => id === parent.id)
+					?.children ?? [])
+			: (groups().get(parent.id)?.children ?? [])
 	const moveToRow = (sourceKey: string, target: TreeRow): void => {
-		const source = rows.find(({ key }) => key === sourceKey)
+		const source = rows().find(({ key }) => key === sourceKey)
 		if (source === undefined) return
-		const node = nodeForRow(source)
+		const node = hierarchyNodeForRow(source)
 		if (node === null) return
 		if (target.kind === "layer" || target.kind === "group") {
-			const parent = parentForKey(target.key)
+			const parent = hierarchyParentForKey(target.key)
 			const length = childrenForParent(parent).length
-			context.moveHierarchyNode(
+			props.context.moveHierarchyNode(
 				node,
 				parent,
 				source.parentKey === target.key ? Math.max(0, length - 1) : length,
@@ -546,7 +691,7 @@ function DesignLayersTile({
 			return
 		}
 		if (target.parentKey === null) return
-		const parent = parentForKey(target.parentKey)
+		const parent = hierarchyParentForKey(target.parentKey)
 		const targetIndex = childrenForParent(parent).findIndex(
 			(child) => child.kind === "object" && child.id === target.object?.id,
 		)
@@ -554,7 +699,7 @@ function DesignLayersTile({
 			const sourceIndex = childrenForParent(parent).findIndex(
 				(child) => child.kind === node.kind && child.id === node.id,
 			)
-			context.moveHierarchyNode(
+			props.context.moveHierarchyNode(
 				node,
 				parent,
 				targetIndex +
@@ -564,8 +709,8 @@ function DesignLayersTile({
 		}
 	}
 	const pathRelated = (row: TreeRow): boolean => {
-		if (row.layerId !== context.activeLayerId) return false
-		const active = context.activeGroupScope
+		if (row.layerId !== props.context.activeLayerId) return false
+		const active = props.context.activeGroupScope
 		if (active.length === 0) return true
 		const path = row.groupScope
 		return (
@@ -574,6 +719,7 @@ function DesignLayersTile({
 		)
 	}
 	const stateLabel = (row: TreeRow): string => {
+		const context = props.context
 		if (row.kind === "layer") {
 			const layer = context.document.layers.find(
 				({ id }) => id === row.layerId,
@@ -590,9 +736,12 @@ function DesignLayersTile({
 			].join(" · ")
 		}
 		if (row.kind === "group") {
-			const group = groups.get(row.key.slice("group:".length))
-			const entries = descendantIds(group?.children ?? []).flatMap((id) => {
-				const entry = effective.byObjectId.get(id)
+			const group = groups().get(row.key.slice("group:".length))
+			const entries = descendantObjectIds(
+				groups(),
+				group?.children ?? [],
+			).flatMap((id) => {
+				const entry = effective().byObjectId.get(id)
 				return entry === undefined ? [] : [entry]
 			})
 			const hidden = entries.find(({ visible }) => !visible)
@@ -616,7 +765,7 @@ function DesignLayersTile({
 						]),
 			].join(" · ")
 		}
-		const entry = effective.byObjectId.get(row.object!.id)
+		const entry = effective().byObjectId.get(row.object!.id)
 		return [
 			entry?.clippingForGroupId === null ||
 			entry?.clippingForGroupId === undefined
@@ -642,126 +791,207 @@ function DesignLayersTile({
 					]),
 		].join(" · ")
 	}
-	const activeScopeNames = context.activeGroupScope.flatMap((id) => {
-		const group = groups.get(id)
-		return group === undefined ? [] : [{ id, name: group.name }]
-	})
-	const activeLayer = context.document.layers.find(
-		({ id }) => id === context.activeLayerId,
-	)!
-	const activeLayerIndex = context.document.layers.findIndex(
-		({ id }) => id === activeLayer.id,
-	)
-	const [activeLayerName, setActiveLayerName] = useState(activeLayer.name)
-	useEffect(
-		() => setActiveLayerName(activeLayer.name),
-		[activeLayer.id, activeLayer.name],
-	)
-	const commitActiveLayerName = (): void => {
-		const trimmed = activeLayerName.trim()
-		if (trimmed.length === 0) setActiveLayerName(activeLayer.name)
-		else context.renameLayer(activeLayer.id, trimmed)
+	const activeScopeNames = (): readonly Readonly<{
+		id: string
+		name: string
+	}>[] =>
+		props.context.activeGroupScope.flatMap((id) => {
+			const group = groups().get(id)
+			return group === undefined ? [] : [{ id, name: group.name }]
+		})
+	const activeLayer = (): DesignLayer =>
+		props.context.document.layers.find(
+			({ id }) => id === props.context.activeLayerId,
+		)!
+	const activeLayerIndex = (): number =>
+		props.context.document.layers.findIndex(
+			({ id }) => id === props.context.activeLayerId,
+		)
+	// A typed name is shown while the layer it was typed against is the target.
+	const layerNameBase = (): string =>
+		`${activeLayer().id}\0${activeLayer().name}`
+	const activeLayerName = (): string => {
+		const draft = getLayerNameDraft()
+		return draft !== null && draft.base === layerNameBase()
+			? draft.text
+			: activeLayer().name
 	}
-	const selectedHierarchyRow =
-		context.selectedGroupId === null
-			? context.selectedObjectIds.length === 1
-				? rows.find(
+	const commitActiveLayerName = (): void => {
+		const trimmed = activeLayerName().trim()
+		if (trimmed.length === 0) setLayerNameDraft(null)
+		else props.context.renameLayer(activeLayer().id, trimmed)
+	}
+	const selectedRow = (): TreeRow | undefined =>
+		props.context.selectedGroupId === null
+			? props.context.selectedObjectIds.length === 1
+				? rows().find(
 						(row) =>
 							row.kind === "object" &&
-							row.object?.id === context.selectedObjectIds[0],
+							row.object?.id === props.context.selectedObjectIds[0],
 					)
 				: undefined
-			: rows.find(
+			: rows().find(
 					(row) =>
 						row.kind === "group" &&
-						row.key === `group:${context.selectedGroupId}`,
+						row.key === `group:${props.context.selectedGroupId}`,
 				)
-	const selectedNode =
-		selectedHierarchyRow === undefined ? null : nodeForRow(selectedHierarchyRow)
-	const selectedParent =
-		selectedHierarchyRow?.parentKey === null ||
-		selectedHierarchyRow?.parentKey === undefined
-			? null
-			: parentForKey(selectedHierarchyRow.parentKey)
-	const selectedSiblings =
-		selectedParent === null ? [] : childrenForParent(selectedParent)
-	const selectedSiblingIndex =
-		selectedNode === null
-			? -1
-			: selectedSiblings.findIndex(
-					(child) =>
-						child.kind === selectedNode.kind && child.id === selectedNode.id,
-				)
-	const invalidGroupParents = new Set<string>()
-	if (selectedNode?.kind === "group") {
-		const visitGroup = (groupId: string): void => {
-			if (invalidGroupParents.has(groupId)) return
-			invalidGroupParents.add(groupId)
-			for (const child of groups.get(groupId)?.children ?? [])
-				if (child.kind === "group") visitGroup(child.id)
-		}
-		visitGroup(selectedNode.id)
-	}
-	const parentChoices = [
-		...context.document.layers.map((layer) => ({
-			key: `layer:${layer.id}`,
-			label: `Layer · ${layer.name}`,
-			disabled: Boolean(layer.hidden || layer.locked),
-		})),
-		...context.document.groups.map((group) => {
-			const layerId = rows.find(
-				({ key }) => key === `group:${group.id}`,
-			)?.layerId
-			const layer = context.document.layers.find(({ id }) => id === layerId)
-			return {
-				key: `group:${group.id}`,
-				label: `Group · ${group.name}`,
-				disabled:
-					invalidGroupParents.has(group.id) ||
-					Boolean(layer?.hidden || layer?.locked),
-			}
-		}),
-	]
-	const [moveParentChoice, setMoveParentChoice] = useState<Readonly<{
-		rowKey: string
-		parentKey: string
-	}> | null>(null)
-	const moveParentKey =
-		moveParentChoice !== null &&
-		moveParentChoice.rowKey === selectedHierarchyRow?.key
-			? moveParentChoice.parentKey
-			: (selectedHierarchyRow?.parentKey ?? "")
-	const linkedArtboardChoices = useMemo(
-		() =>
-			(context.linkedArtboardResources ?? []).flatMap((resource) =>
-				resource.document.artboards.map((artboard) => ({
-					key: `${encodeURIComponent(resource.projectId)}/${encodeURIComponent(artboard.id)}`,
-					resource,
-					artboard,
-				})),
-			),
-		[context.linkedArtboardResources],
-	)
-	const [linkedArtboardChoiceKey, setLinkedArtboardChoiceKey] = useState("")
-	const linkedArtboardChoice =
-		linkedArtboardChoices.find(({ key }) => key === linkedArtboardChoiceKey) ??
-		linkedArtboardChoices[0]
-	useEffect(() => {
-		if (
-			linkedArtboardChoiceKey !== "" &&
-			linkedArtboardChoices.some(({ key }) => key === linkedArtboardChoiceKey)
+	const linkedArtboardChoices = () =>
+		(props.context.linkedArtboardResources ?? []).flatMap((resource) =>
+			resource.document.artboards.map((artboard) => ({
+				key: `${encodeURIComponent(resource.projectId)}/${encodeURIComponent(artboard.id)}`,
+				resource,
+				artboard,
+			})),
 		)
-			return
-		setLinkedArtboardChoiceKey(linkedArtboardChoices[0]?.key ?? "")
-	}, [linkedArtboardChoiceKey, linkedArtboardChoices])
+	// A choice that is no longer offered falls back to the first one.
+	const chosenLinkedArtboard = () => {
+		const choices = linkedArtboardChoices()
+		const chosen = getLinkedArtboardChoiceKey()
+		return choices.find(({ key }) => key === chosen) ?? choices[0]
+	}
+	/** Controls for moving the one selected object or group in the hierarchy. */
+	const moveControls = (): Children => {
+		const context = props.context
+		const selectedHierarchyRow = selectedRow()
+		const selectedNode =
+			selectedHierarchyRow === undefined
+				? null
+				: hierarchyNodeForRow(selectedHierarchyRow)
+		if (selectedHierarchyRow === undefined || selectedNode === null) return null
+		const selectedParent =
+			selectedHierarchyRow.parentKey === null
+				? null
+				: hierarchyParentForKey(selectedHierarchyRow.parentKey)
+		const selectedSiblings =
+			selectedParent === null ? [] : childrenForParent(selectedParent)
+		const selectedSiblingIndex = selectedSiblings.findIndex(
+			(child) =>
+				child.kind === selectedNode.kind && child.id === selectedNode.id,
+		)
+		const invalidGroupParents = new Set<string>()
+		if (selectedNode.kind === "group") {
+			const visitGroup = (groupId: string): void => {
+				if (invalidGroupParents.has(groupId)) return
+				invalidGroupParents.add(groupId)
+				for (const child of groups().get(groupId)?.children ?? [])
+					if (child.kind === "group") visitGroup(child.id)
+			}
+			visitGroup(selectedNode.id)
+		}
+		const parentChoices = [
+			...context.document.layers.map((layer) => ({
+				key: `layer:${layer.id}`,
+				label: `Layer · ${layer.name}`,
+				disabled: Boolean(layer.hidden || layer.locked),
+			})),
+			...context.document.groups.map((group) => {
+				const layerId = rows().find(
+					({ key }) => key === `group:${group.id}`,
+				)?.layerId
+				const layer = context.document.layers.find(({ id }) => id === layerId)
+				return {
+					key: `group:${group.id}`,
+					label: `Group · ${group.name}`,
+					disabled:
+						invalidGroupParents.has(group.id) ||
+						Boolean(layer?.hidden || layer?.locked),
+				}
+			}),
+		]
+		const moveParentChoice = getMoveParentChoice()
+		const moveParentKey =
+			moveParentChoice !== null &&
+			moveParentChoice.rowKey === selectedHierarchyRow.key
+				? moveParentChoice.parentKey
+				: (selectedHierarchyRow.parentKey ?? "")
+		return (
+			<layer-management aria-label={`Move ${selectedHierarchyRow.name}`}>
+				<strong>Move {selectedHierarchyRow.name}</strong>
+				<label>
+					<span>Parent layer or group</span>
+					<select
+						aria-label={`Parent for ${selectedHierarchyRow.name}`}
+						value={moveParentKey}
+						onChange={(event) =>
+							setMoveParentChoice({
+								rowKey: selectedHierarchyRow.key,
+								parentKey: event.currentTarget.value,
+							})
+						}
+					>
+						{parentChoices.map((choice) => (
+							<option
+								key={choice.key}
+								value={choice.key}
+								disabled={choice.disabled}
+								selected={choice.key === moveParentKey}
+							>
+								{choice.label}
+							</option>
+						))}
+					</select>
+				</label>
+				<layer-actions
+					role="toolbar"
+					aria-label={`${selectedHierarchyRow.name} hierarchy`}
+				>
+					<button
+						type="button"
+						disabled={moveParentKey === ""}
+						onClick={() => {
+							const parent = hierarchyParentForKey(moveParentKey)
+							context.moveHierarchyNode(
+								selectedNode,
+								parent,
+								childrenForParent(parent).length -
+									(selectedHierarchyRow.parentKey === moveParentKey ? 1 : 0),
+							)
+						}}
+					>
+						Move to top
+					</button>
+					<button
+						type="button"
+						disabled={
+							selectedParent === null ||
+							selectedSiblingIndex < 0 ||
+							selectedSiblingIndex === selectedSiblings.length - 1
+						}
+						onClick={() =>
+							context.moveHierarchyNode(
+								selectedNode,
+								selectedParent!,
+								selectedSiblingIndex + 1,
+							)
+						}
+					>
+						Move up
+					</button>
+					<button
+						type="button"
+						disabled={selectedParent === null || selectedSiblingIndex <= 0}
+						onClick={() =>
+							context.moveHierarchyNode(
+								selectedNode,
+								selectedParent!,
+								selectedSiblingIndex - 1,
+							)
+						}
+					>
+						Move down
+					</button>
+				</layer-actions>
+			</layer-management>
+		)
+	}
 	return (
 		<design-layers-tile>
 			<strong>
-				{context.document.objects.length} objects ·{" "}
-				{context.document.blends?.length ?? 0} live blends
+				{props.context.document.objects.length} objects ·{" "}
+				{props.context.document.blends?.length ?? 0} live blends
 			</strong>
 			<layer-toolbar role="toolbar" aria-label="Layer authoring">
-				<button type="button" onClick={context.createLayer}>
+				<button type="button" onClick={props.context.createLayer}>
 					New layer
 				</button>
 			</layer-toolbar>
@@ -777,17 +1007,21 @@ function DesignLayersTile({
 					<span>Source artboard</span>
 					<select
 						aria-label="Linked artboard to place"
-						value={linkedArtboardChoice?.key ?? ""}
-						disabled={linkedArtboardChoice === undefined}
+						value={chosenLinkedArtboard()?.key ?? ""}
+						disabled={chosenLinkedArtboard() === undefined}
 						onChange={(event) =>
 							setLinkedArtboardChoiceKey(event.currentTarget.value)
 						}
 					>
-						{linkedArtboardChoices.length === 0 ? (
+						{linkedArtboardChoices().length === 0 ? (
 							<option value="">No linked designs available</option>
 						) : (
-							linkedArtboardChoices.map(({ key, resource, artboard }) => (
-								<option key={key} value={key}>
+							linkedArtboardChoices().map(({ key, resource, artboard }) => (
+								<option
+									key={key}
+									value={key}
+									selected={key === chosenLinkedArtboard()?.key}
+								>
 									{resource.projectId} · {artboard.name}
 								</option>
 							))
@@ -797,14 +1031,15 @@ function DesignLayersTile({
 				<button
 					type="button"
 					disabled={
-						linkedArtboardChoice === undefined ||
-						context.placeLinkedArtboard === undefined
+						chosenLinkedArtboard() === undefined ||
+						props.context.placeLinkedArtboard === undefined
 					}
 					onClick={() => {
-						if (linkedArtboardChoice === undefined) return
-						context.placeLinkedArtboard?.(
-							linkedArtboardChoice.resource,
-							linkedArtboardChoice.artboard,
+						const choice = chosenLinkedArtboard()
+						if (choice === undefined) return
+						props.context.placeLinkedArtboard?.(
+							choice.resource,
+							choice.artboard,
 						)
 					}}
 				>
@@ -812,21 +1047,24 @@ function DesignLayersTile({
 					Place live artboard
 				</button>
 			</linked-artboard-placement>
-			{context.activeGroupScope.length === 0 ? null : (
+			{props.context.activeGroupScope.length === 0 ? null : (
 				<layer-breadcrumb aria-label="Active group editing scope">
-					<button type="button" onClick={() => context.setHierarchyScope([])}>
+					<button
+						type="button"
+						onClick={() => props.context.setHierarchyScope([])}
+					>
 						Document
 					</button>
-					{activeScopeNames.map((group, index) => (
+					{activeScopeNames().map((group, index) => (
 						<button
 							key={group.id}
 							type="button"
 							aria-current={
-								index === activeScopeNames.length - 1 ? "location" : undefined
+								index === activeScopeNames().length - 1 ? "location" : undefined
 							}
 							onClick={() =>
-								context.setHierarchyScope(
-									context.activeGroupScope.slice(0, index + 1),
+								props.context.setHierarchyScope(
+									props.context.activeGroupScope.slice(0, index + 1),
 								)
 							}
 						>
@@ -836,82 +1074,89 @@ function DesignLayersTile({
 				</layer-breadcrumb>
 			)}
 			<layer-tree role="tree" aria-label="Document layers">
-				{rows.map((row, index) => {
+				{rows().map((row, index) => {
 					const branch = row.hasChildren
 					const clippingPath =
 						row.kind === "object" &&
-						(effective.byObjectId.get(row.object!.id)?.clippingForGroupId ??
+						(effective().byObjectId.get(row.object!.id)?.clippingForGroupId ??
 							null) !== null
 					const selected =
 						row.kind === "group"
-							? context.selectedGroupId === row.key.slice("group:".length)
+							? props.context.selectedGroupId === row.key.slice("group:".length)
 							: row.kind === "object"
-								? context.selectedObjectIds.includes(row.object!.id) &&
-									context.selectedGroupId === null
+								? props.context.selectedObjectIds.includes(row.object!.id) &&
+									props.context.selectedGroupId === null
 								: false
 					const label = stateLabel(row)
-					const rowLayer = context.document.layers.find(
+					const rowLayer = props.context.document.layers.find(
 						({ id }) => id === row.layerId,
 					)
-					const rowLayerIndex = context.document.layers.findIndex(
+					const rowLayerIndex = props.context.document.layers.findIndex(
 						({ id }) => id === row.layerId,
 					)
 					return (
 						<layer-tree-row
 							key={row.key}
 							ref={(element: HTMLElement | null) => {
-								if (element === null) rowRefs.current.delete(row.key)
-								else rowRefs.current.set(row.key, element)
+								if (element === null) rowElements.delete(row.key)
+								else rowElements.set(row.key, element)
 							}}
 							role="treeitem"
 							aria-level={row.depth}
-							aria-expanded={branch ? expanded.has(row.key) : undefined}
+							aria-expanded={branch ? isExpanded(row.key) : undefined}
 							aria-selected={selected ? "true" : "false"}
 							aria-current={
-								row.kind === "layer" && row.layerId === context.activeLayerId
+								row.kind === "layer" &&
+								row.layerId === props.context.activeLayerId
 									? "true"
 									: undefined
 							}
 							aria-label={`${row.name}. ${label}${pathRelated(row) ? "" : ". Outside the active editing scope"}`}
-							tabIndex={focusedKey === row.key ? 0 : -1}
+							tabIndex={focusedKey() === row.key ? 0 : -1}
 							data-layer-kind={row.kind}
 							data-tree-key={row.key}
 							data-clipping-path={clippingPath ? "true" : undefined}
 							draggable={row.kind !== "layer"}
-							data-dragging={draggedKey === row.key ? "true" : undefined}
-							data-drop-target={dropKey === row.key ? "true" : undefined}
+							data-dragging={getDraggedKey() === row.key ? "true" : undefined}
+							data-drop-target={getDropKey() === row.key ? "true" : undefined}
 							data-active-scope={
 								row.kind === "group" &&
-								row.groupScope.length === context.activeGroupScope.length &&
+								row.groupScope.length ===
+									props.context.activeGroupScope.length &&
 								row.groupScope.every(
 									(id, scopeIndex) =>
-										context.activeGroupScope[scopeIndex] === id,
+										props.context.activeGroupScope[scopeIndex] === id,
 								)
 									? "true"
 									: undefined
 							}
 							data-out-of-scope={pathRelated(row) ? undefined : "true"}
-							style={{ "--tree-depth": row.depth } as React.CSSProperties}
-							onFocus={() => setFocusedKey(row.key)}
-							onDragStart={(event: React.DragEvent<HTMLElement>) => {
+							style={styleString({ "--tree-depth": row.depth })}
+							onFocusIn={() => setFocusedKey(row.key)}
+							onDragStart={(event) => {
 								if (row.kind === "layer") return
 								setDraggedKey(row.key)
+								if (event.dataTransfer === null) return
 								event.dataTransfer.effectAllowed = "move"
 								event.dataTransfer.setData("text/plain", row.key)
 							}}
-							onDragOver={(event: React.DragEvent<HTMLElement>) => {
-								if (draggedKey === null || draggedKey === row.key) return
+							onDragOver={(event) => {
+								if (getDraggedKey() === null || getDraggedKey() === row.key)
+									return
 								event.preventDefault()
-								event.dataTransfer.dropEffect = "move"
+								if (event.dataTransfer !== null)
+									event.dataTransfer.dropEffect = "move"
 								setDropKey(row.key)
 							}}
 							onDragLeave={() => {
-								if (dropKey === row.key) setDropKey(null)
+								if (getDropKey() === row.key) setDropKey(null)
 							}}
-							onDrop={(event: React.DragEvent<HTMLElement>) => {
+							onDrop={(event) => {
 								event.preventDefault()
 								const sourceKey =
-									draggedKey ?? event.dataTransfer.getData("text/plain")
+									getDraggedKey() ??
+									event.dataTransfer?.getData("text/plain") ??
+									""
 								if (sourceKey !== "" && sourceKey !== row.key)
 									moveToRow(sourceKey, row)
 								setDraggedKey(null)
@@ -921,23 +1166,23 @@ function DesignLayersTile({
 								setDraggedKey(null)
 								setDropKey(null)
 							}}
-							onClick={(event: React.MouseEvent<HTMLElement>) =>
+							onClick={(event) =>
 								selectRow(row, event.shiftKey || event.metaKey || event.ctrlKey)
 							}
-							onKeyDown={(event: React.KeyboardEvent<HTMLElement>) => {
-								const previous = rows[index - 1]
-								const next = rows[index + 1]
+							onKeyDown={(event) => {
+								const previous = rows()[index - 1]
+								const next = rows()[index + 1]
 								if (event.key === "ArrowDown" && next !== undefined)
 									focusRow(next.key)
 								else if (event.key === "ArrowUp" && previous !== undefined)
 									focusRow(previous.key)
-								else if (event.key === "Home") focusRow(rows[0]!.key)
-								else if (event.key === "End") focusRow(rows.at(-1)!.key)
+								else if (event.key === "Home") focusRow(rows()[0]!.key)
+								else if (event.key === "End") focusRow(rows().at(-1)!.key)
 								else if (event.key === "ArrowRight" && branch) {
-									if (!expanded.has(row.key)) toggle(row.key)
+									if (!isExpanded(row.key)) toggle(row.key)
 									else if (next?.parentKey === row.key) focusRow(next.key)
 								} else if (event.key === "ArrowLeft") {
-									if (branch && expanded.has(row.key)) toggle(row.key)
+									if (branch && isExpanded(row.key)) toggle(row.key)
 									else if (row.parentKey !== null) focusRow(row.parentKey)
 								} else if (event.key === "Enter" || event.key === " ")
 									selectRow(
@@ -952,13 +1197,13 @@ function DesignLayersTile({
 								<button
 									type="button"
 									data-disclosure
-									aria-label={`${expanded.has(row.key) ? "Collapse" : "Expand"} ${row.name}`}
+									aria-label={`${isExpanded(row.key) ? "Collapse" : "Expand"} ${row.name}`}
 									onClick={(event) => {
 										event.stopPropagation()
 										toggle(row.key)
 									}}
 								>
-									{expanded.has(row.key) ? (
+									{isExpanded(row.key) ? (
 										<ChevronDownIcon width={18} height={18} />
 									) : (
 										<ChevronRightIcon width={18} height={18} />
@@ -969,12 +1214,12 @@ function DesignLayersTile({
 							)}
 							<i
 								data-layer-color
-								style={{
+								style={styleString({
 									background: designLayerUiColorCss(
 										rowLayer?.uiColor,
 										rowLayerIndex,
 									),
-								}}
+								})}
 							/>
 							<span>
 								<b>{row.name}</b>
@@ -986,7 +1231,7 @@ function DesignLayersTile({
 									aria-label={`Edit inside ${row.name}`}
 									onClick={(event) => {
 										event.stopPropagation()
-										context.setHierarchyScope(row.groupScope)
+										props.context.setHierarchyScope(row.groupScope)
 									}}
 								>
 									Edit
@@ -1002,9 +1247,9 @@ function DesignLayersTile({
 										onClick={(event) => {
 											event.stopPropagation()
 											if (event.altKey)
-												context.toggleOtherLayerVisibility(rowLayer.id)
+												props.context.toggleOtherLayerVisibility(rowLayer.id)
 											else
-												context.setLayerVisibility(
+												props.context.setLayerVisibility(
 													rowLayer.id,
 													Boolean(rowLayer.hidden),
 												)
@@ -1022,8 +1267,12 @@ function DesignLayersTile({
 										onClick={(event) => {
 											event.stopPropagation()
 											if (event.altKey)
-												context.toggleOtherLayerLocks(rowLayer.id)
-											else context.setLayerLocked(rowLayer.id, !rowLayer.locked)
+												props.context.toggleOtherLayerLocks(rowLayer.id)
+											else
+												props.context.setLayerLocked(
+													rowLayer.id,
+													!rowLayer.locked,
+												)
 										}}
 										onKeyDown={(event) => event.stopPropagation()}
 									>
@@ -1042,13 +1291,18 @@ function DesignLayersTile({
 					)
 				})}
 			</layer-tree>
-			<layer-management aria-label={`Manage ${activeLayer.name}`}>
+			<layer-management aria-label={`Manage ${activeLayer().name}`}>
 				<label>
 					<span>Target layer name</span>
 					<input
-						value={activeLayerName}
-						onInput={(event) => setActiveLayerName(event.currentTarget.value)}
-						onBlur={commitActiveLayerName}
+						value={activeLayerName()}
+						onInput={(event) =>
+							setLayerNameDraft({
+								text: event.currentTarget.value,
+								base: layerNameBase(),
+							})
+						}
+						onFocusOut={commitActiveLayerName}
 						onKeyDown={(event) => {
 							if (event.key !== "Enter") return
 							commitActiveLayerName()
@@ -1059,16 +1313,16 @@ function DesignLayersTile({
 				<label>
 					<span>Layer UI color</span>
 					<select
-						aria-label={`UI color for ${activeLayer.name}`}
+						aria-label={`UI color for ${activeLayer().name}`}
 						value={
-							activeLayer.uiColor ??
+							activeLayer().uiColor ??
 							DESIGN_LAYER_UI_COLORS[
-								activeLayerIndex % DESIGN_LAYER_UI_COLORS.length
+								activeLayerIndex() % DESIGN_LAYER_UI_COLORS.length
 							]
 						}
 						onChange={(event) =>
-							context.setLayerUiColor(
-								activeLayer.id,
+							props.context.setLayerUiColor(
+								activeLayer().id,
 								event.currentTarget.value as DesignLayerUiColor,
 							)
 						}
@@ -1082,131 +1336,56 @@ function DesignLayersTile({
 				</label>
 				<layer-actions
 					role="toolbar"
-					aria-label={`${activeLayer.name} actions`}
+					aria-label={`${activeLayer().name} actions`}
 				>
 					<button
 						type="button"
-						onClick={() => context.duplicateLayer(activeLayer.id)}
+						onClick={() => props.context.duplicateLayer(activeLayer().id)}
 					>
 						Duplicate
 					</button>
 					<button
 						type="button"
-						disabled={activeLayerIndex === context.document.layers.length - 1}
-						onClick={() => context.reorderLayer(activeLayer.id, "up")}
+						disabled={
+							activeLayerIndex() === props.context.document.layers.length - 1
+						}
+						onClick={() => props.context.reorderLayer(activeLayer().id, "up")}
 					>
 						Move up
 					</button>
 					<button
 						type="button"
-						disabled={activeLayerIndex === 0}
-						onClick={() => context.reorderLayer(activeLayer.id, "down")}
+						disabled={activeLayerIndex() === 0}
+						onClick={() => props.context.reorderLayer(activeLayer().id, "down")}
 					>
 						Move down
 					</button>
 					<button
 						type="button"
-						disabled={context.document.layers.length === 1}
+						disabled={props.context.document.layers.length === 1}
 						title={
-							context.document.layers.length === 1
+							props.context.document.layers.length === 1
 								? "A document must keep at least one layer"
-								: `Delete ${activeLayer.name} and its contents`
+								: `Delete ${activeLayer().name} and its contents`
 						}
-						onClick={() => context.deleteLayer(activeLayer.id)}
+						onClick={() => props.context.deleteLayer(activeLayer().id)}
 					>
 						Delete
 					</button>
 				</layer-actions>
 			</layer-management>
-			{selectedHierarchyRow === undefined || selectedNode === null ? null : (
-				<layer-management aria-label={`Move ${selectedHierarchyRow.name}`}>
-					<strong>Move {selectedHierarchyRow.name}</strong>
-					<label>
-						<span>Parent layer or group</span>
-						<select
-							aria-label={`Parent for ${selectedHierarchyRow.name}`}
-							value={moveParentKey}
-							onChange={(event) =>
-								setMoveParentChoice({
-									rowKey: selectedHierarchyRow.key,
-									parentKey: event.currentTarget.value,
-								})
-							}
-						>
-							{parentChoices.map((choice) => (
-								<option
-									key={choice.key}
-									value={choice.key}
-									disabled={choice.disabled}
-								>
-									{choice.label}
-								</option>
-							))}
-						</select>
-					</label>
-					<layer-actions
-						role="toolbar"
-						aria-label={`${selectedHierarchyRow.name} hierarchy`}
-					>
-						<button
-							type="button"
-							disabled={moveParentKey === ""}
-							onClick={() => {
-								const parent = parentForKey(moveParentKey)
-								context.moveHierarchyNode(
-									selectedNode,
-									parent,
-									childrenForParent(parent).length -
-										(selectedHierarchyRow.parentKey === moveParentKey ? 1 : 0),
-								)
-							}}
-						>
-							Move to top
-						</button>
-						<button
-							type="button"
-							disabled={
-								selectedParent === null ||
-								selectedSiblingIndex < 0 ||
-								selectedSiblingIndex === selectedSiblings.length - 1
-							}
-							onClick={() =>
-								context.moveHierarchyNode(
-									selectedNode,
-									selectedParent!,
-									selectedSiblingIndex + 1,
-								)
-							}
-						>
-							Move up
-						</button>
-						<button
-							type="button"
-							disabled={selectedParent === null || selectedSiblingIndex <= 0}
-							onClick={() =>
-								context.moveHierarchyNode(
-									selectedNode,
-									selectedParent!,
-									selectedSiblingIndex - 1,
-								)
-							}
-						>
-							Move down
-						</button>
-					</layer-actions>
-				</layer-management>
-			)}
-			{(context.document.blends?.length ?? 0) === 0 ? null : (
+			{moveControls()}
+			{(props.context.document.blends?.length ?? 0) === 0 ? null : (
 				<design-live-blends aria-label="Live blends">
 					<strong>Live blends</strong>
-					{[...(context.document.blends ?? [])].reverse().map((blend) => (
+					{[...(props.context.document.blends ?? [])].reverse().map((blend) => (
 						<button
 							key={blend.id}
 							type="button"
 							data-layer-kind="blend"
 							aria-label={`Select live blend ${blend.name}`}
-							aria-pressed={context.selectedBlend?.id === blend.id}
-							onClick={() => context.selectBlend(blend)}
+							aria-pressed={props.context.selectedBlend?.id === blend.id}
+							onClick={() => props.context.selectBlend(blend)}
 						>
 							<i data-layer-color />
 							<span>{blend.name}</span>
@@ -1222,46 +1401,56 @@ function DesignLayersTile({
 	)
 }
 
-function DesignCanvasTile({
-	context,
-}: {
+const SNAP_CATEGORIES = [
+	["artboards", "Artboard edges and centers"],
+	["guides", "Guides"],
+	["objectBounds", "Object bounds"],
+	["anchors", "Anchors"],
+	["controlPoints", "Control points"],
+] as const satisfies readonly (readonly [DesignSnapCategory, string])[]
+
+function DesignCanvasTile(props: {
 	readonly context: DesignTileContext
-}) {
-	const snapCategories = [
-		["artboards", "Artboard edges and centers"],
-		["guides", "Guides"],
-		["objectBounds", "Object bounds"],
-		["anchors", "Anchors"],
-		["controlPoints", "Control points"],
-	] as const satisfies readonly (readonly [DesignSnapCategory, string])[]
+}): SpaElement {
+	const allGuidesLocked = (): boolean =>
+		props.context.document.guides.length > 0 &&
+		props.context.document.guides.every((guide) => guide.locked)
+	const someGuidesLocked = (): boolean =>
+		props.context.document.guides.some((guide) => guide.locked)
+	const guideLockLabel = (): string =>
+		allGuidesLocked() ? "Unlock all guides" : "Lock all guides"
 	return (
 		<design-canvas-tile>
 			<label data-field>
 				<span>Document title</span>
 				<input
 					aria-label="Document title"
-					value={context.document.title}
+					value={props.context.document.title}
 					onInput={(event) =>
-						context.setDocumentTitle(event.currentTarget.value)
+						props.context.setDocumentTitle(event.currentTarget.value)
 					}
 				/>
 			</label>
 			<span>
-				{context.activeArtboard.width} × {context.activeArtboard.height} pt ·{" "}
-				{Math.round(context.zoom * 100)}%
+				{props.context.activeArtboard.width} ×{" "}
+				{props.context.activeArtboard.height} pt ·{" "}
+				{Math.round(props.context.zoom * 100)}%
 			</span>
-			<button type="button" onClick={context.focusCanvas}>
+			<button type="button" onClick={props.context.focusCanvas}>
 				Focus artboard
 			</button>
 			<strong>Smart snapping</strong>
 			<snap-options role="group" aria-label="Snap categories">
-				{snapCategories.map(([category, label]) => (
+				{SNAP_CATEGORIES.map(([category, label]) => (
 					<label key={category}>
 						<input
 							type="checkbox"
-							checked={context.snapSettings.enabled[category]}
+							checked={props.context.snapSettings.enabled[category]}
 							onChange={(event) =>
-								context.setSnapCategory(category, event.currentTarget.checked)
+								props.context.setSnapCategory(
+									category,
+									event.currentTarget.checked,
+								)
 							}
 						/>
 						<span>{label}</span>
@@ -1273,73 +1462,67 @@ function DesignCanvasTile({
 						type="range"
 						min={1}
 						max={24}
-						value={context.snapSettings.thresholdPixels}
+						value={props.context.snapSettings.thresholdPixels}
 						onInput={(event) =>
-							context.setSnapThreshold(event.currentTarget.valueAsNumber)
+							props.context.setSnapThreshold(event.currentTarget.valueAsNumber)
 						}
 					/>
-					<output>{context.snapSettings.thresholdPixels} px</output>
+					<output>{props.context.snapSettings.thresholdPixels} px</output>
 				</label>
 			</snap-options>
 			<strong>Guides</strong>
 			<guide-global-controls role="group" aria-label="All guides">
 				<button
 					type="button"
-					disabled={context.document.guides.length === 0}
+					disabled={props.context.document.guides.length === 0}
 					aria-label={
-						context.guidesVisible ? "Hide all guides" : "Show all guides"
+						props.context.guidesVisible ? "Hide all guides" : "Show all guides"
 					}
-					aria-pressed={!context.guidesVisible}
+					aria-pressed={!props.context.guidesVisible}
 					title={
-						context.document.guides.length === 0
+						props.context.document.guides.length === 0
 							? "Create a guide before changing guide visibility."
-							: context.guidesVisible
+							: props.context.guidesVisible
 								? "Hide all guides"
 								: "Show all guides"
 					}
-					onClick={() => context.setGuidesVisible(!context.guidesVisible)}
+					onClick={() =>
+						props.context.setGuidesVisible(!props.context.guidesVisible)
+					}
 				>
-					{context.guidesVisible ? <svg.EyeOpen /> : <svg.EyeClosed />}
+					{props.context.guidesVisible ? <svg.EyeOpen /> : <svg.EyeClosed />}
 				</button>
-				{(() => {
-					const allLocked =
-						context.document.guides.length > 0 &&
-						context.document.guides.every((guide) => guide.locked)
-					const someLocked = context.document.guides.some(
-						(guide) => guide.locked,
-					)
-					const pressed = allLocked ? true : someLocked ? "mixed" : false
-					const label = allLocked ? "Unlock all guides" : "Lock all guides"
-					return (
-						<button
-							type="button"
-							disabled={context.document.guides.length === 0}
-							aria-label={label}
-							aria-pressed={pressed}
-							title={
-								context.document.guides.length === 0
-									? "Create a guide before changing guide locks."
-									: label
-							}
-							onClick={() => context.setAllGuidesLocked(!allLocked)}
-						>
-							{allLocked ? <svg.LockClosed /> : null}
-						</button>
-					)
-				})()}
+				<button
+					type="button"
+					disabled={props.context.document.guides.length === 0}
+					aria-label={guideLockLabel()}
+					aria-pressed={
+						allGuidesLocked() ? true : someGuidesLocked() ? "mixed" : false
+					}
+					title={
+						props.context.document.guides.length === 0
+							? "Create a guide before changing guide locks."
+							: guideLockLabel()
+					}
+					onClick={() => props.context.setAllGuidesLocked(!allGuidesLocked())}
+				>
+					{allGuidesLocked() ? <svg.LockClosed /> : null}
+				</button>
 			</guide-global-controls>
-			{context.document.guides.length === 0 ? (
+			{props.context.document.guides.length === 0 ? (
 				<span>Click a ruler to create a guide.</span>
 			) : (
 				<guide-list>
-					{context.document.guides.map((guide) => (
+					{props.context.document.guides.map((guide) => (
 						<guide-row
 							key={guide.id}
-							data-selected={context.selectedGuideId === guide.id || undefined}
+							data-selected={
+								props.context.selectedGuideId === guide.id || undefined
+							}
 						>
 							<button
 								type="button"
-								onClick={() => context.selectGuide(guide.id)}
+								onClick={() => props.context.selectGuide(guide.id)}
 							>
 								{Number(
 									((Math.atan2(guide.b.y - guide.a.y, guide.b.x - guide.a.x) *
@@ -1356,7 +1539,7 @@ function DesignCanvasTile({
 								aria-label={guide.locked ? "Unlock guide" : "Lock guide"}
 								aria-pressed={Boolean(guide.locked)}
 								title={guide.locked ? "Unlock guide" : "Lock guide"}
-								onClick={() => context.toggleGuideLock(guide.id)}
+								onClick={() => props.context.toggleGuideLock(guide.id)}
 							>
 								{guide.locked ? <svg.LockClosed /> : null}
 							</button>
@@ -1364,7 +1547,7 @@ function DesignCanvasTile({
 								type="button"
 								aria-label="Delete guide"
 								disabled={guide.locked}
-								onClick={() => context.deleteGuide(guide.id)}
+								onClick={() => props.context.deleteGuide(guide.id)}
 							>
 								<svg.Trash />
 							</button>
@@ -1376,7 +1559,9 @@ function DesignCanvasTile({
 	)
 }
 
-function DesignToolsTile({ context }: { readonly context: DesignTileContext }) {
+function DesignToolsTile(props: {
+	readonly context: DesignTileContext
+}): SpaElement {
 	return (
 		<design-tools-tile role="toolbar" aria-label="Tools">
 			{(
@@ -1386,19 +1571,19 @@ function DesignToolsTile({ context }: { readonly context: DesignTileContext }) {
 				][]
 			).map(([id, definition]) => {
 				const svg = { Icon: definition.icon }
-				const disabled =
+				const disabled = (): boolean =>
 					(id === "text" || id === "area-text") &&
-					context.textToolsDisabledReason !== null
+					props.context.textToolsDisabledReason !== null
 				return (
 					<TooltipButton
 						key={id}
 						label={definition.label}
 						description={definition.description}
-						aria-pressed={context.tool === id}
-						disabled={disabled}
+						aria-pressed={props.context.tool === id}
+						disabled={disabled()}
 						disabledReason={
-							disabled
-								? (context.textToolsDisabledReason ?? undefined)
+							disabled()
+								? (props.context.textToolsDisabledReason ?? undefined)
 								: undefined
 						}
 						placement="bottom"
@@ -1406,7 +1591,7 @@ function DesignToolsTile({ context }: { readonly context: DesignTileContext }) {
 							ariaKeyShortcuts: definition.key,
 							keycaps: [definition.key],
 						}}
-						onClick={() => context.selectTool(id)}
+						onClick={() => props.context.selectTool(id)}
 					>
 						<svg.Icon aria-hidden="true" />
 					</TooltipButton>
@@ -1423,55 +1608,59 @@ type CompactExportDiagnostic = Readonly<{
 	stage?: string
 }>
 
-function CompactExportDiagnostics({
-	diagnostics,
-	label,
-	live = false,
-}: Readonly<{
-	diagnostics: readonly CompactExportDiagnostic[]
-	label: string
-	live?: boolean
-}>) {
-	const groups = new Map<
-		string,
-		Readonly<{ diagnostic: CompactExportDiagnostic; count: number }>
-	>()
-	for (const diagnostic of diagnostics) {
-		const key = `${diagnostic.severity}\0${diagnostic.stage ?? ""}\0${diagnostic.message}`
-		const group = groups.get(key)
-		groups.set(key, {
-			diagnostic,
-			count: (group?.count ?? 0) + 1,
-		})
+function CompactExportDiagnostics(
+	props: Readonly<{
+		diagnostics: readonly CompactExportDiagnostic[]
+		label: string
+		live?: boolean
+	}>,
+): SpaElement {
+	/** Diagnostics that read the same, with the number of entities each covers. */
+	const groups = (): readonly Readonly<{
+		diagnostic: CompactExportDiagnostic
+		count: number
+	}>[] => {
+		const counted = new Map<
+			string,
+			Readonly<{ diagnostic: CompactExportDiagnostic; count: number }>
+		>()
+		for (const diagnostic of props.diagnostics) {
+			const key = `${diagnostic.severity}\0${diagnostic.stage ?? ""}\0${diagnostic.message}`
+			counted.set(key, {
+				diagnostic,
+				count: (counted.get(key)?.count ?? 0) + 1,
+			})
+		}
+		return [...counted.values()]
 	}
-	const errors = diagnostics.filter(
-		({ severity }) => severity === "error",
-	).length
-	const warnings = diagnostics.filter(
-		({ severity }) => severity === "warning",
-	).length
+	const errors = (): number =>
+		props.diagnostics.filter(({ severity }) => severity === "error").length
+	const warnings = (): number =>
+		props.diagnostics.filter(({ severity }) => severity === "warning").length
 	return (
 		<compact-export-diagnostics>
 			<details
 				data-export-preflight
-				data-decision={errors > 0 ? "blocked" : "ready"}
-				open={errors > 0}
-				aria-live={live ? "polite" : undefined}
+				data-decision={errors() > 0 ? "blocked" : "ready"}
+				open={errors() > 0}
+				aria-live={props.live ? "polite" : undefined}
 			>
 				<summary>
-					<strong>{label}</strong>
+					<strong>{props.label}</strong>
 					<span>
-						{errors > 0 ? `${errors} error${errors === 1 ? "" : "s"}` : null}
-						{errors > 0 && warnings > 0 ? " · " : null}
-						{warnings > 0
-							? `${warnings} warning${warnings === 1 ? "" : "s"}`
-							: errors === 0
-								? `${diagnostics.length} notice${diagnostics.length === 1 ? "" : "s"}`
+						{errors() > 0
+							? `${errors()} error${errors() === 1 ? "" : "s"}`
+							: null}
+						{errors() > 0 && warnings() > 0 ? " · " : null}
+						{warnings() > 0
+							? `${warnings()} warning${warnings() === 1 ? "" : "s"}`
+							: errors() === 0
+								? `${props.diagnostics.length} notice${props.diagnostics.length === 1 ? "" : "s"}`
 								: null}
 					</span>
 				</summary>
-				<ul aria-label={`${label} details`}>
-					{[...groups.values()].map(({ count, diagnostic }) => (
+				<ul aria-label={`${props.label} details`}>
+					{groups().map(({ count, diagnostic }) => (
 						<li
 							key={`${diagnostic.code}:${diagnostic.stage ?? ""}:${diagnostic.message}`}
 							data-severity={diagnostic.severity}
@@ -1487,100 +1676,186 @@ function CompactExportDiagnostics({
 	)
 }
 
-function DesignExportTile({
-	context,
-}: {
+const NO_OPTIONAL_LINTS: ExportPreflightPreferences = Object.freeze({
+	enabledLints: [],
+})
+const OUTSIDE_ARTWORK_LINT: ExportPreflightPreferences = Object.freeze({
+	enabledLints: [ARTWORK_OUTSIDE_ARTBOARDS_LINT],
+})
+
+function DesignExportTile(props: {
 	readonly context: DesignTileContext
-}) {
-	const exportDocument = context.exportDocumentSnapshot ?? context.document
-	const [format, setFormat] = useState<"pdf" | "svg" | "png">("pdf")
-	const [previewEnabled, setPreviewEnabled] = useState(false)
-	const [svgPreviewEnabled, setSvgPreviewEnabled] = useState(false)
-	const [pngPreviewEnabled, setPngPreviewEnabled] = useState(false)
-	const [pngScale, setPngScale] = useState(1)
-	const [pngBackground, setPngBackground] = useState("artboard")
-	const [svgImportDiagnostics, setSvgImportDiagnostics] = useState<
-		readonly SvgDiagnostic[]
-	>([])
-	const [scope, setScope] =
-		useState<PdfExportRequest["scope"]["kind"]>("active")
-	const [selectedArtboardIds, setSelectedArtboardIds] = useState<
-		readonly string[]
-	>([context.activeArtboard.id])
-	const [rangeStartId, setRangeStartId] = useState(context.activeArtboard.id)
-	const [rangeEndId, setRangeEndId] = useState(context.activeArtboard.id)
-	const [includeBleed, setIncludeBleed] = useState(false)
-	const [checkOutsideArtwork, setCheckOutsideArtwork] = useState(false)
-	const selectedIds = useMemo(() => {
-		const valid = exportDocument.artboards
-			.filter(({ id }) => selectedArtboardIds.includes(id))
+}): SpaElement {
+	const id = useId()
+	const getFormat = useGetter(exportTileFormatAtoms, id)
+	const setFormat = useSetter(exportTileFormatAtoms, id)
+	const getPreviewEnabled = useGetter(exportTilePdfPreviewEnabledAtoms, id)
+	const setPreviewEnabled = useSetter(exportTilePdfPreviewEnabledAtoms, id)
+	const getSvgPreviewEnabled = useGetter(exportTileSvgPreviewEnabledAtoms, id)
+	const setSvgPreviewEnabled = useSetter(exportTileSvgPreviewEnabledAtoms, id)
+	const getPngPreviewEnabled = useGetter(exportTilePngPreviewEnabledAtoms, id)
+	const setPngPreviewEnabled = useSetter(exportTilePngPreviewEnabledAtoms, id)
+	const getPngScale = useGetter(exportTilePngScaleAtoms, id)
+	const setPngScale = useSetter(exportTilePngScaleAtoms, id)
+	const getPngBackground = useGetter(exportTilePngBackgroundAtoms, id)
+	const setPngBackground = useSetter(exportTilePngBackgroundAtoms, id)
+	const getSvgImportDiagnostics = useGetter(
+		exportTileSvgImportDiagnosticsAtoms,
+		id,
+	)
+	const setSvgImportDiagnostics = useSetter(
+		exportTileSvgImportDiagnosticsAtoms,
+		id,
+	)
+	const getScope = useGetter(exportTileScopeAtoms, id)
+	const setScope = useSetter(exportTileScopeAtoms, id)
+	const getSelectedArtboardIds = useGetter(
+		exportTileSelectedArtboardIdsAtoms,
+		id,
+	)
+	const setSelectedArtboardIds = useSetter(
+		exportTileSelectedArtboardIdsAtoms,
+		id,
+	)
+	const getRangeStartId = useGetter(exportTileRangeStartAtoms, id)
+	const setRangeStartId = useSetter(exportTileRangeStartAtoms, id)
+	const getRangeEndId = useGetter(exportTileRangeEndAtoms, id)
+	const setRangeEndId = useSetter(exportTileRangeEndAtoms, id)
+	const getIncludeBleed = useGetter(exportTileIncludeBleedAtoms, id)
+	const setIncludeBleed = useSetter(exportTileIncludeBleedAtoms, id)
+	const getCheckOutsideArtwork = useGetter(
+		exportTileCheckOutsideArtworkAtoms,
+		id,
+	)
+	const setCheckOutsideArtwork = useSetter(
+		exportTileCheckOutsideArtworkAtoms,
+		id,
+	)
+	// A member exists once it has been read; disposing one that was never
+	// shown is reported as an error, so those are looked for first.
+	const store = useStore()
+	const dispose = useDisposal()
+	let disposed = false
+	onCleanup(() => {
+		disposed = true
+		dispose(exportTileFormatAtoms, id)
+		dispose(exportTilePdfPreviewEnabledAtoms, id)
+		if (seekInStore(store, exportTileSvgPreviewEnabledAtoms, id) !== undefined)
+			dispose(exportTileSvgPreviewEnabledAtoms, id)
+		if (seekInStore(store, exportTilePngPreviewEnabledAtoms, id) !== undefined)
+			dispose(exportTilePngPreviewEnabledAtoms, id)
+		if (seekInStore(store, exportTilePngScaleAtoms, id) !== undefined)
+			dispose(exportTilePngScaleAtoms, id)
+		if (seekInStore(store, exportTilePngBackgroundAtoms, id) !== undefined)
+			dispose(exportTilePngBackgroundAtoms, id)
+		if (
+			seekInStore(store, exportTileSvgImportDiagnosticsAtoms, id) !== undefined
+		)
+			dispose(exportTileSvgImportDiagnosticsAtoms, id)
+		dispose(exportTileScopeAtoms, id)
+		if (
+			seekInStore(store, exportTileSelectedArtboardIdsAtoms, id) !== undefined
+		)
+			dispose(exportTileSelectedArtboardIdsAtoms, id)
+		if (seekInStore(store, exportTileRangeStartAtoms, id) !== undefined)
+			dispose(exportTileRangeStartAtoms, id)
+		if (seekInStore(store, exportTileRangeEndAtoms, id) !== undefined)
+			dispose(exportTileRangeEndAtoms, id)
+		dispose(exportTileIncludeBleedAtoms, id)
+		dispose(exportTileCheckOutsideArtworkAtoms, id)
+	})
+	// Until a scope is edited it refers to the artboard active at mount.
+	const initialArtboardId = props.context.activeArtboard.id
+
+	const exportDocument = (): DesignDocument =>
+		props.context.exportDocumentSnapshot ?? props.context.document
+	const isArtboard = (artboardId: string): boolean =>
+		exportDocument().artboards.some(({ id }) => id === artboardId)
+	const selectedIds = (): readonly string[] => {
+		const chosen = getSelectedArtboardIds() ?? [initialArtboardId]
+		const valid = exportDocument()
+			.artboards.filter(({ id }) => chosen.includes(id))
 			.map(({ id }) => id)
-		return valid.length === 0 ? [context.activeArtboard.id] : valid
-	}, [context.activeArtboard.id, exportDocument.artboards, selectedArtboardIds])
-	const startId = exportDocument.artboards.some(({ id }) => id === rangeStartId)
-		? rangeStartId
-		: context.activeArtboard.id
-	const endId = exportDocument.artboards.some(({ id }) => id === rangeEndId)
-		? rangeEndId
-		: context.activeArtboard.id
-	const target = useMemo<PdfExportRequest>(() => {
-		const exportScope: PdfExportRequest["scope"] =
-			scope === "all"
-				? { kind: "all" }
-				: scope === "selected"
-					? { kind: "selected", artboardIds: selectedIds }
-					: scope === "range"
-						? {
-								kind: "range",
-								startArtboardId: startId,
-								endArtboardId: endId,
-							}
-						: { kind: "active", artboardId: context.activeArtboard.id }
-		return { scope: exportScope, includeBleed }
-	}, [
-		context.activeArtboard.id,
-		endId,
-		includeBleed,
-		scope,
-		selectedIds,
-		startId,
-	])
-	const pageCount = resolvePdfArtboards(exportDocument, target).length
-	const preflightPreferences = useMemo<ExportPreflightPreferences>(
-		() => ({
-			enabledLints: checkOutsideArtwork ? [ARTWORK_OUTSIDE_ARTBOARDS_LINT] : [],
-		}),
-		[checkOutsideArtwork],
-	)
-	const preflight = useMemo(
-		() =>
-			preflightPdfExport(
-				exportDocument,
-				target,
-				preflightPreferences,
-				context.textService,
-			),
-		[
-			exportDocument,
-			context.textFontRevision,
-			context.textService,
-			preflightPreferences,
-			target,
-		],
-	)
-	const diagnosticGroups = useMemo(() => {
+		return valid.length === 0 ? [props.context.activeArtboard.id] : valid
+	}
+	const rangeId = (chosen: string | null): string => {
+		const artboardId = chosen ?? initialArtboardId
+		return isArtboard(artboardId) ? artboardId : props.context.activeArtboard.id
+	}
+	const startId = (): string => rangeId(getRangeStartId())
+	const endId = (): string => rangeId(getRangeEndId())
+
+	// Requests are compared by identity downstream (preflight, the live
+	// compilers), so each derived request is kept while its content is equal.
+	let lastTarget: PdfExportRequest | undefined
+	const target = (): PdfExportRequest => {
+		const scope = getScope()
+		const next: PdfExportRequest = {
+			scope:
+				scope === "all"
+					? { kind: "all" }
+					: scope === "selected"
+						? { kind: "selected", artboardIds: selectedIds() }
+						: scope === "range"
+							? {
+									kind: "range",
+									startArtboardId: startId(),
+									endArtboardId: endId(),
+								}
+							: { kind: "active", artboardId: props.context.activeArtboard.id },
+			includeBleed: getIncludeBleed(),
+		}
+		if (
+			lastTarget === undefined ||
+			JSON.stringify(lastTarget) !== JSON.stringify(next)
+		)
+			lastTarget = next
+		return lastTarget
+	}
+	const pageCount = (): number =>
+		resolvePdfArtboards(exportDocument(), target()).length
+	const preflightPreferences = (): ExportPreflightPreferences =>
+		getCheckOutsideArtwork() ? OUTSIDE_ARTWORK_LINT : NO_OPTIONAL_LINTS
+
+	// Preflight walks the whole document: each result is kept for as long as
+	// the inputs it was computed from are the current ones.
+	let pdfPreflightInputs: readonly unknown[] = []
+	let pdfPreflight: ReturnType<typeof preflightPdfExport> | undefined
+	const preflight = (): ReturnType<typeof preflightPdfExport> => {
+		const inputs = [
+			exportDocument(),
+			target(),
+			preflightPreferences(),
+			props.context.textService,
+			props.context.textFontRevision,
+		]
+		if (
+			pdfPreflight === undefined ||
+			inputs.some((input, index) => input !== pdfPreflightInputs[index])
+		) {
+			pdfPreflight = preflightPdfExport(
+				exportDocument(),
+				target(),
+				preflightPreferences(),
+				props.context.textService,
+			)
+			pdfPreflightInputs = inputs
+		}
+		return pdfPreflight
+	}
+	const diagnosticGroups = () => {
 		const groups = new Map<
 			string,
 			Readonly<{ label: string; diagnostics: ExportDiagnostic[] }>
 		>()
 		groups.set("document", { label: "Document", diagnostics: [] })
-		for (const artboard of exportDocument.artboards)
+		for (const artboard of exportDocument().artboards)
 			groups.set(artboard.id, {
 				label: artboard.name,
 				diagnostics: [],
 			})
-		for (const diagnostic of preflight.diagnostics) {
-			const artboard = exportDocument.artboards.find(
+		for (const diagnostic of preflight().diagnostics) {
+			const artboard = exportDocument().artboards.find(
 				({ id }) => id === diagnostic.artboardId,
 			)
 			const key = artboard?.id ?? "document"
@@ -1594,8 +1869,9 @@ function DesignExportTile({
 		return [...groups.entries()].filter(
 			([, { diagnostics }]) => diagnostics.length > 0,
 		)
-	}, [exportDocument.artboards, preflight.diagnostics])
+	}
 	const followDiagnostic = (diagnostic: ExportDiagnostic): void => {
+		const context = props.context
 		const action = diagnostic.action
 		if (action?.kind === "select-entity" && action.entityKind === "object") {
 			const object = context.document.objects.find(
@@ -1610,39 +1886,86 @@ function DesignExportTile({
 			if (artboard !== undefined) context.activateArtboard(artboard, true)
 		}
 	}
-	const canExport = preflight.decision === "ready"
-	const svgTarget = useMemo<SvgExportTarget>(
-		() => ({ artboardId: context.activeArtboard.id }),
-		[context.activeArtboard.id],
-	)
-	const svgPreflight = useMemo(
-		() => preflightSvgExport(exportDocument, svgTarget),
-		[exportDocument, svgTarget],
-	)
-	const pngRequest = useMemo<PngExportRequest>(
-		() => ({
-			scope: target.scope,
-			scale: pngScale,
-			...(pngBackground === "artboard"
-				? {}
-				: {
-						background:
-							pngBackground === "transparent"
-								? ({ kind: "transparent" } as const)
-								: {
-										kind: "color",
-										r: Number.parseInt(pngBackground.slice(1, 3), 16),
-										g: Number.parseInt(pngBackground.slice(3, 5), 16),
-										b: Number.parseInt(pngBackground.slice(5, 7), 16),
-									},
-					}),
-		}),
-		[pngBackground, pngScale, target.scope],
-	)
-	const pngPreflight = useMemo(
-		() => preflightPngExport(exportDocument, pngRequest),
-		[exportDocument, pngRequest],
-	)
+	const canExport = (): boolean => preflight().decision === "ready"
+
+	let lastSvgTarget: Readonly<{ artboardId: string }> | undefined
+	const svgTarget = (): SvgExportTarget => {
+		const artboardId = props.context.activeArtboard.id
+		if (lastSvgTarget?.artboardId !== artboardId) lastSvgTarget = { artboardId }
+		return lastSvgTarget
+	}
+	let svgPreflightDocument: DesignDocument | undefined
+	let svgPreflightTarget: SvgExportTarget | undefined
+	let lastSvgPreflight: ReturnType<typeof preflightSvgExport> | undefined
+	const svgPreflight = (): ReturnType<typeof preflightSvgExport> => {
+		const document = exportDocument()
+		const request = svgTarget()
+		if (
+			lastSvgPreflight === undefined ||
+			document !== svgPreflightDocument ||
+			request !== svgPreflightTarget
+		) {
+			lastSvgPreflight = preflightSvgExport(document, request)
+			svgPreflightDocument = document
+			svgPreflightTarget = request
+		}
+		return lastSvgPreflight
+	}
+
+	let pngRequestScope: PdfExportRequest["scope"] | undefined
+	let pngRequestScale: number | undefined
+	let pngRequestBackground: string | undefined
+	let lastPngRequest: PngExportRequest | undefined
+	const pngRequest = (): PngExportRequest => {
+		const scope = target().scope
+		const scale = getPngScale()
+		const background = getPngBackground()
+		if (
+			lastPngRequest === undefined ||
+			scope !== pngRequestScope ||
+			scale !== pngRequestScale ||
+			background !== pngRequestBackground
+		) {
+			lastPngRequest = {
+				scope,
+				scale,
+				...(background === "artboard"
+					? {}
+					: {
+							background:
+								background === "transparent"
+									? ({ kind: "transparent" } as const)
+									: {
+											kind: "color",
+											r: Number.parseInt(background.slice(1, 3), 16),
+											g: Number.parseInt(background.slice(3, 5), 16),
+											b: Number.parseInt(background.slice(5, 7), 16),
+										},
+						}),
+			}
+			pngRequestScope = scope
+			pngRequestScale = scale
+			pngRequestBackground = background
+		}
+		return lastPngRequest
+	}
+	let pngPreflightDocument: DesignDocument | undefined
+	let pngPreflightRequest: PngExportRequest | undefined
+	let lastPngPreflight: ReturnType<typeof preflightPngExport> | undefined
+	const pngPreflight = (): ReturnType<typeof preflightPngExport> => {
+		const document = exportDocument()
+		const request = pngRequest()
+		if (
+			lastPngPreflight === undefined ||
+			document !== pngPreflightDocument ||
+			request !== pngPreflightRequest
+		) {
+			lastPngPreflight = preflightPngExport(document, request)
+			pngPreflightDocument = document
+			pngPreflightRequest = request
+		}
+		return lastPngPreflight
+	}
 	return (
 		<design-export-tile>
 			<export-heading>
@@ -1654,15 +1977,17 @@ function DesignExportTile({
 					<TileButton
 						key={id}
 						compact
-						aria-pressed={format === id}
-						aria-controls={format === id ? `export-${id}-panel` : undefined}
+						aria-pressed={getFormat() === id}
+						aria-controls={
+							getFormat() === id ? `export-${id}-panel` : undefined
+						}
 						onClick={() => setFormat(id)}
 					>
 						{id.toUpperCase()}
 					</TileButton>
 				))}
 			</TileButtonGroup>
-			{format !== "pdf" ? null : (
+			{getFormat() !== "pdf" ? null : (
 				<export-format-panel
 					id="export-pdf-panel"
 					role="region"
@@ -1671,7 +1996,7 @@ function DesignExportTile({
 					<export-format-heading>
 						<strong>Portable Document Format</strong>
 						<span>
-							{pageCount} page{pageCount === 1 ? "" : "s"}
+							{pageCount()} page{pageCount() === 1 ? "" : "s"}
 						</span>
 					</export-format-heading>
 					<p>
@@ -1681,7 +2006,7 @@ function DesignExportTile({
 					<TileSelect
 						label="Pages"
 						data-export-scope
-						value={scope}
+						value={getScope()}
 						onChange={(event) =>
 							setScope(
 								event.currentTarget.value as PdfExportRequest["scope"]["kind"],
@@ -1693,39 +2018,45 @@ function DesignExportTile({
 						<option value="selected">Selected artboards</option>
 						<option value="range">Artboard range</option>
 					</TileSelect>
-					{scope !== "selected" ? null : (
+					{getScope() !== "selected" ? null : (
 						<fieldset data-export-selection>
 							<legend>Selected artboards</legend>
-							{exportDocument.artboards.map((artboard) => (
+							{exportDocument().artboards.map((artboard) => (
 								<label key={artboard.id}>
 									<input
 										type="checkbox"
-										checked={selectedIds.includes(artboard.id)}
-										onChange={(event) =>
-											setSelectedArtboardIds((current) =>
-												event.currentTarget.checked
-													? [...new Set([...current, artboard.id])]
-													: current.filter((id) => id !== artboard.id),
-											)
-										}
+										checked={selectedIds().includes(artboard.id)}
+										onChange={(event) => {
+											const checked = event.currentTarget.checked
+											setSelectedArtboardIds((current) => {
+												const chosen = current ?? [initialArtboardId]
+												return checked
+													? [...new Set([...chosen, artboard.id])]
+													: chosen.filter((id) => id !== artboard.id)
+											})
+										}}
 									/>
 									<span>{artboard.name}</span>
 								</label>
 							))}
 						</fieldset>
 					)}
-					{scope !== "range" ? null : (
+					{getScope() !== "range" ? null : (
 						<export-range>
 							<label data-field>
 								<span>From</span>
 								<select
-									value={startId}
+									value={startId()}
 									onChange={(event) =>
 										setRangeStartId(event.currentTarget.value)
 									}
 								>
-									{exportDocument.artboards.map((artboard) => (
-										<option key={artboard.id} value={artboard.id}>
+									{exportDocument().artboards.map((artboard) => (
+										<option
+											key={artboard.id}
+											value={artboard.id}
+											selected={artboard.id === startId()}
+										>
 											{artboard.name}
 										</option>
 									))}
@@ -1734,11 +2065,15 @@ function DesignExportTile({
 							<label data-field>
 								<span>To</span>
 								<select
-									value={endId}
+									value={endId()}
 									onChange={(event) => setRangeEndId(event.currentTarget.value)}
 								>
-									{exportDocument.artboards.map((artboard) => (
-										<option key={artboard.id} value={artboard.id}>
+									{exportDocument().artboards.map((artboard) => (
+										<option
+											key={artboard.id}
+											value={artboard.id}
+											selected={artboard.id === endId()}
+										>
 											{artboard.name}
 										</option>
 									))}
@@ -1749,7 +2084,7 @@ function DesignExportTile({
 					<label data-include-bleed>
 						<input
 							type="checkbox"
-							checked={includeBleed}
+							checked={getIncludeBleed()}
 							onChange={(event) => setIncludeBleed(event.currentTarget.checked)}
 						/>
 						<span>Include authored bleed</span>
@@ -1757,29 +2092,29 @@ function DesignExportTile({
 					<label data-outside-artwork-lint>
 						<input
 							type="checkbox"
-							checked={checkOutsideArtwork}
+							checked={getCheckOutsideArtwork()}
 							onChange={(event) =>
 								setCheckOutsideArtwork(event.currentTarget.checked)
 							}
 						/>
 						<span>Check artwork outside exported artboards</span>
 					</label>
-					{preflight.diagnostics.length === 0 ? null : (
+					{preflight().diagnostics.length === 0 ? null : (
 						<details
 							aria-live="polite"
 							data-export-preflight
-							data-decision={preflight.decision}
-							open={preflight.decision === "blocked"}
+							data-decision={preflight().decision}
+							open={preflight().decision === "blocked"}
 						>
 							<summary>
 								<strong>Preflight</strong>
 								<span>
-									{preflight.summary.errors} errors ·{" "}
-									{preflight.summary.warnings} warnings ·{" "}
-									{preflight.summary.infos} notices
+									{preflight().summary.errors} errors ·{" "}
+									{preflight().summary.warnings} warnings ·{" "}
+									{preflight().summary.infos} notices
 								</span>
 							</summary>
-							{diagnosticGroups.map(([key, group]) => (
+							{diagnosticGroups().map(([key, group]) => (
 								<section key={key} aria-label={`${group.label} diagnostics`}>
 									<strong>{group.label}</strong>
 									<ul>
@@ -1802,7 +2137,7 @@ function DesignExportTile({
 														Select object
 													</TileButton>
 												) : diagnostic.action?.kind === "activate-artboard" &&
-												  exportDocument.artboards.some(
+												  exportDocument().artboards.some(
 														({ id }) => id === diagnostic.artboardId,
 												  ) ? (
 													<TileButton
@@ -1823,35 +2158,37 @@ function DesignExportTile({
 					<TileButton
 						type="button"
 						tone="primary"
-						style={{ width: "100%" }}
-						disabled={!canExport}
-						onClick={() => context.exportDocument(target, preflightPreferences)}
+						style="width:100%"
+						disabled={!canExport()}
+						onClick={() =>
+							props.context.exportDocument(target(), preflightPreferences())
+						}
 					>
-						Export {pageCount} page{pageCount === 1 ? "" : "s"} as PDF
+						Export {pageCount()} page{pageCount() === 1 ? "" : "s"} as PDF
 					</TileButton>
 					<label data-live-preview>
 						<input
 							type="checkbox"
-							checked={previewEnabled}
+							checked={getPreviewEnabled()}
 							onChange={(event) =>
 								setPreviewEnabled(event.currentTarget.checked)
 							}
 						/>
 						<span>Live PDF proof</span>
 					</label>
-					{previewEnabled ? (
+					{getPreviewEnabled() ? (
 						<PdfPreview
-							document={exportDocument}
-							target={target}
-							preflightPreferences={preflightPreferences}
-							{...(context.textService === undefined
+							document={exportDocument()}
+							target={target()}
+							preflightPreferences={preflightPreferences()}
+							{...(props.context.textService === undefined
 								? {}
-								: { textService: context.textService })}
+								: { textService: props.context.textService })}
 						/>
 					) : null}
 				</export-format-panel>
 			)}
-			{format !== "svg" ? null : (
+			{getFormat() !== "svg" ? null : (
 				<export-format-panel
 					id="export-svg-panel"
 					role="region"
@@ -1865,18 +2202,18 @@ function DesignExportTile({
 						Export or import the supported vector subset through the same
 						headless SVG pipeline used by preview and the CLI.
 					</p>
-					{svgPreflight.diagnostics.length === 0 ? null : (
+					{svgPreflight().diagnostics.length === 0 ? null : (
 						<CompactExportDiagnostics
-							diagnostics={svgPreflight.diagnostics}
+							diagnostics={svgPreflight().diagnostics}
 							label="SVG preflight"
 						/>
 					)}
 					<TileButton
 						type="button"
 						tone="primary"
-						style={{ width: "100%" }}
-						disabled={svgPreflight.decision === "blocked"}
-						onClick={() => context.exportSvgDocument(svgTarget)}
+						style="width:100%"
+						disabled={svgPreflight().decision === "blocked"}
+						onClick={() => props.context.exportSvgDocument(svgTarget())}
 					>
 						Export active artboard as SVG
 					</TileButton>
@@ -1889,16 +2226,16 @@ function DesignExportTile({
 								const file = event.currentTarget.files?.[0]
 								if (file === undefined) return
 								void file.text().then((source) => {
-									const result = context.importSvgDocument(source)
-									setSvgImportDiagnostics(result.diagnostics)
+									const result = props.context.importSvgDocument(source)
+									if (!disposed) setSvgImportDiagnostics(result.diagnostics)
 								})
 								event.currentTarget.value = ""
 							}}
 						/>
 					</label>
-					{svgImportDiagnostics.length === 0 ? null : (
+					{getSvgImportDiagnostics().length === 0 ? null : (
 						<CompactExportDiagnostics
-							diagnostics={svgImportDiagnostics}
+							diagnostics={getSvgImportDiagnostics()}
 							label="Import feedback"
 							live
 						/>
@@ -1906,19 +2243,19 @@ function DesignExportTile({
 					<label data-live-preview>
 						<input
 							type="checkbox"
-							checked={svgPreviewEnabled}
+							checked={getSvgPreviewEnabled()}
 							onChange={(event) =>
 								setSvgPreviewEnabled(event.currentTarget.checked)
 							}
 						/>
 						<span>Live SVG proof</span>
 					</label>
-					{svgPreviewEnabled ? (
-						<SvgPreview document={exportDocument} target={svgTarget} />
+					{getSvgPreviewEnabled() ? (
+						<SvgPreview document={exportDocument()} target={svgTarget()} />
 					) : null}
 				</export-format-panel>
 			)}
-			{format !== "png" ? null : (
+			{getFormat() !== "png" ? null : (
 				<export-format-panel
 					id="export-png-panel"
 					role="region"
@@ -1927,8 +2264,8 @@ function DesignExportTile({
 					<export-format-heading>
 						<strong>Portable Network Graphics</strong>
 						<span>
-							{pngPreflight.artboards.length} artboard
-							{pngPreflight.artboards.length === 1 ? "" : "s"}
+							{pngPreflight().artboards.length} artboard
+							{pngPreflight().artboards.length === 1 ? "" : "s"}
 						</span>
 					</export-format-heading>
 					<p>
@@ -1938,7 +2275,7 @@ function DesignExportTile({
 					<export-field-row>
 						<TileSelect
 							label="Scale"
-							value={pngScale}
+							value={getPngScale()}
 							onChange={(event) =>
 								setPngScale(Number(event.currentTarget.value))
 							}
@@ -1949,7 +2286,7 @@ function DesignExportTile({
 						</TileSelect>
 						<TileSelect
 							label="Background"
-							value={pngBackground}
+							value={getPngBackground()}
 							onChange={(event) => setPngBackground(event.currentTarget.value)}
 						>
 							<option value="artboard">Artboard setting</option>
@@ -1958,34 +2295,34 @@ function DesignExportTile({
 							<option value="#000000">Black</option>
 						</TileSelect>
 					</export-field-row>
-					{pngPreflight.diagnostics.length === 0 ? null : (
+					{pngPreflight().diagnostics.length === 0 ? null : (
 						<CompactExportDiagnostics
-							diagnostics={pngPreflight.diagnostics}
+							diagnostics={pngPreflight().diagnostics}
 							label="PNG preflight"
 						/>
 					)}
 					<TileButton
 						type="button"
 						tone="primary"
-						style={{ width: "100%" }}
-						disabled={pngPreflight.decision === "blocked"}
-						onClick={() => context.exportPngDocument(pngRequest)}
+						style="width:100%"
+						disabled={pngPreflight().decision === "blocked"}
+						onClick={() => props.context.exportPngDocument(pngRequest())}
 					>
-						Export {pngPreflight.artboards.length} artboard
-						{pngPreflight.artboards.length === 1 ? "" : "s"} as PNG
+						Export {pngPreflight().artboards.length} artboard
+						{pngPreflight().artboards.length === 1 ? "" : "s"} as PNG
 					</TileButton>
 					<label data-live-preview>
 						<input
 							type="checkbox"
-							checked={pngPreviewEnabled}
+							checked={getPngPreviewEnabled()}
 							onChange={(event) =>
 								setPngPreviewEnabled(event.currentTarget.checked)
 							}
 						/>
 						<span>Live PNG proof (opt in)</span>
 					</label>
-					{pngPreviewEnabled ? (
-						<PngPreview document={exportDocument} request={pngRequest} />
+					{getPngPreviewEnabled() ? (
+						<PngPreview document={exportDocument()} request={pngRequest()} />
 					) : null}
 				</export-format-panel>
 			)}
@@ -2013,23 +2350,22 @@ function inspectorNumber(value: number): number {
 	return Object.is(rounded, -0) ? 0 : rounded
 }
 
-function TransformOriginPicker({
-	disabled = false,
-	onChange,
-	value,
-}: Readonly<{
-	disabled?: boolean
-	onChange: (origin: DesignTransformOrigin) => void
-	value: DesignTransformOrigin
-}>) {
+function TransformOriginPicker(
+	props: Readonly<{
+		disabled?: boolean
+		onChange: (origin: DesignTransformOrigin) => void
+		value: DesignTransformOrigin
+	}>,
+): SpaElement {
+	const disabled = (): boolean => props.disabled ?? false
 	const selectIndex = (index: number, grid?: HTMLElement | null): void => {
 		const origin = TRANSFORM_ORIGINS[index]
 		if (origin === undefined) return
-		onChange(origin.id)
+		props.onChange(origin.id)
 		grid?.querySelectorAll<HTMLButtonElement>("button")[index]?.focus()
 	}
 	const navigate = (
-		event: React.KeyboardEvent<HTMLButtonElement>,
+		event: TargetedEvent<HTMLButtonElement, KeyboardEvent>,
 		index: number,
 	): void => {
 		const row = Math.floor(index / 3)
@@ -2058,18 +2394,18 @@ function TransformOriginPicker({
 			<transform-origin-grid
 				role="radiogroup"
 				aria-label="Transform origin"
-				aria-disabled={disabled || undefined}
+				aria-disabled={disabled() || undefined}
 			>
 				{TRANSFORM_ORIGINS.map((origin, index) => (
 					<button
 						key={origin.id}
 						type="button"
-						disabled={disabled}
+						disabled={disabled()}
 						role="radio"
 						aria-label={origin.label}
-						aria-checked={origin.id === value}
+						aria-checked={origin.id === props.value}
 						title={origin.label}
-						tabIndex={!disabled && origin.id === value ? 0 : -1}
+						tabIndex={!disabled() && origin.id === props.value ? 0 : -1}
 						onClick={() => selectIndex(index)}
 						onKeyDown={(event) => navigate(event, index)}
 					>
@@ -2078,7 +2414,7 @@ function TransformOriginPicker({
 				))}
 			</transform-origin-grid>
 			<small aria-live="polite">
-				{TRANSFORM_ORIGINS.find(({ id }) => id === value)?.label}
+				{TRANSFORM_ORIGINS.find(({ id }) => id === props.value)?.label}
 			</small>
 		</transform-origin-picker>
 	)
@@ -2092,46 +2428,66 @@ function selectionCountLabel(context: DesignTileContext): string {
 			: `${context.selectedObjectCount} selected`
 }
 
-function DesignTransformTile({
-	context,
-}: {
+function DesignTransformTile(props: {
 	readonly context: DesignTileContext
-}) {
-	const [origin, setOrigin] = useState<DesignTransformOrigin>("center")
-	const [constrainProportions, setConstrainProportions] = useState(false)
-	const selectionBounds = context.selectionBounds
-	const transformDisabledReason =
-		selectionBounds === null
+}): SpaElement {
+	const id = useId()
+	const getOrigin = useGetter(transformTileOriginAtoms, id)
+	const setOrigin = useSetter(transformTileOriginAtoms, id)
+	const getConstrainProportions = useGetter(
+		transformTileConstrainProportionsAtoms,
+		id,
+	)
+	const setConstrainProportions = useSetter(
+		transformTileConstrainProportionsAtoms,
+		id,
+	)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(transformTileOriginAtoms, id)
+		dispose(transformTileConstrainProportionsAtoms, id)
+	})
+	const transformDisabledReason = (): string | null =>
+		props.context.selectionBounds === null
 			? "Select one or more objects to transform."
-			: (context.selectionTransformDisabledReason ?? null)
-	const originX =
-		selectionBounds === null
+			: (props.context.selectionTransformDisabledReason ?? null)
+	const originX = (): number => {
+		const bounds = props.context.selectionBounds
+		const origin = getOrigin()
+		return bounds === null
 			? 0
 			: origin.endsWith("left") || origin === "left"
-				? selectionBounds.minX
+				? bounds.minX
 				: origin.endsWith("right") || origin === "right"
-					? selectionBounds.maxX
-					: (selectionBounds.minX + selectionBounds.maxX) / 2
-	const originY =
-		selectionBounds === null
+					? bounds.maxX
+					: (bounds.minX + bounds.maxX) / 2
+	}
+	const originY = (): number => {
+		const bounds = props.context.selectionBounds
+		const origin = getOrigin()
+		return bounds === null
 			? 0
 			: origin.startsWith("top") || origin === "top"
-				? selectionBounds.minY
+				? bounds.minY
 				: origin.startsWith("bottom") || origin === "bottom"
-					? selectionBounds.maxY
-					: (selectionBounds.minY + selectionBounds.maxY) / 2
-	const width =
-		selectionBounds === null ? 0 : selectionBounds.maxX - selectionBounds.minX
-	const height =
-		selectionBounds === null ? 0 : selectionBounds.maxY - selectionBounds.minY
-	const displayedOriginX = inspectorNumber(originX)
-	const displayedOriginY = inspectorNumber(originY)
-	const displayedWidth = inspectorNumber(width)
-	const displayedHeight = inspectorNumber(height)
-	const degenerate = width === 0 || height === 0
-	const constrainDisabledReason =
-		transformDisabledReason ??
-		(degenerate
+					? bounds.maxY
+					: (bounds.minY + bounds.maxY) / 2
+	}
+	const width = (): number => {
+		const bounds = props.context.selectionBounds
+		return bounds === null ? 0 : bounds.maxX - bounds.minX
+	}
+	const height = (): number => {
+		const bounds = props.context.selectionBounds
+		return bounds === null ? 0 : bounds.maxY - bounds.minY
+	}
+	const displayedOriginX = (): number => inspectorNumber(originX())
+	const displayedOriginY = (): number => inspectorNumber(originY())
+	const displayedWidth = (): number => inspectorNumber(width())
+	const displayedHeight = (): number => inspectorNumber(height())
+	const constrainDisabledReason = (): string | null =>
+		transformDisabledReason() ??
+		(width() === 0 || height() === 0
 			? "A zero-width or zero-height selection has no proportion to preserve."
 			: null)
 	return (
@@ -2139,64 +2495,68 @@ function DesignTransformTile({
 			<selection-transform-editor aria-label="Selection transform">
 				<transform-editor-heading>
 					<strong>Selection</strong>
-					<span>{selectionCountLabel(context)}</span>
+					<span>{selectionCountLabel(props.context)}</span>
 				</transform-editor-heading>
 				<transform-disabled-reason
 					role="note"
-					data-active={transformDisabledReason !== null || undefined}
+					data-active={transformDisabledReason() !== null || undefined}
 				>
-					{transformDisabledReason ??
+					{transformDisabledReason() ??
 						"Position, size, and rotation apply to the complete selection."}
 				</transform-disabled-reason>
 				<TransformOriginPicker
-					value={origin}
-					disabled={transformDisabledReason !== null}
+					value={getOrigin()}
+					disabled={transformDisabledReason() !== null}
 					onChange={setOrigin}
 				/>
 				<transform-number-grid>
 					<TileNumericField
 						label="Selection X"
-						value={displayedOriginX}
+						value={displayedOriginX()}
 						step="any"
 						arrowStep={1}
-						disabled={transformDisabledReason !== null}
-						onCommit={(x) => context.transformSelection({ origin, x })}
+						disabled={transformDisabledReason() !== null}
+						onCommit={(x) =>
+							props.context.transformSelection({ origin: getOrigin(), x })
+						}
 					/>
 					<TileNumericField
 						label="Selection Y"
-						value={displayedOriginY}
+						value={displayedOriginY()}
 						step="any"
 						arrowStep={1}
-						disabled={transformDisabledReason !== null}
-						onCommit={(y) => context.transformSelection({ origin, y })}
+						disabled={transformDisabledReason() !== null}
+						onCommit={(y) =>
+							props.context.transformSelection({ origin: getOrigin(), y })
+						}
 					/>
 					<TileNumericField
 						label="Selection width"
 						min={0}
-						value={displayedWidth}
+						value={displayedWidth()}
 						step="any"
 						arrowStep={1}
-						disabled={transformDisabledReason !== null}
+						disabled={transformDisabledReason() !== null}
 						onCommit={(nextWidth) =>
-							context.transformSelection({
-								origin,
+							props.context.transformSelection({
+								origin: getOrigin(),
 								width: nextWidth,
-								constrainProportions,
+								constrainProportions: getConstrainProportions(),
 							})
 						}
 					/>
 					<TileNumericField
 						label="Selection height"
 						min={0}
-						value={displayedHeight}
+						value={displayedHeight()}
 						step="any"
 						arrowStep={1}
-						disabled={transformDisabledReason !== null}
+						disabled={transformDisabledReason() !== null}
 						onCommit={(nextHeight) =>
-							context.transformSelection({
-								origin,
+							props.context.transformSelection({
+								origin: getOrigin(),
 								height: nextHeight,
-								constrainProportions,
+								constrainProportions: getConstrainProportions(),
 							})
 						}
 					/>
@@ -2207,22 +2567,25 @@ function DesignTransformTile({
 							step="any"
 							arrowStep={1}
 							resetAfterCommit
-							disabled={transformDisabledReason !== null}
+							disabled={transformDisabledReason() !== null}
 							onCommit={(rotation) =>
-								context.transformSelection({ origin, rotation })
+								props.context.transformSelection({
+									origin: getOrigin(),
+									rotation,
+								})
 							}
 						/>
 					</transform-rotation-field>
 				</transform-number-grid>
 				<TileButton
 					aria-label="Constrain proportions"
-					aria-pressed={constrainProportions}
-					disabled={constrainDisabledReason !== null}
-					style={{ justifyContent: "flex-start", width: "100%" }}
-					title={constrainDisabledReason ?? "Preserve width-to-height ratio"}
+					aria-pressed={getConstrainProportions()}
+					disabled={constrainDisabledReason() !== null}
+					style="justify-content:flex-start;width:100%"
+					title={constrainDisabledReason() ?? "Preserve width-to-height ratio"}
 					onClick={() => setConstrainProportions((current) => !current)}
 				>
-					{constrainProportions ? <svg.Link /> : <svg.LinkBreak />}
+					{getConstrainProportions() ? <svg.Link /> : <svg.LinkBreak />}
 					Constrain proportions
 				</TileButton>
 			</selection-transform-editor>
@@ -2230,34 +2593,32 @@ function DesignTransformTile({
 	)
 }
 
-function DesignArrangeTile({
-	context,
-}: {
+function DesignArrangeTile(props: {
 	readonly context: DesignTileContext
-}) {
-	const alignmentTarget = context.alignmentTarget
-	const keyObject =
-		context.keyObjectId === null
+}): SpaElement {
+	const keyObject = (): DesignObject | null =>
+		props.context.keyObjectId === null
 			? null
-			: (context.document.objects.find(
-					({ id }) => id === context.keyObjectId,
+			: (props.context.document.objects.find(
+					({ id }) => id === props.context.keyObjectId,
 				) ?? null)
-	const transformDisabledReason =
-		context.selectionBounds === null
+	const transformDisabledReason = (): string | null =>
+		props.context.selectionBounds === null
 			? "Select one or more objects to arrange."
-			: (context.selectionTransformDisabledReason ?? null)
-	const arrangementUnitCount =
-		context.selectionArrangementUnitCount ?? context.selectedObjectCount
-	const alignmentDisabledReason =
-		transformDisabledReason ??
-		(alignmentTarget === "artboard"
+			: (props.context.selectionTransformDisabledReason ?? null)
+	const arrangementUnitCount = (): number =>
+		props.context.selectionArrangementUnitCount ??
+		props.context.selectedObjectCount
+	const alignmentDisabledReason = (): string | null =>
+		transformDisabledReason() ??
+		(props.context.alignmentTarget === "artboard"
 			? null
-			: arrangementUnitCount < 2
-				? `Select at least two objects to align to the ${alignmentTarget === "key-object" ? "key object" : "selection"}.`
+			: arrangementUnitCount() < 2
+				? `Select at least two objects to align to the ${props.context.alignmentTarget === "key-object" ? "key object" : "selection"}.`
 				: null)
-	const distributionDisabledReason =
-		transformDisabledReason ??
-		(arrangementUnitCount < 3
+	const distributionDisabledReason = (): string | null =>
+		transformDisabledReason() ??
+		(arrangementUnitCount() < 3
 			? "Select at least three objects to distribute them."
 			: null)
 	return (
@@ -2266,26 +2627,26 @@ function DesignArrangeTile({
 				<arrangement-heading>
 					<strong>Selection</strong>
 					<span aria-live="polite">
-						{keyObject === null
-							? selectionCountLabel(context)
-							: `Key: ${keyObject.name}`}
+						{keyObject() === null
+							? selectionCountLabel(props.context)
+							: `Key: ${keyObject()?.name}`}
 					</span>
 				</arrangement-heading>
 				<TileSelect
 					label="Align to"
-					value={alignmentTarget}
-					disabled={transformDisabledReason !== null}
+					value={props.context.alignmentTarget}
+					disabled={transformDisabledReason() !== null}
 					onChange={(event) =>
-						context.setAlignmentTarget(
+						props.context.setAlignmentTarget(
 							event.currentTarget.value as DesignAlignmentTarget,
 						)
 					}
 				>
 					<option value="selection">Selection</option>
-					<option value="key-object" disabled={keyObject === null}>
-						{keyObject === null
+					<option value="key-object" disabled={keyObject() === null}>
+						{keyObject() === null
 							? "Key object (none)"
-							: `Key object: ${keyObject.name}`}
+							: `Key object: ${keyObject()?.name}`}
 					</option>
 					<option value="artboard">Active artboard</option>
 				</TileSelect>
@@ -2305,13 +2666,13 @@ function DesignArrangeTile({
 							compact
 							iconOnly
 							aria-label={`Align ${alignment}`}
-							title={alignmentDisabledReason ?? `Align ${alignment}`}
-							disabled={alignmentDisabledReason !== null}
+							title={alignmentDisabledReason() ?? `Align ${alignment}`}
+							disabled={alignmentDisabledReason() !== null}
 							onClick={() =>
-								context.alignSelection(
+								props.context.alignSelection(
 									alignment,
-									alignmentTarget,
-									context.keyObjectId ?? undefined,
+									props.context.alignmentTarget,
+									props.context.keyObjectId ?? undefined,
 								)
 							}
 						>
@@ -2323,28 +2684,28 @@ function DesignArrangeTile({
 					<TileButton
 						compact
 						aria-label="Distribute horizontally"
-						title={distributionDisabledReason ?? "Distribute horizontally"}
-						disabled={distributionDisabledReason !== null}
-						onClick={() => context.distributeSelection("x")}
+						title={distributionDisabledReason() ?? "Distribute horizontally"}
+						disabled={distributionDisabledReason() !== null}
+						onClick={() => props.context.distributeSelection("x")}
 					>
 						<svg.SpaceBetweenHorizontally /> Horizontal
 					</TileButton>
 					<TileButton
 						compact
 						aria-label="Distribute vertically"
-						title={distributionDisabledReason ?? "Distribute vertically"}
-						disabled={distributionDisabledReason !== null}
-						onClick={() => context.distributeSelection("y")}
+						title={distributionDisabledReason() ?? "Distribute vertically"}
+						disabled={distributionDisabledReason() !== null}
+						onClick={() => props.context.distributeSelection("y")}
 					>
 						<svg.SpaceBetweenVertically /> Vertical
 					</TileButton>
 				</TileButtonGroup>
 				<arrangement-help data-kind="alignment">
-					{alignmentDisabledReason ??
+					{alignmentDisabledReason() ??
 						"Choose an edge or center to align the selection."}
 				</arrangement-help>
 				<arrangement-help data-kind="distribution">
-					{distributionDisabledReason ??
+					{distributionDisabledReason() ??
 						"Distribute three or more objects with equal spacing."}
 				</arrangement-help>
 			</selection-arrangement-controls>
@@ -2470,65 +2831,143 @@ function objectSelectionSummary(
 	return `${object.name} is selected.`
 }
 
-function DesignObjectTile({
-	context,
-}: {
+function DesignObjectTile(props: {
 	readonly context: DesignTileContext
-}) {
-	const object = context.selectedObject
-	const interactionBounds = context.selectedObjectBounds ?? null
-	const bounds =
-		object?.geometry.kind === "text" && interactionBounds !== null
+}): SpaElement {
+	const object = (): DesignObject | null => props.context.selectedObject
+	const interactionBounds = () => props.context.selectedObjectBounds ?? null
+	const bounds = () => {
+		const selected = object()
+		const interaction = interactionBounds()
+		return selected?.geometry.kind === "text" && interaction !== null
 			? {
-					x: interactionBounds.minX,
-					y: interactionBounds.minY,
-					width: interactionBounds.maxX - interactionBounds.minX,
-					height: interactionBounds.maxY - interactionBounds.minY,
+					x: interaction.minX,
+					y: interaction.minY,
+					width: interaction.maxX - interaction.minX,
+					height: interaction.maxY - interaction.minY,
 				}
-			: object === null
+			: selected === null
 				? null
-				: exactObjectBounds(object)
-	const visibleBounds =
-		object?.geometry.kind === "text"
-			? interactionBounds
-			: object === null
+				: exactObjectBounds(selected)
+	}
+	const visibleBounds = () => {
+		const selected = object()
+		return selected?.geometry.kind === "text"
+			? interactionBounds()
+			: selected === null
 				? null
-				: visibleObjectBounds(object)
-	const geometryFields = objectGeometryFields(context, object)
-	const geometryLabel =
-		object?.geometry.kind === "rectangle"
+				: visibleObjectBounds(selected)
+	}
+	const visibleWidth = (): number => {
+		const visible = visibleBounds()
+		return visible === null ? 0 : visible.maxX - visible.minX
+	}
+	const visibleHeight = (): number => {
+		const visible = visibleBounds()
+		return visible === null ? 0 : visible.maxY - visible.minY
+	}
+	const geometryLabel = (): string => {
+		const kind = object()?.geometry.kind
+		return kind === "rectangle"
 			? "Live rectangle"
-			: object?.geometry.kind === "ellipse"
+			: kind === "ellipse"
 				? "Live ellipse"
-				: object?.geometry.kind === "path"
+				: kind === "path"
 					? "Path geometry"
-					: object?.geometry.kind === "artboard-link"
+					: kind === "artboard-link"
 						? "Linked artboard"
 						: "Object geometry"
-	const linkedGeometry =
-		object?.geometry.kind === "artboard-link" ? object.geometry : null
-	const linkedSource =
-		linkedGeometry !== null
-			? context.linkedArtboardResources?.find(
-					({ projectId }) => projectId === linkedGeometry.projectId,
-				)
-			: undefined
-	const linkedSourceArtboard =
-		linkedGeometry !== null
-			? linkedSource?.document.artboards.find(
-					({ id }) => id === linkedGeometry.artboardId,
-				)
-			: undefined
-	const cornerControls = context.cornerProfileControls ?? null
+	}
+	const linkedGeometry = () => {
+		const geometry = object()?.geometry
+		return geometry?.kind === "artboard-link" ? geometry : null
+	}
+	const linkedSourceArtboard = (): DesignArtboard | undefined => {
+		const geometry = linkedGeometry()
+		return geometry === null
+			? undefined
+			: props.context.linkedArtboardResources
+					?.find(({ projectId }) => projectId === geometry.projectId)
+					?.document.artboards.find(({ id }) => id === geometry.artboardId)
+	}
+	const cornerProfileFieldset = (): Children => {
+		const cornerControls = props.context.cornerProfileControls ?? null
+		if (cornerControls === null) return null
+		return (
+			<fieldset
+				aria-label={`Corner profile controls for ${cornerControls.count} selected corner${cornerControls.count === 1 ? "" : "s"}`}
+				data-corner-profile-controls
+			>
+				<legend>Corner profiles</legend>
+				<small>
+					Editing {cornerControls.count} hard corner
+					{cornerControls.count === 1 ? "" : "s"}
+				</small>
+				<label>
+					Profile
+					<select
+						aria-label="Corner profile"
+						value={cornerControls.profile}
+						onChange={(event) => {
+							const profile = event.currentTarget.value as
+								| "sharp"
+								| "circular"
+								| "squircle"
+							props.context.setCornerProfiles(
+								profile,
+								cornerControls.amount > 0 ? cornerControls.amount : 12,
+							)
+						}}
+					>
+						<option value="sharp">Sharp / right angle</option>
+						<option value="circular">Circular</option>
+						<option value="squircle">Squircle</option>
+					</select>
+				</label>
+				<label>
+					Amount
+					<input
+						type="number"
+						aria-label="Corner amount in document geometry units"
+						min={0}
+						step={1}
+						value={cornerControls.amount}
+						disabled={cornerControls.profile === "sharp"}
+						{...(cornerControls.amountWarning === null
+							? {}
+							: {
+									"aria-describedby": "corner-amount-clamp-warning",
+									"data-corner-amount-clamped": true,
+								})}
+						onInput={(event) =>
+							props.context.setCornerProfiles(
+								cornerControls.profile,
+								event.currentTarget.valueAsNumber,
+							)
+						}
+					/>
+				</label>
+				{cornerControls.amountWarning === null ? null : (
+					<small
+						id="corner-amount-clamp-warning"
+						role="status"
+						data-corner-amount-warning
+					>
+						{cornerControls.amountWarning}
+					</small>
+				)}
+			</fieldset>
+		)
+	}
 	return (
 		<design-object-tile>
 			<object-selection-summary role="status">
-				{objectSelectionSummary(context, object)}
+				{objectSelectionSummary(props.context, object())}
 			</object-selection-summary>
-			{object?.geometry.kind === "artboard-link" ? (
+			{linkedGeometry() === null ? null : (
 				<object-live-link
 					data-source-available={
-						linkedSourceArtboard === undefined ? "false" : "true"
+						linkedSourceArtboard() === undefined ? "false" : "true"
 					}
 				>
 					<object-live-link-heading>
@@ -2537,7 +2976,7 @@ function DesignObjectTile({
 							<strong>Live linked artboard</strong>
 						</span>
 						<small>
-							{linkedSourceArtboard === undefined
+							{linkedSourceArtboard() === undefined
 								? "Source unavailable"
 								: "Live"}
 						</small>
@@ -2545,12 +2984,12 @@ function DesignObjectTile({
 					<dl>
 						<object-live-link-source>
 							<dt>Design</dt>
-							<dd>{object.geometry.projectId}</dd>
+							<dd>{linkedGeometry()?.projectId}</dd>
 						</object-live-link-source>
 						<object-live-link-source>
 							<dt>Artboard</dt>
 							<dd>
-								{linkedSourceArtboard?.name ?? object.geometry.artboardId}
+								{linkedSourceArtboard()?.name ?? linkedGeometry()?.artboardId}
 							</dd>
 						</object-live-link-source>
 					</dl>
@@ -2559,24 +2998,24 @@ function DesignObjectTile({
 						object.
 					</p>
 				</object-live-link>
-			) : null}
+			)}
 			<TileTextField
 				label="Name"
-				value={object?.name ?? ""}
+				value={object()?.name ?? ""}
 				placeholder="No single object selected"
-				disabled={object === null}
-				onChange={(event) =>
-					object === null
-						? undefined
-						: context.setObjectProperty(object, {
-								name: event.currentTarget.value,
-							})
-				}
+				disabled={object() === null}
+				onInput={(event) => {
+					const object = props.context.selectedObject
+					if (object !== null)
+						props.context.setObjectProperty(object, {
+							name: event.currentTarget.value,
+						})
+				}}
 			/>
 			<object-geometry-editor>
-				<strong>{geometryLabel}</strong>
+				<strong>{geometryLabel()}</strong>
 				<shape-number-grid>
-					{geometryFields.map((field) => (
+					{objectGeometryFields(props.context, object()).map((field) => (
 						<ShapeNumberInput
 							key={field.label}
 							label={field.label}
@@ -2594,198 +3033,126 @@ function DesignObjectTile({
 					))}
 				</shape-number-grid>
 				<object-geometry-help>
-					{object?.geometry.kind === "path"
+					{object()?.geometry.kind === "path"
 						? "Edit path coordinates with Direct Selection."
-						: object?.geometry.kind === "artboard-link"
-							? `Portable live reference to ${object.geometry.projectId}/${object.geometry.artboardId}; transform it as one object.`
-							: object === null
+						: object()?.geometry.kind === "artboard-link"
+							? `Portable live reference to ${linkedGeometry()?.projectId}/${linkedGeometry()?.artboardId}; transform it as one object.`
+							: object() === null
 								? "Select one object to edit exact geometry."
 								: "Live geometry remains editable until expanded."}
 				</object-geometry-help>
 				<strong>
-					{object?.geometry.kind === "text"
+					{object()?.geometry.kind === "text"
 						? "Text interaction bounds"
 						: "Geometric document bounds"}
 				</strong>
 				<shape-number-grid>
 					<ShapeNumberInput
-						disabled={bounds === null}
+						disabled={bounds() === null}
 						label="Bounds X"
-						value={bounds?.x ?? 0}
+						value={bounds()?.x ?? 0}
 					/>
 					<ShapeNumberInput
-						disabled={bounds === null}
+						disabled={bounds() === null}
 						label="Bounds Y"
-						value={bounds?.y ?? 0}
+						value={bounds()?.y ?? 0}
 					/>
 					<ShapeNumberInput
-						disabled={bounds === null}
+						disabled={bounds() === null}
 						label="Bounds width"
-						value={bounds?.width ?? 0}
+						value={bounds()?.width ?? 0}
 					/>
 					<ShapeNumberInput
-						disabled={bounds === null}
+						disabled={bounds() === null}
 						label="Bounds height"
-						value={bounds?.height ?? 0}
+						value={bounds()?.height ?? 0}
 					/>
 				</shape-number-grid>
 				<strong>Visible document bounds</strong>
 				<shape-number-grid>
 					<ShapeNumberInput
-						disabled={visibleBounds === null}
+						disabled={visibleBounds() === null}
 						label="Visible X"
-						value={visibleBounds?.minX ?? 0}
+						value={visibleBounds()?.minX ?? 0}
 					/>
 					<ShapeNumberInput
-						disabled={visibleBounds === null}
+						disabled={visibleBounds() === null}
 						label="Visible Y"
-						value={visibleBounds?.minY ?? 0}
+						value={visibleBounds()?.minY ?? 0}
 					/>
 					<ShapeNumberInput
-						disabled={visibleBounds === null}
+						disabled={visibleBounds() === null}
 						label="Visible width"
-						value={
-							visibleBounds === null
-								? 0
-								: visibleBounds.maxX - visibleBounds.minX
-						}
+						value={visibleWidth()}
 					/>
 					<ShapeNumberInput
-						disabled={visibleBounds === null}
+						disabled={visibleBounds() === null}
 						label="Visible height"
-						value={
-							visibleBounds === null
-								? 0
-								: visibleBounds.maxY - visibleBounds.minY
-						}
+						value={visibleHeight()}
 					/>
 				</shape-number-grid>
 			</object-geometry-editor>
-			{cornerControls === null ? null : (
-				<fieldset
-					aria-label={`Corner profile controls for ${cornerControls.count} selected corner${cornerControls.count === 1 ? "" : "s"}`}
-					data-corner-profile-controls
-				>
-					<legend>Corner profiles</legend>
-					<small>
-						Editing {cornerControls.count} hard corner
-						{cornerControls.count === 1 ? "" : "s"}
-					</small>
-					<label>
-						Profile
-						<select
-							aria-label="Corner profile"
-							value={cornerControls.profile}
-							onChange={(event) => {
-								const profile = event.currentTarget.value as
-									| "sharp"
-									| "circular"
-									| "squircle"
-								context.setCornerProfiles(
-									profile,
-									cornerControls.amount > 0 ? cornerControls.amount : 12,
-								)
-							}}
-						>
-							<option value="sharp">Sharp / right angle</option>
-							<option value="circular">Circular</option>
-							<option value="squircle">Squircle</option>
-						</select>
-					</label>
-					<label>
-						Amount
-						<input
-							type="number"
-							aria-label="Corner amount in document geometry units"
-							min={0}
-							step={1}
-							value={cornerControls.amount}
-							disabled={cornerControls.profile === "sharp"}
-							{...(cornerControls.amountWarning === null
-								? {}
-								: {
-										"aria-describedby": "corner-amount-clamp-warning",
-										"data-corner-amount-clamped": true,
-									})}
-							onChange={(event) =>
-								context.setCornerProfiles(
-									cornerControls.profile,
-									event.currentTarget.valueAsNumber,
-								)
-							}
-						/>
-					</label>
-					{cornerControls.amountWarning === null ? null : (
-						<small
-							id="corner-amount-clamp-warning"
-							role="status"
-							data-corner-amount-warning
-						>
-							{cornerControls.amountWarning}
-						</small>
-					)}
-				</fieldset>
-			)}
+			{cornerProfileFieldset()}
 			<button
 				type="button"
 				data-expand-shape
-				disabled={context.expansionDisabledReason !== null}
+				disabled={props.context.expansionDisabledReason !== null}
 				aria-describedby="expand-shape-eligibility"
-				onClick={context.expandSelection}
+				onClick={props.context.expandSelection}
 			>
 				Expand Shape
 			</button>
 			<p id="expand-shape-eligibility">
-				{context.expansionDisabledReason ??
+				{props.context.expansionDisabledReason ??
 					"Converts live shape parameters or corner profiles to ordinary editable cubic path geometry."}
 			</p>
 			<button
 				type="button"
 				data-expand-stroke
-				disabled={context.strokeExpansionDisabledReason !== null}
+				disabled={props.context.strokeExpansionDisabledReason !== null}
 				aria-describedby="expand-stroke-eligibility"
-				onClick={context.expandStrokeSelection}
+				onClick={props.context.expandStrokeSelection}
 			>
 				Expand Stroke
 			</button>
 			<p id="expand-stroke-eligibility">
-				{context.strokeExpansionDisabledReason ??
+				{props.context.strokeExpansionDisabledReason ??
 					"Converts the visible stroke to ordinary editable filled contours."}
 			</p>
 			<design-object-actions>
 				<TileButton
-					aria-pressed={object?.hidden ?? false}
-					disabled={object === null}
-					onClick={() =>
-						object === null
-							? undefined
-							: context.setObjectProperty(object, {
-									hidden: !object.hidden,
-								})
-					}
+					aria-pressed={object()?.hidden ?? false}
+					disabled={object() === null}
+					onClick={() => {
+						const object = props.context.selectedObject
+						if (object !== null)
+							props.context.setObjectProperty(object, {
+								hidden: !object.hidden,
+							})
+					}}
 				>
-					{object?.hidden ? <svg.EyeClosed /> : <svg.EyeOpen />}
-					{object?.hidden ? "Hidden" : "Visible"}
+					{object()?.hidden ? <svg.EyeClosed /> : <svg.EyeOpen />}
+					{object()?.hidden ? "Hidden" : "Visible"}
 				</TileButton>
 				<TileButton
-					aria-pressed={object?.locked ?? false}
-					disabled={object === null}
-					onClick={() =>
-						object === null
-							? undefined
-							: context.setObjectProperty(object, {
-									locked: !object.locked,
-								})
-					}
+					aria-pressed={object()?.locked ?? false}
+					disabled={object() === null}
+					onClick={() => {
+						const object = props.context.selectedObject
+						if (object !== null)
+							props.context.setObjectProperty(object, {
+								locked: !object.locked,
+							})
+					}}
 				>
-					{object?.locked ? <svg.LockClosed /> : null}
-					{object?.locked ? "Locked" : "Unlocked"}
+					{object()?.locked ? <svg.LockClosed /> : null}
+					{object()?.locked ? "Locked" : "Unlocked"}
 				</TileButton>
 			</design-object-actions>
 			<TileButton
 				tone="danger"
-				disabled={context.selectedObjectCount === 0}
-				onClick={context.deleteSelection}
+				disabled={props.context.selectedObjectCount === 0}
+				onClick={props.context.deleteSelection}
 			>
 				<svg.Trash /> Delete selection
 			</TileButton>
@@ -2793,16 +3160,22 @@ function DesignObjectTile({
 	)
 }
 
-function BlendNameInput({
-	blend,
-	context,
-}: Readonly<{ blend: DesignBlend; context: DesignTileContext }>) {
-	const [name, setName] = useState(blend.name)
+function BlendNameInput(
+	props: Readonly<{ blend: DesignBlend; context: DesignTileContext }>,
+): SpaElement {
+	const id = useId()
+	const getDraft = useGetter(blendNameDraftAtoms, id)
+	const setDraft = useSetter(blendNameDraftAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(blendNameDraftAtoms, id)
+	})
+	const name = (): string => getDraft() ?? props.blend.name
 	const commit = (): void => {
-		const trimmed = name.trim()
-		if (trimmed.length === 0) setName(blend.name)
-		else if (trimmed !== blend.name)
-			context.setBlendProperty(blend, { name: trimmed })
+		const trimmed = name().trim()
+		if (trimmed.length === 0) setDraft(null)
+		else if (trimmed !== props.blend.name)
+			props.context.setBlendProperty(props.blend, { name: trimmed })
 	}
 	return (
 		<blend-name-input>
@@ -2810,8 +3183,8 @@ function BlendNameInput({
 				<span>Blend name</span>
 				<input
 					aria-label="Blend name"
-					value={name}
-					onInput={(event) => setName(event.currentTarget.value)}
+					value={name()}
+					onInput={(event) => setDraft(event.currentTarget.value)}
 					onBlur={commit}
 					onKeyDown={(event) => {
 						if (event.key !== "Enter") return
@@ -2824,181 +3197,195 @@ function BlendNameInput({
 	)
 }
 
-function DesignBlendTile({ context }: { readonly context: DesignTileContext }) {
-	const blend = context.selectedBlend
-	const resolution =
-		blend === null ? null : resolveDesignBlend(context.document, blend)
-	const endpoint = (kind: "start" | "end") =>
-		blend === null
-			? undefined
-			: context.document.objects.find(
-					({ id }) =>
-						id === (kind === "start" ? blend.startObjectId : blend.endObjectId),
+function BlendEditor(
+	props: Readonly<{ blend: DesignBlend; context: DesignTileContext }>,
+): SpaElement {
+	const resolution = () =>
+		resolveDesignBlend(props.context.document, props.blend)
+	const endpoint = (kind: "start" | "end"): DesignObject | undefined =>
+		props.context.document.objects.find(
+			({ id }) =>
+				id ===
+				(kind === "start"
+					? props.blend.startObjectId
+					: props.blend.endObjectId),
+		)
+	return (
+		<blend-editor>
+			<BlendNameInput
+				key={`${props.blend.id}:${props.blend.name}`}
+				blend={props.blend}
+				context={props.context}
+			/>
+			<TileNumericField
+				label="Specified steps"
+				value={props.blend.steps}
+				min={1}
+				max={10_000}
+				step={1}
+				arrowStep={1}
+				onCommit={(steps) =>
+					props.context.setBlendProperty(props.blend, { steps })
+				}
+			/>
+			<small>
+				{props.blend.steps} intermediate path
+				{props.blend.steps === 1 ? "" : "s"}; endpoints are retained.
+			</small>
+			{(["start", "end"] as const).map((kind) => {
+				const object = endpoint(kind)
+				const editable = object?.geometry.kind === "path" && !object.locked
+				return (
+					<blend-endpoint key={kind} data-endpoint={kind}>
+						<strong>
+							{kind === "start" ? "Start" : "End"}: {object?.name ?? "Missing"}
+						</strong>
+						<button
+							type="button"
+							disabled={!editable}
+							title={
+								editable
+									? `Reverse ${kind} endpoint direction`
+									: "Direction editing requires an unlocked ordinary path endpoint."
+							}
+							onClick={() => props.context.reverseBlendEndpoint(kind)}
+						>
+							Reverse {kind} direction
+						</button>
+						{object?.geometry.kind !== "path"
+							? null
+							: object.geometry.contours.map((contour, contourIndex) => (
+									<label key={contour.id} data-field>
+										<span>Contour {contourIndex + 1} first point</span>
+										<select
+											aria-label={`${kind === "start" ? "Start" : "End"} contour ${contourIndex + 1} first point`}
+											disabled={!editable || !contour.closed}
+											value={contour.points[0]?.id ?? ""}
+											onChange={(event) =>
+												props.context.setBlendFirstPoint(
+													kind,
+													contour.id,
+													event.currentTarget.value,
+												)
+											}
+										>
+											{contour.points.map((point, pointIndex) => (
+												<option
+													key={point.id}
+													value={point.id}
+													selected={pointIndex === 0}
+												>
+													Point {pointIndex + 1}
+												</option>
+											))}
+										</select>
+									</label>
+								))}
+					</blend-endpoint>
 				)
+			})}
+			{props.context.blendDiagnosticMessages.length === 0 ? (
+				<p role="status">Blend is ready and previews live.</p>
+			) : (
+				<ul aria-label="Blend diagnostics" aria-live="polite">
+					{props.context.blendDiagnosticMessages.map((message) => (
+						<li key={message}>{message}</li>
+					))}
+				</ul>
+			)}
+			<button
+				type="button"
+				data-expand-blend
+				disabled={resolution().status !== "ready" || props.blend.locked}
+				aria-describedby="expand-blend-policy"
+				onClick={props.context.expandBlend}
+			>
+				Expand Blend
+			</button>
+			<p id="expand-blend-policy">
+				Retains both endpoint objects and replaces the live blend with selected,
+				ordinary editable intermediate paths in the same stacking position.
+			</p>
+		</blend-editor>
+	)
+}
+
+function DesignBlendTile(props: {
+	readonly context: DesignTileContext
+}): SpaElement {
+	// The editor is given the blend it was shown for, never a missing one.
+	const blendEditor = (): Children => {
+		const blend = props.context.selectedBlend
+		return blend === null ? (
+			<p>Select a live blend on the canvas or in Layers to edit it.</p>
+		) : (
+			<BlendEditor blend={blend} context={props.context} />
+		)
+	}
 	return (
 		<design-blend-tile aria-label="Live blend editor">
 			<strong>Live contour blend</strong>
 			<button
 				type="button"
 				aria-describedby="make-blend-eligibility"
-				disabled={context.blendCreationDisabledReason !== null}
-				onClick={context.makeBlend}
+				disabled={props.context.blendCreationDisabledReason !== null}
+				onClick={props.context.makeBlend}
 			>
 				Make Blend
 			</button>
 			<p id="make-blend-eligibility">
-				{context.blendCreationDisabledReason ??
+				{props.context.blendCreationDisabledReason ??
 					"Create a live blend from the two selected objects; endpoints remain ordinary objects."}
 			</p>
-			{blend === null ? (
-				<p>Select a live blend on the canvas or in Layers to edit it.</p>
-			) : (
-				<blend-editor>
-					<BlendNameInput
-						key={`${blend.id}:${blend.name}`}
-						blend={blend}
-						context={context}
-					/>
-					<TileNumericField
-						label="Specified steps"
-						value={blend.steps}
-						min={1}
-						max={10_000}
-						step={1}
-						arrowStep={1}
-						onCommit={(steps) => context.setBlendProperty(blend, { steps })}
-					/>
-					<small>
-						{blend.steps} intermediate path{blend.steps === 1 ? "" : "s"};
-						endpoints are retained.
-					</small>
-					{(["start", "end"] as const).map((kind) => {
-						const object = endpoint(kind)
-						const editable = object?.geometry.kind === "path" && !object.locked
-						return (
-							<blend-endpoint key={kind} data-endpoint={kind}>
-								<strong>
-									{kind === "start" ? "Start" : "End"}:{" "}
-									{object?.name ?? "Missing"}
-								</strong>
-								<button
-									type="button"
-									disabled={!editable}
-									title={
-										editable
-											? `Reverse ${kind} endpoint direction`
-											: "Direction editing requires an unlocked ordinary path endpoint."
-									}
-									onClick={() => context.reverseBlendEndpoint(kind)}
-								>
-									Reverse {kind} direction
-								</button>
-								{object?.geometry.kind !== "path"
-									? null
-									: object.geometry.contours.map((contour, contourIndex) => (
-											<label key={contour.id} data-field>
-												<span>Contour {contourIndex + 1} first point</span>
-												<select
-													aria-label={`${kind === "start" ? "Start" : "End"} contour ${contourIndex + 1} first point`}
-													disabled={!editable || !contour.closed}
-													value={contour.points[0]?.id ?? ""}
-													onChange={(event) =>
-														context.setBlendFirstPoint(
-															kind,
-															contour.id,
-															event.currentTarget.value,
-														)
-													}
-												>
-													{contour.points.map((point, pointIndex) => (
-														<option key={point.id} value={point.id}>
-															Point {pointIndex + 1}
-														</option>
-													))}
-												</select>
-											</label>
-										))}
-							</blend-endpoint>
-						)
-					})}
-					{context.blendDiagnosticMessages.length === 0 ? (
-						<p role="status">Blend is ready and previews live.</p>
-					) : (
-						<ul aria-label="Blend diagnostics" aria-live="polite">
-							{context.blendDiagnosticMessages.map((message) => (
-								<li key={message}>{message}</li>
-							))}
-						</ul>
-					)}
-					<button
-						type="button"
-						data-expand-blend
-						disabled={resolution?.status !== "ready" || blend.locked}
-						aria-describedby="expand-blend-policy"
-						onClick={context.expandBlend}
-					>
-						Expand Blend
-					</button>
-					<p id="expand-blend-policy">
-						Retains both endpoint objects and replaces the live blend with
-						selected, ordinary editable intermediate paths in the same stacking
-						position.
-					</p>
-				</blend-editor>
-			)}
+			{blendEditor()}
 		</design-blend-tile>
 	)
 }
 
-function DesignCurvatureCombTile({
-	context,
-}: {
+function DesignCurvatureCombTile(props: {
 	readonly context: DesignTileContext
-}) {
+}): SpaElement {
 	return (
 		<design-curvature-comb-tile>
 			<CurvatureCombControls
-				enabled={context.curvatureCombEnabled}
-				disabledReason={context.curvatureCombDisabledReason}
-				size={context.curvatureCombSize}
-				intensity={context.curvatureCombIntensity}
-				side={context.curvatureCombSide}
-				onEnabledChange={context.setCurvatureCombEnabled}
-				onSizeChange={context.setCurvatureCombSize}
-				onIntensityChange={context.setCurvatureCombIntensity}
-				onSideChange={context.setCurvatureCombSide}
+				enabled={props.context.curvatureCombEnabled}
+				disabledReason={props.context.curvatureCombDisabledReason}
+				size={props.context.curvatureCombSize}
+				intensity={props.context.curvatureCombIntensity}
+				side={props.context.curvatureCombSide}
+				onEnabledChange={(enabled) =>
+					props.context.setCurvatureCombEnabled(enabled)
+				}
+				onSizeChange={(size) => props.context.setCurvatureCombSize(size)}
+				onIntensityChange={(intensity) =>
+					props.context.setCurvatureCombIntensity(intensity)
+				}
+				onSideChange={(side) => props.context.setCurvatureCombSide(side)}
 			/>
 		</design-curvature-comb-tile>
 	)
 }
 
-function ShapeNumberInput({
-	disabled = false,
-	label,
-	min,
-	onChange,
-	value,
-}: {
+function ShapeNumberInput(props: {
 	readonly disabled?: boolean
 	readonly label: string
 	readonly min?: number
 	readonly onChange?: (value: number) => void
 	readonly value: number
-}) {
+}): SpaElement {
+	const disabled = (): boolean => props.disabled ?? false
 	return (
 		<shape-number-input>
 			<label>
-				<span>{label}</span>
+				<span>{props.label}</span>
 				<input
 					type="number"
-					value={value}
-					disabled={disabled}
-					{...(min === undefined ? {} : { min })}
-					readOnly={disabled || onChange === undefined}
-					onInput={
-						onChange === undefined
-							? undefined
-							: (event) => onChange(Number(event.currentTarget.value))
+					value={props.value}
+					disabled={disabled()}
+					{...(props.min === undefined ? {} : { min: props.min })}
+					readOnly={disabled() || props.onChange === undefined}
+					onInput={(event) =>
+						props.onChange?.(Number(event.currentTarget.value))
 					}
 				/>
 			</label>
@@ -3006,119 +3393,121 @@ function ShapeNumberInput({
 	)
 }
 
-function ChannelInput({
-	label,
-	max,
-	onChange,
-	value,
-}: {
+function ChannelInput(props: {
 	readonly label: string
 	readonly max: number
 	readonly onChange: (value: number) => void
 	readonly value: number
-}) {
+}): SpaElement {
 	return (
 		<channel-input>
 			<label>
-				<span>{label}</span>
+				<span>{props.label}</span>
 				<input
 					type="number"
 					min={0}
-					max={max}
+					max={props.max}
 					step={1}
-					value={value}
-					onInput={(event) => onChange(Number(event.currentTarget.value))}
+					value={props.value}
+					onInput={(event) => props.onChange(Number(event.currentTarget.value))}
 				/>
 			</label>
 		</channel-input>
 	)
 }
 
-function ColorChannels({
-	color,
-	onChange,
-}: {
+function ColorChannels(props: {
 	readonly color: ColorDefinition
 	readonly onChange: (color: ColorDefinition) => void
-}) {
-	return (
-		<color-channels>
-			{color.space === "rgb" ? (
-				<>
-					<ChannelInput
-						label="R"
-						value={color.r}
-						max={255}
-						onChange={(r) => onChange({ ...color, r })}
-					/>
-					<ChannelInput
-						label="G"
-						value={color.g}
-						max={255}
-						onChange={(g) => onChange({ ...color, g })}
-					/>
-					<ChannelInput
-						label="B"
-						value={color.b}
-						max={255}
-						onChange={(b) => onChange({ ...color, b })}
-					/>
-				</>
-			) : (
-				<>
-					<ChannelInput
-						label="C"
-						value={color.c}
-						max={100}
-						onChange={(c) => onChange({ ...color, c })}
-					/>
-					<ChannelInput
-						label="M"
-						value={color.m}
-						max={100}
-						onChange={(m) => onChange({ ...color, m })}
-					/>
-					<ChannelInput
-						label="Y"
-						value={color.y}
-						max={100}
-						onChange={(y) => onChange({ ...color, y })}
-					/>
-					<ChannelInput
-						label="K"
-						value={color.k}
-						max={100}
-						onChange={(k) => onChange({ ...color, k })}
-					/>
-				</>
-			)}
-		</color-channels>
-	)
+}): SpaElement {
+	// Each color space has its own channels, described for the color in hand.
+	const channels = (): Children => {
+		const color = props.color
+		const onChange = props.onChange
+		return color.space === "rgb" ? (
+			<>
+				<ChannelInput
+					label="R"
+					value={color.r}
+					max={255}
+					onChange={(r) => onChange({ ...color, r })}
+				/>
+				<ChannelInput
+					label="G"
+					value={color.g}
+					max={255}
+					onChange={(g) => onChange({ ...color, g })}
+				/>
+				<ChannelInput
+					label="B"
+					value={color.b}
+					max={255}
+					onChange={(b) => onChange({ ...color, b })}
+				/>
+			</>
+		) : (
+			<>
+				<ChannelInput
+					label="C"
+					value={color.c}
+					max={100}
+					onChange={(c) => onChange({ ...color, c })}
+				/>
+				<ChannelInput
+					label="M"
+					value={color.m}
+					max={100}
+					onChange={(m) => onChange({ ...color, m })}
+				/>
+				<ChannelInput
+					label="Y"
+					value={color.y}
+					max={100}
+					onChange={(y) => onChange({ ...color, y })}
+				/>
+				<ChannelInput
+					label="K"
+					value={color.k}
+					max={100}
+					onChange={(k) => onChange({ ...color, k })}
+				/>
+			</>
+		)
+	}
+	return <color-channels>{channels()}</color-channels>
 }
 
-function SwatchEditor({
-	onChange,
-	swatch,
-}: {
+function SwatchEditor(props: {
 	readonly onChange: (swatch: DesignSwatch) => void
 	readonly swatch: DesignSwatch
-}) {
-	const source = swatch.source
-	const automatic =
-		source.space === "rgb" ? rgbToCmyk(source) : cmykToRgb(source)
-	const alternate = swatch.alternate ?? automatic
+}): SpaElement {
+	const source = (): ColorDefinition => props.swatch.source
+	const automatic = (): ColorDefinition => {
+		const color = source()
+		return color.space === "rgb" ? rgbToCmyk(color) : cmykToRgb(color)
+	}
+	const alternate = (): ColorDefinition => props.swatch.alternate ?? automatic()
+	const alternateChannels = (): string => {
+		const color = alternate()
+		return color.space === "rgb"
+			? `${color.r}, ${color.g}, ${color.b}`
+			: `${color.c}, ${color.m}, ${color.y}, ${color.k}`
+	}
 	const updateSource = (next: ColorDefinition): void =>
-		onChange({ ...swatch, source: next })
+		props.onChange({ ...props.swatch, source: next })
 	const updateAlternate = (next: ColorDefinition): void =>
-		onChange({ ...swatch, alternate: next })
+		props.onChange({ ...props.swatch, alternate: next })
 	return (
 		<swatch-editor>
 			<label data-field>
 				<span>Swatch name</span>
 				<input
-					value={swatch.name}
-					onChange={(event) =>
-						onChange({ ...swatch, name: event.currentTarget.value })
+					value={props.swatch.name}
+					onInput={(event) =>
+						props.onChange({
+							...props.swatch,
+							name: event.currentTarget.value,
+						})
 					}
 				/>
 			</label>
@@ -3127,13 +3516,15 @@ function SwatchEditor({
 					<button
 						key={space}
 						type="button"
-						aria-pressed={source.space === space}
+						aria-pressed={source().space === space}
 						onClick={() => {
-							if (source.space === space) return
-							onChange({
-								...swatch,
+							if (source().space === space) return
+							props.onChange({
+								...props.swatch,
 								source:
-									space === "rgb" ? resolvedRgb(swatch) : resolvedCmyk(swatch),
+									space === "rgb"
+										? resolvedRgb(props.swatch)
+										: resolvedCmyk(props.swatch),
 								alternate: undefined,
 							})
 						}}
@@ -3142,32 +3533,30 @@ function SwatchEditor({
 					</button>
 				))}
 			</color-space-tabs>
-			<ColorChannels color={source} onChange={updateSource} />
+			<ColorChannels color={source()} onChange={updateSource} />
 			<label data-manual-toggle>
 				<input
 					type="checkbox"
-					checked={swatch.alternate !== undefined}
+					checked={props.swatch.alternate !== undefined}
 					onChange={(event) =>
-						onChange({
-							...swatch,
-							alternate: event.currentTarget.checked ? automatic : undefined,
+						props.onChange({
+							...props.swatch,
+							alternate: event.currentTarget.checked ? automatic() : undefined,
 						})
 					}
 				/>
 				<span>
-					Manual {oppositeColorSpace(source).toUpperCase()} equivalent
+					Manual {oppositeColorSpace(source()).toUpperCase()} equivalent
 				</span>
 			</label>
-			{swatch.alternate === undefined ? (
+			{props.swatch.alternate === undefined ? (
 				<p>
-					Automatic {oppositeColorSpace(source).toUpperCase()}:{" "}
-					{alternate.space === "rgb"
-						? `${alternate.r}, ${alternate.g}, ${alternate.b}`
-						: `${alternate.c}, ${alternate.m}, ${alternate.y}, ${alternate.k}`}
+					Automatic {oppositeColorSpace(source()).toUpperCase()}:{" "}
+					{alternateChannels()}
 				</p>
 			) : (
 				<alternate-color>
-					<ColorChannels color={alternate} onChange={updateAlternate} />
+					<ColorChannels color={alternate()} onChange={updateAlternate} />
 				</alternate-color>
 			)}
 		</swatch-editor>
@@ -3183,52 +3572,63 @@ function appearancePaintLabel(
 	return document.swatches.find((swatch) => swatch.id === value)?.name ?? value
 }
 
-function AppearancePaintControl({
-	context,
-	target,
-}: {
+function AppearancePaintControl(props: {
 	readonly context: DesignTileContext
 	readonly target: AppearancePaintTarget
-}) {
-	const value = context.appearanceSummary[target]
-	const label = appearancePaintLabel(value, context.document)
-	const swatch =
-		typeof value === "string" && value !== "mixed"
-			? context.document.swatches.find((candidate) => candidate.id === value)
+}): SpaElement {
+	const value = (): AppearancePaintValue =>
+		props.context.appearanceSummary[props.target]
+	const label = (): string =>
+		appearancePaintLabel(value(), props.context.document)
+	const swatch = (): DesignSwatch | undefined => {
+		const paint = value()
+		return typeof paint === "string" && paint !== "mixed"
+			? props.context.document.swatches.find(
+					(candidate) => candidate.id === paint,
+				)
 			: undefined
+	}
+	const chipStyle = (): string | undefined => {
+		const paint = swatch()
+		return paint === undefined
+			? undefined
+			: styleString({ background: swatchCss(paint) })
+	}
 	const describedBy = "appearance-eligibility"
 	return (
 		<appearance-paint-control
-			data-target={target}
-			data-mixed={value === "mixed"}
+			data-target={props.target}
+			data-mixed={value() === "mixed"}
 		>
 			<button
 				type="button"
 				data-paint-target
-				aria-label={`${target === "fill" ? "Fill" : "Stroke"} paint: ${label}`}
+				aria-label={`${props.target === "fill" ? "Fill" : "Stroke"} paint: ${label()}`}
 				aria-keyshortcuts="X"
-				aria-pressed={context.appearanceTarget === target}
+				aria-pressed={props.context.appearanceTarget === props.target}
 				aria-describedby={describedBy}
-				disabled={context.appearanceDisabledReason !== null}
-				onClick={() => context.setAppearanceTarget(target)}
+				disabled={props.context.appearanceDisabledReason !== null}
+				onClick={() => props.context.setAppearanceTarget(props.target)}
 			>
 				<i
 					data-appearance-chip
-					data-none={swatch === undefined}
-					style={swatch === undefined ? {} : { background: swatchCss(swatch) }}
+					data-none={swatch() === undefined}
+					style={chipStyle()}
 				/>
 				<span>
-					<strong>{target === "fill" ? "Fill" : "Stroke"}</strong>
-					<small>{label}</small>
+					<strong>{props.target === "fill" ? "Fill" : "Stroke"}</strong>
+					<small>{label()}</small>
 				</span>
 			</button>
 			<button
 				type="button"
 				data-paint-none
-				aria-label={`Set ${target} paint to none`}
+				aria-label={`Set ${props.target} paint to none`}
 				aria-describedby={describedBy}
-				disabled={context.appearanceDisabledReason !== null}
-				onClick={() => context.applyAppearancePaint(target, undefined)}
+				disabled={props.context.appearanceDisabledReason !== null}
+				onClick={() =>
+					props.context.applyAppearancePaint(props.target, undefined)
+				}
 			>
 				None
 			</button>
@@ -3240,19 +3640,29 @@ function propertyPlaceholder(value: unknown): string | undefined {
 	return value === "mixed" ? "Mixed" : value === null ? "No stroke" : undefined
 }
 
-function StrokeDashArrayControl({
-	context,
-}: {
+function StrokeDashArrayControl(props: {
 	readonly context: DesignTileContext
-}) {
-	const value = context.appearanceSummary.strokeStyle.dashArray
-	const [text, setText] = useState(Array.isArray(value) ? value.join(", ") : "")
+}): SpaElement {
+	const value = () => props.context.appearanceSummary.strokeStyle.dashArray
+	const id = useId()
+	const getDraft = useGetter(strokeDashArrayDraftAtoms, id)
+	const setDraft = useSetter(strokeDashArrayDraftAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(strokeDashArrayDraftAtoms, id)
+	})
+	const text = (): string => {
+		const draft = getDraft()
+		if (draft !== null) return draft
+		const pattern = value()
+		return Array.isArray(pattern) ? pattern.join(", ") : ""
+	}
 	const commit = (): void => {
-		const entries = text
+		const entries = text()
 			.split(/[\s,]+/u)
 			.filter(Boolean)
 			.map(Number)
-		context.applyStrokeProperties({ dashArray: entries })
+		props.context.applyStrokeProperties({ dashArray: entries })
 	}
 	return (
 		<stroke-dash-array-control>
@@ -3261,12 +3671,12 @@ function StrokeDashArrayControl({
 				<input
 					type="text"
 					inputMode="decimal"
-					value={text}
-					placeholder={propertyPlaceholder(value) ?? "Solid"}
+					value={text()}
+					placeholder={propertyPlaceholder(value()) ?? "Solid"}
 					aria-label="Stroke dash pattern"
 					aria-describedby="stroke-properties-eligibility"
-					disabled={context.strokePropertiesDisabledReason !== null}
-					onInput={(event) => setText(event.currentTarget.value)}
+					disabled={props.context.strokePropertiesDisabledReason !== null}
+					onInput={(event) => setDraft(event.currentTarget.value)}
 					onBlur={commit}
 					onKeyDown={(event) => {
 						if (event.key === "Enter") {
@@ -3280,19 +3690,18 @@ function StrokeDashArrayControl({
 	)
 }
 
-function StrokePropertiesEditor({
-	context,
-}: {
+function StrokePropertiesEditor(props: {
 	readonly context: DesignTileContext
-}) {
-	const style = context.appearanceSummary.strokeStyle
-	const disabled = context.strokePropertiesDisabledReason !== null
+}): SpaElement {
+	const style = () => props.context.appearanceSummary.strokeStyle
+	const disabled = (): boolean =>
+		props.context.strokePropertiesDisabledReason !== null
 	const numberInput = (
 		label: string,
 		property: "width" | "miterLimit" | "dashOffset",
 		minimum?: number,
 	) => {
-		const value = style[property]
+		const value = style()[property]
 		const placeholder = propertyPlaceholder(value)
 		return (
 			<label data-stroke-field>
@@ -3306,9 +3715,9 @@ function StrokePropertiesEditor({
 					{...(placeholder === undefined ? {} : { placeholder })}
 					aria-label={`Stroke ${label.toLowerCase()}`}
 					aria-describedby="stroke-properties-eligibility"
-					disabled={disabled}
+					disabled={disabled()}
 					onCommit={(nextValue) =>
-						context.applyStrokeProperties({ [property]: nextValue })
+						props.context.applyStrokeProperties({ [property]: nextValue })
 					}
 				/>
 			</label>
@@ -3323,21 +3732,21 @@ function StrokePropertiesEditor({
 			<span>{label}</span>
 			<select
 				value={
-					style[property] === null || style[property] === "mixed"
+					style()[property] === null || style()[property] === "mixed"
 						? ""
-						: style[property]
+						: style()[property]
 				}
 				aria-label={`Stroke ${label.toLowerCase()}`}
 				aria-describedby="stroke-properties-eligibility"
-				disabled={disabled}
+				disabled={disabled()}
 				onChange={(event) =>
-					context.applyStrokeProperties({
+					props.context.applyStrokeProperties({
 						[property]: event.currentTarget.value,
 					} as Partial<Omit<DesignStroke, "swatchId">>)
 				}
 			>
 				<option value="" disabled>
-					{propertyPlaceholder(style[property])}
+					{propertyPlaceholder(style()[property])}
 				</option>
 				{options.map((option) => (
 					<option key={option} value={option}>
@@ -3348,9 +3757,11 @@ function StrokePropertiesEditor({
 			</select>
 		</label>
 	)
-	const dashKey = Array.isArray(style.dashArray)
-		? style.dashArray.join(",")
-		: String(style.dashArray)
+	// A new pattern replaces the dash control, and with it any typed draft.
+	const dashKey = (): string => {
+		const pattern = style().dashArray
+		return Array.isArray(pattern) ? pattern.join(",") : String(pattern)
+	}
 	return (
 		<stroke-properties-editor role="group" aria-label="Stroke properties">
 			<strong>Stroke properties</strong>
@@ -3358,71 +3769,85 @@ function StrokePropertiesEditor({
 			{select("Cap", "cap", ["butt", "round", "square"])}
 			{select("Join", "join", ["miter", "round", "bevel"])}
 			{numberInput("Miter limit", "miterLimit", 1)}
-			<StrokeDashArrayControl key={dashKey} context={context} />
+			<StrokeDashArrayControl key={dashKey()} context={props.context} />
 			{numberInput("Dash offset", "dashOffset")}
 			<p id="stroke-properties-eligibility">
-				{context.strokePropertiesDisabledReason ??
+				{props.context.strokePropertiesDisabledReason ??
 					"Stroke properties apply to the complete selection and new objects."}
 			</p>
 		</stroke-properties-editor>
 	)
 }
 
-function DesignAppearanceTile({
-	context,
-}: {
+function DesignAppearanceTile(props: {
 	readonly context: DesignTileContext
-}) {
+}): SpaElement {
+	// The editor is given the swatch it was shown for, never a missing one.
+	const swatchEditor = (): Children => {
+		const swatch = props.context.selectedSwatch
+		return swatch === undefined ? null : (
+			<SwatchEditor
+				swatch={swatch}
+				onChange={(next) => props.context.updateSwatch(next)}
+			/>
+		)
+	}
 	return (
 		<design-appearance-tile>
 			<appearance-editor role="group" aria-label="Object appearance">
 				<appearance-heading>
 					<strong>Fill and stroke</strong>
 					<span>
-						{context.selectedObjectCount === 0
+						{props.context.selectedObjectCount === 0
 							? "New objects"
-							: context.selectedObjectCount === 1
+							: props.context.selectedObjectCount === 1
 								? "1 selected object"
-								: `${context.selectedObjectCount} selected objects`}
+								: `${props.context.selectedObjectCount} selected objects`}
 					</span>
 					<kbd title="Toggle the active fill or stroke target">X</kbd>
 				</appearance-heading>
-				<AppearancePaintControl context={context} target="fill" />
-				<AppearancePaintControl context={context} target="stroke" />
-				<StrokePropertiesEditor context={context} />
+				<AppearancePaintControl context={props.context} target="fill" />
+				<AppearancePaintControl context={props.context} target="stroke" />
+				<StrokePropertiesEditor context={props.context} />
 				<button
 					type="button"
 					data-swap-appearance
 					aria-label="Swap fill and stroke paints"
 					aria-keyshortcuts="Shift+X"
 					aria-describedby="appearance-eligibility"
-					disabled={context.appearanceDisabledReason !== null}
-					onClick={context.swapAppearancePaints}
+					disabled={props.context.appearanceDisabledReason !== null}
+					onClick={props.context.swapAppearancePaints}
 				>
 					Swap fill and stroke <kbd>Shift+X</kbd>
 				</button>
 				<p id="appearance-eligibility">
-					{context.appearanceDisabledReason ??
-						(context.selectedObjectCount === 0
+					{props.context.appearanceDisabledReason ??
+						(props.context.selectedObjectCount === 0
 							? "Changes set the appearance used by new Pen, rectangle, and ellipse objects."
 							: "Changes apply to the complete selection in one history entry and become the default for new objects.")}
 				</p>
 			</appearance-editor>
 			<swatch-list>
-				{context.document.swatches.map((swatch) => (
+				{props.context.document.swatches.map((swatch) => (
 					<button
 						key={swatch.id}
 						type="button"
-						aria-label={`Use ${swatch.name} as ${context.appearanceTarget} paint`}
-						aria-pressed={context.selectedSwatchId === swatch.id}
+						aria-label={`Use ${swatch.name} as ${props.context.appearanceTarget} paint`}
+						aria-pressed={props.context.selectedSwatchId === swatch.id}
 						aria-describedby="appearance-eligibility"
-						disabled={context.appearanceDisabledReason !== null}
+						disabled={props.context.appearanceDisabledReason !== null}
 						onClick={() => {
-							context.selectSwatch(swatch)
-							context.applyAppearancePaint(context.appearanceTarget, swatch.id)
+							props.context.selectSwatch(swatch)
+							props.context.applyAppearancePaint(
+								props.context.appearanceTarget,
+								swatch.id,
+							)
 						}}
 					>
-						<i data-swatch-chip style={{ background: swatchCss(swatch) }} />
+						<i
+							data-swatch-chip
+							style={styleString({ background: swatchCss(swatch) })}
+						/>
 						<span>
 							<strong>{swatch.name}</strong>
 							<small>
@@ -3432,37 +3857,37 @@ function DesignAppearanceTile({
 						</span>
 					</button>
 				))}
-				<button type="button" data-add-swatch onClick={context.addSwatch}>
+				<button type="button" data-add-swatch onClick={props.context.addSwatch}>
 					+ New swatch
 				</button>
 			</swatch-list>
-			{context.selectedSwatch === undefined ? null : (
-				<SwatchEditor
-					swatch={context.selectedSwatch}
-					onChange={context.updateSwatch}
-				/>
-			)}
+			{swatchEditor()}
 		</design-appearance-tile>
 	)
 }
 
-function DesignTypographyTile({
-	context,
-}: {
+function DesignTypographyTile(props: {
 	readonly context: DesignTileContext
-}) {
-	const object =
-		context.selectedObject?.geometry.kind === "text"
-			? context.selectedObject
-			: null
-	const typography =
-		object?.geometry.kind === "text" ? object.geometry.typography : null
-	const frame =
-		object?.geometry.kind === "text" && object.geometry.mode === "area"
-			? object.geometry.frame
-			: undefined
-	const controlsDisabled =
-		typography === null || context.textToolsDisabledReason !== null
+}): SpaElement {
+	const object = () => {
+		const selected = props.context.selectedObject
+		return selected?.geometry.kind === "text" ? selected : null
+	}
+	const textGeometry = () => {
+		const geometry = props.context.selectedObject?.geometry
+		return geometry?.kind === "text" ? geometry : null
+	}
+	const typography = () => textGeometry()?.typography ?? null
+	const manualKerning = (): number => {
+		const kerning = typography()?.kerning
+		return kerning === undefined || kerning === "auto" ? 0 : kerning
+	}
+	const controlsDisabled = (): boolean =>
+		typography() === null || props.context.textToolsDisabledReason !== null
+	const beginEditing = (): void => {
+		const selected = object()
+		if (selected !== null) props.context.beginTextEditing(selected)
+	}
 	const number = (
 		label: string,
 		value: number,
@@ -3475,30 +3900,117 @@ function DesignTypographyTile({
 				type="number"
 				step="any"
 				value={value}
-				disabled={controlsDisabled}
+				disabled={controlsDisabled()}
 				{...(minimum === undefined ? {} : { min: minimum })}
-				onChange={(event) => {
+				onInput={(event) => {
 					const next = event.currentTarget.valueAsNumber
 					if (Number.isFinite(next)) onChange(next)
 				}}
 			/>
 		</label>
 	)
+	const areaTextControls = (): Children => {
+		const geometry = textGeometry()
+		const frame = geometry?.mode === "area" ? geometry.frame : undefined
+		if (frame === undefined) return null
+		return (
+			<area-text-controls>
+				<area-text-heading>
+					<strong>Area frame</strong>
+					<span>{props.context.textOverset ? "Overset" : "Fits"}</span>
+				</area-text-heading>
+				<shape-number-grid>
+					{number(
+						"Width",
+						frame.width,
+						(width) => props.context.applyAreaTextFrame({ width }),
+						0.01,
+					)}
+					{number(
+						"Height",
+						frame.height,
+						(height) => props.context.applyAreaTextFrame({ height }),
+						0.01,
+					)}
+					{number(
+						"Top inset",
+						frame.inset.top,
+						(top) =>
+							props.context.applyAreaTextFrame({
+								inset: { ...frame.inset, top },
+							}),
+						0,
+					)}
+					{number(
+						"Right inset",
+						frame.inset.right,
+						(right) =>
+							props.context.applyAreaTextFrame({
+								inset: { ...frame.inset, right },
+							}),
+						0,
+					)}
+					{number(
+						"Bottom inset",
+						frame.inset.bottom,
+						(bottom) =>
+							props.context.applyAreaTextFrame({
+								inset: { ...frame.inset, bottom },
+							}),
+						0,
+					)}
+					{number(
+						"Left inset",
+						frame.inset.left,
+						(left) =>
+							props.context.applyAreaTextFrame({
+								inset: { ...frame.inset, left },
+							}),
+						0,
+					)}
+				</shape-number-grid>
+				<label data-field>
+					<span>Vertical alignment</span>
+					<select
+						disabled={controlsDisabled()}
+						value={frame.verticalAlignment}
+						onChange={(event) =>
+							props.context.applyAreaTextFrame({
+								verticalAlignment: event.currentTarget.value as
+									| "top"
+									| "center"
+									| "bottom",
+							})
+						}
+					>
+						<option value="top">Top</option>
+						<option value="center">Center</option>
+						<option value="bottom">Bottom</option>
+					</select>
+				</label>
+				<area-text-status role="status" aria-live="polite">
+					{props.context.textOverset
+						? "Overset text: hidden characters remain editable. Enlarge the frame or reduce the type."
+						: "All source characters fit in the frame."}
+				</area-text-status>
+			</area-text-controls>
+		)
+	}
 	return (
 		<design-typography-tile>
 			<typography-heading>
 				<strong>Typography</strong>
-				<span>{object?.name ?? "New text defaults"}</span>
+				<span>{object()?.name ?? "New text defaults"}</span>
 			</typography-heading>
 			<typography-font-section aria-label="Workspace font">
 				<label data-field>
 					<span>Font family</span>
 					<DesignFontCombobox
 						label="Font family"
-						fonts={context.availableTextFonts}
-						selectedFontId={context.activeTextFontId}
-						disabled={context.textToolsDisabledReason !== null}
-						onSelect={context.selectTextFont}
+						fonts={props.context.availableTextFonts}
+						selectedFontId={props.context.activeTextFontId}
+						disabled={props.context.textToolsDisabledReason !== null}
+						onSelect={props.context.selectTextFont}
 					/>
 				</label>
 				<label data-font-upload>
@@ -3509,34 +4021,34 @@ function DesignTypographyTile({
 						accept=".otf,.ttf,.woff,.woff2,font/otf,font/ttf,font/woff,font/woff2"
 						onChange={(event) => {
 							const file = event.currentTarget.files?.[0]
-							if (file !== undefined) void context.registerTextFont(file)
+							if (file !== undefined) void props.context.registerTextFont(file)
 						}}
 					/>
 				</label>
 			</typography-font-section>
-			{context.textToolsDisabledReason === null ? null : (
+			{props.context.textToolsDisabledReason === null ? null : (
 				<typography-empty-state role="status">
 					<strong>No workspace fonts yet</strong>
-					<span>{context.textToolsDisabledReason}</span>
+					<span>{props.context.textToolsDisabledReason}</span>
 					<small>Add an OTF, TTF, WOFF, or WOFF2 file above to begin.</small>
 				</typography-empty-state>
 			)}
 			<typography-selection-status role="status">
-				{object === null
+				{object() === null
 					? "Select text to edit its type settings. Font choice applies to the next text object."
-					: `${object.name}: settings apply to the complete object${context.textSelectionRange === null ? "." : `, including outside range ${context.textSelectionRange.start}–${context.textSelectionRange.end}.`}`}
+					: `${object()?.name}: settings apply to the complete object${props.context.textSelectionRange === null ? "." : `, including outside range ${props.context.textSelectionRange.start}–${props.context.textSelectionRange.end}.`}`}
 			</typography-selection-status>
-			{object === null ? (
+			{object() === null ? (
 				<typography-conversion>
 					<button
 						type="button"
-						disabled={context.areaTextConversionDisabledReason !== null}
-						title={context.areaTextConversionDisabledReason ?? undefined}
-						onClick={context.convertSelectionToAreaText}
+						disabled={props.context.areaTextConversionDisabledReason !== null}
+						title={props.context.areaTextConversionDisabledReason ?? undefined}
+						onClick={props.context.convertSelectionToAreaText}
 					>
 						Convert rectangle to Area Type
 					</button>
-					<small>{context.areaTextConversionDisabledReason}</small>
+					<small>{props.context.areaTextConversionDisabledReason}</small>
 				</typography-conversion>
 			) : null}
 			<typography-controls aria-label="Type settings">
@@ -3544,33 +4056,31 @@ function DesignTypographyTile({
 				<shape-number-grid>
 					{number(
 						"Size",
-						typography?.size ?? 0,
-						(size) => context.applyTextTypography({ size }),
+						typography()?.size ?? 0,
+						(size) => props.context.applyTextTypography({ size }),
 						0.01,
 					)}
 					{number(
 						"Leading",
-						typography?.leading ?? 0,
-						(leading) => context.applyTextTypography({ leading }),
+						typography()?.leading ?? 0,
+						(leading) => props.context.applyTextTypography({ leading }),
 						0.01,
 					)}
-					{number("Tracking", typography?.tracking ?? 0, (tracking) =>
-						context.applyTextTypography({ tracking }),
+					{number("Tracking", typography()?.tracking ?? 0, (tracking) =>
+						props.context.applyTextTypography({ tracking }),
 					)}
-					{number(
-						"Kerning",
-						typography?.kerning === "auto" ? 0 : (typography?.kerning ?? 0),
-						(kerning) => context.applyTextTypography({ kerning }),
+					{number("Kerning", manualKerning(), (kerning) =>
+						props.context.applyTextTypography({ kerning }),
 					)}
 				</shape-number-grid>
 				<typography-select-grid>
 					<label data-field>
 						<span>Kerning</span>
 						<select
-							disabled={controlsDisabled}
-							value={typography?.kerning === "auto" ? "auto" : "manual"}
+							disabled={controlsDisabled()}
+							value={typography()?.kerning === "auto" ? "auto" : "manual"}
 							onChange={(event) =>
-								context.applyTextTypography({
+								props.context.applyTextTypography({
 									kerning: event.currentTarget.value === "auto" ? "auto" : 0,
 								})
 							}
@@ -3582,10 +4092,10 @@ function DesignTypographyTile({
 					<label data-field>
 						<span>Align</span>
 						<select
-							disabled={controlsDisabled}
-							value={typography?.alignment ?? "start"}
+							disabled={controlsDisabled()}
+							value={typography()?.alignment ?? "start"}
 							onChange={(event) =>
-								context.applyTextTypography({
+								props.context.applyTextTypography({
 									alignment: event.currentTarget.value as
 										| "start"
 										| "center"
@@ -3603,10 +4113,10 @@ function DesignTypographyTile({
 					<label data-field>
 						<span>Direction</span>
 						<select
-							disabled={controlsDisabled}
-							value={typography?.direction ?? "auto"}
+							disabled={controlsDisabled()}
+							value={typography()?.direction ?? "auto"}
 							onChange={(event) =>
-								context.applyTextTypography({
+								props.context.applyTextTypography({
 									direction: event.currentTarget.value as
 										| "auto"
 										| "ltr"
@@ -3625,146 +4135,66 @@ function DesignTypographyTile({
 					</label>
 				</typography-select-grid>
 			</typography-controls>
-			{frame === undefined ? null : (
-				<area-text-controls>
-					<area-text-heading>
-						<strong>Area frame</strong>
-						<span>{context.textOverset ? "Overset" : "Fits"}</span>
-					</area-text-heading>
-					<shape-number-grid>
-						{number(
-							"Width",
-							frame.width,
-							(width) => context.applyAreaTextFrame({ width }),
-							0.01,
-						)}
-						{number(
-							"Height",
-							frame.height,
-							(height) => context.applyAreaTextFrame({ height }),
-							0.01,
-						)}
-						{number(
-							"Top inset",
-							frame.inset.top,
-							(top) =>
-								context.applyAreaTextFrame({ inset: { ...frame.inset, top } }),
-							0,
-						)}
-						{number(
-							"Right inset",
-							frame.inset.right,
-							(right) =>
-								context.applyAreaTextFrame({
-									inset: { ...frame.inset, right },
-								}),
-							0,
-						)}
-						{number(
-							"Bottom inset",
-							frame.inset.bottom,
-							(bottom) =>
-								context.applyAreaTextFrame({
-									inset: { ...frame.inset, bottom },
-								}),
-							0,
-						)}
-						{number(
-							"Left inset",
-							frame.inset.left,
-							(left) =>
-								context.applyAreaTextFrame({ inset: { ...frame.inset, left } }),
-							0,
-						)}
-					</shape-number-grid>
-					<label data-field>
-						<span>Vertical alignment</span>
-						<select
-							disabled={controlsDisabled}
-							value={frame.verticalAlignment}
-							onChange={(event) =>
-								context.applyAreaTextFrame({
-									verticalAlignment: event.currentTarget.value as
-										| "top"
-										| "center"
-										| "bottom",
-								})
-							}
-						>
-							<option value="top">Top</option>
-							<option value="center">Center</option>
-							<option value="bottom">Bottom</option>
-						</select>
-					</label>
-					<area-text-status role="status" aria-live="polite">
-						{context.textOverset
-							? "Overset text: hidden characters remain editable. Enlarge the frame or reduce the type."
-							: "All source characters fit in the frame."}
-					</area-text-status>
-				</area-text-controls>
-			)}
+			{areaTextControls()}
 			<typography-actions>
 				<button
 					type="button"
-					disabled={object === null || context.textToolsDisabledReason !== null}
-					onClick={() =>
-						object === null ? undefined : context.beginTextEditing(object)
+					disabled={
+						object() === null || props.context.textToolsDisabledReason !== null
 					}
+					onClick={() => beginEditing()}
 				>
 					Edit text
 				</button>
 				<button
 					type="button"
 					data-expand-text
-					disabled={context.textExpansionDisabledReason !== null}
-					onClick={context.expandTextSelection}
+					disabled={props.context.textExpansionDisabledReason !== null}
+					onClick={props.context.expandTextSelection}
 				>
 					Expand Text
 				</button>
 			</typography-actions>
 			<typography-action-help>
-				{context.textExpansionDisabledReason ??
+				{props.context.textExpansionDisabledReason ??
 					"Expand Text replaces live text with grouped glyph paths in one undoable entry."}
 			</typography-action-help>
 		</design-typography-tile>
 	)
 }
 
-export function DesignTileContent({
-	context,
-	kind,
-}: {
+export function DesignTileContent(props: {
 	readonly context: DesignTileContext
 	readonly kind: DesignTileKind
-}) {
+}): SpaElement {
 	return (
 		<design-tile-content className={css.class}>
-			{kind === "version-control" ? (
-				<DesignVersionControlTile context={context} />
-			) : kind === "pages" ? (
-				<DesignPagesTile context={context} />
-			) : kind === "layers" ? (
-				<DesignLayersTile context={context} />
-			) : kind === "canvas" ? (
-				<DesignCanvasTile context={context} />
-			) : kind === "tools" ? (
-				<DesignToolsTile context={context} />
-			) : kind === "curvature-comb" ? (
-				<DesignCurvatureCombTile context={context} />
-			) : kind === "export" ? (
-				<DesignExportTile context={context} />
-			) : kind === "object" ? (
-				<DesignObjectTile context={context} />
-			) : kind === "blend" ? (
-				<DesignBlendTile context={context} />
-			) : kind === "transform" ? (
-				<DesignTransformTile context={context} />
-			) : kind === "arrange" ? (
-				<DesignArrangeTile context={context} />
-			) : kind === "typography" ? (
-				<DesignTypographyTile context={context} />
+			{props.kind === "version-control" ? (
+				<DesignVersionControlTile context={props.context} />
+			) : props.kind === "pages" ? (
+				<DesignPagesTile context={props.context} />
+			) : props.kind === "layers" ? (
+				<DesignLayersTile context={props.context} />
+			) : props.kind === "canvas" ? (
+				<DesignCanvasTile context={props.context} />
+			) : props.kind === "tools" ? (
+				<DesignToolsTile context={props.context} />
+			) : props.kind === "curvature-comb" ? (
+				<DesignCurvatureCombTile context={props.context} />
+			) : props.kind === "export" ? (
+				<DesignExportTile context={props.context} />
+			) : props.kind === "object" ? (
+				<DesignObjectTile context={props.context} />
+			) : props.kind === "blend" ? (
+				<DesignBlendTile context={props.context} />
+			) : props.kind === "transform" ? (
+				<DesignTransformTile context={props.context} />
+			) : props.kind === "arrange" ? (
+				<DesignArrangeTile context={props.context} />
+			) : props.kind === "typography" ? (
+				<DesignTypographyTile context={props.context} />
 			) : (
-				<DesignAppearanceTile context={context} />
+				<DesignAppearanceTile context={props.context} />
 			)}
 		</design-tile-content>
 	)

@@ -1,3 +1,4 @@
+import type { SpaElement } from "@atom.io/spa"
 import {
 	SourceReviewSurface,
 	type SourceReviewAdapter,
@@ -36,21 +37,19 @@ function createDesignSourceReviewAdapter(
 	}
 }
 
-export function DesignVersionControlTile({
-	context,
-}: {
+export function DesignVersionControlTile(props: {
 	readonly context: DesignTileContext
-}) {
+}): SpaElement {
 	return (
 		<design-version-control-tile className={css.class}>
 			<SourceReviewSurface
-				review={createDesignSourceReviewAdapter(context)}
+				review={createDesignSourceReviewAdapter(props.context)}
 				renderChange={(change) =>
 					`${change.label} · ${designChangeKindLabel(change.kind)}`
 				}
-				{...(context.versionControl === undefined
+				{...(props.context.versionControl === undefined
 					? {}
-					: { controller: context.versionControl })}
+					: { controller: props.context.versionControl })}
 			/>
 		</design-version-control-tile>
 	)

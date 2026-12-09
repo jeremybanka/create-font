@@ -1,3 +1,7 @@
+import {
+	createDesignTextService,
+	type DesignTextService,
+} from "@create-design/text"
 import { Silo, type TimelineEffect } from "atom.io"
 
 import {
@@ -6,6 +10,10 @@ import {
 	type DesignPersistenceState,
 } from "./persistence.ts"
 import { createDesignDocumentState } from "./design-document-state.ts"
+import {
+	createDesignEditorUiState,
+	type DesignEditorUiInitial,
+} from "./design-editor-ui-state.ts"
 import type { DesignDocument } from "./types.ts"
 
 /** @internal Used by implementation tests. */
@@ -24,6 +32,10 @@ export type CreateDesignEditorStateOptions = Readonly<{
 	document: DesignDocument
 	persistence: DesignPersistenceState
 	name?: string
+	/** Shapes and measures text for the selectors that depend on its layout. */
+	textService?: DesignTextService
+	/** Starting application state the shell reads from its host and storage. */
+	ui?: DesignEditorUiInitial
 }>
 
 export type DesignExternalDocument = Readonly<{
@@ -33,7 +45,8 @@ export type DesignExternalDocument = Readonly<{
 
 /**
  * The canonical, independently-instantiable state graph for one design editor.
- * Browser gesture and viewport state deliberately remain component-local.
+ * Pointer gesture bookkeeping deliberately remains component-local; the tool,
+ * selection, viewport, and previews the scene renders live in `ui`.
  */
 export function createDesignEditorState(
 	options: CreateDesignEditorStateOptions,
@@ -121,9 +134,18 @@ export function createDesignEditorState(
 		silo.clearTimeline(documentTimeline)
 	}
 
+	const ui = createDesignEditorUiState(silo, {
+		document: options.document,
+		documentSelector: document.states.documentSelector,
+		persistenceAtom,
+		textService: options.textService ?? createDesignTextService(),
+		initial: options.ui ?? {},
+	})
+
 	return {
 		silo,
 		documentTimeline,
+		ui,
 		states: {
 			...document.states,
 			persistenceAtom,

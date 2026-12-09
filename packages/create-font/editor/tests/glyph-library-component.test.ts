@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 import type { ContourId, EditorFontSource, PointId } from "@create-font/states"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { blackMasterId, makeDemoFont, oGlyphId } from "../src/demo-font.ts"
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
 import { GlyphLibrary } from "../src/GlyphLibrary.tsx"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const hosts: HTMLElement[] = []
 
@@ -55,7 +55,7 @@ function mountLibrary() {
 	const workspace = createEditorWorkspace(source)
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(GlyphLibrary, {
 					addingGlyphs: false,

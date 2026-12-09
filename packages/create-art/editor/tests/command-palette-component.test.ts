@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { CommandPalette } from "../src/CommandPalette.tsx"
@@ -78,9 +78,7 @@ describe("CommandPalette active descendant", () => {
 		expect(input.getAttribute("aria-activedescendant")).toBe("command-beta")
 		expect(results.scrollTop).toBe(40)
 
-		act(() =>
-			gamma.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })),
-		)
+		act(() => gamma.dispatchEvent(new MouseEvent("mouseenter")))
 		expect(input.getAttribute("aria-activedescendant")).toBe("command-gamma")
 		expect(results.scrollTop).toBe(40)
 

@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 
 import { createRequire } from "node:module"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 import { offsetCornerProfileSettings } from "../src/corner-profile-drag.ts"
 import { GlyphCanvas } from "../src/GlyphCanvas.tsx"
@@ -99,7 +99,7 @@ function mountEligibleCorner(initialAmount?: number) {
 	hosts.push(host)
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(GlyphCanvas, { workspace }),
 			}),
@@ -132,7 +132,7 @@ describe("GlyphCanvas corner profiles", () => {
 		])
 	})
 
-	it("keeps the draggable handle under the pointer across live React previews", () => {
+	it("keeps the draggable handle under the pointer across live previews", () => {
 		const { point, stage, workspace } = mountEligibleCorner(100)
 		const commit = vi.spyOn(workspace.font.actions, "setCornerProfiles")
 		const selector = `#corner-profile:${point.pointId}`

@@ -1,8 +1,6 @@
 import type { GlyphId, MasterId } from "@create-font/states"
-import type { TimelineMeta } from "@atom.io/react"
-import { useEffect } from "react"
-
 import type { EditorIconName } from "@create-art/editor"
+import { onCommit } from "@atom.io/spa"
 import type {
 	EditorCanvasContour,
 	EditorCanvasLayer,
@@ -56,6 +54,15 @@ export interface Hotkey {
 }
 
 type ToolStatus = "active" | "disabled" | "ready"
+
+/** A snapshot of one timeline's position together with its commands. */
+export interface TimelineMeta {
+	readonly at: number
+	readonly length: number
+	readonly undo: () => void
+	readonly redo: () => void
+	readonly clear: () => void
+}
 
 export interface ToolContext {
 	readonly workspace: EditorWorkspace
@@ -547,48 +554,26 @@ function isEditableTarget(target: EventTarget | null): boolean {
 	)
 }
 
-export function useHotkeys(context: ToolContext, enabled = true): void {
-	const {
-		activeGlyphId,
-		activeLayer,
-		activeMasterId,
-		activeTool,
-		editingTextIndex,
-		history,
-		selection,
-		workspace,
-	} = context
-	useEffect(() => {
+/**
+ * Route editor hotkeys to tools while `getEnabled` holds. Call during
+ * component setup; the context is read when a key is pressed, so tools always
+ * act on current state.
+ */
+export function useHotkeys(
+	getContext: () => ToolContext,
+	getEnabled: () => boolean = () => true,
+): void {
+	onCommit(getEnabled, (enabled) => {
 		if (!enabled) return
-		const currentContext = {
-			activeGlyphId,
-			activeLayer,
-			activeMasterId,
-			activeTool,
-			editingTextIndex,
-			history,
-			selection,
-			workspace,
-		}
 		const handleKeyDown = (event: KeyboardEvent): void => {
 			if (isEditableTarget(event.target)) return
 			const tool = toolForKeyboardEvent(event)
 			if (tool === undefined) return
 			event.preventDefault()
+			const currentContext = getContext()
 			if (tool.status(currentContext) !== "disabled") tool.do(currentContext)
 		}
 		window.addEventListener("keydown", handleKeyDown)
 		return () => window.removeEventListener("keydown", handleKeyDown)
-	}, [
-		activeGlyphId,
-		activeLayer,
-		activeMasterId,
-		activeTool,
-		editingTextIndex,
-		history?.at,
-		history?.length,
-		selection,
-		enabled,
-		workspace,
-	])
+	})
 }

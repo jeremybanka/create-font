@@ -1,0 +1,25 @@
+{
+	"name": "disc-workbench-prototype",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "pnpm check:eslint",
+		"check:eslint": "eslint .",
+		"test": "node --test tests/editor-state.test.ts"
+	},
+	"dependencies": {
+		"@atom.io/devtools": "0.2.3",
+		"@atom.io/spa": "0.0.14",
+		"@voidzero-dev/vite-plus-core": "1.5.0",
+		"atom.io": "0.54.21"
+	},
+	"devDependencies": {
+		"@atom.io/eslint-plugin": "0.1.2",
+		"@typescript-eslint/parser": "8.72.1",
+		"eslint": "10.14.0",
+		"jiti": "2.7.0",
+		"lasertag": "0.8.11",
+		"typescript": "6.0.3"
+	},
+	"packageManager": "pnpm@12.18.0"
+}

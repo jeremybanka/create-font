@@ -77,12 +77,12 @@ under `packages/`.
 - [`@create-art/source-format`](packages/create-art/source-format/README.md) publishes the
   pinned canonical formatter and dprint policy shared by generators,
   application writes, editor commands, and CI.
-- [`@create-font/editor`](packages/create-font/editor/README.md) is the React and Konva font
+- [`@create-font/editor`](packages/create-font/editor/README.md) is the SPA and Konva font
   editor built directly on that state graph.
 - [`@create-art/editor`](packages/create-art/editor/README.md) owns product-neutral editor
   controls, tiling, canvas, vector interaction, and source review foundations.
-  `@create-art/editor` also owns the narrow `react-konva` surface used by both
-  product editors' Konva scenes.
+  `@create-art/editor` also owns the narrow `@atom.io/spa/konva` surface and the
+  component conventions used by both product editors.
 
 These packages are the current implementation layers. Each application
 composes its source workspace server with the browser entry supplied by its
@@ -193,8 +193,8 @@ CREATE_ART_DEV_PORT=20000 pnpm dev
 they accept the same `--port` option and the `CREATE_FONT_DEV_PORT` or
 `CREATE_DESIGN_DEV_PORT` environment variable.
 
-Node runs each workspace API in watch mode while Vite provides Preact and CSS
-HMR and proxies HTTP and WebSocket API traffic to its paired backend. Each tab
+Node runs each workspace API in watch mode while Vite serves the browser entry,
+reloads the page after component edits, applies CSS HMR, and proxies HTTP and WebSocket API traffic to its paired backend. Each tab
 keeps local editor state, persists changed source units directly to the server,
 and consumes ordered unit deltas from the server's source event stream.
 Development does not build or watch workspace package outputs. Production and

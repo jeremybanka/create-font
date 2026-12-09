@@ -1,11 +1,14 @@
+import type { SpaElement } from "@atom.io/spa"
 import {
-	ArrowDownIcon,
-	ArrowUpIcon,
-	EnterIcon,
-	MagnifyingGlassIcon,
-} from "@radix-ui/react-icons"
-import type * as React from "react"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+	onCleanup,
+	onCommit,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import { atomFamily } from "atom.io"
 
 import {
 	filterPaletteCommands,
@@ -20,6 +23,12 @@ import {
 import css from "./CommandPalette.module.css"
 import { scrollActiveDescendantIntoView } from "./active-descendant-scroll.ts"
 import { EditorIcon } from "./EditorIcon.tsx"
+import {
+	ArrowDownIcon,
+	ArrowUpIcon,
+	EnterIcon,
+	MagnifyingGlassIcon,
+} from "./icons.ts"
 import { IS_MAC_LIKE, MOD_KEY_LABEL } from "./platform.ts"
 
 const svg = {
@@ -36,92 +45,127 @@ export interface CommandPaletteProps {
 	readonly onAssign: (command: PaletteCommand, slotIndex: number) => void
 }
 
-export function CommandPalette({
-	commands,
-	onCancel,
-	onExecute,
-	onAssign,
-}: CommandPaletteProps) {
-	const [query, setQuery] = useState("")
-	const [activeId, setActiveId] = useState<string | null>(
-		nextCommandId(commands, null, 1),
-	)
-	const [assignmentCommand, setAssignmentCommand] =
-		useState<PaletteCommand | null>(null)
-	const inputRef = useRef<HTMLInputElement>(null)
-	const resultsRef = useRef<HTMLElement>(null)
-	const [scrollRequest, setScrollRequest] = useState<{
-		readonly id: string
-		readonly sequence: number
-	} | null>(null)
-	const filteredCommands = filterPaletteCommands(commands, query)
-	const activeCommand = filteredCommands.find(
-		(command) => command.id === activeId,
-	)
+export const commandPaletteQueryAtoms = atomFamily<string, string>({
+	key: "commandPaletteQuery",
+	default: "",
+})
+/** The highlighted command; `undefined` until the palette is first navigated. */
+export const commandPaletteActiveIdAtoms = atomFamily<
+	string | null | undefined,
+	string
+>({
+	key: "commandPaletteActiveId",
+	default: undefined,
+})
+/** The command waiting for a hotbar key, by id. */
+export const commandPaletteAssignmentIdAtoms = atomFamily<
+	string | null,
+	string
+>({
+	key: "commandPaletteAssignmentId",
+	default: null,
+})
+/** Counts keyboard requests to bring the active command into view. */
+export const commandPaletteScrollRequestAtoms = atomFamily<number, string>({
+	key: "commandPaletteScrollRequest",
+	default: 0,
+})
 
-	useEffect(() => {
+export function CommandPalette(props: CommandPaletteProps): SpaElement {
+	const id = useId()
+	const getQuery = useGetter(commandPaletteQueryAtoms, id)
+	const setQuery = useSetter(commandPaletteQueryAtoms, id)
+	const getActiveId = useGetter(commandPaletteActiveIdAtoms, id)
+	const setActiveId = useSetter(commandPaletteActiveIdAtoms, id)
+	const getAssignmentId = useGetter(commandPaletteAssignmentIdAtoms, id)
+	const setAssignmentId = useSetter(commandPaletteAssignmentIdAtoms, id)
+	const getScrollRequest = useGetter(commandPaletteScrollRequestAtoms, id)
+	const setScrollRequest = useSetter(commandPaletteScrollRequestAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(commandPaletteQueryAtoms, id)
+		dispose(commandPaletteActiveIdAtoms, id)
+		dispose(commandPaletteAssignmentIdAtoms, id)
+		dispose(commandPaletteScrollRequestAtoms, id)
+	})
+	let input: HTMLInputElement | null = null
+	let results: HTMLElement | null = null
+	const firstActiveId = nextCommandId(props.commands, null, 1)
+
+	const filteredCommands = (): readonly PaletteCommand[] =>
+		filterPaletteCommands(props.commands, getQuery())
+	const activeId = (): string | null => {
+		const chosen = getActiveId()
+		return chosen === undefined ? firstActiveId : chosen
+	}
+	const activeCommand = (): PaletteCommand | undefined =>
+		filteredCommands().find((command) => command.id === activeId())
+	const assignmentCommand = (): PaletteCommand | undefined => {
+		const assignmentId = getAssignmentId()
+		return assignmentId === null
+			? undefined
+			: props.commands.find((command) => command.id === assignmentId)
+	}
+
+	onMount(() => {
 		const frame = requestAnimationFrame(() => {
-			inputRef.current?.focus()
-			inputRef.current?.select()
+			input?.focus()
+			input?.select()
 		})
-		return () => cancelAnimationFrame(frame)
-	}, [])
+		onCleanup(() => cancelAnimationFrame(frame))
+	})
 
-	useLayoutEffect(() => {
-		if (scrollRequest === null) return
+	// Keyboard navigation scrolls once the option it moved to is in the list.
+	onCommit(getScrollRequest, (request) => {
+		const target = activeId()
+		if (request === 0 || target === null) return
 		scrollActiveDescendantIntoView(
-			resultsRef.current,
-			document.getElementById(`command-${scrollRequest.id}`),
+			results,
+			document.getElementById(`command-${target}`),
 		)
-	}, [scrollRequest])
+	})
 
-	const updateQuery = (value: string): void => {
-		const matches = filterPaletteCommands(commands, value)
-		setQuery(value)
-		const nextId = nextCommandId(matches, null, 1)
+	const activate = (nextId: string | null): void => {
 		setActiveId(nextId)
-		if (resultsRef.current !== null) resultsRef.current.scrollTop = 0
-		if (nextId !== null)
-			setScrollRequest((request) => ({
-				id: nextId,
-				sequence: (request?.sequence ?? 0) + 1,
-			}))
+		if (nextId !== null) setScrollRequest((request) => request + 1)
+	}
+	const updateQuery = (value: string): void => {
+		setQuery(value)
+		if (results !== null) results.scrollTop = 0
+		activate(
+			nextCommandId(filterPaletteCommands(props.commands, value), null, 1),
+		)
 	}
 	const execute = (command: PaletteCommand | undefined): void => {
 		if (command === undefined || command.disabled) return
-		onExecute(command)
+		props.onExecute(command)
 	}
-	const handleKeyDown = (
-		event: React.KeyboardEvent<HTMLInputElement>,
-	): void => {
-		if (assignmentCommand !== null) {
+	const handleKeyDown = (event: KeyboardEvent): void => {
+		const assigning = assignmentCommand()
+		if (assigning !== undefined) {
 			event.preventDefault()
 			if (event.key === "Escape") {
-				setAssignmentCommand(null)
+				setAssignmentId(null)
 				return
 			}
 			const slotIndex = hotbarSlotIndexForKeyboardEvent(event)
-			if (slotIndex !== null) onAssign(assignmentCommand, slotIndex)
+			if (slotIndex !== null) props.onAssign(assigning, slotIndex)
 			return
 		}
 		if (event.key === "Escape") {
 			event.preventDefault()
-			onCancel()
+			props.onCancel()
 			return
 		}
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault()
-			const nextId = nextCommandId(
-				filteredCommands,
-				activeId,
-				event.key === "ArrowDown" ? 1 : -1,
+			activate(
+				nextCommandId(
+					filteredCommands(),
+					activeId(),
+					event.key === "ArrowDown" ? 1 : -1,
+				),
 			)
-			setActiveId(nextId)
-			if (nextId !== null)
-				setScrollRequest((request) => ({
-					id: nextId,
-					sequence: (request?.sequence ?? 0) + 1,
-				}))
 			return
 		}
 		if (event.key === "Enter") {
@@ -129,10 +173,11 @@ export function CommandPalette({
 			const mod = IS_MAC_LIKE
 				? event.metaKey && !event.ctrlKey
 				: event.ctrlKey && !event.metaKey
+			const command = activeCommand()
 			if (mod && !event.shiftKey && !event.altKey) {
-				if (activeCommand !== undefined) setAssignmentCommand(activeCommand)
+				if (command !== undefined) setAssignmentId(command.id)
 			} else {
-				execute(activeCommand)
+				execute(command)
 			}
 		}
 	}
@@ -140,36 +185,38 @@ export function CommandPalette({
 	return (
 		<command-palette
 			className={css.class}
-			onMouseDown={(event: React.MouseEvent<HTMLElement>) => {
-				if (event.target === event.currentTarget) onCancel()
+			onMouseDown={(event) => {
+				if (event.target === event.currentTarget) props.onCancel()
 			}}
 		>
 			<command-palette-dialog role="dialog" aria-label="Command Palette">
 				<command-search>
 					<svg.MagnifyingGlass aria-hidden="true" />
 					<input
-						ref={inputRef}
+						ref={(node) => {
+							input = node
+						}}
 						role="combobox"
 						aria-label="Search commands"
 						aria-autocomplete="list"
 						aria-expanded="true"
 						aria-controls="command-palette-results"
 						aria-activedescendant={
-							activeCommand === undefined
+							activeCommand() === undefined
 								? undefined
-								: `command-${activeCommand.id}`
+								: `command-${activeCommand()?.id}`
 						}
-						value={query}
+						value={getQuery()}
 						placeholder="Type a command"
-						autoComplete="off"
+						autocomplete="off"
 						onInput={(event) => updateQuery(event.currentTarget.value)}
 						onKeyDown={handleKeyDown}
 					/>
 					<kbd>Esc</kbd>
 				</command-search>
-				{assignmentCommand === null ? null : (
+				{assignmentCommand() === undefined ? null : (
 					<command-assignment role="status">
-						<strong>Assign {assignmentCommand.displayName}</strong>
+						<strong>Assign {assignmentCommand()?.displayName}</strong>
 						<span>Press a hotbar key</span>
 						<hotbar-key-list aria-hidden="true">
 							{HOTBAR_KEYS.map((key) => (
@@ -179,21 +226,23 @@ export function CommandPalette({
 					</command-assignment>
 				)}
 				<command-results
-					ref={resultsRef}
+					ref={(node) => {
+						results = node
+					}}
 					id="command-palette-results"
 					role="listbox"
-					aria-hidden={assignmentCommand === null ? undefined : "true"}
+					aria-hidden={assignmentCommand() === undefined ? undefined : "true"}
 				>
-					{filteredCommands.length === 0 ? (
+					{filteredCommands().length === 0 ? (
 						<command-empty>No matching commands</command-empty>
 					) : (
-						filteredCommands.map((command) => (
+						filteredCommands().map((command) => (
 							<button
 								key={command.id}
 								id={`command-${command.id}`}
 								type="button"
 								role="option"
-								aria-selected={command.id === activeCommand?.id}
+								aria-selected={command.id === activeId()}
 								aria-checked={command.checked}
 								aria-disabled={command.disabled}
 								draggable

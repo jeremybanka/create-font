@@ -35,6 +35,7 @@
 		"apps/create-font",
 		"packages/create-art/editor",
 		"packages/create-design/editor",
-		"packages/create-font/editor"
+		"packages/create-font/editor",
+		"prototypes/disc-workbench"
 	]
 }

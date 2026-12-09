@@ -226,7 +226,7 @@ suite under Node, and the development supervisor uses Node child processes.
 The supported Node and Bun boundaries are documented in
 [runtime portability](runtime-portability.md), and the retained RPC transport is
 documented in [the transport decision](rpc-transport-decision.md).
-The `@create-font/editor` package owns the font-specific Preact application,
+The `@create-font/editor` package owns the font-specific `@atom.io/spa` application,
 while `@create-art/editor` owns editor foundations shared with create-design.
 The `create-font` browser entry serves the font editor through Vite during
 development and compiled assets in production. The application discovers

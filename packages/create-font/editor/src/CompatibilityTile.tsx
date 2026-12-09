@@ -1,7 +1,7 @@
 import type { ContourId, EditorLayerNode, MasterId } from "@create-font/states"
-import { useI, useO } from "@atom.io/react"
-import type * as React from "react"
-import { useRef, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter, useSetter } from "@atom.io/spa"
+import { styleString } from "@create-art/editor"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import { editorContourToPath } from "./geometry.ts"
@@ -48,41 +48,60 @@ function contourThumbnailGeometry(
 	}
 }
 
-export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const comparisonMasterId = useO(workspace.ui.comparisonMasterId)
-	const masterIds = useO(workspace.font.atoms.masterIds)
-	const layer = useO(workspace.ui.activeLayer)
-	const visualDebug = useO(workspace.ui.visualDebug)
-	const offset = useO(workspace.ui.compatibilityGhostOffset)
-	const setOffset = useI(workspace.ui.compatibilityGhostOffset)
-	const selection = useO(workspace.ui.selection)
-	const setSelection = useI(workspace.ui.selection)
-	const setShowNodes = useI(workspace.ui.showNodes)
-	const [draggedContourId, setDraggedContourId] = useState<ContourId | null>(
-		null,
-	)
-	const suppressDragClick = useRef(false)
-	const compatibility = useO(workspace.ui.activeGlyphCompatibility)
-	const contours = layer?.contours ?? []
-	const editing =
-		editingTextIndex !== null && activeGlyphId !== null && layer !== null
-	const comparisonMasterIds = masterIds.filter(
-		(masterId) => masterId !== activeMasterId,
-	)
+export function CompatibilityTile(props: CompatibilityTileProps): SpaElement {
+	const workspace = props.workspace
+	const getEditingTextIndex = useGetter(workspace.ui.editingTextIndex)
+	const getActiveGlyphId = useGetter(workspace.ui.activeGlyphId)
+	const getActiveMasterId = useGetter(workspace.ui.activeMasterId)
+	const getComparisonMasterId = useGetter(workspace.ui.comparisonMasterId)
+	const getMasterIds = useGetter(workspace.font.atoms.masterIds)
+	const getLayer = useGetter(workspace.ui.activeLayer)
+	const getVisualDebug = useGetter(workspace.ui.visualDebug)
+	const getOffset = useGetter(workspace.ui.compatibilityGhostOffset)
+	const setOffset = useSetter(workspace.ui.compatibilityGhostOffset)
+	const getSelection = useGetter(workspace.ui.selection)
+	const setSelection = useSetter(workspace.ui.selection)
+	const setShowNodes = useSetter(workspace.ui.showNodes)
+	const getCompatibility = useGetter(workspace.ui.activeGlyphCompatibility)
+	// Drag bookkeeping is never rendered, so it stays out of the store.
+	let draggedContourId: ContourId | null = null
+	let suppressDragClick = false
+	const contours = () => getLayer()?.contours ?? []
+	const editing = (): boolean =>
+		getEditingTextIndex() !== null &&
+		getActiveGlyphId() !== null &&
+		getLayer() !== null
+	const comparisonMasterIds = (): readonly MasterId[] =>
+		getMasterIds().filter((masterId) => masterId !== getActiveMasterId())
+	const diagnostics = () => getCompatibility()?.diagnostics ?? []
+	const compatibilityLabel = (): string => {
+		const compatibility = getCompatibility()
+		if (compatibility === null) return "Checking compatibility…"
+		if (compatibility.compatible) return "Compatible by path and node order"
+		const count = compatibility.diagnostics.length
+		return `${count} compatibility issue${count === 1 ? "" : "s"}`
+	}
+	const isSelected = (nodes: readonly EditorLayerNode[]): boolean => {
+		const targets = contourSelectionTargets(nodes)
+		const selectedKeys = new Set(getSelection().map(selectionKey))
+		return (
+			selectedKeys.size === targets.length &&
+			targets.every((target) => selectedKeys.has(selectionKey(target)))
+		)
+	}
 	const setOffsetAxis = (axis: "x" | "y", value: number): void => {
 		if (!Number.isFinite(value)) return
 		setOffset((current) => ({ ...current, [axis]: value }))
 	}
 	const reorderContour = (contourId: ContourId, toIndex: number): void => {
-		if (activeGlyphId === null || contours.length === 0) return
+		const glyphId = getActiveGlyphId()
+		const count = contours().length
+		if (glyphId === null || count === 0) return
 		workspace.font.actions.reorderContour({
-			masterId: activeMasterId,
-			glyphId: activeGlyphId,
+			masterId: getActiveMasterId(),
+			glyphId,
 			contourId,
-			toIndex: Math.max(0, Math.min(contours.length - 1, toIndex)),
+			toIndex: Math.max(0, Math.min(count - 1, toIndex)),
 		})
 	}
 	const selectContour = (nodes: readonly EditorLayerNode[]): void => {
@@ -95,25 +114,27 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 			className={css.class}
 			role="region"
 			aria-label="Master compatibility and path order"
-			onKeyDown={(event: React.KeyboardEvent<HTMLElement>) =>
-				event.stopPropagation()
-			}
+			onKeyDown={(event) => event.stopPropagation()}
 		>
 			<compatibility-controls>
 				<label>
 					<span>Compare with</span>
 					<select
 						aria-label="Comparison master"
-						value={comparisonMasterId}
-						disabled={comparisonMasterIds.length === 0}
+						value={getComparisonMasterId()}
+						disabled={comparisonMasterIds().length === 0}
 						onChange={(event) =>
 							workspace.actions.selectComparisonMaster(
 								event.currentTarget.value as MasterId,
 							)
 						}
 					>
-						{comparisonMasterIds.map((masterId) => (
-							<option key={masterId} value={masterId}>
+						{comparisonMasterIds().map((masterId) => (
+							<option
+								key={masterId}
+								value={masterId}
+								selected={masterId === getComparisonMasterId()}
+							>
 								{workspace.document.masters.find(
 									(master) => master.id === masterId,
 								)?.name ?? masterId}
@@ -125,9 +146,11 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 					<span>Show overlay</span>
 					<input
 						type="checkbox"
-						checked={visualDebug.compatibility}
+						checked={getVisualDebug().compatibility}
 						onChange={(event) => {
-							if (event.currentTarget.checked !== visualDebug.compatibility) {
+							if (
+								event.currentTarget.checked !== getVisualDebug().compatibility
+							) {
 								workspace.actions.toggleVisualDebug("compatibility")
 							}
 						}}
@@ -145,12 +168,12 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 						min={OFFSET_MIN}
 						max={OFFSET_MAX}
 						step={1}
-						value={offset.x}
+						value={getOffset().x}
 						onInput={(event) =>
 							setOffsetAxis("x", event.currentTarget.valueAsNumber)
 						}
 					/>
-					<output>{offset.x}px</output>
+					<output>{getOffset().x}px</output>
 				</label>
 				<label>
 					<span>Vertical</span>
@@ -160,16 +183,16 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 						min={OFFSET_MIN}
 						max={OFFSET_MAX}
 						step={1}
-						value={offset.y}
+						value={getOffset().y}
 						onInput={(event) =>
 							setOffsetAxis("y", event.currentTarget.valueAsNumber)
 						}
 					/>
-					<output>{offset.y}px</output>
+					<output>{getOffset().y}px</output>
 				</label>
 			</offset-controls>
 
-			{!editing ? (
+			{!editing() ? (
 				<compatibility-empty>
 					<strong>Edit a glyph to compare masters.</strong>
 					<span>Double-click a glyph on the canvas to inspect its paths.</span>
@@ -177,18 +200,14 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 			) : (
 				<>
 					<p
-						data-state={compatibility?.compatible ? "ok" : "error"}
+						data-state={getCompatibility()?.compatible ? "ok" : "error"}
 						role="status"
 					>
-						{compatibility === null
-							? "Checking compatibility…"
-							: compatibility.compatible
-								? "Compatible by path and node order"
-								: `${compatibility.diagnostics.length} compatibility issue${compatibility.diagnostics.length === 1 ? "" : "s"}`}
+						{compatibilityLabel()}
 					</p>
-					{compatibility?.diagnostics.length === 0 ? null : (
+					{getCompatibility()?.diagnostics.length === 0 ? null : (
 						<ul>
-							{compatibility?.diagnostics.map((diagnostic, index) => (
+							{diagnostics().map((diagnostic, index) => (
 								<li key={`${diagnostic.code}:${index}`}>
 									{diagnostic.message}
 								</li>
@@ -197,25 +216,18 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 					)}
 					<h2>Path order</h2>
 					<ol role="listbox" aria-label="Path order">
-						{contours.map((contour, pathIndex) => {
+						{contours().map((contour, pathIndex) => {
 							const thumbnail = contourThumbnailGeometry(contour.nodes)
-							const targets = contourSelectionTargets(contour.nodes)
-							const selectedKeys = new Set(selection.map(selectionKey))
-							const selected =
-								selectedKeys.size === targets.length &&
-								targets.every((target) =>
-									selectedKeys.has(selectionKey(target)),
-								)
 							return (
 								<li
 									key={contour.id}
 									role="option"
 									aria-label={`Select path ${pathIndex + 1}`}
-									aria-selected={selected}
+									aria-selected={isSelected(contour.nodes)}
 									tabIndex={0}
 									draggable
 									onClick={(event) => {
-										if (suppressDragClick.current) return
+										if (suppressDragClick) return
 										if (
 											event.target instanceof Element &&
 											event.target.closest("button") !== null
@@ -224,16 +236,16 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 										selectContour(contour.nodes)
 									}}
 									onDragStart={(event) => {
-										suppressDragClick.current = true
-										setDraggedContourId(contour.id)
+										suppressDragClick = true
+										draggedContourId = contour.id
 										if (event.dataTransfer !== null) {
 											event.dataTransfer.effectAllowed = "move"
 										}
 									}}
 									onDragEnd={() => {
-										setDraggedContourId(null)
+										draggedContourId = null
 										setTimeout(() => {
-											suppressDragClick.current = false
+											suppressDragClick = false
 										}, 0)
 									}}
 									onDragOver={(event) => {
@@ -244,7 +256,7 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 										if (draggedContourId !== null) {
 											reorderContour(draggedContourId, pathIndex)
 										}
-										setDraggedContourId(null)
+										draggedContourId = null
 									}}
 									onKeyDown={(event) => {
 										if (event.target !== event.currentTarget) return
@@ -263,7 +275,9 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 									}}
 								>
 									<path-ordinal
-										style={{ background: compatibilityPathColor(pathIndex) }}
+										style={styleString({
+											background: compatibilityPathColor(pathIndex),
+										})}
 									>
 										{pathIndex + 1}
 									</path-ordinal>
@@ -277,7 +291,7 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 														: "none"
 												}
 												stroke={compatibilityPathColor(pathIndex)}
-												vectorEffect="non-scaling-stroke"
+												vector-effect="non-scaling-stroke"
 											/>
 										</g>
 									</svg>
@@ -293,7 +307,7 @@ export function CompatibilityTile({ workspace }: CompatibilityTileProps) {
 										</button>
 										<button
 											type="button"
-											disabled={pathIndex === contours.length - 1}
+											disabled={pathIndex === contours().length - 1}
 											aria-label={`Move path ${pathIndex + 1} down`}
 											onClick={() => reorderContour(contour.id, pathIndex + 1)}
 										>

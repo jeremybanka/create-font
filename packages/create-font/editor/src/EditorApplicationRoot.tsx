@@ -1,6 +1,6 @@
 import type { EditorFontSource } from "@create-font/states"
-import { StoreProvider } from "@atom.io/react"
-import { useEffect, useRef, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import { onCleanup, onCommit, onMount, Root } from "@atom.io/spa"
 
 import { AppShell } from "./AppShell.tsx"
 import { startBrowserLiveFont } from "./browser-font-face.ts"
@@ -22,106 +22,107 @@ export type EditorApplicationRootProps = Readonly<{
 	workspaceProject?: EditorWorkspaceProject
 }>
 
-export function EditorApplicationRoot({
-	featureSubstitutions,
-	onSourceChange,
-	onSourceDirty,
-	source,
-	validation,
-	versionControl,
-	workspaceProject,
-}: EditorApplicationRootProps) {
-	const [workspace] = useState(() =>
-		createEditorWorkspace(source, validation, featureSubstitutions),
+export function EditorApplicationRoot(
+	props: EditorApplicationRootProps,
+): SpaElement {
+	const workspace = createEditorWorkspace(
+		props.source,
+		props.validation,
+		props.featureSubstitutions,
+	)
+	let applyingSource = false
+	let currentSource = props.source
+
+	onCommit(
+		() => props.featureSubstitutions,
+		(featureSubstitutions) => {
+			workspace.actions.setFeatureSubstitutions(featureSubstitutions ?? [])
+		},
 	)
 
-	useEffect(() => {
-		workspace.actions.setFeatureSubstitutions(featureSubstitutions ?? [])
-	}, [featureSubstitutions, workspace])
-	const applyingSource = useRef(false)
-	const currentSource = useRef(source)
-
-	useEffect(() => {
-		return workspace.startBrowserNavigation()
-	}, [workspace])
-
-	useEffect(() => {
-		return () => {
-			workspace.dispose()
-		}
-	}, [workspace])
-
-	useEffect(() => {
+	onMount(() => {
+		const stopBrowserNavigation = workspace.startBrowserNavigation()
 		const stopBrowserFont = startBrowserLiveFont(
 			workspace.font.silo,
 			workspace.liveFont.compilation,
 			workspace.liveFont.active,
 			workspace.liveFont.family,
 		)
-		return () => {
+		onCleanup(() => {
+			stopBrowserNavigation()
+			workspace.dispose()
 			stopBrowserFont()
-		}
-	}, [workspace])
+		})
 
-	useEffect(() => {
-		if (currentSource.current === source) return
-		currentSource.current = source
-		applyingSource.current = true
-		try {
-			workspace.actions.replaceSource(source)
-		} finally {
-			applyingSource.current = false
-		}
-	}, [source, workspace])
-
-	useEffect(() => {
-		if (validation !== undefined) {
-			workspace.font.silo.setState(workspace.ui.validation, validation)
-		}
-	}, [validation, workspace])
-
-	useEffect(() => {
-		if (onSourceChange === undefined) return
 		const flush = (): void => {
-			if (applyingSource.current) return
+			if (applyingSource) return
 			const nextSource = workspace.font.read.editorSource()
 			if (nextSource !== null) {
 				// The parent renders this same source object again when the save is
 				// acknowledged so that validation can update. Record its identity now;
 				// otherwise the acknowledgement looks like an external replacement and
 				// clears the glyph timeline and selection.
-				currentSource.current = nextSource
-				void onSourceChange(nextSource)
+				currentSource = nextSource
+				void props.onSourceChange?.(nextSource)
 			}
 		}
 		const persistence = createSourcePersistenceScheduler(flush)
+		// The callbacks are read when the document changes, so the parent may
+		// replace them without interrupting a pending save.
 		const unsubscribe = workspace.font.silo.subscribe(
 			workspace.font.atoms.documentRevision,
 			() => {
-				if (applyingSource.current) return
+				if (applyingSource || props.onSourceChange === undefined) return
 				const dirtySource = workspace.font.read.editorSource()
-				if (dirtySource !== null) onSourceDirty?.(dirtySource)
+				if (dirtySource !== null) props.onSourceDirty?.(dirtySource)
 				// Projecting the complete source is synchronous and can take longer than
 				// one frame. Wait for an actual editing pause so a Pen gesture does not
 				// pay that cost after every point.
 				persistence.request()
 			},
 		)
-		return () => {
+		onCleanup(() => {
 			unsubscribe()
 			persistence.cancel()
-		}
-	}, [onSourceChange, onSourceDirty, workspace])
+		})
+	})
+
+	onCommit(
+		() => props.source,
+		(source) => {
+			if (currentSource === source) return
+			currentSource = source
+			applyingSource = true
+			try {
+				workspace.actions.replaceSource(source)
+			} finally {
+				applyingSource = false
+			}
+		},
+	)
+
+	onCommit(
+		() => props.validation,
+		(validation) => {
+			if (validation !== undefined) {
+				workspace.font.silo.setState(workspace.ui.validation, validation)
+			}
+		},
+	)
 
 	return (
 		<editor-application-root className={css.class}>
-			<StoreProvider store={workspace.font.silo.store}>
+			<Root store={workspace.font.silo.store}>
 				<AppShell
 					workspace={workspace}
-					{...(versionControl === undefined ? {} : { versionControl })}
-					{...(workspaceProject === undefined ? {} : { workspaceProject })}
+					{...(props.versionControl === undefined
+						? {}
+						: { versionControl: props.versionControl })}
+					{...(props.workspaceProject === undefined
+						? {}
+						: { workspaceProject: props.workspaceProject })}
 				/>
-			</StoreProvider>
+			</Root>
 		</editor-application-root>
 	)
 }

@@ -1,4 +1,5 @@
-import { useO } from "@atom.io/react"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter } from "@atom.io/spa"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./GlyphInspector.module.css"
@@ -8,88 +9,102 @@ export interface GlyphInspectorProps {
 	readonly workspace: EditorWorkspace
 }
 
-export function GlyphInspector({ workspace }: GlyphInspectorProps) {
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const glyph = useO(workspace.ui.activeGlyphSource)
-	const master = useO(workspace.font.atoms.master, activeMasterId)
-	const selection = useO(workspace.ui.selection)
-	const selectedPointId = selection.at(-1)?.pointId
-	const layer = useO(workspace.ui.activeLayer)
-	const validation = useO(workspace.ui.validation)
-	const location = useO(workspace.ui.previewLocation)
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
-	const sourceLayer = glyph?.layers.find(
-		(candidate) => candidate.masterId === activeMasterId,
-	)
-	const pointIds =
-		layer?.contours.flatMap((contour) =>
-			contour.nodes.map((point) => point.pointId),
-		) ??
-		sourceLayer?.contours.flatMap((contour) =>
-			contour.points.map((point) => point.id),
-		) ??
-		[]
-	const selectedIndex =
-		selectedPointId === undefined ? -1 : pointIds.indexOf(selectedPointId)
-	const selectedPoint =
-		layer !== null && selectedIndex >= 0
-			? layer.contours
-					.flatMap((contour) => contour.nodes)
-					.find((point) => point.pointId === selectedPointId)
-			: undefined
-	const projectionIssueCount = validation.issueCount
+export function GlyphInspector(props: GlyphInspectorProps): SpaElement {
+	const workspace = props.workspace
+	const getActiveGlyphId = useGetter(workspace.ui.activeGlyphId)
+	const getActiveMasterId = useGetter(workspace.ui.activeMasterId)
+	const getGlyph = useGetter(workspace.ui.activeGlyphSource)
+	const getMaster = useGetter(workspace.ui.activeMaster)
+	const getLayer = useGetter(workspace.ui.activeLayer)
+	const getContourCount = useGetter(workspace.ui.activeContourCount)
+	const getPointIds = useGetter(workspace.ui.activePointIds)
+	const getSelectedNode = useGetter(workspace.ui.selectedNode)
+	const getValidation = useGetter(workspace.ui.validation)
+	const getLocation = useGetter(workspace.ui.previewLocation)
+	const getAxes = useGetter(workspace.font.selectors.editorAxesSource)
+	const validity = (): "valid" | "invalid" =>
+		getValidation().ok ? "valid" : "invalid"
+	const selectedOrdinal = (): number => {
+		const node = getSelectedNode()
+		return node === null ? 0 : getPointIds().indexOf(node.pointId) + 1
+	}
+	const handleLabel = (
+		handle: Readonly<{ x: number; y: number }> | undefined,
+	): string =>
+		handle === undefined
+			? "—"
+			: `${Math.round(handle.x)}, ${Math.round(handle.y)}`
+	const diagnosticsLabel = (): string => {
+		const count = getValidation().issueCount
+		return count === 0
+			? "No diagnostics"
+			: `${count} diagnostic${count === 1 ? "" : "s"}`
+	}
 	const setWidth = (advanceWidth: number): void => {
-		if (layer === null || activeGlyphId === null) return
+		const glyphId = getActiveGlyphId()
+		if (getLayer() === null || glyphId === null) return
 		workspace.font.actions.setHorizontalMetrics({
-			masterId: activeMasterId,
-			glyphId: activeGlyphId,
+			masterId: getActiveMasterId(),
+			glyphId,
 			advanceWidth,
 		})
 	}
 	const setLeftSideBearing = (leftSideBearing: number): void => {
-		if (activeGlyphId === null) return
+		const glyphId = getActiveGlyphId()
+		if (glyphId === null) return
 		workspace.font.silo.setState(
 			workspace.font.selectors.leftSideBearing,
-			[activeMasterId, activeGlyphId],
+			[getActiveMasterId(), glyphId],
 			leftSideBearing,
 		)
 	}
 	const setRightSideBearing = (rightSideBearing: number): void => {
-		if (activeGlyphId === null) return
+		const glyphId = getActiveGlyphId()
+		if (glyphId === null) return
 		workspace.font.silo.setState(
 			workspace.font.selectors.rightSideBearing,
-			[activeMasterId, activeGlyphId],
+			[getActiveMasterId(), glyphId],
 			rightSideBearing,
 		)
+	}
+	const setSelectedNodeMode = (mode: "soft" | "hard"): void => {
+		const glyphId = getActiveGlyphId()
+		const node = getSelectedNode()
+		if (glyphId === null || node === null) return
+		workspace.font.actions.setNodeMode({
+			masterId: getActiveMasterId(),
+			glyphId,
+			pointId: node.pointId,
+			mode,
+		})
 	}
 
 	return (
 		<glyph-inspector className={css.class}>
 			<inspector-heading>
 				<span>Inspector</span>
-				<status-dot data-state={validation.ok ? "valid" : "invalid"} />
+				<status-dot data-state={validity()} />
 			</inspector-heading>
 
 			<inspector-section>
 				<h2>Layer</h2>
 				<dl>
 					<dt>Glyph</dt>
-					<dd>{glyph?.name ?? "—"}</dd>
+					<dd>{getGlyph()?.name ?? "—"}</dd>
 					<dt>Master</dt>
-					<dd>{master?.name ?? "—"}</dd>
+					<dd>{getMaster()?.name ?? "—"}</dd>
 					<dt>Contours</dt>
-					<dd>{layer?.contours.length ?? sourceLayer?.contours.length ?? 0}</dd>
+					<dd>{getContourCount()}</dd>
 					<dt>Points</dt>
-					<dd>{pointIds.length}</dd>
+					<dd>{getPointIds().length}</dd>
 				</dl>
-				{layer === null ? null : (
+				{getLayer() === null ? null : (
 					<metric-fields>
 						<label>
 							<span>Width</span>
 							<NumericInput
 								aria-label="Glyph width"
-								value={layer.advanceWidth}
+								value={getLayer()?.advanceWidth ?? 0}
 								min={0}
 								max={65_535}
 								onCommit={setWidth}
@@ -99,7 +114,7 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 							<span>LSB</span>
 							<NumericInput
 								aria-label="Left side bearing"
-								value={layer.leftSideBearing}
+								value={getLayer()?.leftSideBearing ?? 0}
 								min={-32_768}
 								max={32_767}
 								onCommit={setLeftSideBearing}
@@ -109,9 +124,9 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 							<span>RSB</span>
 							<NumericInput
 								aria-label="Right side bearing"
-								value={layer.rightSideBearing}
-								min={-layer.xMax}
-								max={65_535 - layer.xMax}
+								value={getLayer()?.rightSideBearing ?? 0}
+								min={-(getLayer()?.xMax ?? 0)}
+								max={65_535 - (getLayer()?.xMax ?? 0)}
 								onCommit={setRightSideBearing}
 							/>
 						</label>
@@ -120,61 +135,37 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 			</inspector-section>
 
 			<inspector-section
-				data-accent={selectedPoint === undefined ? "false" : "true"}
+				data-accent={getSelectedNode() === null ? "false" : "true"}
 			>
 				<h2>Selection</h2>
-				{selectedPoint === undefined ? (
+				{getSelectedNode() === null ? (
 					<p>Select an outline node to inspect its coordinates.</p>
 				) : (
 					<selection-details>
 						<dl>
 							<dt>Node</dt>
-							<dd>#{selectedIndex + 1}</dd>
+							<dd>#{selectedOrdinal()}</dd>
 							<dt>X</dt>
-							<dd>{selectedPoint.x}</dd>
+							<dd>{getSelectedNode()?.x}</dd>
 							<dt>Y</dt>
-							<dd>{selectedPoint.y}</dd>
+							<dd>{getSelectedNode()?.y}</dd>
 							<dt>Incoming</dt>
-							<dd>
-								{selectedPoint.incoming === undefined
-									? "—"
-									: `${Math.round(selectedPoint.incoming.x)}, ${Math.round(selectedPoint.incoming.y)}`}
-							</dd>
+							<dd>{handleLabel(getSelectedNode()?.incoming)}</dd>
 							<dt>Outgoing</dt>
-							<dd>
-								{selectedPoint.outgoing === undefined
-									? "—"
-									: `${Math.round(selectedPoint.outgoing.x)}, ${Math.round(selectedPoint.outgoing.y)}`}
-							</dd>
+							<dd>{handleLabel(getSelectedNode()?.outgoing)}</dd>
 						</dl>
 						<node-mode role="group" aria-label="Node mode">
 							<button
 								type="button"
-								aria-pressed={selectedPoint.mode === "soft"}
-								onClick={() => {
-									if (activeGlyphId === null) return
-									workspace.font.actions.setNodeMode({
-										masterId: activeMasterId,
-										glyphId: activeGlyphId,
-										pointId: selectedPoint.pointId,
-										mode: "soft",
-									})
-								}}
+								aria-pressed={getSelectedNode()?.mode === "soft"}
+								onClick={() => setSelectedNodeMode("soft")}
 							>
 								Soft
 							</button>
 							<button
 								type="button"
-								aria-pressed={selectedPoint.mode === "hard"}
-								onClick={() => {
-									if (activeGlyphId === null) return
-									workspace.font.actions.setNodeMode({
-										masterId: activeMasterId,
-										glyphId: activeGlyphId,
-										pointId: selectedPoint.pointId,
-										mode: "hard",
-									})
-								}}
+								aria-pressed={getSelectedNode()?.mode === "hard"}
+								onClick={() => setSelectedNodeMode("hard")}
 							>
 								Hard
 							</button>
@@ -186,10 +177,10 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 			<inspector-section>
 				<h2>Preview location</h2>
 				<dl>
-					{axes.flatMap((axis) => [
+					{(getAxes() ?? []).flatMap((axis) => [
 						<dt key={`${axis.id}:label`}>{axis.tag}</dt>,
 						<dd key={`${axis.id}:value`}>
-							{location[axis.id] ?? axis.default}
+							{getLocation()[axis.id] ?? axis.default}
 						</dd>,
 					])}
 				</dl>
@@ -197,19 +188,11 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 
 			<inspector-section data-status="true">
 				<h2>Font validity</h2>
-				<validity-card
-					role="status"
-					aria-live="polite"
-					data-state={validation.ok ? "valid" : "invalid"}
-				>
+				<validity-card role="status" aria-live="polite" data-state={validity()}>
 					<strong>
-						{validation.ok ? "Ready to lower" : "Needs attention"}
+						{getValidation().ok ? "Ready to lower" : "Needs attention"}
 					</strong>
-					<span>
-						{projectionIssueCount === 0
-							? "No diagnostics"
-							: `${projectionIssueCount} diagnostic${projectionIssueCount === 1 ? "" : "s"}`}
-					</span>
+					<span>{diagnosticsLabel()}</span>
 				</validity-card>
 			</inspector-section>
 		</glyph-inspector>

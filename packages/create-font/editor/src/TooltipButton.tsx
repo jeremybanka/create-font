@@ -1,9 +1,11 @@
 /* eslint-disable lasertag/render-tag-with-own-name -- This compatibility adapter delegates DOM ownership to the shared TooltipButton. */
 import {
+	omitProps,
 	TooltipButton as SharedTooltipButton,
 	type TooltipButtonProps as SharedTooltipButtonProps,
 } from "@create-art/editor"
-import type { Ref } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import type { Ref } from "@atom.io/spa/jsx-runtime"
 
 import {
 	ariaKeyShortcut,
@@ -21,45 +23,22 @@ type TooltipButtonProps = Omit<SharedTooltipButtonProps, "shortcut"> &
 		label: string
 	}>
 
-export function TooltipButton({
-	buttonRef,
-	children,
-	description,
-	disabled = false,
-	disabledReason,
-	hotkey,
-	label,
-	onBlur,
-	onClick,
-	onFocus,
-	onKeyDown,
-	placement = "right",
-	...buttonProps
-}: TooltipButtonProps) {
-	const keycaps = hotkey === undefined ? [] : formatHotkey(hotkey)
+export function TooltipButton(props: TooltipButtonProps): SpaElement {
 	return (
 		<SharedTooltipButton
-			{...buttonProps}
-			{...(buttonRef === undefined ? {} : { buttonRef })}
-			description={description}
-			disabled={disabled}
-			disabledReason={disabledReason}
-			label={label}
-			onBlur={onBlur}
-			onClick={onClick}
-			onFocus={onFocus}
-			onKeyDown={onKeyDown}
-			placement={placement}
-			{...(hotkey === undefined
+			{...omitProps(props, "children", "hotkey", "key")}
+			disabled={props.disabled ?? false}
+			placement={props.placement ?? "right"}
+			{...(props.hotkey === undefined
 				? {}
 				: {
 						shortcut: {
-							ariaKeyShortcuts: ariaKeyShortcut(hotkey),
-							keycaps,
+							ariaKeyShortcuts: ariaKeyShortcut(props.hotkey),
+							keycaps: formatHotkey(props.hotkey),
 						},
 					})}
 		>
-			{children}
+			{props.children}
 		</SharedTooltipButton>
 	)
 }

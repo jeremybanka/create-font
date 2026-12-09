@@ -1,57 +1,49 @@
-import type * as React from "react"
-import type { ReactNode } from "react"
-import { useId } from "react"
+import type { Children, SpaElement } from "@atom.io/spa"
+import { useId } from "@atom.io/spa"
+import type { JSX } from "@atom.io/spa/jsx-runtime"
 
+import { omitProps } from "./jsx-utils.ts"
 import css from "./TileSelect.module.css"
 
 export type TileSelectProps = Omit<
-	React.SelectHTMLAttributes<HTMLSelectElement>,
+	JSX.IntrinsicElements["select"],
 	"label" | "size"
 > &
 	Readonly<{
-		description?: ReactNode
-		error?: ReactNode
-		label: ReactNode
+		description?: Children
+		error?: Children
+		label: Children
 	}>
 
-export function TileSelect({
-	children,
-	description,
-	disabled,
-	error,
-	id: providedId,
-	label,
-	...selectProps
-}: TileSelectProps) {
+export function TileSelect(props: TileSelectProps): SpaElement {
 	const generatedId = useId()
-	const id = providedId ?? generatedId
-	const descriptionId = `${id}-description`
+	const id = (): string => props.id ?? generatedId
+	const annotated = (): boolean =>
+		props.description !== undefined || props.error !== undefined
 	return (
-		<tile-select className={css.class} data-disabled={disabled || undefined}>
-			<label htmlFor={id}>
-				<span>{label}</span>
+		<tile-select
+			className={css.class}
+			data-disabled={props.disabled || undefined}
+		>
+			<label htmlFor={id()}>
+				<span>{props.label}</span>
 				<select
-					{...selectProps}
-					id={id}
-					disabled={disabled}
-					aria-invalid={error === undefined ? undefined : true}
-					aria-describedby={
-						description === undefined && error === undefined
-							? undefined
-							: descriptionId
-					}
+					{...omitProps(props, "children", "description", "error", "label")}
+					id={id()}
+					aria-invalid={props.error === undefined ? undefined : true}
+					aria-describedby={annotated() ? `${id()}-description` : undefined}
 				>
-					{children}
+					{props.children}
 				</select>
 			</label>
-			{description === undefined && error === undefined ? null : (
+			{annotated() ? (
 				<small
-					id={descriptionId}
-					data-error={error === undefined ? undefined : true}
+					id={`${id()}-description`}
+					data-error={props.error === undefined ? undefined : true}
 				>
-					{error ?? description}
+					{props.error ?? props.description}
 				</small>
-			)}
+			) : null}
 		</tile-select>
 	)
 }

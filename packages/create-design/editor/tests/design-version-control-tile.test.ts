@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { SourceChangeGroup } from "@create-art/source-rpc"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { DesignVersionControlTile } from "../src/DesignVersionControlTile.tsx"

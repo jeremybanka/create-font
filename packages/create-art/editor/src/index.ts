@@ -210,3 +210,12 @@ export {
 	type SourceReviewCounts,
 	type SourceReviewEndpoint,
 } from "./source-review.ts"
+export * from "./icons.ts"
+export {
+	installUiStates,
+	sharedEditorUiStates,
+	type UiStateTokens,
+} from "./ui-states.ts"
+export { omitProps, styleString, type StyleValue } from "./jsx-utils.ts"
+export { mountRoot, type MountedRoot } from "./mount-root.ts"
+export type { CanvasNodeEvents, StageProps } from "./canvas-renderer.ts"

@@ -1,74 +1,180 @@
 import type { EditorAxisSource } from "@create-font/states"
-import { useO } from "@atom.io/react"
-import { useEffect, useRef, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import { styleString } from "@create-art/editor"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import {
 	estimateNoiseCharacterCount,
 	generateGlyphNoise,
 	PREVIEW_SAMPLES,
-	previewColorDefault,
 	type PreviewSampleId,
 } from "./preview-tile.ts"
 import { PREVIEW_TEXT_WRAP_COLUMNS } from "./text-layout.ts"
 import css from "./PreviewTile.module.css"
+import {
+	previewTileColorsAtoms,
+	previewTileCoordinatesAtoms,
+	previewTileFontSizeAtoms,
+	previewTileLineHeightAtoms,
+	previewTileNoiseSeedAtoms,
+	previewTilePaintDurationAtoms,
+	previewTileProofHeightAtoms,
+	previewTileProofWidthAtoms,
+	previewTileRenderedNoiseSeedAtoms,
+	previewTileSampleAtoms,
+	previewTileTextAtoms,
+} from "./ui-states.ts"
 
 export interface PreviewTileProps {
 	readonly workspace: EditorWorkspace
 	readonly tileId: string
 }
 
-const DEFAULT_TEXT = "Hamburgefontsiv"
+const NOISE_SEED_DELAY = 120
 
-export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
-	const compilation = useO(workspace.liveFont.compilation)
-	const activeFont = useO(workspace.liveFont.active)
-	const axes = (useO(workspace.font.selectors.editorAxesSource) ??
-		workspace.document.axes) as readonly EditorAxisSource[]
-	const [text, setText] = useState(DEFAULT_TEXT)
-	const [sample, setSample] = useState<PreviewSampleId>("custom")
-	const [noiseSeed, setNoiseSeed] = useState("can")
-	const [renderedNoiseSeed, setRenderedNoiseSeed] = useState("can")
-	const [fontSize, setFontSize] = useState(42)
-	const [lineHeight, setLineHeight] = useState(1.15)
-	const [paintDuration, setPaintDuration] = useState<number | null>(null)
-	const [proofSize, setProofSize] = useState({ width: 0, height: 0 })
-	const proofRef = useRef<HTMLElement>(null)
-	const [coordinates, setCoordinates] = useState<
-		Readonly<Record<string, number>>
-	>(() => Object.fromEntries(axes.map((axis) => [axis.id, axis.default])))
-	const [colors, setColors] = useState<"dark" | "light">(() =>
-		previewColorDefault(
-			typeof window !== "undefined" &&
-				typeof window.matchMedia === "function" &&
-				window.matchMedia("(prefers-color-scheme: light)").matches,
-		),
-	)
-	const noiseLength = estimateNoiseCharacterCount({
-		...proofSize,
-		fontSize,
-		lineHeight,
+export function PreviewTile(props: PreviewTileProps): SpaElement {
+	const workspace = props.workspace
+	const id = useId()
+	const getCompilation = useGetter(workspace.liveFont.compilation)
+	const getActiveFont = useGetter(workspace.liveFont.active)
+	const getAxes = useGetter(workspace.font.selectors.editorAxesSource)
+	const getText = useGetter(previewTileTextAtoms, id)
+	const setText = useSetter(previewTileTextAtoms, id)
+	const getSample = useGetter(previewTileSampleAtoms, id)
+	const setSample = useSetter(previewTileSampleAtoms, id)
+	const getNoiseSeed = useGetter(previewTileNoiseSeedAtoms, id)
+	const setNoiseSeed = useSetter(previewTileNoiseSeedAtoms, id)
+	const getRenderedNoiseSeed = useGetter(previewTileRenderedNoiseSeedAtoms, id)
+	const setRenderedNoiseSeed = useSetter(previewTileRenderedNoiseSeedAtoms, id)
+	const getFontSize = useGetter(previewTileFontSizeAtoms, id)
+	const setFontSize = useSetter(previewTileFontSizeAtoms, id)
+	const getLineHeight = useGetter(previewTileLineHeightAtoms, id)
+	const setLineHeight = useSetter(previewTileLineHeightAtoms, id)
+	const getPaintDuration = useGetter(previewTilePaintDurationAtoms, id)
+	const setPaintDuration = useSetter(previewTilePaintDurationAtoms, id)
+	const getProofWidth = useGetter(previewTileProofWidthAtoms, id)
+	const setProofWidth = useSetter(previewTileProofWidthAtoms, id)
+	const getProofHeight = useGetter(previewTileProofHeightAtoms, id)
+	const setProofHeight = useSetter(previewTileProofHeightAtoms, id)
+	const getCoordinates = useGetter(previewTileCoordinatesAtoms, id)
+	const setCoordinates = useSetter(previewTileCoordinatesAtoms, id)
+	const getColors = useGetter(previewTileColorsAtoms, id)
+	const setColors = useSetter(previewTileColorsAtoms, id)
+	// A member exists once it is read. The noise seeds are read only while the
+	// noise sample shows, so read them now: cleanup disposes what exists.
+	getNoiseSeed()
+	getRenderedNoiseSeed()
+	const dispose = useDisposal()
+	let proofElement: HTMLElement | null = null
+	let noiseSeedTimer: number | undefined
+	onCleanup(() => {
+		window.clearTimeout(noiseSeedTimer)
+		dispose(previewTileTextAtoms, id)
+		dispose(previewTileSampleAtoms, id)
+		dispose(previewTileNoiseSeedAtoms, id)
+		dispose(previewTileRenderedNoiseSeedAtoms, id)
+		dispose(previewTileFontSizeAtoms, id)
+		dispose(previewTileLineHeightAtoms, id)
+		dispose(previewTilePaintDurationAtoms, id)
+		dispose(previewTileProofWidthAtoms, id)
+		dispose(previewTileProofHeightAtoms, id)
+		dispose(previewTileCoordinatesAtoms, id)
+		dispose(previewTileColorsAtoms, id)
 	})
 
-	useEffect(() => workspace.liveFont.retain(), [workspace])
-
-	useEffect(() => {
-		const timeout = window.setTimeout(
-			() => setRenderedNoiseSeed(noiseSeed),
-			120,
+	const axes = (): readonly EditorAxisSource[] =>
+		(getAxes() ?? workspace.document.axes) as readonly EditorAxisSource[]
+	const coordinate = (axis: EditorAxisSource): number =>
+		getCoordinates()[axis.id] ?? axis.default
+	const chooseSample = (next: PreviewSampleId): void => {
+		setSample(next)
+		if (next !== "custom" && next !== "noise") setText(PREVIEW_SAMPLES[next])
+	}
+	const typeNoiseSeed = (seed: string): void => {
+		setNoiseSeed(seed)
+		// Regenerating the proof for every keystroke is wasteful; wait for a pause.
+		window.clearTimeout(noiseSeedTimer)
+		noiseSeedTimer = window.setTimeout(
+			() => setRenderedNoiseSeed(seed),
+			NOISE_SEED_DELAY,
 		)
-		return () => window.clearTimeout(timeout)
-	}, [noiseSeed])
+	}
+	const proofText = (): string =>
+		getSample() === "noise"
+			? generateGlyphNoise(
+					getRenderedNoiseSeed(),
+					estimateNoiseCharacterCount({
+						width: getProofWidth(),
+						height: getProofHeight(),
+						fontSize: getFontSize(),
+						lineHeight: getLineHeight(),
+					}),
+				)
+			: getText()
+	const fontVariationSettings = (): string =>
+		axes()
+			.map((axis) => `"${axis.tag}" ${coordinate(axis)}`)
+			.join(", ")
+	const activeFamily = (): string | null => {
+		const activeFont = getActiveFont()
+		return activeFont.status === "ready" || activeFont.family !== null
+			? activeFont.family
+			: null
+	}
+	const activation = (): number | undefined => {
+		const activeFont = getActiveFont()
+		return activeFont.status === "ready" ? activeFont.activation : undefined
+	}
+	const timings = () => {
+		const compilation = getCompilation()
+		return compilation.status === "ready"
+			? compilation.artifact.timings
+			: undefined
+	}
+	const diagnostic = (): string | undefined => {
+		const compilation = getCompilation()
+		const activeFont = getActiveFont()
+		return compilation.status === "failed"
+			? compilation.diagnostics[0]?.message
+			: activeFont.status === "failed"
+				? activeFont.diagnostic.message
+				: undefined
+	}
+	const degradedDiagnostic = (): string | undefined => {
+		const compilation = getCompilation()
+		return compilation.status === "ready"
+			? compilation.diagnostics[0]?.message
+			: undefined
+	}
+	const status = (): string =>
+		diagnostic() ??
+		degradedDiagnostic() ??
+		(getCompilation().status === "compiling" ||
+		getActiveFont().status === "loading"
+			? activeFamily() === null
+				? "Compiling preview font…"
+				: "Updating preview font…"
+			: activeFamily() === null
+				? "Preview font pending"
+				: `Live font · ${timings()?.total.toFixed(1) ?? "0.0"} ms`)
 
-	useEffect(() => {
-		const element = proofRef.current
+	onMount(() => {
+		onCleanup(workspace.liveFont.retain())
+		const element = proofElement
 		if (element === null) return
-		const publish = (width: number, height: number): void =>
-			setProofSize((current) =>
-				current.width === width && current.height === height
-					? current
-					: { width, height },
-			)
+		const publish = (width: number, height: number): void => {
+			setProofWidth(width)
+			setProofHeight(height)
+		}
 		publish(element.clientWidth, element.clientHeight)
 		if (typeof ResizeObserver !== "function") return
 		const observer = new ResizeObserver(([entry]) => {
@@ -76,72 +182,40 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 				publish(entry.contentRect.width, entry.contentRect.height)
 		})
 		observer.observe(element)
-		return () => observer.disconnect()
-	}, [])
+		onCleanup(() => observer.disconnect())
+	})
 
-	useEffect(() => {
-		if (
-			activeFont.status !== "ready" ||
-			typeof requestAnimationFrame !== "function"
-		)
-			return
-		const started = performance.now()
-		let secondFrame = 0
-		const firstFrame = requestAnimationFrame(() => {
-			secondFrame = requestAnimationFrame(() => {
-				setPaintDuration(performance.now() - started)
+	// Each activated font generation is timed until its second painted frame.
+	onCommit(
+		() => {
+			const activeFont = getActiveFont()
+			return activeFont.status === "ready" ? activeFont.generation : null
+		},
+		(generation) => {
+			if (generation === null || typeof requestAnimationFrame !== "function")
+				return
+			const started = performance.now()
+			let secondFrame = 0
+			const firstFrame = requestAnimationFrame(() => {
+				secondFrame = requestAnimationFrame(() => {
+					setPaintDuration(performance.now() - started)
+				})
 			})
-		})
-		return () => {
-			cancelAnimationFrame(firstFrame)
-			if (secondFrame !== 0) cancelAnimationFrame(secondFrame)
-		}
-	}, [activeFont.generation, activeFont.status])
-
-	const proofText =
-		sample === "noise"
-			? generateGlyphNoise(renderedNoiseSeed, noiseLength)
-			: text
-	const chooseSample = (next: PreviewSampleId): void => {
-		setSample(next)
-		if (next !== "custom" && next !== "noise") setText(PREVIEW_SAMPLES[next])
-	}
-	const fontVariationSettings = axes
-		.map((axis) => `"${axis.tag}" ${coordinates[axis.id] ?? axis.default}`)
-		.join(", ")
-	const activeFamily =
-		activeFont.status === "ready" || activeFont.family !== null
-			? activeFont.family
-			: null
-	const diagnostic =
-		compilation.status === "failed"
-			? compilation.diagnostics[0]?.message
-			: activeFont.status === "failed"
-				? activeFont.diagnostic.message
-				: undefined
-	const degradedDiagnostic =
-		compilation.status === "ready"
-			? compilation.diagnostics[0]?.message
-			: undefined
-	const status =
-		diagnostic ??
-		degradedDiagnostic ??
-		(compilation.status === "compiling" || activeFont.status === "loading"
-			? activeFamily === null
-				? "Compiling preview font…"
-				: "Updating preview font…"
-			: activeFamily === null
-				? "Preview font pending"
-				: `Live font · ${compilation.status === "ready" ? compilation.artifact.timings.total.toFixed(1) : "0.0"} ms`)
+			return () => {
+				cancelAnimationFrame(firstFrame)
+				if (secondFrame !== 0) cancelAnimationFrame(secondFrame)
+			}
+		},
+	)
 
 	return (
-		<preview-tile className={css.class} data-tile-id={tileId}>
+		<preview-tile className={css.class} data-tile-id={props.tileId}>
 			<preview-options aria-label="Preview options">
 				<label data-wide>
 					<span>Sample</span>
 					<select
 						aria-label="Preview sample"
-						value={sample}
+						value={getSample()}
 						onChange={(event) =>
 							chooseSample(event.currentTarget.value as PreviewSampleId)
 						}
@@ -155,13 +229,13 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 						<option value="moby">Moby-Dick opening</option>
 					</select>
 				</label>
-				{sample === "noise" ? (
+				{getSample() === "noise" ? (
 					<label data-wide>
 						<span>Glyphs</span>
 						<input
 							aria-label="Noise glyphs"
-							value={noiseSeed}
-							onInput={(event) => setNoiseSeed(event.currentTarget.value)}
+							value={getNoiseSeed()}
+							onInput={(event) => typeNoiseSeed(event.currentTarget.value)}
 						/>
 					</label>
 				) : null}
@@ -173,10 +247,10 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 						min="4"
 						max="72"
 						step="1"
-						value={fontSize}
+						value={getFontSize()}
 						onInput={(event) => setFontSize(Number(event.currentTarget.value))}
 					/>
-					<output>{fontSize}px</output>
+					<output>{getFontSize()}px</output>
 				</label>
 				<label>
 					<span>Leading</span>
@@ -186,14 +260,14 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 						min="0.5"
 						max="2.5"
 						step="0.05"
-						value={lineHeight}
+						value={getLineHeight()}
 						onInput={(event) =>
 							setLineHeight(Number(event.currentTarget.value))
 						}
 					/>
-					<output>{lineHeight}</output>
+					<output>{getLineHeight()}</output>
 				</label>
-				{axes
+				{axes()
 					.filter((axis) => !axis.hidden)
 					.map((axis) => (
 						<label data-wide key={axis.id}>
@@ -204,7 +278,7 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 								min={axis.min}
 								max={axis.max}
 								step="1"
-								value={coordinates[axis.id] ?? axis.default}
+								value={coordinate(axis)}
 								onInput={(event) => {
 									const value = Number(event.currentTarget.value)
 									setCoordinates((current) => ({
@@ -213,14 +287,14 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 									}))
 								}}
 							/>
-							<output>{coordinates[axis.id] ?? axis.default}</output>
+							<output>{coordinate(axis)}</output>
 						</label>
 					))}
 				<label data-wide>
 					<span>Colors</span>
 					<select
 						aria-label="Preview colors"
-						value={colors}
+						value={getColors()}
 						onChange={(event) =>
 							setColors(event.currentTarget.value as "dark" | "light")
 						}
@@ -229,7 +303,7 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 						<option value="light">Black on white</option>
 					</select>
 				</label>
-				{sample === "noise" ? null : (
+				{getSample() === "noise" ? null : (
 					<label data-wide>
 						<span>Text</span>
 						<textarea
@@ -237,7 +311,7 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 							cols={PREVIEW_TEXT_WRAP_COLUMNS}
 							rows={2}
 							wrap="soft"
-							value={text}
+							value={getText()}
 							onInput={(event) => {
 								setSample("custom")
 								setText(event.currentTarget.value)
@@ -247,51 +321,36 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 				)}
 				<output
 					data-live-font-status
-					data-error={diagnostic !== undefined}
-					data-degraded={degradedDiagnostic !== undefined}
+					data-error={diagnostic() !== undefined}
+					data-degraded={degradedDiagnostic() !== undefined}
 					aria-live="polite"
 				>
-					{status}
+					{status()}
 				</output>
 			</preview-options>
 			<preview-scroll
-				ref={proofRef}
+				ref={(node) => {
+					proofElement = node
+				}}
 				tabIndex={0}
 				aria-label="Rendered preview"
-				data-colors={colors}
-				data-live-font={activeFamily === null ? "pending" : "ready"}
-				data-compilation-ms={
-					compilation.status === "ready"
-						? compilation.artifact.timings.total
-						: undefined
-				}
-				data-projection-ingestion-ms={
-					compilation.status === "ready"
-						? compilation.artifact.timings.projectionAndIngestion
-						: undefined
-				}
-				data-compilation-queue-ms={
-					compilation.status === "ready"
-						? compilation.artifact.timings.queueing
-						: undefined
-				}
-				data-serialization-ms={
-					compilation.status === "ready"
-						? compilation.artifact.timings.serialization
-						: undefined
-				}
-				data-activation-ms={
-					activeFont.status === "ready" ? activeFont.activation : undefined
-				}
-				data-paint-ms={paintDuration ?? undefined}
-				style={{
-					fontFamily: activeFamily === null ? undefined : `"${activeFamily}"`,
-					fontSize: `${fontSize}px`,
-					fontVariationSettings,
-					lineHeight,
-				}}
+				data-colors={getColors()}
+				data-live-font={activeFamily() === null ? "pending" : "ready"}
+				data-compilation-ms={timings()?.total}
+				data-projection-ingestion-ms={timings()?.projectionAndIngestion}
+				data-compilation-queue-ms={timings()?.queueing}
+				data-serialization-ms={timings()?.serialization}
+				data-activation-ms={activation()}
+				data-paint-ms={getPaintDuration() ?? undefined}
+				style={styleString({
+					fontFamily:
+						activeFamily() === null ? undefined : `"${activeFamily()}"`,
+					fontSize: `${getFontSize()}px`,
+					fontVariationSettings: fontVariationSettings(),
+					lineHeight: getLineHeight(),
+				})}
 			>
-				<preview-proof>{proofText}</preview-proof>
+				<preview-proof>{proofText()}</preview-proof>
 			</preview-scroll>
 		</preview-tile>
 	)

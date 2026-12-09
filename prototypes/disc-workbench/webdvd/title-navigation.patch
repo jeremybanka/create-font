@@ -1,0 +1,28 @@
+diff --git a/player/src/dvdnav.ts b/player/src/dvdnav.ts
+index 9dafaa7..0989af9 100644
+--- a/player/src/dvdnav.ts
++++ b/player/src/dvdnav.ts
+@@ -385,0 +386,4 @@ async function loadDiscFiles(mod: DvdnavModule, slug: string): Promise<LoadState
++  // The authoring workbench supplies sparse NAV packs for every authored VOB.
++  // Keep the VM's title domain readable so it can run title post-commands.
++  const retainTitleNav = new URLSearchParams(location.search).has("authoredTitleNav");
++  const hasNav = (name: string) => isMenuVob(name) || retainTitleNav;
+@@ -449 +453 @@ async function loadDiscFiles(mod: DvdnavModule, slug: string): Promise<LoadState
+-    if (isMenuVob(name)) {
++    if (hasNav(name)) {
+@@ -473,2 +477,3 @@ async function loadDiscFiles(mod: DvdnavModule, slug: string): Promise<LoadState
+-    allVobs.filter(isMenuVob).map(async (name) => {
+-      const resp = await discFetch(`/menu-nav/${name}`);
++    allVobs.filter(hasNav).map(async (name) => {
++      const endpoint = isMenuVob(name) ? "menu-nav" : "title-nav";
++      const resp = await discFetch(`/${endpoint}/${name}`);
+diff --git a/player/src/session.ts b/player/src/session.ts
+index 79ff339..e079a1f 100644
+--- a/player/src/session.ts
++++ b/player/src/session.ts
+@@ -1231 +1231,4 @@ export class SessionManager {
+-      const nextTarget = await this.driveVM();
++      // This single-title disc has already presented every remaining chapter
++      // in the transcoded segment. Consume its navigation without replaying cells.
++      const acceptTitles = !new URLSearchParams(location.search).has("authoredTitleNav");
++      const nextTarget = await this.driveVM(acceptTitles);

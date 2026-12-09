@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import { StoreProvider, useO, useTL } from "@atom.io/react"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import type { SpaElement } from "@atom.io/spa"
+import { Root, useGetter, useTimeline } from "@atom.io/spa"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import {
@@ -19,37 +20,38 @@ afterEach(() => {
 	hosts.length = 0
 })
 
-function StateOutput({ state }: Readonly<{ state: DesignEditorState }>) {
-	const document = useO(state.states.documentSelector)
-	const { at, length, redo, undo } = useTL(state.documentTimeline)
-	return h(
-		"section",
-		null,
-		h(
-			"output",
-			{
-				"data-at": at,
-				"data-length": length,
-			},
-			document.title,
-		),
-		h("button", { type: "button", onClick: undo }, "Undo"),
-		h("button", { type: "button", onClick: redo }, "Redo"),
+function StateOutput(
+	props: Readonly<{ state: DesignEditorState }>,
+): SpaElement {
+	const getDocument = useGetter(props.state.states.documentSelector)
+	const history = useTimeline(props.state.documentTimeline)
+	return (
+		<section>
+			<output data-at={history.getCursor()} data-length={history.getLength()}>
+				{getDocument().title}
+			</output>
+			<button type="button" onClick={history.undo}>
+				Undo
+			</button>
+			<button type="button" onClick={history.redo}>
+				Redo
+			</button>
+		</section>
 	)
 }
 
-describe("create-design atom.io React bindings", () => {
-	it("observes the supplied Silo document and bounded timeline through StoreProvider", () => {
+describe("create-design atom.io SPA bindings", () => {
+	it("observes the supplied Silo document and bounded timeline through a Root boundary", () => {
 		const state = createDesignEditorState({
 			document: { ...createInitialDocument(), title: "Initial" },
 			persistence: createDesignPersistenceState(null),
-			name: "react-test",
+			name: "spa-test",
 		})
 		const host = document.createElement("main")
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: state.silo.store,
 					children: h(StateOutput, { state }),
 				}),

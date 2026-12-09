@@ -1,16 +1,19 @@
+import type { GlyphId } from "@create-font/states"
+import { Cross1Icon, MagnifyingGlassIcon, PlusIcon } from "@create-art/editor"
+import type { SpaElement } from "@atom.io/spa"
 import {
-	Cross1Icon,
-	MagnifyingGlassIcon,
-	PlusIcon,
-} from "@radix-ui/react-icons"
-import { useO } from "@atom.io/react"
-import type * as React from "react"
-import { useEffect, useRef, useState } from "react"
+	onCleanup,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./GlyphLibrary.module.css"
-import { createGlyphPreview } from "./glyph-preview.ts"
 import { TooltipButton } from "./TooltipButton.tsx"
+import { addGlyphNamesAtoms, glyphLibraryQueryAtoms } from "./ui-states.ts"
 import {
 	glyphDifference,
 	type EditorVersionControl,
@@ -29,44 +32,27 @@ export interface GlyphLibraryProps {
 	readonly versionControl?: EditorVersionControl
 }
 
-export function GlyphLibrary({
-	addingGlyphs,
-	onAddingGlyphsChange,
-	workspace,
-	versionControl,
-}: GlyphLibraryProps) {
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const glyphIndex = useO(workspace.ui.glyphIndex)
-	const [query, setQuery] = useState("")
-	const [glyphNames, setGlyphNames] = useState("")
-	const addButtonRef = useRef<HTMLButtonElement>(null)
-	const inputRef = useRef<HTMLInputElement>(null)
-	const filteredGlyphs = glyphIndex.filter((glyph) =>
-		glyph.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-	)
+export function GlyphLibrary(props: GlyphLibraryProps): SpaElement {
+	const workspace = props.workspace
+	const id = useId()
+	const getGlyphIndex = useGetter(workspace.ui.glyphIndex)
+	const getQuery = useGetter(glyphLibraryQueryAtoms, id)
+	const setQuery = useSetter(glyphLibraryQueryAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(glyphLibraryQueryAtoms, id)
+	})
+	let addButton: HTMLButtonElement | null = null
 	const closeAddGlyphs = (): void => {
-		onAddingGlyphsChange(false)
-		requestAnimationFrame(() => addButtonRef.current?.focus())
+		props.onAddingGlyphsChange(false)
+		requestAnimationFrame(() => addButton?.focus())
 	}
-
-	useEffect(() => {
-		if (!addingGlyphs) return
-		setGlyphNames("")
-		const frame = requestAnimationFrame(() => inputRef.current?.focus())
-		return () => cancelAnimationFrame(frame)
-	}, [addingGlyphs])
-
-	useEffect(() => {
-		if (!addingGlyphs) return
-		const handleKeyDown = (event: KeyboardEvent): void => {
-			if (event.key !== "Escape") return
-			event.preventDefault()
-			closeAddGlyphs()
-		}
-		window.addEventListener("keydown", handleKeyDown)
-		return () => window.removeEventListener("keydown", handleKeyDown)
-	}, [addingGlyphs])
+	const filteredGlyphs = () => {
+		const query = getQuery().trim().toLocaleLowerCase()
+		return getGlyphIndex().filter((glyph) =>
+			glyph.name.toLocaleLowerCase().includes(query),
+		)
+	}
 
 	return (
 		<glyph-library className={css.class}>
@@ -75,8 +61,8 @@ export function GlyphLibrary({
 					<p>Font source</p>
 					<h1>Glyphs</h1>
 					<span>
-						{glyphIndex.length} glyph
-						{glyphIndex.length === 1 ? "" : "s"}
+						{getGlyphIndex().length} glyph
+						{getGlyphIndex().length === 1 ? "" : "s"}
 					</span>
 				</view-title>
 				<library-actions>
@@ -85,16 +71,18 @@ export function GlyphLibrary({
 						<span className="sr-only">Search glyphs</span>
 						<input
 							type="search"
-							value={query}
+							value={getQuery()}
 							placeholder="Search glyphs"
 							onInput={(event) => setQuery(event.currentTarget.value)}
 						/>
 					</label>
 					<button
-						ref={addButtonRef}
+						ref={(node) => {
+							addButton = node
+						}}
 						type="button"
-						aria-expanded={addingGlyphs}
-						onClick={() => onAddingGlyphsChange(true)}
+						aria-expanded={props.addingGlyphs}
+						onClick={() => props.onAddingGlyphsChange(true)}
 					>
 						<svg.Plus aria-hidden="true" />
 						Add glyphs
@@ -102,146 +90,175 @@ export function GlyphLibrary({
 				</library-actions>
 			</library-heading>
 
-			{filteredGlyphs.length === 0 ? (
+			{filteredGlyphs().length === 0 ? (
 				<empty-library>
-					<strong>No glyphs match “{query}”.</strong>
+					<strong>No glyphs match “{getQuery()}”.</strong>
 					<span>Try another name or clear the search.</span>
 				</empty-library>
 			) : (
 				<glyph-grid aria-label="Glyph library">
-					{filteredGlyphs.map((glyph) => (
+					{filteredGlyphs().map((glyph) => (
 						<GlyphLibraryItem
 							key={glyph.id}
 							workspace={workspace}
-							glyphId={glyph.id}
-							activeGlyphId={activeGlyphId}
-							activeMasterId={activeMasterId}
-							{...(versionControl === undefined ? {} : { versionControl })}
+							{...(props.versionControl === undefined
+								? {}
+								: { versionControl: props.versionControl })}
 						/>
 					))}
 				</glyph-grid>
 			)}
 
-			{addingGlyphs ? (
-				<dialog-backdrop
-					role="presentation"
-					onMouseDown={(event: React.MouseEvent<HTMLElement>) => {
-						if (event.target === event.currentTarget) closeAddGlyphs()
+			{props.addingGlyphs ? (
+				<DialogBackdrop
+					onClose={closeAddGlyphs}
+					onAdd={(names) => {
+						workspace.actions.addGlyphs(names)
+						closeAddGlyphs()
 					}}
-				>
-					<add-glyph-dialog
-						role="dialog"
-						aria-modal="true"
-						aria-labelledby="add-glyphs-heading"
-					>
-						<dialog-heading>
-							<strong id="add-glyphs-heading">Add glyphs</strong>
-							<TooltipButton
-								label="Cancel adding glyphs"
-								description="Close this dialog without adding glyphs."
-								placement="left"
-								onClick={closeAddGlyphs}
-							>
-								<svg.Cross aria-hidden="true" />
-							</TooltipButton>
-						</dialog-heading>
-						<form
-							onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
-								event.preventDefault()
-								const names = glyphNames.trim().split(/\s+/).filter(Boolean)
-								if (names.length === 0) return
-								workspace.actions.addGlyphs(names)
-								closeAddGlyphs()
-							}}
-						>
-							<label htmlFor="new-glyph-names">Glyph names</label>
-							<input
-								ref={inputRef}
-								id="new-glyph-names"
-								value={glyphNames}
-								placeholder="B C Aacute"
-								autoComplete="off"
-								onInput={(event) => setGlyphNames(event.currentTarget.value)}
-							/>
-							<small>Separate glyph names with spaces.</small>
-							<button type="submit">Add glyphs</button>
-						</form>
-					</add-glyph-dialog>
-				</dialog-backdrop>
+				/>
 			) : null}
 		</glyph-library>
 	)
 }
 
-function GlyphLibraryItem({
-	workspace,
-	glyphId,
-	activeGlyphId,
-	activeMasterId,
-	versionControl,
-}: {
+/**
+ * The add-glyphs dialog. It is mounted while glyphs are being added, so each
+ * opening starts empty.
+ */
+function DialogBackdrop(props: {
+	readonly onAdd: (names: readonly string[]) => void
+	readonly onClose: () => void
+}): SpaElement {
+	const id = useId()
+	const getNames = useGetter(addGlyphNamesAtoms, id)
+	const setNames = useSetter(addGlyphNamesAtoms, id)
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(addGlyphNamesAtoms, id)
+	})
+	let input: HTMLInputElement | null = null
+	onMount(() => {
+		const frame = requestAnimationFrame(() => input?.focus())
+		const handleKeyDown = (event: KeyboardEvent): void => {
+			if (event.key !== "Escape") return
+			event.preventDefault()
+			props.onClose()
+		}
+		window.addEventListener("keydown", handleKeyDown)
+		onCleanup(() => {
+			cancelAnimationFrame(frame)
+			window.removeEventListener("keydown", handleKeyDown)
+		})
+	})
+	return (
+		<dialog-backdrop
+			role="presentation"
+			onMouseDown={(event) => {
+				if (event.target === event.currentTarget) props.onClose()
+			}}
+		>
+			<add-glyph-dialog
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="add-glyphs-heading"
+			>
+				<dialog-heading>
+					<strong id="add-glyphs-heading">Add glyphs</strong>
+					<TooltipButton
+						label="Cancel adding glyphs"
+						description="Close this dialog without adding glyphs."
+						placement="left"
+						onClick={props.onClose}
+					>
+						<svg.Cross aria-hidden="true" />
+					</TooltipButton>
+				</dialog-heading>
+				<form
+					onSubmit={(event) => {
+						event.preventDefault()
+						const names = getNames().trim().split(/\s+/).filter(Boolean)
+						if (names.length === 0) return
+						props.onAdd(names)
+					}}
+				>
+					<label htmlFor="new-glyph-names">Glyph names</label>
+					<input
+						ref={(node) => {
+							input = node
+						}}
+						id="new-glyph-names"
+						value={getNames()}
+						placeholder="B C Aacute"
+						autocomplete="off"
+						onInput={(event) => setNames(event.currentTarget.value)}
+					/>
+					<small>Separate glyph names with spaces.</small>
+					<button type="submit">Add glyphs</button>
+				</form>
+			</add-glyph-dialog>
+		</dialog-backdrop>
+	)
+}
+
+function GlyphLibraryItem(props: {
+	readonly key: GlyphId
 	readonly workspace: EditorWorkspace
-	readonly glyphId: Parameters<EditorWorkspace["actions"]["selectGlyph"]>[0]
-	readonly activeGlyphId:
-		| Parameters<EditorWorkspace["actions"]["selectGlyph"]>[0]
-		| null
-	readonly activeMasterId: Parameters<
-		EditorWorkspace["actions"]["selectMaster"]
-	>[0]
 	readonly versionControl?: EditorVersionControl
-}) {
-	const difference = glyphDifference(versionControl?.comparison, glyphId)
-	const glyph = useO(workspace.font.selectors.editorGlyphSource, glyphId)
-	const metrics =
-		useO(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const metadata =
-		useO(workspace.font.atoms.metadata) ?? workspace.document.metadata
-	const preview =
-		glyph === null
-			? null
-			: createGlyphPreview(glyph, activeMasterId, metrics, metadata.unitsPerEm)
+}): SpaElement {
+	const workspace = props.workspace
+	const getGlyph = useGetter(
+		workspace.font.selectors.editorGlyphSource,
+		props.key,
+	)
+	const getPreview = useGetter(workspace.ui.glyphPreview, props.key)
+	const getActiveGlyphId = useGetter(workspace.ui.activeGlyphId)
+	const difference = () =>
+		glyphDifference(props.versionControl?.comparison, props.key)
 	return (
 		<glyph-library-item>
-			{glyph === null ? null : (
+			{getGlyph() === null ? null : (
 				<button
 					type="button"
-					aria-pressed={glyph.id === activeGlyphId}
-					aria-label={`Open ${glyph.name} in the canvas`}
-					data-difference={difference}
+					aria-pressed={props.key === getActiveGlyphId()}
+					aria-label={`Open ${getGlyph()?.name} in the canvas`}
+					data-difference={difference()}
 					onClick={() => {
-						workspace.actions.selectGlyph(glyph.id)
+						workspace.actions.selectGlyph(props.key)
 						workspace.actions.navigate("/")
 					}}
 				>
 					<glyph-tile aria-hidden="true">
-						{preview === null ? null : (
+						{getPreview() === null ? null : (
 							<svg
-								viewBox={preview.viewBox}
+								viewBox={getPreview()?.viewBox}
 								preserveAspectRatio="xMidYMid meet"
 								focusable="false"
 							>
 								<path
-									d={preview.path}
-									fillRule="nonzero"
-									clipRule="nonzero"
+									d={getPreview()?.path}
+									fill-rule="nonzero"
+									clip-rule="nonzero"
 									transform="scale(1 -1)"
 								/>
 								<path
 									data-open-contour=""
-									d={preview.openPath}
+									d={getPreview()?.openPath}
 									fill="none"
 									stroke="currentColor"
-									strokeWidth="1.25"
-									vectorEffect="non-scaling-stroke"
+									stroke-width="1.25"
+									vector-effect="non-scaling-stroke"
 									transform="scale(1 -1)"
 								/>
 							</svg>
 						)}
 					</glyph-tile>
 					<glyph-label>
-						<strong>{glyph.name}</strong>
-						<span>{glyph.export ? "Exported" : "Not exported"}</span>
-						{difference === "unchanged" ? null : <small>{difference}</small>}
+						<strong>{getGlyph()?.name}</strong>
+						<span>{getGlyph()?.export ? "Exported" : "Not exported"}</span>
+						{difference() === "unchanged" ? null : (
+							<small>{difference()}</small>
+						)}
 					</glyph-label>
 				</button>
 			)}

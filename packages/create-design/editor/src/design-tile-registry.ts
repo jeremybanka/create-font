@@ -6,7 +6,7 @@ import {
 	type TileRegistration,
 	type TilingLayout,
 } from "@create-art/editor"
-import { createElement } from "react"
+import { jsx } from "@atom.io/spa/jsx-runtime"
 
 import { DesignTileContent } from "./DesignTileContent.tsx"
 import type { DesignArtboardProperties } from "./artboard-operations.ts"
@@ -282,15 +282,14 @@ const registrations = [
 		defaultFill: true,
 		defaultPlacement: { column: 2, fill: true },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "version-control" }),
+			jsx(DesignTileContent, { context, kind: "version-control" }),
 	},
 	{
 		kind: "pages",
 		name: "Pages",
 		description: "Navigate the document artboards.",
 		defaultPlacement: { column: 1 },
-		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "pages" }),
+		render: ({ context }) => jsx(DesignTileContent, { context, kind: "pages" }),
 	},
 	{
 		kind: "layers",
@@ -299,7 +298,7 @@ const registrations = [
 		defaultFill: true,
 		defaultPlacement: { column: 1, fill: true },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "layers" }),
+			jsx(DesignTileContent, { context, kind: "layers" }),
 	},
 	{
 		kind: "canvas",
@@ -307,7 +306,7 @@ const registrations = [
 		description: "Focus the active artboard and inspect page dimensions.",
 		defaultPlacement: { column: 2 },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "canvas" }),
+			jsx(DesignTileContent, { context, kind: "canvas" }),
 	},
 	{
 		kind: "export",
@@ -316,15 +315,14 @@ const registrations = [
 		defaultFill: true,
 		defaultPlacement: { column: 2, fill: true },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "export" }),
+			jsx(DesignTileContent, { context, kind: "export" }),
 	},
 	{
 		kind: "tools",
 		name: "Tools",
 		description: "Choose a vector drawing or transformation tool.",
 		defaultPlacement: { column: 3 },
-		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "tools" }),
+		render: ({ context }) => jsx(DesignTileContent, { context, kind: "tools" }),
 	},
 	{
 		kind: "curvature-comb",
@@ -333,7 +331,7 @@ const registrations = [
 		defaultPlacement: { column: 3 },
 		command: { category: "View", icon: "Half2Icon" },
 		render: ({ context }) =>
-			createElement(DesignTileContent, {
+			jsx(DesignTileContent, {
 				context,
 				kind: "curvature-comb",
 			}),
@@ -344,15 +342,14 @@ const registrations = [
 		description: "Inspect and edit the selected vector object.",
 		defaultPlacement: { column: 4 },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "object" }),
+			jsx(DesignTileContent, { context, kind: "object" }),
 	},
 	{
 		kind: "blend",
 		name: "Blend",
 		description: "Create, inspect, edit, and expand live contour blends.",
 		defaultPlacement: { column: 4 },
-		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "blend" }),
+		render: ({ context }) => jsx(DesignTileContent, { context, kind: "blend" }),
 	},
 	{
 		kind: "transform",
@@ -360,7 +357,7 @@ const registrations = [
 		description: "Position, size, and rotate the current selection.",
 		defaultPlacement: { column: 4 },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "transform" }),
+			jsx(DesignTileContent, { context, kind: "transform" }),
 	},
 	{
 		kind: "arrange",
@@ -368,7 +365,7 @@ const registrations = [
 		description: "Align and distribute the current selection.",
 		defaultPlacement: { column: 4 },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "arrange" }),
+			jsx(DesignTileContent, { context, kind: "arrange" }),
 	},
 	{
 		kind: "typography",
@@ -376,7 +373,7 @@ const registrations = [
 		description: "Edit live point and area text typography and frame flow.",
 		defaultPlacement: { column: 4 },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "typography" }),
+			jsx(DesignTileContent, { context, kind: "typography" }),
 	},
 	{
 		kind: "appearance",
@@ -386,7 +383,7 @@ const registrations = [
 		defaultFill: true,
 		defaultPlacement: { column: 4, fill: true },
 		render: ({ context }) =>
-			createElement(DesignTileContent, { context, kind: "appearance" }),
+			jsx(DesignTileContent, { context, kind: "appearance" }),
 	},
 ] as const satisfies readonly TileRegistration<
 	DesignTileKind,

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
 import { KerningTile } from "../src/KerningTile.tsx"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const hosts: HTMLElement[] = []
 
@@ -29,7 +29,7 @@ describe("KerningTile", () => {
 		hosts.push(host)
 		act(() =>
 			render(
-				h(StoreProvider, {
+				h(Root, {
 					store: workspace.font.silo.store,
 					children: h(KerningTile, { workspace }),
 				}),

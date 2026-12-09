@@ -1,5 +1,13 @@
-import type * as React from "react"
-import { useEffect, useId, useRef, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import { atomFamily } from "atom.io"
 
 import css from "./NumericInput.module.css"
 import { IS_MAC_LIKE } from "./platform.ts"
@@ -32,34 +40,73 @@ export interface NumericInputProps {
 	readonly onCommit: (value: number) => void
 }
 
-export function NumericInput(props: NumericInputProps) {
-	const committedText =
+/** Text shown in place of the controlled value, and whether it is being edited. */
+type NumericDraft = Readonly<{ text: string; editing: boolean }>
+
+export const numericInputDraftAtoms = atomFamily<NumericDraft | null, string>({
+	key: "numericInputDraft",
+	default: null,
+})
+export const numericInputErrorAtoms = atomFamily<string | null, string>({
+	key: "numericInputError",
+	default: null,
+})
+export const numericInputAnnouncementAtoms = atomFamily<string | null, string>({
+	key: "numericInputAnnouncement",
+	default: null,
+})
+
+export function NumericInput(props: NumericInputProps): SpaElement {
+	const id = useId()
+	const getDraft = useGetter(numericInputDraftAtoms, id)
+	const setDraft = useSetter(numericInputDraftAtoms, id)
+	const getError = useGetter(numericInputErrorAtoms, id)
+	const setError = useSetter(numericInputErrorAtoms, id)
+	const announcement = useGetter(numericInputAnnouncementAtoms, id)
+	const announce = useSetter(numericInputAnnouncementAtoms, id)
+	// Members exist once read; disposal reports one that was never created.
+	getDraft()
+	getError()
+	announcement()
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(numericInputDraftAtoms, id)
+		dispose(numericInputErrorAtoms, id)
+		dispose(numericInputAnnouncementAtoms, id)
+	})
+
+	const committedText = (): string =>
 		props.value === null ? "" : formatNumericInput(props.value)
-	const [draft, setDraft] = useState(committedText)
-	const [error, setError] = useState<string | null>(null)
-	const [announcement, setAnnouncement] = useState<string | null>(null)
-	const editing = useRef(false)
-	const errorId = useId()
-	const min = props.min ?? Number.NEGATIVE_INFINITY
-	const max = props.max ?? Number.POSITIVE_INFINITY
-	const step = props.step ?? 1
-	useEffect(() => {
-		if (editing.current) return
-		setDraft(committedText)
-		setError(null)
-		setAnnouncement(null)
-	}, [committedText])
+	const editing = (): boolean => getDraft()?.editing ?? false
+	const text = (): string => getDraft()?.text ?? committedText()
+	// A value that changes while the input is idle replaces what a finished edit
+	// left behind. This follows a live prop, so it cannot be derived.
+	onCommit(
+		() => props.value,
+		() => {
+			if (editing()) return
+			setDraft(null)
+			setError(null)
+			announce(null)
+		},
+	)
+	const min = (): number => props.min ?? Number.NEGATIVE_INFINITY
+	const max = (): number => props.max ?? Number.POSITIVE_INFINITY
+	const step = (): NumericStep => props.step ?? 1
+	const write = (next: string, stillEditing: boolean): void => {
+		setDraft({ text: next, editing: stillEditing })
+	}
 
 	const reset = (): void => {
-		editing.current = false
-		setDraft(committedText)
+		setDraft(null)
 		setError(null)
-		setAnnouncement(null)
+		announce(null)
 	}
-	const validate = (text: string) =>
-		validateNumericInput(text, { min, max, step })
+	const validate = (draft: string) =>
+		validateNumericInput(draft, { min: min(), max: max(), step: step() })
 	const commit = (reason: "enter" | "blur"): boolean => {
-		if (!editing.current) return true
+		if (!editing()) return true
+		const draft = text()
 		if (props.value === null && draft.trim() === "") {
 			reset()
 			return true
@@ -68,19 +115,18 @@ export function NumericInput(props: NumericInputProps) {
 		if (!result.ok) {
 			if (reason === "enter") {
 				setError(result.error)
-				setAnnouncement(result.error)
+				announce(result.error)
 				return false
 			}
-			editing.current = false
-			setDraft(committedText)
+			setDraft(null)
 			setError(null)
-			setAnnouncement(`Edit rejected. ${result.error}`)
+			announce(`Edit rejected. ${result.error}`)
 			return false
 		}
-		editing.current = false
-		setDraft(props.resetAfterCommit ? committedText : result.normalized)
+		if (props.resetAfterCommit) setDraft(null)
+		else write(result.normalized, false)
 		setError(null)
-		setAnnouncement(null)
+		announce(null)
 		if (result.value !== props.value) props.onCommit(result.value)
 		return true
 	}
@@ -92,63 +138,60 @@ export function NumericInput(props: NumericInputProps) {
 				type="text"
 				role="spinbutton"
 				inputMode="decimal"
-				spellCheck={false}
+				spellcheck={false}
 				disabled={props.disabled}
 				readOnly={props.readOnly}
 				aria-label={props["aria-label"]}
 				aria-readonly={props.readOnly || undefined}
-				aria-valuemin={Number.isFinite(min) ? min : undefined}
-				aria-valuemax={Number.isFinite(max) ? max : undefined}
+				aria-valuemin={Number.isFinite(min()) ? min() : undefined}
+				aria-valuemax={Number.isFinite(max()) ? max() : undefined}
 				aria-valuenow={props.value ?? undefined}
-				aria-valuetext={draft || props.placeholder}
-				aria-invalid={error === null ? undefined : true}
-				aria-errormessage={error === null ? undefined : errorId}
+				aria-valuetext={text() || props.placeholder}
+				aria-invalid={getError() === null ? undefined : true}
+				aria-errormessage={getError() === null ? undefined : id}
 				aria-describedby={
-					[props["aria-describedby"], announcement === null ? null : errorId]
+					[props["aria-describedby"], announcement() === null ? null : id]
 						.filter(Boolean)
 						.join(" ") || undefined
 				}
-				value={draft}
+				value={text()}
 				placeholder={props.placeholder}
 				onFocus={() => {
 					if (props.readOnly) return
-					editing.current = true
-					setAnnouncement(null)
+					write(text(), true)
+					announce(null)
 				}}
 				onInput={(event) => {
 					if (props.readOnly) return
 					const nextDraft = event.currentTarget.value
-					setDraft(nextDraft)
-					if (error !== null) {
+					write(nextDraft, true)
+					if (getError() !== null) {
 						const result = validate(nextDraft)
 						setError(result.ok ? null : result.error)
-						setAnnouncement(result.ok ? null : result.error)
+						announce(result.ok ? null : result.error)
 					}
 				}}
 				onBlur={() => commit("blur")}
-				onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+				onKeyDown={(event) => {
 					if (props.readOnly) return
 					if (event.key === "ArrowUp" || event.key === "ArrowDown") {
 						event.preventDefault()
 						const value = stepNumericInput(
-							draft,
+							text(),
 							props.value ??
 								props.fallbackValue ??
-								Math.min(max, Math.max(min, 0)),
+								Math.min(max(), Math.max(min(), 0)),
 							event.key === "ArrowUp" ? 1 : -1,
 							keyboardStepMultiplier(event, IS_MAC_LIKE),
-							min,
-							max,
-							step,
+							min(),
+							max(),
+							step(),
 							props.arrowStep,
 						)
-						setDraft(
-							props.resetAfterCommit
-								? committedText
-								: formatNumericInput(value),
-						)
+						if (props.resetAfterCommit) write(committedText(), true)
+						else write(formatNumericInput(value), true)
 						setError(null)
-						setAnnouncement(null)
+						announce(null)
 						if (value !== props.value) props.onCommit(value)
 					} else if (event.key === "Enter") {
 						event.preventDefault()
@@ -160,8 +203,8 @@ export function NumericInput(props: NumericInputProps) {
 					}
 				}}
 			/>
-			<output id={errorId} role="status" aria-live="polite">
-				{announcement}
+			<output id={id} role="status" aria-live="polite">
+				{announcement()}
 			</output>
 		</numeric-input>
 	)

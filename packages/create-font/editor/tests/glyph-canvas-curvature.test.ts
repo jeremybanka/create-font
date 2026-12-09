@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { createRequire } from "node:module"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { oGlyphId } from "../src/demo-font.ts"
 import { createEditorWorkspace } from "../src/editor-workspace.ts"
 import { GlyphCanvas } from "../src/GlyphCanvas.tsx"
-import { StoreProvider } from "@atom.io/react"
+import { Root } from "@atom.io/spa"
 
 const requireFromRenderer = createRequire(
 	`${process.cwd()}/../../create-art/editor/package.json`,
@@ -55,7 +55,7 @@ function mountCurvatureCanvas() {
 	hosts.push(host)
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(GlyphCanvas, { workspace }),
 			}),

@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
+import { Root } from "@atom.io/spa"
 import { createRequire } from "node:module"
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { GlyphCanvas } from "../src/GlyphCanvas.tsx"
@@ -10,7 +11,6 @@ import {
 	createEditorWorkspace,
 	type EditorToolId,
 } from "../src/editor-workspace.ts"
-import { StoreProvider } from "@atom.io/react"
 
 const requireFromRenderer = createRequire(
 	`${process.cwd()}/../../create-art/editor/package.json`,
@@ -125,7 +125,7 @@ function mountTool(
 	hosts.push(host)
 	act(() =>
 		render(
-			h(StoreProvider, {
+			h(Root, {
 				store: workspace.font.silo.store,
 				children: h(GlyphCanvas, { workspace }),
 			}),
@@ -552,7 +552,7 @@ describe("create-font tool itinerary mounted background lifecycles", () => {
 		expect(stage.findOne(".rule-pending-point-a")).toBeDefined()
 
 		act(() => {
-			host.firstElementChild?.dispatchEvent(
+			host.querySelector("glyph-canvas")?.dispatchEvent(
 				new KeyboardEvent("keydown", {
 					bubbles: true,
 					cancelable: true,

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
@@ -32,12 +32,12 @@ function decodeFavicon(): string {
 	return decodeURIComponent(link.href.slice(link.href.indexOf(",") + 1))
 }
 
-function MetadataHarness({
-	preview,
-}: {
-	readonly preview: GlyphPreview | null
-}) {
-	useEditorDocumentMetadata(preview, "canvas", "Test")
+function MetadataHarness(props: { readonly preview: GlyphPreview | null }) {
+	useEditorDocumentMetadata(
+		() => props.preview,
+		() => "canvas",
+		() => "Test",
+	)
 	return null
 }
 

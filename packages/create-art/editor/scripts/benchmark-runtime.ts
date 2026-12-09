@@ -20,11 +20,6 @@ Object.assign(globalThis, {
 	cancelAnimationFrame: window.cancelAnimationFrame.bind(window),
 	window,
 })
-Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", {
-	configurable: true,
-	value: true,
-	writable: true,
-})
 
 window.HTMLCanvasElement.prototype.getContext = function () {
 	const context = {
@@ -48,17 +43,13 @@ window.HTMLCanvasElement.prototype.getContext = function () {
 const runtimeImportStarted = performance.now()
 const require = createRequire(import.meta.url)
 const requireFromRenderer = createRequire(require.resolve("../package.json"))
-const [
-	{ createElement: h, act },
-	{ createRoot },
-	renderer,
-	{ default: Konva },
-] = await Promise.all([
-	import("react"),
-	import("react-dom/client"),
-	import("../src/canvas-renderer.ts"),
-	import(requireFromRenderer.resolve("konva/lib/Core")),
-])
+const [{ jsx }, { mountRoot }, renderer, { default: Konva }] =
+	await Promise.all([
+		import("@atom.io/spa/jsx-runtime"),
+		import("../src/mount-root.ts"),
+		import("../src/canvas-renderer.ts"),
+		import(requireFromRenderer.resolve("konva/lib/Core")),
+	])
 const runtimeImportMs = performance.now() - runtimeImportStarted
 
 Konva.autoDrawEnabled = false
@@ -72,17 +63,14 @@ const REORDER_RUNS = 20
 function scene(revision: number, reversed = false) {
 	const indexes = Array.from({ length: SCENE_SIZE }, (_, index) => index)
 	if (reversed) indexes.reverse()
-	return h(
-		Stage,
-		{ height: 768, width: 1_024 },
-		h(
-			Layer,
-			null,
-			h(
-				Group,
-				{ id: "dense-scene" },
-				indexes.map((index) =>
-					h(Rect, {
+	return jsx(Stage, {
+		height: 768,
+		width: 1_024,
+		children: jsx(Layer, {
+			children: jsx(Group, {
+				id: "dense-scene",
+				children: indexes.map((index) =>
+					jsx(Rect, {
 						fill: index % 2 === 0 ? "#161616" : "#f4f4f4",
 						height: 8,
 						id: `rect:${index}`,
@@ -92,9 +80,9 @@ function scene(revision: number, reversed = false) {
 						y: Math.floor(index / 40) * 12,
 					}),
 				),
-			),
-		),
-	)
+			}),
+		}),
+	})
 }
 
 function host(): HTMLElement {
@@ -103,18 +91,20 @@ function host(): HTMLElement {
 	return element
 }
 
-const roots = new WeakMap<HTMLElement, ReturnType<typeof createRoot>>()
+const roots = new WeakMap<HTMLElement, ReturnType<typeof mountRoot>>()
 
 function commit(element: ReturnType<typeof scene>, target: HTMLElement): void {
-	const mounted = roots.get(target) ?? createRoot(target)
-	if (!roots.has(target)) roots.set(target, mounted)
-	act(() => mounted.render(element))
+	const mounted = roots.get(target)
+	const root = mounted ?? mountRoot(target, element)
+	if (mounted === undefined) roots.set(target, root)
+	else root.update(element)
+	root.flush()
 }
 
 function unmount(target: HTMLElement): void {
 	const mounted = roots.get(target)
 	if (mounted !== undefined) {
-		act(() => mounted.unmount())
+		mounted.dispose()
 		roots.delete(target)
 	}
 	target.remove()

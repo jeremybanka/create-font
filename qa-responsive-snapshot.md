@@ -1,0 +1,158 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - img [ref=e6]
+      - generic [ref=e9]:
+        - strong [ref=e10]: workbench-poster
+        - generic [ref=e11]: create-design
+    - button "Open Command Palette" [ref=e13] [cursor=pointer]:
+      - img [ref=e14]
+      - strong [ref=e16]: Commands
+      - generic [ref=e17]: Ctrl+Shift+P
+    - button "Open Export options" [ref=e19] [cursor=pointer]: Export…
+  - main [ref=e20]:
+    - generic [ref=e21]:
+      - application "Design artboard" [ref=e22]:
+        - generic [ref=e23]: No objects selected.
+      - button "Help for the Select tool" [ref=e27] [cursor=pointer]:
+        - img [ref=e28]
+        - generic [ref=e30]: Select help
+    - generic:
+      - button "Horizontal ruler; click to create a vertical guide" [ref=e32]:
+        - generic [ref=e2732]: "-600"
+        - generic [ref=e2737]: "-500"
+        - generic [ref=e2742]: "-400"
+        - generic [ref=e2747]: "-300"
+        - generic [ref=e2752]: "-200"
+        - generic [ref=e2757]: "-100"
+        - generic [ref=e1890]: "0"
+        - generic [ref=e1892]: "100"
+        - generic [ref=e1894]: "200"
+        - generic [ref=e1896]: "300"
+        - generic [ref=e1898]: "400"
+        - generic [ref=e1900]: "500"
+        - generic [ref=e1902]: "600"
+        - generic [ref=e1904]: "700"
+        - generic [ref=e2794]: "800"
+        - generic [ref=e2799]: "900"
+        - generic [ref=e2804]: "1000"
+        - generic [ref=e2809]: "1100"
+        - generic [ref=e2814]: "1200"
+      - button "Vertical ruler; click to create a horizontal guide" [ref=e126]:
+        - generic [ref=e130]: "0"
+        - generic [ref=e135]: "100"
+        - generic [ref=e140]: "200"
+        - generic [ref=e145]: "300"
+        - generic [ref=e150]: "400"
+        - generic [ref=e155]: "500"
+        - generic [ref=e160]: "600"
+        - generic [ref=e2847]: "700"
+        - generic [ref=e2852]: "800"
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - button "Collapse column 1" [expanded] [ref=e1928] [cursor=pointer]:
+              - strong [ref=e1929]: "1"
+              - generic [ref=e1930]: Column 1
+              - generic [ref=e1931]:
+                - img "Top aligned" [ref=e1932]
+                - img "Collapse column" [ref=e1934]
+            - generic:
+              - generic:
+                - generic [ref=e1936]:
+                  - generic [ref=e1937]
+                  - generic "Document artboards" [ref=e1943]
+                - generic [ref=e1994]:
+                  - generic [ref=e1995]
+                  - generic [ref=e2003]
+            - scrollbar "Scroll column 1" [ref=e2062] [cursor=pointer]
+          - generic:
+            - button "Collapse column 2" [expanded] [ref=e2064] [cursor=pointer]:
+              - strong [ref=e2065]: "2"
+              - generic [ref=e2066]: Column 2
+              - generic [ref=e2067]:
+                - img "Top aligned" [ref=e2068]
+                - img "Collapse column" [ref=e2070]
+            - generic:
+              - generic:
+                - generic [ref=e2072]:
+                  - generic [ref=e2073]
+                  - generic [ref=e2082]
+                - generic [ref=e2123]:
+                  - generic [ref=e2124]
+                  - generic [ref=e2130]
+                - generic [ref=e2215]:
+                  - generic [ref=e2216]
+                  - generic [ref=e2224]
+            - scrollbar "Scroll column 2" [ref=e2255] [cursor=pointer]
+      - generic:
+        - generic:
+          - generic:
+            - button "Collapse column 3" [expanded] [ref=e2257] [cursor=pointer]:
+              - strong [ref=e2258]: "3"
+              - generic [ref=e2259]: Column 3
+              - generic [ref=e2260]:
+                - img "Top aligned" [ref=e2261]
+                - img "Collapse column" [ref=e2263]
+            - generic [ref=e2265]:
+              - generic [ref=e2266]:
+                - img [ref=e2267]
+                - strong [ref=e2269]: Tools
+              - toolbar "Tools" [ref=e2272]:
+                - button "Select" [pressed] [ref=e2274] [cursor=pointer]:
+                  - img [ref=e2275]
+                - button "Direct Selection" [ref=e2278] [cursor=pointer]:
+                  - img [ref=e2279]
+                - button "Transform" [ref=e2282] [cursor=pointer]:
+                  - img [ref=e2283]
+                - button "Artboard" [ref=e2286] [cursor=pointer]:
+                  - img [ref=e2287]
+                - button "Pen" [ref=e2299] [cursor=pointer]:
+                  - img [ref=e2300]
+                - button "Rectangle" [ref=e2303] [cursor=pointer]:
+                  - img [ref=e2304]
+                - button "Ellipse" [ref=e2307] [cursor=pointer]:
+                  - img [ref=e2308]
+                - group "Type unavailable" [disabled] [ref=e2310]:
+                  - button [disabled] [ref=e2311]
+                - group "Area Type unavailable" [disabled] [ref=e2314]:
+                  - button [disabled] [ref=e2315]
+          - generic:
+            - button "Collapse column 4" [expanded] [ref=e2319] [cursor=pointer]:
+              - strong [ref=e2320]: "4"
+              - generic [ref=e2321]: Column 4
+              - generic [ref=e2322]:
+                - img "Top aligned" [ref=e2323]
+                - img "Collapse column" [ref=e2325]
+            - generic:
+              - generic:
+                - generic [ref=e2327]:
+                  - generic [ref=e2328]
+                  - generic [ref=e2334]
+                - generic [ref=e2413]:
+                  - generic [ref=e2414]
+                  - generic "Live blend editor" [ref=e2420]
+                - generic [ref=e2425]:
+                  - generic [ref=e2426]
+                  - generic "Selection transform" [ref=e2433]
+                - generic [ref=e2496]:
+                  - generic [ref=e2497]
+                  - generic "Selection arrangement" [ref=e2504]
+                - generic [ref=e2548]:
+                  - generic [ref=e2549]
+                  - generic [ref=e2555]
+                - generic [ref=e2604]:
+                  - generic [ref=e2605]
+                  - generic [ref=e2613]
+            - scrollbar "Scroll column 4" [ref=e2730] [cursor=pointer]
+      - button "Manage tiles" [ref=e979] [cursor=pointer]:
+        - img [ref=e980]
+        - generic [ref=e982]: Tiles
+        - generic [ref=e983]: ⇧ Space
+  - contentinfo [ref=e984]:
+    - status [ref=e985]: Selection cleared.
+    - generic "Selection cleared." [ref=e990]
+    - generic "Saved at source revision sha256:9ad427532299334066c4853dd67647acdebd48826d91d2add024f6856d598348." [ref=e987]
+    - generic [ref=e988]: 612 × 792 pt · 100%
+    - generic [ref=e989]: 14 objects · 6 swatches

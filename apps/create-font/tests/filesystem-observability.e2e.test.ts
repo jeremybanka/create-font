@@ -11,8 +11,7 @@ import type {
 	EditorBrowserOptions,
 	MountedEditor,
 } from "@create-font/editor/browser"
-import { StoreProvider } from "@atom.io/react"
-import { act, h, render } from "../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../scripts/spa-test-render.ts"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
@@ -463,13 +462,9 @@ describe(`create-font filesystem observability`, () => {
 		document.body.append(host)
 		hosts.push(host)
 		await act(async () => {
-			render(
-				h(StoreProvider, {
-					store: workspace.font.silo.store,
-					children: h(GlyphCanvas, { workspace }),
-				}),
-				host,
-			)
+			render(h(GlyphCanvas, { workspace }), host, {
+				store: workspace.font.silo.store,
+			})
 		})
 		const canvas = host.querySelector<HTMLElement>(`[role="application"]`)
 		const stage = Konva.stages.at(-1)

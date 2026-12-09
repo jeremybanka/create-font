@@ -1,30 +1,28 @@
-import { createElement } from "react"
-import { createRoot } from "react-dom/client"
+import { mountRoot } from "@create-art/editor"
+import { jsx } from "@atom.io/spa/jsx-runtime"
 
 import { EditorApplicationRoot } from "./EditorApplicationRoot.tsx"
 import type { EditorBrowserOptions, MountedEditor } from "./browser-api.ts"
 
 /**
- * Mount the editor into a host element while keeping its React renderer inside
+ * Mount the editor into a host element while keeping its SPA renderer inside
  * the editor package's browser artifact.
  */
 export function mountEditor(
 	host: HTMLElement,
 	options: EditorBrowserOptions,
 ): MountedEditor {
-	const root = createRoot(host)
+	const root = mountRoot(host, jsx(EditorApplicationRoot, options))
 	let mounted = true
-	const update = (nextOptions: EditorBrowserOptions): void => {
-		if (!mounted) throw new Error(`Cannot update an unmounted editor.`)
-		root.render(createElement(EditorApplicationRoot, nextOptions))
-	}
-	update(options)
 	return {
-		update,
+		update: (nextOptions) => {
+			if (!mounted) throw new Error(`Cannot update an unmounted editor.`)
+			root.update(jsx(EditorApplicationRoot, nextOptions))
+		},
 		unmount: () => {
 			if (!mounted) return
 			mounted = false
-			root.unmount()
+			root.dispose()
 		},
 	}
 }

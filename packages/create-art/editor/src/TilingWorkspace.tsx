@@ -1,3 +1,23 @@
+import type { Children, SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import type { TargetedEvent } from "@atom.io/spa/jsx-runtime"
+import { atomFamily } from "atom.io"
+
+import css from "./TilingWorkspace.module.css"
+import { scrollActiveDescendantIntoView } from "./active-descendant-scroll.ts"
+import {
+	availableTileRegistrations,
+	type TileRegistration,
+	type TileRegistry,
+} from "./tile-registry.ts"
 import {
 	BookmarkFilledIcon,
 	ChevronDownIcon,
@@ -9,24 +29,8 @@ import {
 	MagnifyingGlassIcon,
 	PlusIcon,
 	QuestionMarkCircledIcon,
-} from "@radix-ui/react-icons"
-import type * as React from "react"
-import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useReducer,
-	useRef,
-	useState,
-} from "react"
-
-import css from "./TilingWorkspace.module.css"
-import { scrollActiveDescendantIntoView } from "./active-descendant-scroll.ts"
-import {
-	availableTileRegistrations,
-	type TileRegistration,
-	type TileRegistry,
-} from "./tile-registry.ts"
+} from "./icons.ts"
+import { styleString } from "./jsx-utils.ts"
 import {
 	addTile,
 	columnHitSurface,
@@ -50,6 +54,7 @@ import {
 	toggleColumnCollapsed,
 	visibleColumnIds,
 	type ColumnOverflowState,
+	type ColumnSlotAllocation,
 	type TileColumn,
 	type TileColumnId,
 	type TileInstance,
@@ -95,7 +100,7 @@ export interface TilingWorkspaceProps<Kind extends string, Context> {
 	readonly layout?: TilingLayout<Kind>
 	readonly onLayoutChange?: (layout: TilingLayout<Kind>) => void
 	/** Product-level layout persistence controls shown in the management HUD. */
-	readonly layoutManagement?: React.ReactNode
+	readonly layoutManagement?: Children
 	/** Persists the whole product UI layout when management's S command is used. */
 	readonly onSaveLayout?: () => void
 }
@@ -218,118 +223,307 @@ function filterTileDefinitions<Kind extends string, Context>(
 	})
 }
 
-export function TilingWorkspace<Kind extends string, Context>({
-	context,
-	registry,
-	defaultLayout,
-	storageKey,
-	commandRequest = null,
-	enabled = true,
-	onStatusChange,
-	layout: suppliedLayout,
-	onLayoutChange,
-	layoutManagement,
-	onSaveLayout,
-	parseLayout = parseTilingLayout,
-}: TilingWorkspaceProps<Kind, Context>) {
-	const [initial] = useState(() =>
-		readInitialState(defaultLayout, storageKey, parseLayout),
+type ColumnMeasureKey = readonly [workspace: string, column: TileColumnId]
+
+function initialViewportWidth(): number {
+	return typeof window === "undefined" ? 1_200 : window.innerWidth
+}
+
+/** Layout history; `null` until edited, when the restored history applies. */
+export const tilingHistoryAtoms = atomFamily<TilingHistory | null, string>({
+	key: "tilingHistory",
+	default: null,
+})
+/** The saved layout, serialized; `null` until saved, when the stored one applies. */
+export const tilingSavedAtoms = atomFamily<string | null, string>({
+	key: "tilingSaved",
+	default: null,
+})
+export const tilingManagementAtoms = atomFamily<boolean, string>({
+	key: "tilingManagement",
+	default: false,
+})
+export const tilingSelectedColumnAtoms = atomFamily<TileColumnId, string>({
+	key: "tilingSelectedColumn",
+	default: 3,
+})
+export const tilingActiveLeftAtoms = atomFamily<1 | 2, string>({
+	key: "tilingActiveLeft",
+	default: 1,
+})
+export const tilingActiveRightAtoms = atomFamily<3 | 4, string>({
+	key: "tilingActiveRight",
+	default: 3,
+})
+/** The selected tile; `undefined` until selected, when the default applies. */
+export const tilingSelectedTileIdAtoms = atomFamily<
+	string | null | undefined,
+	string
+>({
+	key: "tilingSelectedTileId",
+	default: undefined,
+})
+export const tilingPendingAtoms = atomFamily<PendingCommand, string>({
+	key: "tilingPending",
+	default: null,
+})
+export const tilingPoolFocusedAtoms = atomFamily<boolean, string>({
+	key: "tilingPoolFocused",
+	default: false,
+})
+export const tilingPoolQueryAtoms = atomFamily<string, string>({
+	key: "tilingPoolQuery",
+	default: "",
+})
+export const tilingPoolIndexAtoms = atomFamily<number, string>({
+	key: "tilingPoolIndex",
+	default: 0,
+})
+/** Counts keyboard requests to bring the active pool option into view. */
+export const tilingPoolScrollRequestAtoms = atomFamily<number, string>({
+	key: "tilingPoolScrollRequest",
+	default: 0,
+})
+export const tilingHelpOpenAtoms = atomFamily<boolean, string>({
+	key: "tilingHelpOpen",
+	default: false,
+})
+/** Columns the viewport has room for on the left; none means one lane. */
+export const tilingLeftSlotsAtoms = atomFamily<
+	ColumnSlotAllocation["left"],
+	string
+>({
+	key: "tilingLeftSlots",
+	default: () => columnSlotAllocation(initialViewportWidth()).left,
+})
+export const tilingRightSlotsAtoms = atomFamily<
+	ColumnSlotAllocation["right"],
+	string
+>({
+	key: "tilingRightSlots",
+	default: () => columnSlotAllocation(initialViewportWidth()).right,
+})
+export const tilingDraggingAtoms = atomFamily<boolean, string>({
+	key: "tilingDragging",
+	default: false,
+})
+/** Space a column leaves at its foot for the hotbar, in pixels. */
+export const tilingColumnClearanceAtoms = atomFamily<number, ColumnMeasureKey>({
+	key: "tilingColumnClearance",
+	default: 0,
+})
+/** A column's measured overflow; `null` while it is not on screen. */
+export const tilingColumnOverflowAtoms = atomFamily<
+	ColumnOverflowState | null,
+	ColumnMeasureKey
+>({
+	key: "tilingColumnOverflow",
+	default: null,
+})
+
+function forEachColumn<T>(
+	bind: (columnId: TileColumnId) => T,
+): Readonly<Record<TileColumnId, T>> {
+	return { 1: bind(1), 2: bind(2), 3: bind(3), 4: bind(4) }
+}
+
+/**
+ * A ref that files an element under its column and keeps it observed. A
+ * column changing lanes mounts its replacement before this one is released.
+ */
+function columnElementRef<E extends Element>(
+	elements: Map<TileColumnId, E>,
+	observer: ResizeObserver | null,
+	columnId: TileColumnId,
+): (element: E | null) => void {
+	let attached: E | null = null
+	return (element) => {
+		if (element !== null) {
+			attached = element
+			elements.set(columnId, element)
+			observer?.observe(element)
+			return
+		}
+		if (attached === null) return
+		observer?.unobserve(attached)
+		if (elements.get(columnId) === attached) elements.delete(columnId)
+		attached = null
+	}
+}
+
+function observedRef(
+	observer: ResizeObserver | null,
+): (element: Element | null) => void {
+	let attached: Element | null = null
+	return (element) => {
+		if (attached !== null) observer?.unobserve(attached)
+		attached = element
+		if (element !== null) observer?.observe(element)
+	}
+}
+
+export function TilingWorkspace<Kind extends string, Context>(
+	props: TilingWorkspaceProps<Kind, Context>,
+): SpaElement {
+	const id = useId()
+	const getHistory = useGetter(tilingHistoryAtoms, id)
+	const setHistory = useSetter(tilingHistoryAtoms, id)
+	const getSaved = useGetter(tilingSavedAtoms, id)
+	const setSaved = useSetter(tilingSavedAtoms, id)
+	const getManagement = useGetter(tilingManagementAtoms, id)
+	const setManagement = useSetter(tilingManagementAtoms, id)
+	const getSelectedColumn = useGetter(tilingSelectedColumnAtoms, id)
+	const setSelectedColumn = useSetter(tilingSelectedColumnAtoms, id)
+	const getActiveLeft = useGetter(tilingActiveLeftAtoms, id)
+	const setActiveLeft = useSetter(tilingActiveLeftAtoms, id)
+	const getActiveRight = useGetter(tilingActiveRightAtoms, id)
+	const setActiveRight = useSetter(tilingActiveRightAtoms, id)
+	const getChosenTileId = useGetter(tilingSelectedTileIdAtoms, id)
+	const setSelectedTileId = useSetter(tilingSelectedTileIdAtoms, id)
+	const getPending = useGetter(tilingPendingAtoms, id)
+	const setPending = useSetter(tilingPendingAtoms, id)
+	const getPoolFocused = useGetter(tilingPoolFocusedAtoms, id)
+	const setPoolFocused = useSetter(tilingPoolFocusedAtoms, id)
+	const getPoolQuery = useGetter(tilingPoolQueryAtoms, id)
+	const setPoolQuery = useSetter(tilingPoolQueryAtoms, id)
+	const getPoolIndex = useGetter(tilingPoolIndexAtoms, id)
+	const setPoolIndex = useSetter(tilingPoolIndexAtoms, id)
+	const getPoolScrollRequest = useGetter(tilingPoolScrollRequestAtoms, id)
+	const setPoolScrollRequest = useSetter(tilingPoolScrollRequestAtoms, id)
+	const getHelpOpen = useGetter(tilingHelpOpenAtoms, id)
+	const setHelpOpen = useSetter(tilingHelpOpenAtoms, id)
+	const getLeftSlots = useGetter(tilingLeftSlotsAtoms, id)
+	const setLeftSlots = useSetter(tilingLeftSlotsAtoms, id)
+	const getRightSlots = useGetter(tilingRightSlotsAtoms, id)
+	const setRightSlots = useSetter(tilingRightSlotsAtoms, id)
+	const getDragging = useGetter(tilingDraggingAtoms, id)
+	const setDragging = useSetter(tilingDraggingAtoms, id)
+	const getClearance = forEachColumn((columnId) =>
+		useGetter(tilingColumnClearanceAtoms, [id, columnId]),
 	)
-	const [history, dispatch] = useReducer(historyReducer, initial.history)
-	const [saved, setSaved] = useState(initial.saved)
-	const [management, setManagement] = useState(false)
-	const [selectedColumn, setSelectedColumn] = useState<TileColumnId>(3)
-	const [activeLeft, setActiveLeft] = useState<1 | 2>(1)
-	const [activeRight, setActiveRight] = useState<3 | 4>(3)
-	const [selectedTileId, setSelectedTileId] = useState<string | null>(
-		defaultLayout.columns.find((column) => column.id === 3)?.tiles[0]?.id ??
-			defaultLayout.columns.flatMap((column) => column.tiles)[0]?.id ??
-			null,
+	const setClearance = forEachColumn((columnId) =>
+		useSetter(tilingColumnClearanceAtoms, [id, columnId]),
 	)
-	const [pending, setPending] = useState<PendingCommand>(null)
-	const [poolFocused, setPoolFocused] = useState(false)
-	const [poolQuery, setPoolQuery] = useState("")
-	const [poolIndex, setPoolIndex] = useState(0)
-	const [poolScrollRequest, setPoolScrollRequest] = useState<{
-		readonly kind: string
-		readonly sequence: number
-	} | null>(null)
-	const [helpOpen, setHelpOpen] = useState(false)
-	const [viewportWidth, setViewportWidth] = useState(() =>
-		typeof window === "undefined" ? 1_200 : window.innerWidth,
+	const getOverflow = forEachColumn((columnId) =>
+		useGetter(tilingColumnOverflowAtoms, [id, columnId]),
 	)
-	const [dragging, setDragging] = useState(false)
-	const [columnClearance, setColumnClearance] = useState<
-		Partial<Record<TileColumnId, number>>
-	>({})
-	const [columnOverflow, setColumnOverflow] = useState<
-		Partial<Record<TileColumnId, ColumnOverflowState>>
-	>({})
-	const dragPayload = useRef<DragPayload | null>(null)
-	const poolInputRef = useRef<HTMLInputElement>(null)
-	const poolItemsRef = useRef<HTMLElement>(null)
-	const workspaceRef = useRef<HTMLElement>(null)
-	const columnRefs = useRef(new Map<TileColumnId, HTMLElement>())
-	const scrollRefs = useRef(new Map<TileColumnId, HTMLElement>())
-	const scrollbarRefs = useRef(new Map<TileColumnId, HTMLElement>())
-	const scrollbarDrag = useRef<{
+	const setOverflow = forEachColumn((columnId) =>
+		useSetter(tilingColumnOverflowAtoms, [id, columnId]),
+	)
+	// The pool's members exist from setup, so cleanup disposes what it owns.
+	getPoolQuery()
+	getPoolIndex()
+	const dispose = useDisposal()
+	// A frame requested before removal may arrive after it; state is gone then.
+	let removed = false
+	onCleanup(() => {
+		removed = true
+		dispose(tilingHistoryAtoms, id)
+		dispose(tilingSavedAtoms, id)
+		dispose(tilingManagementAtoms, id)
+		dispose(tilingSelectedColumnAtoms, id)
+		dispose(tilingActiveLeftAtoms, id)
+		dispose(tilingActiveRightAtoms, id)
+		dispose(tilingSelectedTileIdAtoms, id)
+		dispose(tilingPendingAtoms, id)
+		dispose(tilingPoolFocusedAtoms, id)
+		dispose(tilingPoolQueryAtoms, id)
+		dispose(tilingPoolIndexAtoms, id)
+		dispose(tilingPoolScrollRequestAtoms, id)
+		dispose(tilingHelpOpenAtoms, id)
+		dispose(tilingLeftSlotsAtoms, id)
+		dispose(tilingRightSlotsAtoms, id)
+		dispose(tilingDraggingAtoms, id)
+		for (const columnId of ALL_COLUMNS) {
+			dispose(tilingColumnClearanceAtoms, [id, columnId])
+			dispose(tilingColumnOverflowAtoms, [id, columnId])
+		}
+	})
+
+	// What this instance starts from, until its state is written.
+	const initial = readInitialState(
+		props.defaultLayout,
+		props.storageKey,
+		props.parseLayout ?? parseTilingLayout,
+	)
+	const initialTileId =
+		props.defaultLayout.columns.find((column) => column.id === 3)?.tiles[0]
+			?.id ??
+		props.defaultLayout.columns.flatMap((column) => column.tiles)[0]?.id ??
+		null
+
+	// Gesture bookkeeping and elements the view does not render.
+	let dragPayload: DragPayload | null = null
+	let scrollbarDrag: {
 		readonly columnId: TileColumnId
 		readonly pointerId: number
 		readonly grabOffset: number
-	} | null>(null)
-	const layout = history.present
-	const layoutRef = useRef(layout)
-	const reportedLayout = useRef(serializeTilingLayout(layout))
-	layoutRef.current = layout
-	useEffect(() => {
-		if (
-			suppliedLayout !== undefined &&
-			serializeTilingLayout(suppliedLayout) !==
-				serializeTilingLayout(layoutRef.current)
-		) {
-			dispatch({ type: "replace", layout: suppliedLayout })
-		}
-	}, [suppliedLayout])
-	useEffect(() => {
-		if (
-			suppliedLayout !== undefined &&
-			serializeTilingLayout(suppliedLayout) !== serializeTilingLayout(layout)
-		)
-			return
-		const serialized = serializeTilingLayout(layout)
-		if (reportedLayout.current === serialized) return
-		reportedLayout.current = serialized
-		onLayoutChange?.(layout as TilingLayout<Kind>)
-	}, [layout, onLayoutChange, suppliedLayout])
-	const dirty = serializeTilingLayout(layout) !== saved
-	const allocation = columnSlotAllocation(viewportWidth)
-	const visibleColumns = visibleColumnIds(
-		allocation,
-		activeLeft,
-		activeRight,
-		selectedColumn,
-	)
-	const tileDefinitions = availableTileRegistrations(registry, context)
-	const filteredTileDefinitions = filterTileDefinitions(
-		tileDefinitions,
-		poolQuery,
-	)
-	const activeTileDefinition = filteredTileDefinitions[poolIndex]
+	} | null = null
+	let reportedLayout = serializeTilingLayout(initial.history.present)
+	let poolInput: HTMLInputElement | null = null
+	let poolItems: HTMLElement | null = null
+	let workspace: HTMLElement | null = null
+	let observedHotbar: HTMLElement | null = null
+	let measureFrame: number | null = null
+	const columns = new Map<TileColumnId, HTMLElement>()
+	const scrolls = new Map<TileColumnId, HTMLElement>()
+	const scrollbars = new Map<TileColumnId, HTMLElement>()
+	const clearanceObserver =
+		typeof ResizeObserver === "undefined"
+			? null
+			: new ResizeObserver(() => measureColumnClearance())
+	const overflowObserver =
+		typeof ResizeObserver === "undefined"
+			? null
+			: new ResizeObserver(() => measureColumnOverflow())
+	onCleanup(() => {
+		clearanceObserver?.disconnect()
+		overflowObserver?.disconnect()
+		if (measureFrame !== null) cancelAnimationFrame(measureFrame)
+	})
 
-	useLayoutEffect(() => {
-		if (poolScrollRequest === null) return
-		scrollActiveDescendantIntoView(
-			poolItemsRef.current,
-			document.getElementById(`tile-pool-${poolScrollRequest.kind}`),
+	// Derived values, read live from JSX and current in handlers.
+	const history = (): TilingHistory => getHistory() ?? initial.history
+	const layout = (): TilingLayout => history().present
+	const saved = (): string => getSaved() ?? initial.saved
+	const selectedTileId = (): string | null => {
+		const chosen = getChosenTileId()
+		return chosen === undefined ? initialTileId : chosen
+	}
+	const enabled = (): boolean => props.enabled ?? true
+	const dirty = (): boolean => serializeTilingLayout(layout()) !== saved()
+	const visibleColumns = (): readonly TileColumnId[] =>
+		visibleColumnIds(
+			{ left: getLeftSlots(), right: getRightSlots() },
+			getActiveLeft(),
+			getActiveRight(),
+			getSelectedColumn(),
 		)
-	}, [poolScrollRequest])
+	const filteredTileDefinitions = (): readonly TileRegistration<
+		Kind,
+		Context
+	>[] =>
+		filterTileDefinitions(
+			availableTileRegistrations(props.registry, props.context),
+			getPoolQuery(),
+		)
+	const activeTileDefinition = ():
+		| TileRegistration<Kind, Context>
+		| undefined => filteredTileDefinitions()[getPoolIndex()]
+	const tileName = (tile: TileInstance): string =>
+		props.registry.byKind.get(tile.kind as Kind)?.name ?? tile.kind
+
+	const dispatch = (action: HistoryAction): void => {
+		setHistory((current) => historyReducer(current ?? initial.history, action))
+	}
 
 	const selectColumn = (columnId: TileColumnId): void => {
 		setSelectedColumn(columnId)
 		if (columnId === 1 || columnId === 2) setActiveLeft(columnId)
 		else setActiveRight(columnId)
-		const column = layout.columns.find((item) => item.id === columnId)
-		if (!column?.tiles.some((tile) => tile.id === selectedTileId)) {
+		const column = layout().columns.find((item) => item.id === columnId)
+		const tileId = selectedTileId()
+		if (!column?.tiles.some((tile) => tile.id === tileId)) {
 			setSelectedTileId(column?.tiles[0]?.id ?? null)
 		}
 	}
@@ -345,11 +539,11 @@ export function TilingWorkspace<Kind extends string, Context>({
 		beforeTileId?: string,
 	): void => {
 		const added = addTile(
-			layout,
+			layout(),
 			kind,
 			columnId,
 			beforeTileId,
-			registry.byKind.get(kind as Kind)?.defaultFill ?? false,
+			props.registry.byKind.get(kind as Kind)?.defaultFill ?? false,
 		)
 		applyEdit(added.layout, added.tileId)
 		selectColumn(columnId)
@@ -359,29 +553,32 @@ export function TilingWorkspace<Kind extends string, Context>({
 	}
 
 	const moveSelectedTile = (columnId: TileColumnId): void => {
-		if (selectedTileId === null) return
-		applyEdit(moveTile(layout, selectedTileId, columnId), selectedTileId)
+		const tileId = selectedTileId()
+		if (tileId === null) return
+		applyEdit(moveTile(layout(), tileId, columnId), tileId)
 		selectColumn(columnId)
-		setSelectedTileId(selectedTileId)
+		setSelectedTileId(tileId)
 	}
 
 	const deleteTile = (tileId: string): void => {
-		const found = findTile(layout, tileId)
+		const current = layout()
+		const found = findTile(current, tileId)
 		if (found === null) return
-		const column = layout.columns.find((item) => item.id === found.columnId)
+		const column = current.columns.find((item) => item.id === found.columnId)
 		const nextTile =
 			column?.tiles[found.index + 1] ?? column?.tiles[found.index - 1] ?? null
+		const selected = selectedTileId()
 		applyEdit(
-			removeTile(layout, tileId),
-			selectedTileId === tileId ? (nextTile?.id ?? null) : selectedTileId,
+			removeTile(current, tileId),
+			selected === tileId ? (nextTile?.id ?? null) : selected,
 		)
 	}
 
 	const save = (): void => {
-		const serialized = serializeTilingLayout(layout)
+		const serialized = serializeTilingLayout(layout())
 		try {
-			localStorage.setItem(`${storageKey}:saved:v1`, serialized)
-			localStorage.setItem(`${storageKey}:draft:v1`, serialized)
+			localStorage.setItem(`${props.storageKey}:saved:v1`, serialized)
+			localStorage.setItem(`${props.storageKey}:draft:v1`, serialized)
 		} catch {
 			// Saving still establishes the in-memory baseline when storage is unavailable.
 		}
@@ -389,8 +586,9 @@ export function TilingWorkspace<Kind extends string, Context>({
 	}
 
 	const revert = (): void => {
-		const savedLayout = parseLayout(saved)
+		const savedLayout = (props.parseLayout ?? parseTilingLayout)(saved())
 		if (savedLayout === null) return
+		const selectedColumn = getSelectedColumn()
 		dispatch({ type: "replace", layout: savedLayout })
 		setSelectedTileId(
 			savedLayout.columns.find((column) => column.id === selectedColumn)
@@ -398,59 +596,56 @@ export function TilingWorkspace<Kind extends string, Context>({
 		)
 	}
 
-	const toggleManagement = (): void => {
-		if (!enabled && !management) return
-		setManagement((active) => !active)
+	const leaveCommands = (): void => {
 		setPoolFocused(false)
 		setPoolQuery("")
 		setHelpOpen(false)
 		setPending(null)
 	}
 
-	useEffect(() => {
-		const handleResize = (): void => setViewportWidth(window.innerWidth)
-		window.addEventListener("resize", handleResize)
-		return () => window.removeEventListener("resize", handleResize)
-	}, [])
+	const toggleManagement = (): void => {
+		if (!enabled() && !getManagement()) return
+		setManagement((active) => !active)
+		leaveCommands()
+	}
 
-	const measureColumnClearance = useCallback((): void => {
-		if (management) {
-			setColumnClearance((current) =>
-				Object.keys(current).length === 0 ? current : {},
-			)
-			return
-		}
-		const root = workspaceRef.current
+	const measureColumnClearance = (): void => {
 		const hotbar = document.querySelector<HTMLElement>("action-hotbar-group")
-		if (root === null || hotbar === null) return
-		const hotbarBounds = hotbar.getBoundingClientRect()
-		const workspaceBounds = root.getBoundingClientRect()
-		const next: Partial<Record<TileColumnId, number>> = {}
-		for (const columnId of visibleColumns) {
-			const column = columnRefs.current.get(columnId)
-			if (column === undefined) continue
-			const clearance = hotbarClearanceForColumn(
-				column.getBoundingClientRect(),
-				hotbarBounds,
-				workspaceBounds.bottom,
-			)
-			if (clearance > 0) next[columnId] = clearance
+		if (hotbar !== observedHotbar) {
+			if (observedHotbar !== null) clearanceObserver?.unobserve(observedHotbar)
+			// Record the element first: an observer may report synchronously.
+			observedHotbar = hotbar
+			if (hotbar !== null) clearanceObserver?.observe(hotbar)
 		}
-		setColumnClearance((current) => {
-			for (const id of ALL_COLUMNS) {
-				if ((current[id] ?? 0) !== (next[id] ?? 0)) return next
+		const next: Partial<Record<TileColumnId, number>> = {}
+		if (!getManagement()) {
+			if (workspace === null || hotbar === null) return
+			const hotbarBounds = hotbar.getBoundingClientRect()
+			const workspaceBounds = workspace.getBoundingClientRect()
+			for (const columnId of visibleColumns()) {
+				const column = columns.get(columnId)
+				if (column === undefined) continue
+				next[columnId] = hotbarClearanceForColumn(
+					column.getBoundingClientRect(),
+					hotbarBounds,
+					workspaceBounds.bottom,
+				)
 			}
-			return current
-		})
-	}, [activeLeft, activeRight, management, selectedColumn, viewportWidth])
+		}
+		for (const columnId of ALL_COLUMNS) {
+			const clearance = next[columnId] ?? 0
+			if (getClearance[columnId]() !== clearance)
+				setClearance[columnId](clearance)
+		}
+	}
 
-	const measureColumnOverflow = useCallback((): void => {
+	const measureColumnOverflow = (): void => {
 		const next: Partial<Record<TileColumnId, ColumnOverflowState>> = {}
-		for (const columnId of visibleColumns) {
-			const scroll = scrollRefs.current.get(columnId)
+		for (const columnId of visibleColumns()) {
+			const scroll = scrolls.get(columnId)
 			if (scroll === undefined) continue
 			next[columnId] = columnOverflowState(scroll)
-			const scrollbar = scrollbarRefs.current.get(columnId)
+			const scrollbar = scrollbars.get(columnId)
 			if (scrollbar !== undefined) {
 				const maximum = Math.max(0, scroll.scrollHeight - scroll.clientHeight)
 				const thumbRatio =
@@ -470,20 +665,28 @@ export function TilingWorkspace<Kind extends string, Context>({
 				)
 			}
 		}
-		setColumnOverflow((current) => {
-			for (const id of ALL_COLUMNS) {
-				if (current[id] !== next[id]) return next
-			}
-			return current
+		for (const columnId of ALL_COLUMNS) {
+			const overflow = next[columnId] ?? null
+			if (getOverflow[columnId]() !== overflow) setOverflow[columnId](overflow)
+		}
+	}
+
+	/** Measure on the next frame, once, however many changes asked for it. */
+	const requestMeasure = (): void => {
+		if (measureFrame !== null) return
+		measureFrame = requestAnimationFrame(() => {
+			measureFrame = null
+			measureColumnClearance()
+			measureColumnOverflow()
 		})
-	}, [activeLeft, activeRight, selectedColumn, viewportWidth])
+	}
 
 	const scrollColumnFromPointer = (
-		event: React.PointerEvent<HTMLElement>,
+		event: TargetedEvent<HTMLElement, PointerEvent>,
 		columnId: TileColumnId,
 		grabOffset: number,
 	): void => {
-		const scroll = scrollRefs.current.get(columnId)
+		const scroll = scrolls.get(columnId)
 		if (scroll === undefined) return
 		const track = event.currentTarget
 		if (!(track instanceof HTMLElement)) return
@@ -502,10 +705,10 @@ export function TilingWorkspace<Kind extends string, Context>({
 	}
 
 	const scrollColumnFromKeyboard = (
-		event: React.KeyboardEvent<HTMLElement>,
+		event: TargetedEvent<HTMLElement, KeyboardEvent>,
 		columnId: TileColumnId,
 	): void => {
-		const scroll = scrollRefs.current.get(columnId)
+		const scroll = scrolls.get(columnId)
 		if (scroll === undefined) return
 		const maximum = scroll.scrollHeight - scroll.clientHeight
 		const next =
@@ -528,400 +731,522 @@ export function TilingWorkspace<Kind extends string, Context>({
 		measureColumnOverflow()
 	}
 
-	useEffect(() => {
-		const frame = requestAnimationFrame(measureColumnClearance)
-		const observer =
-			typeof ResizeObserver === "undefined"
-				? null
-				: new ResizeObserver(measureColumnClearance)
-		const root = workspaceRef.current
-		const hotbar = document.querySelector<HTMLElement>("action-hotbar-group")
-		if (root !== null) observer?.observe(root)
-		if (hotbar !== null) observer?.observe(hotbar)
-		for (const column of columnRefs.current.values()) observer?.observe(column)
-		return () => {
-			cancelAnimationFrame(frame)
-			observer?.disconnect()
-		}
-	}, [layout, measureColumnClearance])
-
-	useEffect(() => {
-		const frame = requestAnimationFrame(measureColumnOverflow)
-		const observer =
-			typeof ResizeObserver === "undefined"
-				? null
-				: new ResizeObserver(measureColumnOverflow)
-		for (const scroll of scrollRefs.current.values()) {
-			observer?.observe(scroll)
-			const stack = scroll.firstElementChild
-			if (stack instanceof HTMLElement) observer?.observe(stack)
-		}
-		return () => {
-			cancelAnimationFrame(frame)
-			observer?.disconnect()
-		}
-	}, [columnClearance, columnOverflow, layout, measureColumnOverflow])
-
-	useEffect(() => {
-		try {
-			localStorage.setItem(
-				`${storageKey}:draft:v1`,
-				serializeTilingLayout(layout),
-			)
-		} catch {
-			// Recovery is best-effort in restricted or private browsing contexts.
-		}
-	}, [layout, storageKey])
-
-	useEffect(() => {
-		if (commandRequest === null) return
-		const registration = registry.byKind.get(commandRequest.kind)
-		if (
-			registration === undefined ||
-			registration.available?.(context) === false
-		)
-			return
-		const existing = layout.columns
-			.flatMap((column) => column.tiles)
-			.find((tile) => tile.kind === commandRequest.kind)
-		const focus = (tileId: string): void => {
-			const found = findTile(layout, tileId)
-			if (found !== null) {
-				const column = layout.columns.find(
-					(candidate) => candidate.id === found.columnId,
-				)
-				if (column?.collapsed === true) {
-					applyEdit(toggleColumnCollapsed(layout, found.columnId), tileId)
-				}
-				selectColumn(found.columnId)
-			}
-			setSelectedTileId(tileId)
-			setManagement(false)
-			requestAnimationFrame(() => {
-				workspaceRef.current
-					?.querySelector<HTMLElement>(
-						`workspace-tile[data-tile-id="${CSS.escape(tileId)}"]`,
-					)
-					?.focus()
-			})
-		}
-		if (existing !== undefined) {
-			focus(existing.id)
-			return
-		}
-		const columnId = registration.defaultPlacement?.column ?? selectedColumn
-		const added = addTile(
-			layout,
-			registration.kind,
-			columnId,
-			undefined,
-			registration.defaultFill ?? false,
-		)
-		applyEdit(added.layout, added.tileId)
-		selectColumn(columnId)
-		setSelectedTileId(added.tileId)
-		requestAnimationFrame(() => focus(added.tileId))
-	}, [commandRequest?.id])
-
-	useEffect(() => {
-		if (selectedTileId === null) return
-		const selected = findTile(layout, selectedTileId)
-		if (selected !== null) {
-			if (selected.columnId !== selectedColumn) {
-				setSelectedColumn(selected.columnId)
-				if (selected.columnId === 1 || selected.columnId === 2) {
-					setActiveLeft(selected.columnId)
-				} else {
-					setActiveRight(selected.columnId)
-				}
-			}
-			return
-		}
-		setSelectedTileId(
-			layout.columns.find((column) => column.id === selectedColumn)?.tiles[0]
-				?.id ?? null,
-		)
-	}, [layout, selectedColumn, selectedTileId])
-
-	useEffect(() => {
-		onStatusChange?.({ dirty, management })
-	}, [dirty, management, onStatusChange])
-
-	useEffect(() => {
-		if (enabled || !management) return
-		setManagement(false)
-		setPending(null)
-		setPoolFocused(false)
-		setPoolQuery("")
-		setHelpOpen(false)
-	}, [enabled, management])
-
-	useEffect(() => {
-		if (!poolFocused) return
-		const frame = requestAnimationFrame(() => {
-			poolInputRef.current?.focus()
-			poolInputRef.current?.select()
-		})
-		return () => cancelAnimationFrame(frame)
-	}, [poolFocused])
-
-	useEffect(() => {
-		const handleKeyDown = (event: KeyboardEvent): void => {
-			const editableTarget =
-				event.target instanceof HTMLInputElement ||
-				event.target instanceof HTMLTextAreaElement ||
-				event.target instanceof HTMLSelectElement ||
-				(event.target instanceof HTMLElement && event.target.isContentEditable)
-			const digit = event.code.startsWith("Digit")
-				? Number(event.code.slice("Digit".length))
-				: Number.NaN
-			const isModeToggle =
-				event.code === "Space" &&
-				event.shiftKey &&
-				!event.altKey &&
-				!event.ctrlKey &&
-				!event.metaKey
-			if (isModeToggle && !editableTarget) {
-				event.preventDefault()
-				event.stopImmediatePropagation()
-				toggleManagement()
-				return
-			}
-			if (
-				enabled &&
-				!management &&
-				event.shiftKey &&
-				!event.altKey &&
-				!event.ctrlKey &&
-				!event.metaKey &&
-				!editableTarget &&
-				isColumnId(digit)
-			) {
-				event.preventDefault()
-				event.stopImmediatePropagation()
-				selectColumn(digit)
-				applyEdit(toggleColumnCollapsed(layout, digit))
-				return
-			}
-			if (!management) return
-			if (editableTarget) return
-			event.stopImmediatePropagation()
-
-			if (
-				isColumnId(digit) &&
-				!event.metaKey &&
-				!event.ctrlKey &&
-				!event.altKey
-			) {
-				event.preventDefault()
-				if (pending === "move") {
-					moveSelectedTile(digit)
-					setPending(null)
-				} else if (poolFocused) {
-					if (activeTileDefinition !== undefined)
-						addTileToColumn(activeTileDefinition.kind, digit)
-				} else {
-					selectColumn(digit)
-				}
-				return
-			}
-
-			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
-				event.preventDefault()
-				dispatch({ type: event.shiftKey ? "redo" : "undo" })
-				return
-			}
-			if (event.metaKey || event.ctrlKey || event.altKey) return
-
-			const key = event.key.toLowerCase()
-			if (pending === "align" && (key === "t" || key === "b")) {
-				event.preventDefault()
-				applyEdit(
-					setColumnAlignment(
-						layout,
-						selectedColumn,
-						key === "t" ? "top" : "bottom",
-					),
-				)
-				setPending(null)
-				return
-			}
-			if (event.key === "Escape") {
-				event.preventDefault()
-				if (helpOpen) setHelpOpen(false)
-				else {
-					setPending(null)
-					setPoolFocused(false)
-					setPoolQuery("")
-				}
-				return
-			}
-			if (event.key === "?") {
-				event.preventDefault()
-				setHelpOpen((open) => !open)
-				setPoolFocused(false)
-				setPoolQuery("")
-				setPending(null)
-				return
-			}
-			if (key === "n") {
-				event.preventDefault()
-				setPoolFocused(true)
-				setPoolQuery("")
-				setPoolIndex(0)
-				setHelpOpen(false)
-				setPending(null)
-				return
-			}
-			if (key === "m") {
-				event.preventDefault()
-				setPending("move")
-				setPoolFocused(false)
-				return
-			}
-			if (key === "a") {
-				event.preventDefault()
-				setPending("align")
-				setPoolFocused(false)
-				return
-			}
-			if (
-				key === "j" ||
-				event.key === "ArrowDown" ||
-				key === "k" ||
-				event.key === "ArrowUp"
-			) {
-				event.preventDefault()
-				const column = layout.columns.find((item) => item.id === selectedColumn)
-				if (column === undefined || column.tiles.length === 0) return
-				const direction = key === "j" || event.key === "ArrowDown" ? 1 : -1
-				const index = column.tiles.findIndex(
-					(tile) => tile.id === selectedTileId,
-				)
-				if (event.shiftKey && selectedTileId !== null) {
-					applyEdit(
-						moveTileBy(layout, selectedTileId, direction),
-						selectedTileId,
-					)
-				} else {
-					const next = Math.max(
-						0,
-						Math.min(
-							column.tiles.length - 1,
-							(index < 0 ? 0 : index) + direction,
-						),
-					)
-					setSelectedTileId(column.tiles[next]?.id ?? null)
-				}
-				return
-			}
-			if (key === "g" && selectedTileId !== null) {
-				event.preventDefault()
-				applyEdit(
-					moveTileToEdge(
-						layout,
-						selectedTileId,
-						event.shiftKey ? "bottom" : "top",
-					),
-					selectedTileId,
-				)
-				return
-			}
-			if (key === "c") {
-				event.preventDefault()
-				applyEdit(toggleColumnCollapsed(layout, selectedColumn))
-				return
-			}
-			if (key === "f" && selectedTileId !== null) {
-				event.preventDefault()
-				const tile = findTile(layout, selectedTileId)?.tile
-				if (tile !== undefined)
-					applyEdit(setTileFill(layout, tile.id, !tile.fill), tile.id)
-				return
-			}
-			if (key === "d" && selectedTileId !== null) {
-				event.preventDefault()
-				const duplicated = duplicateTile(layout, selectedTileId)
-				if (duplicated !== null) applyEdit(duplicated.layout, duplicated.tileId)
-				return
-			}
-			if (
-				(key === "x" || event.key === "Delete" || event.key === "Backspace") &&
-				selectedTileId !== null
-			) {
-				event.preventDefault()
-				deleteTile(selectedTileId)
-				return
-			}
-			if (key === "s") {
-				event.preventDefault()
-				if (onSaveLayout === undefined) save()
-				else onSaveLayout()
-				return
-			}
-			if (key === "r" && layoutManagement === undefined) {
-				event.preventDefault()
-				revert()
-			}
-		}
-		window.addEventListener("keydown", handleKeyDown, { capture: true })
-		return () =>
-			window.removeEventListener("keydown", handleKeyDown, { capture: true })
-	}, [
-		enabled,
-		layout,
-		management,
-		helpOpen,
-		pending,
-		poolFocused,
-		activeTileDefinition,
-		saved,
-		selectedColumn,
-		selectedTileId,
-		layoutManagement,
-		onSaveLayout,
-	])
-
 	const dropPayload = (columnId: TileColumnId, beforeTileId?: string): void => {
-		const payload = dragPayload.current
+		const payload = dragPayload
 		if (payload === null) return
 		if (payload.type === "pool") {
 			addTileToColumn(payload.kind, columnId, beforeTileId)
 		} else {
 			applyEdit(
-				moveTile(layout, payload.tileId, columnId, beforeTileId),
+				moveTile(layout(), payload.tileId, columnId, beforeTileId),
 				payload.tileId,
 			)
 			selectColumn(columnId)
 			setSelectedTileId(payload.tileId)
 		}
-		dragPayload.current = null
+		dragPayload = null
 		setDragging(false)
 	}
 
-	const renderColumn = (column: TileColumn) => {
-		const selected = column.id === selectedColumn
+	const handleKeyDown = (event: KeyboardEvent): void => {
+		const management = getManagement()
+		const current = layout()
+		const selectedColumn = getSelectedColumn()
+		const tileId = selectedTileId()
+		const pending = getPending()
+		const editableTarget =
+			event.target instanceof HTMLInputElement ||
+			event.target instanceof HTMLTextAreaElement ||
+			event.target instanceof HTMLSelectElement ||
+			(event.target instanceof HTMLElement && event.target.isContentEditable)
+		const digit = event.code.startsWith("Digit")
+			? Number(event.code.slice("Digit".length))
+			: Number.NaN
+		const isModeToggle =
+			event.code === "Space" &&
+			event.shiftKey &&
+			!event.altKey &&
+			!event.ctrlKey &&
+			!event.metaKey
+		if (isModeToggle && !editableTarget) {
+			event.preventDefault()
+			event.stopImmediatePropagation()
+			toggleManagement()
+			return
+		}
+		if (
+			enabled() &&
+			!management &&
+			event.shiftKey &&
+			!event.altKey &&
+			!event.ctrlKey &&
+			!event.metaKey &&
+			!editableTarget &&
+			isColumnId(digit)
+		) {
+			event.preventDefault()
+			event.stopImmediatePropagation()
+			selectColumn(digit)
+			applyEdit(toggleColumnCollapsed(current, digit))
+			return
+		}
+		if (!management) return
+		if (editableTarget) return
+		event.stopImmediatePropagation()
+
+		if (
+			isColumnId(digit) &&
+			!event.metaKey &&
+			!event.ctrlKey &&
+			!event.altKey
+		) {
+			event.preventDefault()
+			if (pending === "move") {
+				moveSelectedTile(digit)
+				setPending(null)
+			} else if (getPoolFocused()) {
+				const definition = activeTileDefinition()
+				if (definition !== undefined) addTileToColumn(definition.kind, digit)
+			} else {
+				selectColumn(digit)
+			}
+			return
+		}
+
+		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+			event.preventDefault()
+			dispatch({ type: event.shiftKey ? "redo" : "undo" })
+			return
+		}
+		if (event.metaKey || event.ctrlKey || event.altKey) return
+
+		const key = event.key.toLowerCase()
+		if (pending === "align" && (key === "t" || key === "b")) {
+			event.preventDefault()
+			applyEdit(
+				setColumnAlignment(
+					current,
+					selectedColumn,
+					key === "t" ? "top" : "bottom",
+				),
+			)
+			setPending(null)
+			return
+		}
+		if (event.key === "Escape") {
+			event.preventDefault()
+			if (getHelpOpen()) setHelpOpen(false)
+			else {
+				setPending(null)
+				setPoolFocused(false)
+				setPoolQuery("")
+			}
+			return
+		}
+		if (event.key === "?") {
+			event.preventDefault()
+			setHelpOpen((open) => !open)
+			setPoolFocused(false)
+			setPoolQuery("")
+			setPending(null)
+			return
+		}
+		if (key === "n") {
+			event.preventDefault()
+			setPoolFocused(true)
+			setPoolQuery("")
+			setPoolIndex(0)
+			setHelpOpen(false)
+			setPending(null)
+			return
+		}
+		if (key === "m") {
+			event.preventDefault()
+			setPending("move")
+			setPoolFocused(false)
+			return
+		}
+		if (key === "a") {
+			event.preventDefault()
+			setPending("align")
+			setPoolFocused(false)
+			return
+		}
+		if (
+			key === "j" ||
+			event.key === "ArrowDown" ||
+			key === "k" ||
+			event.key === "ArrowUp"
+		) {
+			event.preventDefault()
+			const column = current.columns.find((item) => item.id === selectedColumn)
+			if (column === undefined || column.tiles.length === 0) return
+			const direction = key === "j" || event.key === "ArrowDown" ? 1 : -1
+			const index = column.tiles.findIndex((tile) => tile.id === tileId)
+			if (event.shiftKey && tileId !== null) {
+				applyEdit(moveTileBy(current, tileId, direction), tileId)
+			} else {
+				const next = Math.max(
+					0,
+					Math.min(
+						column.tiles.length - 1,
+						(index < 0 ? 0 : index) + direction,
+					),
+				)
+				setSelectedTileId(column.tiles[next]?.id ?? null)
+			}
+			return
+		}
+		if (key === "g" && tileId !== null) {
+			event.preventDefault()
+			applyEdit(
+				moveTileToEdge(current, tileId, event.shiftKey ? "bottom" : "top"),
+				tileId,
+			)
+			return
+		}
+		if (key === "c") {
+			event.preventDefault()
+			applyEdit(toggleColumnCollapsed(current, selectedColumn))
+			return
+		}
+		if (key === "f" && tileId !== null) {
+			event.preventDefault()
+			const tile = findTile(current, tileId)?.tile
+			if (tile !== undefined)
+				applyEdit(setTileFill(current, tile.id, !tile.fill), tile.id)
+			return
+		}
+		if (key === "d" && tileId !== null) {
+			event.preventDefault()
+			const duplicated = duplicateTile(current, tileId)
+			if (duplicated !== null) applyEdit(duplicated.layout, duplicated.tileId)
+			return
+		}
+		if (
+			(key === "x" || event.key === "Delete" || event.key === "Backspace") &&
+			tileId !== null
+		) {
+			event.preventDefault()
+			deleteTile(tileId)
+			return
+		}
+		if (key === "s") {
+			event.preventDefault()
+			if (props.onSaveLayout === undefined) save()
+			else props.onSaveLayout()
+			return
+		}
+		if (key === "r" && props.layoutManagement === undefined) {
+			event.preventDefault()
+			revert()
+		}
+	}
+
+	onMount(() => {
+		const handleResize = (): void => {
+			const allocation = columnSlotAllocation(window.innerWidth)
+			if (getLeftSlots() !== allocation.left) setLeftSlots(allocation.left)
+			if (getRightSlots() !== allocation.right) setRightSlots(allocation.right)
+			requestMeasure()
+		}
+		window.addEventListener("resize", handleResize)
+		window.addEventListener("keydown", handleKeyDown, { capture: true })
+		onCleanup(() => {
+			window.removeEventListener("resize", handleResize)
+			window.removeEventListener("keydown", handleKeyDown, { capture: true })
+		})
+	})
+
+	// A layout supplied by the containing manager replaces the live one.
+	onCommit(
+		() => props.layout,
+		(supplied) => {
+			if (
+				supplied !== undefined &&
+				serializeTilingLayout(supplied) !== serializeTilingLayout(layout())
+			)
+				dispatch({ type: "replace", layout: supplied })
+		},
+	)
+
+	// The manager hears of each layout it has not supplied or been told of.
+	onCommit(
+		() => {
+			const serialized = serializeTilingLayout(layout())
+			return props.layout === undefined ||
+				serializeTilingLayout(props.layout) === serialized
+				? serialized
+				: null
+		},
+		(serialized) => {
+			if (serialized === null || reportedLayout === serialized) return
+			reportedLayout = serialized
+			props.onLayoutChange?.(layout() as TilingLayout<Kind>)
+		},
+	)
+
+	// Keyboard navigation scrolls once the option it moved to is in the list.
+	onCommit(getPoolScrollRequest, (request) => {
+		const kind = activeTileDefinition()?.kind
+		if (request === 0 || kind === undefined) return
+		scrollActiveDescendantIntoView(
+			poolItems,
+			document.getElementById(`tile-pool-${kind}`),
+		)
+	})
+
+	// Columns are measured again after anything that moves or resizes them.
+	onCommit(layout, requestMeasure)
+	onCommit(getManagement, requestMeasure)
+	onCommit(() => visibleColumns().join(), requestMeasure)
+	onCommit(
+		() =>
+			ALL_COLUMNS.map(
+				(columnId) => `${getClearance[columnId]()}:${getOverflow[columnId]()}`,
+			).join(),
+		requestMeasure,
+	)
+
+	onCommit(layout, (current) => {
+		try {
+			localStorage.setItem(
+				`${props.storageKey}:draft:v1`,
+				serializeTilingLayout(current),
+			)
+		} catch {
+			// Recovery is best-effort in restricted or private browsing contexts.
+		}
+	})
+
+	// A command request focuses its tile, adding the tile when it is missing.
+	onCommit(
+		() => props.commandRequest?.id ?? null,
+		(requestId) => {
+			const request = props.commandRequest
+			if (requestId === null || request === null || request === undefined)
+				return
+			const registration = props.registry.byKind.get(request.kind)
+			if (
+				registration === undefined ||
+				registration.available?.(props.context) === false
+			)
+				return
+			const current = layout()
+			const existing = current.columns
+				.flatMap((column) => column.tiles)
+				.find((tile) => tile.kind === request.kind)
+			const focus = (tileId: string): void => {
+				if (removed) return
+				const found = findTile(current, tileId)
+				if (found !== null) {
+					const column = current.columns.find(
+						(candidate) => candidate.id === found.columnId,
+					)
+					if (column?.collapsed === true) {
+						applyEdit(toggleColumnCollapsed(current, found.columnId), tileId)
+					}
+					selectColumn(found.columnId)
+				}
+				setSelectedTileId(tileId)
+				setManagement(false)
+				requestAnimationFrame(() => {
+					workspace
+						?.querySelector<HTMLElement>(
+							`workspace-tile[data-tile-id="${CSS.escape(tileId)}"]`,
+						)
+						?.focus()
+				})
+			}
+			if (existing !== undefined) {
+				focus(existing.id)
+				return
+			}
+			const columnId =
+				registration.defaultPlacement?.column ?? getSelectedColumn()
+			const added = addTile(
+				current,
+				registration.kind,
+				columnId,
+				undefined,
+				registration.defaultFill ?? false,
+			)
+			applyEdit(added.layout, added.tileId)
+			selectColumn(columnId)
+			setSelectedTileId(added.tileId)
+			requestAnimationFrame(() => focus(added.tileId))
+		},
+	)
+
+	// The selection follows its tile to another column, and leaves a tile
+	// that is gone for the first tile of the selected column.
+	onCommit(
+		() => {
+			const tileId = selectedTileId()
+			if (tileId === null) return null
+			const found = findTile(layout(), tileId)
+			if (found === null) return "missing"
+			return found.columnId === getSelectedColumn() ? null : found.columnId
+		},
+		(repair) => {
+			if (repair === null) return
+			if (repair === "missing") {
+				const selectedColumn = getSelectedColumn()
+				setSelectedTileId(
+					layout().columns.find((column) => column.id === selectedColumn)
+						?.tiles[0]?.id ?? null,
+				)
+				return
+			}
+			setSelectedColumn(repair)
+			if (repair === 1 || repair === 2) setActiveLeft(repair)
+			else setActiveRight(repair)
+		},
+	)
+
+	onCommit(
+		() => `${dirty()}:${getManagement()}`,
+		() => {
+			props.onStatusChange?.({ dirty: dirty(), management: getManagement() })
+		},
+	)
+
+	// Management ends when the workspace is disabled under it.
+	onCommit(
+		() => !enabled() && getManagement(),
+		(interrupted) => {
+			if (!interrupted) return
+			setManagement(false)
+			leaveCommands()
+		},
+	)
+
+	onCommit(getPoolFocused, (focused) => {
+		if (!focused) return
+		const frame = requestAnimationFrame(() => {
+			poolInput?.focus()
+			poolInput?.select()
+		})
+		return () => cancelAnimationFrame(frame)
+	})
+
+	const renderTileContent = (tile: TileInstance): Children => {
+		const registration = props.registry.byKind.get(tile.kind as Kind)
+		if (registration === undefined)
+			return (
+				<unavailable-tile role="status">
+					<strong>Tile unavailable</strong>
+					<span>
+						“{tile.kind}” is not registered in this application. Its place in
+						the saved layout is preserved.
+					</span>
+				</unavailable-tile>
+			)
+		if (registration.available?.(props.context) === false)
+			return (
+				<unavailable-tile role="status">
+					<strong>{registration.name} unavailable</strong>
+					<span>
+						This tile will return when its application context is available.
+					</span>
+				</unavailable-tile>
+			)
+		return registration.render({
+			context: props.context,
+			tile: tile as TileInstance<Kind>,
+		})
+	}
+
+	const renderTile = (column: TileColumn, tile: TileInstance): SpaElement => (
+		<workspace-tile
+			key={tile.id}
+			tabIndex={-1}
+			data-tile-id={tile.id}
+			data-kind={tile.kind}
+			data-selected={
+				getManagement() && selectedTileId() === tile.id ? "true" : "false"
+			}
+			data-fill={tile.fill ? "true" : "false"}
+			draggable={getManagement()}
+			onClick={(event) => {
+				if (!getManagement()) return
+				event.stopPropagation()
+				selectColumn(column.id)
+				setSelectedTileId(tile.id)
+			}}
+			onDragStart={(event) => {
+				dragPayload = { type: "tile", tileId: tile.id }
+				setDragging(true)
+				if (event.dataTransfer !== null)
+					event.dataTransfer.effectAllowed = "move"
+			}}
+			onDragEnd={() => {
+				dragPayload = null
+				setDragging(false)
+			}}
+			onDragOver={(event) => {
+				if (!getManagement()) return
+				event.preventDefault()
+				event.stopPropagation()
+			}}
+			onDrop={(event) => {
+				event.preventDefault()
+				event.stopPropagation()
+				dropPayload(column.id, tile.id)
+			}}
+		>
+			<tile-heading>
+				<svg.DragHandleDots aria-hidden="true" />
+				<strong>{tileName(tile)}</strong>
+				<tile-actions>
+					{tile.fill ? <span>Fill</span> : null}
+					{getManagement() ? (
+						<button
+							type="button"
+							aria-label={`Remove ${tileName(tile)}`}
+							onClick={(event) => {
+								event.stopPropagation()
+								deleteTile(tile.id)
+							}}
+						>
+							<svg.Cross aria-hidden="true" />
+						</button>
+					) : null}
+				</tile-actions>
+			</tile-heading>
+			<tile-content
+				aria-hidden={getManagement() ? "true" : undefined}
+				inert={getManagement()}
+			>
+				{renderTileContent(tile)}
+			</tile-content>
+		</workspace-tile>
+	)
+
+	const renderColumn = (column: TileColumn): SpaElement => {
+		const selected = (): boolean =>
+			getManagement() && getSelectedColumn() === column.id
 		if (column.collapsed) {
 			return (
 				<collapsed-column
 					key={column.id}
 					data-side={column.id <= 2 ? "left" : "right"}
-					data-selected={management && selected ? "true" : "false"}
+					data-selected={selected() ? "true" : "false"}
 				>
 					<button
 						type="button"
 						aria-label={`Expand column ${column.id}`}
 						onDragOver={(event) => {
-							if (management) event.preventDefault()
+							if (getManagement()) event.preventDefault()
 						}}
 						onDrop={(event) => {
-							if (!management) return
+							if (!getManagement()) return
 							event.preventDefault()
 							dropPayload(column.id)
 						}}
 						onClick={() => {
 							selectColumn(column.id)
-							applyEdit(toggleColumnCollapsed(layout, column.id))
+							applyEdit(toggleColumnCollapsed(layout(), column.id))
 						}}
 					>
 						<svg.EnterFullScreen aria-hidden="true" />
@@ -931,31 +1256,26 @@ export function TilingWorkspace<Kind extends string, Context>({
 				</collapsed-column>
 			)
 		}
+		const clearance = getClearance[column.id]
+		const overflow = getOverflow[column.id]
 		return (
 			<tile-column
 				key={column.id}
-				ref={(element: HTMLElement | null) => {
-					if (element === null) columnRefs.current.delete(column.id)
-					else columnRefs.current.set(column.id, element)
-				}}
-				data-selected={management && selected ? "true" : "false"}
+				ref={columnElementRef(columns, clearanceObserver, column.id)}
+				data-selected={selected() ? "true" : "false"}
 				data-alignment={column.alignment}
-				data-hit-surface={columnHitSurface(management)}
-				data-hotbar-clearance={
-					(columnClearance[column.id] ?? 0) > 0 ? "true" : "false"
-				}
-				data-overflow={columnOverflow[column.id] ?? "fit"}
-				style={
-					{
-						"--tile-column-clearance": `${columnClearance[column.id] ?? 0}px`,
-					} as React.CSSProperties
-				}
-				onClick={() => management && selectColumn(column.id)}
-				onDragOver={(event: React.DragEvent<HTMLElement>) => {
-					if (!management) return
+				data-hit-surface={columnHitSurface(getManagement())}
+				data-hotbar-clearance={clearance() > 0 ? "true" : "false"}
+				data-overflow={overflow() ?? "fit"}
+				style={styleString({
+					"--tile-column-clearance": `${clearance()}px`,
+				})}
+				onClick={() => getManagement() && selectColumn(column.id)}
+				onDragOver={(event) => {
+					if (!getManagement()) return
 					event.preventDefault()
 				}}
-				onDrop={(event: React.DragEvent<HTMLElement>) => {
+				onDrop={(event) => {
 					event.preventDefault()
 					event.stopPropagation()
 					dropPayload(column.id)
@@ -969,7 +1289,7 @@ export function TilingWorkspace<Kind extends string, Context>({
 						onClick={(event) => {
 							event.stopPropagation()
 							selectColumn(column.id)
-							applyEdit(toggleColumnCollapsed(layout, column.id))
+							applyEdit(toggleColumnCollapsed(layout(), column.id))
 						}}
 					>
 						<strong>{column.id}</strong>
@@ -986,13 +1306,10 @@ export function TilingWorkspace<Kind extends string, Context>({
 				</column-heading>
 				<column-scroll
 					id={`tile-column-scroll-${column.id}`}
-					ref={(element: HTMLElement | null) => {
-						if (element === null) scrollRefs.current.delete(column.id)
-						else scrollRefs.current.set(column.id, element)
-					}}
+					ref={columnElementRef(scrolls, overflowObserver, column.id)}
 					onScroll={measureColumnOverflow}
 				>
-					<tile-stack>
+					<tile-stack ref={observedRef(overflowObserver)}>
 						{column.tiles.map((tile) => renderTile(column, tile))}
 						{column.tiles.length === 0 ? (
 							<empty-column>
@@ -1002,22 +1319,17 @@ export function TilingWorkspace<Kind extends string, Context>({
 						) : null}
 					</tile-stack>
 				</column-scroll>
-				{columnOverflow[column.id] === "fit" ? null : (
+				{overflow() === "fit" ? null : (
 					<column-scrollbar
-						ref={(element: HTMLElement | null) => {
-							if (element === null) scrollbarRefs.current.delete(column.id)
-							else scrollbarRefs.current.set(column.id, element)
-						}}
+						ref={columnElementRef(scrollbars, null, column.id)}
 						role="scrollbar"
 						tabIndex={0}
 						aria-label={`Scroll column ${column.id}`}
 						aria-controls={`tile-column-scroll-${column.id}`}
 						aria-orientation="vertical"
 						aria-valuemin={0}
-						onKeyDown={(event: React.KeyboardEvent<HTMLElement>) =>
-							scrollColumnFromKeyboard(event, column.id)
-						}
-						onPointerDown={(event: React.PointerEvent<HTMLElement>) => {
+						onKeyDown={(event) => scrollColumnFromKeyboard(event, column.id)}
+						onPointerDown={(event) => {
 							const target = event.currentTarget
 							if (target instanceof HTMLElement) {
 								const thumb = target.firstElementChild
@@ -1029,7 +1341,7 @@ export function TilingWorkspace<Kind extends string, Context>({
 								const grabOffset = grabbedThumb
 									? event.clientY - thumbBounds.top
 									: thumbBounds.height / 2
-								scrollbarDrag.current = {
+								scrollbarDrag = {
 									columnId: column.id,
 									pointerId: event.pointerId,
 									grabOffset,
@@ -1038,9 +1350,9 @@ export function TilingWorkspace<Kind extends string, Context>({
 								scrollColumnFromPointer(event, column.id, grabOffset)
 							}
 						}}
-						onPointerMove={(event: React.PointerEvent<HTMLElement>) => {
+						onPointerMove={(event) => {
 							const target = event.currentTarget
-							const drag = scrollbarDrag.current
+							const drag = scrollbarDrag
 							if (
 								target instanceof HTMLElement &&
 								target.hasPointerCapture(event.pointerId) &&
@@ -1050,14 +1362,14 @@ export function TilingWorkspace<Kind extends string, Context>({
 								scrollColumnFromPointer(event, column.id, drag.grabOffset)
 							}
 						}}
-						onPointerUp={(event: React.PointerEvent<HTMLElement>) => {
-							if (scrollbarDrag.current?.pointerId === event.pointerId) {
-								scrollbarDrag.current = null
+						onPointerUp={(event) => {
+							if (scrollbarDrag?.pointerId === event.pointerId) {
+								scrollbarDrag = null
 							}
 						}}
-						onPointerCancel={(event: React.PointerEvent<HTMLElement>) => {
-							if (scrollbarDrag.current?.pointerId === event.pointerId) {
-								scrollbarDrag.current = null
+						onPointerCancel={(event) => {
+							if (scrollbarDrag?.pointerId === event.pointerId) {
+								scrollbarDrag = null
 							}
 						}}
 					>
@@ -1068,180 +1380,88 @@ export function TilingWorkspace<Kind extends string, Context>({
 		)
 	}
 
-	const renderTile = (column: TileColumn, tile: TileInstance) => (
-		<workspace-tile
-			key={tile.id}
-			tabIndex={-1}
-			data-tile-id={tile.id}
-			data-kind={tile.kind}
-			data-selected={
-				management && selectedTileId === tile.id ? "true" : "false"
-			}
-			data-fill={tile.fill ? "true" : "false"}
-			draggable={management}
-			onClick={(event: React.MouseEvent<HTMLElement>) => {
-				if (!management) return
-				event.stopPropagation()
-				selectColumn(column.id)
-				setSelectedTileId(tile.id)
-			}}
-			onDragStart={(event: React.DragEvent<HTMLElement>) => {
-				dragPayload.current = { type: "tile", tileId: tile.id }
-				setDragging(true)
-				if (event.dataTransfer !== null)
-					event.dataTransfer.effectAllowed = "move"
-			}}
-			onDragEnd={() => {
-				dragPayload.current = null
-				setDragging(false)
-			}}
-			onDragOver={(event: React.DragEvent<HTMLElement>) => {
-				if (!management) return
-				event.preventDefault()
-				event.stopPropagation()
-			}}
-			onDrop={(event: React.DragEvent<HTMLElement>) => {
-				event.preventDefault()
-				event.stopPropagation()
-				dropPayload(column.id, tile.id)
-			}}
-		>
-			<tile-heading>
-				<svg.DragHandleDots aria-hidden="true" />
-				<strong>
-					{registry.byKind.get(tile.kind as Kind)?.name ?? tile.kind}
-				</strong>
-				<tile-actions>
-					{tile.fill ? <span>Fill</span> : null}
-					{management ? (
-						<button
-							type="button"
-							aria-label={`Remove ${registry.byKind.get(tile.kind as Kind)?.name ?? tile.kind}`}
-							onClick={(event) => {
-								event.stopPropagation()
-								deleteTile(tile.id)
-							}}
-						>
-							<svg.Cross aria-hidden="true" />
-						</button>
-					) : null}
-				</tile-actions>
-			</tile-heading>
-			<tile-content
-				aria-hidden={management ? "true" : undefined}
-				inert={management}
-			>
-				{(() => {
-					const registration = registry.byKind.get(tile.kind as Kind)
-					if (registration === undefined)
-						return (
-							<unavailable-tile role="status">
-								<strong>Tile unavailable</strong>
-								<span>
-									“{tile.kind}” is not registered in this application. Its place
-									in the saved layout is preserved.
-								</span>
-							</unavailable-tile>
-						)
-					if (registration.available?.(context) === false)
-						return (
-							<unavailable-tile role="status">
-								<strong>{registration.name} unavailable</strong>
-								<span>
-									This tile will return when its application context is
-									available.
-								</span>
-							</unavailable-tile>
-						)
-					return registration.render({
-						context,
-						tile: tile as TileInstance<Kind>,
-					})
-				})()}
-			</tile-content>
-		</workspace-tile>
-	)
-
 	const renderLane = (
 		side: "left" | "right",
-		columns: readonly TileColumnId[],
-		visibleSlots: number,
-		pageIndex: number,
-	) => (
-		<tile-lane data-side={side} data-slots={visibleSlots}>
+		columnIds: readonly TileColumnId[],
+		visibleSlots: () => number,
+		pageIndex: () => number,
+	): SpaElement => (
+		<tile-lane data-side={side} data-slots={visibleSlots()}>
 			<tile-track
-				style={{
-					transform: `translateX(calc(${pageIndex} * (var(--tile-column-width) + var(--tile-column-gap)) * -1))`,
-				}}
+				style={styleString({
+					transform: `translateX(calc(${pageIndex()} * (var(--tile-column-width) + var(--tile-column-gap)) * -1))`,
+				})}
 				onTransitionEnd={() => {
 					measureColumnClearance()
 					measureColumnOverflow()
 				}}
 			>
-				{columns.map((id) => {
-					const column = layout.columns.find((item) => item.id === id)
+				{columnIds.map((columnId) => {
+					const column = layout().columns.find((item) => item.id === columnId)
 					return column === undefined ? null : renderColumn(column)
 				})}
 			</tile-track>
 		</tile-lane>
 	)
 
-	const singleSlot = allocation.left === 0
 	return (
 		<tiling-workspace
-			ref={workspaceRef}
+			ref={(element) => {
+				workspace = element
+				if (element !== null) clearanceObserver?.observe(element)
+			}}
 			className={css.class}
-			data-management={management ? "true" : "false"}
-			data-dirty={dirty ? "true" : "false"}
+			data-management={getManagement() ? "true" : "false"}
+			data-dirty={dirty() ? "true" : "false"}
 		>
-			{management ? <management-backdrop /> : null}
-			{singleSlot ? (
-				renderLane("right", ALL_COLUMNS, 1, selectedColumn - 1)
+			{getManagement() ? <management-backdrop /> : null}
+			{getLeftSlots() === 0 ? (
+				renderLane(
+					"right",
+					ALL_COLUMNS,
+					() => 1,
+					() => getSelectedColumn() - 1,
+				)
 			) : (
 				<>
-					{renderLane(
-						"left",
-						LEFT_COLUMNS,
-						allocation.left,
-						allocation.left === 2 ? 0 : activeLeft - 1,
+					{renderLane("left", LEFT_COLUMNS, getLeftSlots, () =>
+						getLeftSlots() === 2 ? 0 : getActiveLeft() - 1,
 					)}
-					{renderLane(
-						"right",
-						RIGHT_COLUMNS,
-						allocation.right,
-						allocation.right === 2 ? 0 : activeRight - 3,
+					{renderLane("right", RIGHT_COLUMNS, getRightSlots, () =>
+						getRightSlots() === 2 ? 0 : getActiveRight() - 3,
 					)}
 				</>
 			)}
-			{management ? (
+			{getManagement() ? (
 				<>
-					<tile-pool data-focused={poolFocused ? "true" : "false"}>
+					<tile-pool data-focused={getPoolFocused() ? "true" : "false"}>
 						<pool-heading>
 							<span>Tile pool</span>
 						</pool-heading>
 						<pool-search>
 							<svg.MagnifyingGlass aria-hidden="true" />
 							<input
-								ref={poolInputRef}
+								ref={(element) => {
+									poolInput = element
+								}}
 								type="search"
 								role="combobox"
 								aria-label="Search tile types"
 								aria-controls="tile-pool-results"
 								aria-expanded="true"
 								aria-activedescendant={
-									activeTileDefinition === undefined
+									activeTileDefinition() === undefined
 										? undefined
-										: `tile-pool-${activeTileDefinition.kind}`
+										: `tile-pool-${activeTileDefinition()?.kind}`
 								}
 								placeholder="Search tiles…"
-								value={poolQuery}
+								value={getPoolQuery()}
 								onFocus={() => setPoolFocused(true)}
 								onBlur={() => setPoolFocused(false)}
 								onInput={(event) => {
 									setPoolQuery(event.currentTarget.value)
 									setPoolIndex(0)
-									if (poolItemsRef.current !== null)
-										poolItemsRef.current.scrollTop = 0
+									if (poolItems !== null) poolItems.scrollTop = 0
 								}}
 								onKeyDown={(event) => {
 									if (event.key === "Escape") {
@@ -1259,26 +1479,23 @@ export function TilingWorkspace<Kind extends string, Context>({
 										event.currentTarget.blur()
 										return
 									}
+									const definitions = filteredTileDefinitions()
 									if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 										event.preventDefault()
-										if (filteredTileDefinitions.length === 0) return
+										if (definitions.length === 0) return
 										const direction = event.key === "ArrowDown" ? 1 : -1
-										const nextIndex =
-											(poolIndex + direction + filteredTileDefinitions.length) %
-											filteredTileDefinitions.length
-										setPoolIndex(nextIndex)
-										const nextKind = filteredTileDefinitions[nextIndex]?.kind
-										if (nextKind !== undefined)
-											setPoolScrollRequest((request) => ({
-												kind: nextKind,
-												sequence: (request?.sequence ?? 0) + 1,
-											}))
+										setPoolIndex(
+											(getPoolIndex() + direction + definitions.length) %
+												definitions.length,
+										)
+										setPoolScrollRequest((request) => request + 1)
 										return
 									}
+									const definition = definitions[getPoolIndex()]
 									if (event.key === "Enter") {
 										event.preventDefault()
-										if (activeTileDefinition !== undefined)
-											addTileToColumn(activeTileDefinition.kind, selectedColumn)
+										if (definition !== undefined)
+											addTileToColumn(definition.kind, getSelectedColumn())
 										return
 									}
 									const digit = event.code.startsWith("Digit")
@@ -1291,44 +1508,43 @@ export function TilingWorkspace<Kind extends string, Context>({
 										!event.altKey
 									) {
 										event.preventDefault()
-										if (activeTileDefinition !== undefined)
-											addTileToColumn(activeTileDefinition.kind, digit)
+										if (definition !== undefined)
+											addTileToColumn(definition.kind, digit)
 									}
 								}}
 							/>
 							<kbd>N</kbd>
 						</pool-search>
 						<pool-items
-							ref={poolItemsRef}
+							ref={(element) => {
+								poolItems = element
+							}}
 							id="tile-pool-results"
 							role="listbox"
 						>
-							{filteredTileDefinitions.map((definition, index) => (
+							{filteredTileDefinitions().map((definition, index) => (
 								<button
 									key={definition.kind}
 									id={`tile-pool-${definition.kind}`}
 									type="button"
 									role="option"
-									aria-selected={poolIndex === index}
-									data-selected={poolIndex === index ? "true" : "false"}
+									aria-selected={getPoolIndex() === index}
+									data-selected={getPoolIndex() === index ? "true" : "false"}
 									draggable
 									onMouseEnter={() => setPoolIndex(index)}
 									onClick={() => {
 										setPoolIndex(index)
-										addTileToColumn(definition.kind, selectedColumn)
+										addTileToColumn(definition.kind, getSelectedColumn())
 									}}
 									onDragStart={(event) => {
-										dragPayload.current = {
-											type: "pool",
-											kind: definition.kind,
-										}
+										dragPayload = { type: "pool", kind: definition.kind }
 										setDragging(true)
 										if (event.dataTransfer !== null) {
 											event.dataTransfer.effectAllowed = "copy"
 										}
 									}}
 									onDragEnd={() => {
-										dragPayload.current = null
+										dragPayload = null
 										setDragging(false)
 									}}
 								>
@@ -1337,16 +1553,16 @@ export function TilingWorkspace<Kind extends string, Context>({
 									<span>{definition.description}</span>
 								</button>
 							))}
-							{filteredTileDefinitions.length === 0 ? (
-								<pool-empty>No tiles match “{poolQuery}”</pool-empty>
+							{filteredTileDefinitions().length === 0 ? (
+								<pool-empty>No tiles match “{getPoolQuery()}”</pool-empty>
 							) : null}
 						</pool-items>
 						<small>
-							Enter adds to column {selectedColumn}. Press 1–4 for another
+							Enter adds to column {getSelectedColumn()}. Press 1–4 for another
 							destination, or drag a result.
 						</small>
 					</tile-pool>
-					{helpOpen ? (
+					{getHelpOpen() ? (
 						<tile-help role="dialog" aria-label="Tile management shortcuts">
 							<help-heading>
 								<help-title>
@@ -1364,7 +1580,8 @@ export function TilingWorkspace<Kind extends string, Context>({
 							<dl>
 								{TILE_SHORTCUTS.filter(
 									(shortcut) =>
-										layoutManagement === undefined || shortcut.keys !== "R",
+										props.layoutManagement === undefined ||
+										shortcut.keys !== "R",
 								).map((shortcut) => (
 									<shortcut-command key={shortcut.keys}>
 										<dt>
@@ -1379,16 +1596,16 @@ export function TilingWorkspace<Kind extends string, Context>({
 				</>
 			) : null}
 			<management-hud
-				aria-hidden={management ? undefined : "true"}
-				inert={!management}
+				aria-hidden={getManagement() ? undefined : "true"}
+				inert={!getManagement()}
 			>
 				<column-targets aria-label="Column targets">
 					{ALL_COLUMNS.map((columnId) => (
 						<button
 							key={columnId}
 							type="button"
-							aria-pressed={selectedColumn === columnId}
-							data-drop-active={dragging ? "true" : "false"}
+							aria-pressed={getSelectedColumn() === columnId}
+							data-drop-active={getDragging() ? "true" : "false"}
 							onClick={() => selectColumn(columnId)}
 							onDragOver={(event) => event.preventDefault()}
 							onDrop={(event) => {
@@ -1402,31 +1619,31 @@ export function TilingWorkspace<Kind extends string, Context>({
 				</column-targets>
 				<command-status role="status" aria-live="polite">
 					<strong>
-						{pending === "move"
+						{getPending() === "move"
 							? "Move to column…"
-							: pending === "align"
+							: getPending() === "align"
 								? "Align T · B"
-								: poolFocused
+								: getPoolFocused()
 									? "Choose a tile, then 1–4"
-									: `Column ${selectedColumn}`}
+									: `Column ${getSelectedColumn()}`}
 					</strong>
 					<span>X remove · N new · S save layout · ? help</span>
 				</command-status>
 				<hud-actions>
-					{layoutManagement}
+					{props.layoutManagement}
 					<button
 						type="button"
 						data-help
 						aria-label="Keyboard commands"
-						aria-pressed={helpOpen}
+						aria-pressed={getHelpOpen()}
 						onClick={() => setHelpOpen((open) => !open)}
 					>
 						<svg.QuestionMarkCircled aria-hidden="true" />
 					</button>
-					{layoutManagement === undefined ? (
-						<button type="button" data-save onClick={save} disabled={!dirty}>
+					{props.layoutManagement === undefined ? (
+						<button type="button" data-save onClick={save} disabled={!dirty()}>
 							<svg.BookmarkFilled aria-hidden="true" />
-							{dirty ? "Save" : "Saved"}
+							{dirty() ? "Save" : "Saved"}
 						</button>
 					) : null}
 				</hud-actions>
@@ -1434,16 +1651,16 @@ export function TilingWorkspace<Kind extends string, Context>({
 			<mode-entry>
 				<button
 					type="button"
-					aria-label={management ? "Exit tile management" : "Manage tiles"}
-					aria-pressed={management}
+					aria-label={getManagement() ? "Exit tile management" : "Manage tiles"}
+					aria-pressed={getManagement()}
 					onClick={toggleManagement}
 				>
-					{management ? (
+					{getManagement() ? (
 						<svg.ExitFullScreen aria-hidden="true" />
 					) : (
 						<svg.DragHandleDots aria-hidden="true" />
 					)}
-					<span>{management ? "Done" : "Tiles"}</span>
+					<span>{getManagement() ? "Done" : "Tiles"}</span>
 					<kbd>⇧ Space</kbd>
 				</button>
 			</mode-entry>

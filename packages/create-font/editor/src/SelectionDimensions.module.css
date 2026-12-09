@@ -99,6 +99,7 @@ selection-dimensions.class {
 		gap: 7px;
 		padding-top: 2px;
 
+		/* @lasertag-disable [selector-crosses-ownership-boundary] TooltipButton intentionally exposes caller-owned button presentation */
 		> tooltip-button > button {
 			display: grid;
 			place-items: center;

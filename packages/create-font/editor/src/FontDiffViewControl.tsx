@@ -1,3 +1,5 @@
+import type { SpaElement } from "@atom.io/spa"
+
 import css from "./FontDiffViewControl.module.css"
 
 export interface FontDiffViewControlProps {
@@ -7,11 +9,9 @@ export interface FontDiffViewControlProps {
 }
 
 /** Font-owned visual comparison control used by the shared review surface. */
-export function FontDiffViewControl({
-	diffView,
-	disabled,
-	onDiffViewChange,
-}: FontDiffViewControlProps) {
+export function FontDiffViewControl(
+	props: FontDiffViewControlProps,
+): SpaElement {
 	return (
 		<font-diff-view-control className={css.class}>
 			<toggle-copy>
@@ -22,11 +22,11 @@ export function FontDiffViewControl({
 			</toggle-copy>
 			<button
 				type="button"
-				aria-pressed={diffView}
-				disabled={disabled}
-				onClick={() => onDiffViewChange(!diffView)}
+				aria-pressed={props.diffView}
+				disabled={props.disabled}
+				onClick={() => props.onDiffViewChange(!props.diffView)}
 			>
-				{diffView ? "On" : "Off"}
+				{props.diffView ? "On" : "Off"}
 			</button>
 		</font-diff-view-control>
 	)

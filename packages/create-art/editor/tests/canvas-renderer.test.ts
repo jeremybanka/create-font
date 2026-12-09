@@ -4,13 +4,20 @@ import Konva from "konva/lib/Core"
 import { Group as KonvaGroup } from "konva/lib/Group"
 import { Rect as KonvaRect } from "konva/lib/shapes/Rect"
 import type { Stage as KonvaStage } from "konva/lib/Stage"
-import { createRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { act, h, render } from "../../../../scripts/react-test-render.ts"
+import { act, h, render } from "../../../../scripts/spa-test-render.ts"
 import { Group, Layer, Rect, Stage, Text } from "../src/canvas-renderer.ts"
 
 const hosts: HTMLElement[] = []
+
+function createRef<T>(): { current: T | null; (node: T | null): void } {
+	const ref = (node: T | null): void => {
+		ref.current = node
+	}
+	ref.current = null as T | null
+	return ref
+}
 
 beforeEach(() => {
 	Konva.autoDrawEnabled = false
@@ -51,7 +58,7 @@ function host(): HTMLElement {
 	return element
 }
 
-describe("shared React-Konva renderer", () => {
+describe("shared SPA Konva renderer", () => {
 	it("exports the supported minimal scene components", () => {
 		expect([Stage, Layer, Group, Rect, Text]).toHaveLength(5)
 		expect(Konva.DD).toBeDefined()
@@ -103,8 +110,12 @@ describe("shared React-Konva renderer", () => {
 		const rect = rectRef.current
 		expect(stage).toBeInstanceOf(Konva.Stage)
 		expect(rect).toBeInstanceOf(KonvaRect)
-		expect(target.querySelector("div")?.style.width).toBe("100%")
-		expect(target.querySelector("div")?.getAttribute("role")).toBe("img")
+		expect(target.querySelector<HTMLElement>("canvas-stage")?.style.width).toBe(
+			"100%",
+		)
+		expect(target.querySelector("canvas-stage")?.getAttribute("role")).toBe(
+			"img",
+		)
 		expect(rect?.x()).toBe(12)
 		expect(rect?.fill()).toBe("red")
 		rect?.on("click.external", external)

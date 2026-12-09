@@ -1,4 +1,12 @@
-import { useEffect, useState } from "react"
+import {
+	onCleanup,
+	onMount,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import { atomFamily } from "atom.io"
 
 export type InferredColorPreference = "dark" | "light"
 
@@ -32,9 +40,32 @@ function subscribeToInferredColorPreference(
 	return () => query.removeEventListener("change", update)
 }
 
-/** One live source for every UI surface that follows the system color preference. */
-export function useInferredColorPreference(): InferredColorPreference {
-	const [preference, setPreference] = useState(readInferredColorPreference)
-	useEffect(() => subscribeToInferredColorPreference(setPreference), [])
-	return preference
+/** The system color preference as last observed by one subscribed component. */
+export const inferredColorPreferenceAtoms = atomFamily<
+	InferredColorPreference,
+	string
+>({
+	key: "inferredColorPreference",
+	default: readInferredColorPreference,
+})
+
+/**
+ * One live source for every UI surface that follows the system color
+ * preference. Call during component setup; the returned accessor is tracked
+ * inside JSX and `onCommit` reads.
+ */
+export function useInferredColorPreference(): () => InferredColorPreference {
+	const id = useId()
+	const getPreference = useGetter(inferredColorPreferenceAtoms, id)
+	const setPreference = useSetter(inferredColorPreferenceAtoms, id)
+	// Observe the preference now; a member exists once it is read.
+	getPreference()
+	const dispose = useDisposal()
+	onMount(() => {
+		onCleanup(subscribeToInferredColorPreference(setPreference))
+	})
+	onCleanup(() => {
+		dispose(inferredColorPreferenceAtoms, id)
+	})
+	return getPreference
 }

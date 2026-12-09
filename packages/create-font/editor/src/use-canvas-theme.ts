@@ -1,6 +1,7 @@
-import { useMemo } from "react"
-
-import { useInferredColorPreference } from "./inferred-color-preference.ts"
+import {
+	type InferredColorPreference,
+	useInferredColorPreference,
+} from "./inferred-color-preference.ts"
 
 export interface CanvasTheme {
 	readonly surface: string
@@ -52,8 +53,21 @@ function readCanvasTheme(): CanvasTheme {
 	})
 }
 
-/** Keeps Konva's imperative color props in sync with CSS media-query tokens. */
-export function useCanvasTheme(): CanvasTheme {
-	const preference = useInferredColorPreference()
-	return useMemo(readCanvasTheme, [preference])
+/**
+ * Keeps Konva's imperative color props in sync with CSS media-query tokens.
+ * Call during component setup; the returned accessor is tracked and yields one
+ * theme object per color preference.
+ */
+export function useCanvasTheme(): () => CanvasTheme {
+	const getPreference = useInferredColorPreference()
+	let preference: InferredColorPreference | undefined
+	let theme = fallbackTheme
+	return () => {
+		const next = getPreference()
+		if (next !== preference) {
+			preference = next
+			theme = readCanvasTheme()
+		}
+		return theme
+	}
 }

@@ -1,4 +1,15 @@
-import { useEffect, useState } from "react"
+import type { Accessor } from "@atom.io/spa"
+import {
+	onCleanup,
+	onCommit,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+	useStore,
+} from "@atom.io/spa"
+import { atomFamily } from "atom.io"
+import { seekInStore } from "atom.io/internal"
 
 export interface DesignCanvasTheme {
 	readonly artboardLabel: string
@@ -74,15 +85,66 @@ export function subscribeToDesignCanvasTheme(
 	}
 }
 
-/** Keeps Konva's imperative colors synchronized with live CSS and preferences. */
-export function useDesignCanvasTheme(
-	target?: Element | null,
-	revision?: unknown,
-): DesignCanvasTheme {
-	const [theme, setTheme] = useState(() => readDesignCanvasTheme(target))
-	useEffect(
-		() => subscribeToDesignCanvasTheme(setTheme, target),
-		[target, revision],
+/** The theme last read for one `useDesignCanvasTheme` caller. */
+export const designCanvasThemeAtoms = atomFamily<DesignCanvasTheme, string>({
+	key: "designCanvasTheme",
+	default: () => readDesignCanvasTheme(),
+})
+
+function sameDesignCanvasTheme(
+	a: DesignCanvasTheme,
+	b: DesignCanvasTheme,
+): boolean {
+	return (
+		a.artboardLabel === b.artboardLabel &&
+		a.guide === b.guide &&
+		a.handleFill === b.handleFill &&
+		a.marquee === b.marquee &&
+		a.selection === b.selection
 	)
-	return theme
+}
+
+/**
+ * Keeps Konva's imperative colors synchronized with live CSS and preferences.
+ *
+ * Setup helper: call once while a component is set up. `target` and `revision`
+ * are tracked: the theme is read again after the commit in which either
+ * returns a new value. The returned accessor is tracked inside JSX.
+ */
+export function useDesignCanvasTheme(
+	target?: () => Element | null | undefined,
+	revision?: () => unknown,
+): Accessor<DesignCanvasTheme> {
+	const id = useId()
+	const getTheme = useGetter(designCanvasThemeAtoms, id)
+	const setTheme = useSetter(designCanvasThemeAtoms, id)
+	// A member exists once it has been read; disposing one the caller never
+	// read is reported as an error, so it is looked for first.
+	const store = useStore()
+	const dispose = useDisposal()
+	let disposed = false
+	onCleanup(() => {
+		disposed = true
+		if (seekInStore(store, designCanvasThemeAtoms, id) !== undefined)
+			dispose(designCanvasThemeAtoms, id)
+	})
+	const publish = (theme: DesignCanvasTheme): void => {
+		if (disposed) return
+		setTheme((current) =>
+			sameDesignCanvasTheme(current, theme) ? current : theme,
+		)
+	}
+	// Preference changes are observed for as long as one element is the target.
+	onCommit(
+		() => target?.() ?? null,
+		(element) => subscribeToDesignCanvasTheme(publish, element),
+	)
+	// A new revision restyles the same element: read its colors again.
+	onCommit(
+		() => revision?.(),
+		() => {
+			publish(readDesignCanvasTheme(target?.()))
+		},
+	)
+	return getTheme
 }

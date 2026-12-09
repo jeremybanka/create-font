@@ -1,3 +1,5 @@
+import type { SpaElement } from "@atom.io/spa"
+
 import { TileCheckbox } from "./TileCheckbox.tsx"
 import { TileNumericField } from "./TileNumericField.tsx"
 import { TileSelect } from "./TileSelect.tsx"
@@ -17,64 +19,56 @@ export interface CurvatureCombControlsProps {
 }
 
 /** Compact, shared control surface for product-local curvature-comb state. */
-export function CurvatureCombControls({
-	enabled,
-	disabledReason = null,
-	size,
-	intensity,
-	side,
-	onEnabledChange,
-	onSizeChange,
-	onIntensityChange,
-	onSideChange,
-}: CurvatureCombControlsProps) {
-	const unavailable = disabledReason !== null
-	const settingsDisabled = unavailable || !enabled
+export function CurvatureCombControls(
+	props: CurvatureCombControlsProps,
+): SpaElement {
+	const unavailable = (): boolean => (props.disabledReason ?? null) !== null
+	const settingsDisabled = (): boolean => unavailable() || !props.enabled
 	return (
 		<curvature-comb-controls className={css.class}>
 			<TileCheckbox
 				label="Show curvature comb"
-				checked={enabled}
-				disabled={unavailable}
+				checked={props.enabled}
+				disabled={unavailable()}
 				description={
-					disabledReason ??
-					(enabled
+					props.disabledReason ??
+					(props.enabled
 						? "Selected cubic contours are visualized on the canvas."
 						: "Enable the diagnostic to adjust its appearance.")
 				}
-				onChange={(event) => onEnabledChange(event.currentTarget.checked)}
+				onChange={(event) => props.onEnabledChange(event.currentTarget.checked)}
 			/>
 			<curvature-comb-fields>
 				<TileNumericField
 					label="Size"
-					value={size}
+					value={props.size}
 					min={0.1}
 					max={3}
 					step={0.1}
 					arrowStep={0.1}
-					disabled={settingsDisabled}
+					disabled={settingsDisabled()}
 					description="0.1–3×"
-					onCommit={onSizeChange}
+					onCommit={(size) => props.onSizeChange(size)}
 				/>
 				<TileNumericField
 					label="Intensity"
-					value={Math.round(intensity * 100)}
+					value={Math.round(props.intensity * 100)}
 					min={10}
 					max={100}
 					step={5}
 					arrowStep={5}
-					disabled={settingsDisabled}
+					disabled={settingsDisabled()}
 					description="10–100%"
-					onCommit={(percent) => onIntensityChange(percent / 100)}
+					onCommit={(percent) => props.onIntensityChange(percent / 100)}
 				/>
 			</curvature-comb-fields>
 			<TileSelect
 				label="Direction"
-				value={side}
-				disabled={settingsDisabled}
+				value={props.side}
+				disabled={settingsDisabled()}
 				description="Outer follows the product's exterior convention; open paths use Signed curvature."
 				onChange={(event) =>
-					onSideChange(event.currentTarget.value as CurvatureSide)
+					props.onSideChange(event.currentTarget.value as CurvatureSide)
 				}
 			>
 				<option value="outside">Outer</option>

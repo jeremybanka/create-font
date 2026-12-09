@@ -1,3 +1,5 @@
+import type { SpaElement } from "@atom.io/spa"
+
 import type { BootstrapState } from "./bootstrap-state.ts"
 
 export interface BootstrapScreenProps {
@@ -5,10 +7,10 @@ export interface BootstrapScreenProps {
 	readonly state: BootstrapState
 }
 
-export function BootstrapScreen({ onAction, state }: BootstrapScreenProps) {
-	const loading = state.type === `loading`
+export function BootstrapScreen(props: BootstrapScreenProps): SpaElement {
+	const loading = (): boolean => props.state.type === `loading`
 	return (
-		<bootstrap-screen data-state={state.type}>
+		<bootstrap-screen data-state={props.state.type}>
 			<bootstrap-card>
 				<bootstrap-brand aria-hidden="true">
 					<brand-symbol>
@@ -19,27 +21,27 @@ export function BootstrapScreen({ onAction, state }: BootstrapScreenProps) {
 					<strong>create-font</strong>
 				</bootstrap-brand>
 				<bootstrap-copy
-					role={loading ? `status` : `alert`}
-					aria-live={loading ? `polite` : `assertive`}
+					role={loading() ? `status` : `alert`}
+					aria-live={loading() ? `polite` : `assertive`}
 					aria-atomic="true"
 				>
 					<p>
-						{loading
+						{loading()
 							? `Opening your font workspace`
 							: `Font source unavailable`}
 					</p>
 					<h1>
-						{loading
+						{loading()
 							? `Preparing the drawing room…`
 							: `We could not open this project.`}
 					</h1>
 					<span>
-						{loading
+						{props.state.type === `loading`
 							? `Connecting to the source session and hydrating editable outlines.`
-							: state.message}
+							: props.state.message}
 					</span>
 				</bootstrap-copy>
-				{loading ? (
+				{loading() ? (
 					<loading-meter aria-hidden="true">
 						<i />
 						<i />
@@ -47,7 +49,7 @@ export function BootstrapScreen({ onAction, state }: BootstrapScreenProps) {
 					</loading-meter>
 				) : (
 					<bootstrap-actions>
-						<button type="button" onClick={onAction}>
+						<button type="button" onClick={() => props.onAction()}>
 							Try again
 						</button>
 						<small>

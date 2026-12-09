@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { h, render } from "../../../../scripts/react-test-render.ts"
+import { h, render } from "../../../../scripts/spa-test-render.ts"
 
 import { TileButton } from "../src/TileButton.tsx"
 import { TileCheckbox } from "../src/TileCheckbox.tsx"

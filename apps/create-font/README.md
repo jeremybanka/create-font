@@ -186,14 +186,14 @@ transaction journal stay in the server process.
 `editor.css`. The Elysia server resolves those files from the installed
 production dependency and serves them under `/editor/`. Once a source is ready,
 the bootstrap dynamically imports the editor and calls its `mountEditor`
-boundary. The editor artifact owns its Preact renderer and hooks; it never
+boundary. The editor artifact owns its `@atom.io/spa` renderer and atom.io store; it never
 shares component state with the bootstrap bundle.
 
 The repository's `pnpm dev` command splits the development serving path at a
 deliberate boundary. Node runs the Elysia HTTP and WebSocket API in watch mode
-on port 3001. Vite serves `public/index.tsx` on port 3000 with Preact and CSS
-HMR. Vite aliases the editor browser entry to its workspace source and proxies
-`/api`, including WebSocket upgrades, to Node, so editor changes retain HMR
-without requiring a package build. Production emits only the bootstrap under
+on port 3001. Vite serves `public/index.tsx` on port 3000 with CSS HMR; component edits
+reload the page. Vite aliases the editor browser entry to its workspace source
+and proxies `/api`, including WebSocket upgrades, to Node, so editor changes
+appear without requiring a package build. Production emits only the bootstrap under
 `dist/public`; the editor implementation remains in the dependency package
 instead of being duplicated there.

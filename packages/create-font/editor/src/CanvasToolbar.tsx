@@ -1,6 +1,6 @@
-import { DotsHorizontalIcon, MinusIcon, PlusIcon } from "@radix-ui/react-icons"
-import { useI, useO } from "@atom.io/react"
-import { useId } from "react"
+import { DotsHorizontalIcon, MinusIcon, PlusIcon } from "@create-art/editor"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter, useId, useSetter } from "@atom.io/spa"
 
 import { zoomCanvasView } from "./canvas-view.ts"
 import css from "./CanvasToolbar.module.css"
@@ -16,62 +16,67 @@ export interface CanvasToolbarProps {
 	readonly workspace: EditorWorkspace
 }
 
-export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
+export function CanvasToolbar(props: CanvasToolbarProps): SpaElement {
+	const workspace = props.workspace
 	const instanceId = useId()
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const activeTool = useO(workspace.ui.activeTool)
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const glyph = useO(workspace.ui.activeGlyphSource)
-	const master = useO(workspace.font.atoms.master, activeMasterId)
-	const axes = useO(workspace.font.selectors.editorAxesSource) ?? []
-	const location = useO(workspace.ui.previewLocation)
-	const showNodes = useO(workspace.ui.showNodes)
-	const showMeasures = useO(workspace.ui.showMeasures)
-	const fontFeaturesEnabled = useO(workspace.ui.fontFeaturesEnabled)
-	const setShowNodes = useI(workspace.ui.showNodes)
-	const setShowMeasures = useI(workspace.ui.showMeasures)
-	const view = useO(workspace.ui.canvasView)
-	const setView = useI(workspace.ui.canvasView)
-	const viewport = useO(workspace.ui.canvasViewport)
+	const getEditingTextIndex = useGetter(workspace.ui.editingTextIndex)
+	const getActiveTool = useGetter(workspace.ui.activeTool)
+	const getMaster = useGetter(workspace.ui.activeMaster)
+	const getGlyph = useGetter(workspace.ui.activeGlyphSource)
+	const getAxes = useGetter(workspace.font.selectors.editorAxesSource)
+	const getLocation = useGetter(workspace.ui.previewLocation)
+	const getShowNodes = useGetter(workspace.ui.showNodes)
+	const getShowMeasures = useGetter(workspace.ui.showMeasures)
+	const getFontFeaturesEnabled = useGetter(workspace.ui.fontFeaturesEnabled)
+	const setShowNodes = useSetter(workspace.ui.showNodes)
+	const setShowMeasures = useSetter(workspace.ui.showMeasures)
+	const getView = useGetter(workspace.ui.canvasView)
+	const setView = useSetter(workspace.ui.canvasView)
+	const getViewport = useGetter(workspace.ui.canvasViewport)
 	const zoom = (nextZoom: number): void => {
+		const viewport = getViewport()
 		const focal = {
 			x: viewport.width > 0 ? viewport.width / 2 : 400,
 			y: viewport.height > 0 ? viewport.height / 2 : 300,
 		}
 		setView((current) => zoomCanvasView(current, nextZoom, focal))
 	}
+	const editingOutline = (): boolean => getEditingTextIndex() !== null
+	const hint = (): string => {
+		if (!editingOutline()) return "Double-click a glyph to edit its outline."
+		switch (getActiveTool()) {
+			case "pen":
+				return "Pen · click for a corner · drag for a curve."
+			case "rect":
+				return "Rect · drag a box · hold Shift for a square."
+			case "ellipse":
+				return "Ellipse · drag an oval · hold Shift for a circle."
+			case "knife":
+				return "Knife · click a path to break it open."
+			case "rule":
+				return "Rule · click A, then click B to measure."
+			default:
+				return `${getMaster()?.name ?? "No master"} layer · Escape returns to typing.`
+		}
+	}
 
 	return (
 		<canvas-toolbar className={css.class}>
 			<toolbar-context>
 				<strong>
-					{editingTextIndex === null
-						? "Text canvas"
-						: `Editing ${glyph?.name ?? "glyph"}`}
+					{editingOutline()
+						? `Editing ${getGlyph()?.name ?? "glyph"}`
+						: "Text canvas"}
 				</strong>
-				<span>
-					{editingTextIndex === null
-						? "Double-click a glyph to edit its outline."
-						: activeTool === "pen"
-							? "Pen · click for a corner · drag for a curve."
-							: activeTool === "rect"
-								? "Rect · drag a box · hold Shift for a square."
-								: activeTool === "ellipse"
-									? "Ellipse · drag an oval · hold Shift for a circle."
-									: activeTool === "knife"
-										? "Knife · click a path to break it open."
-										: activeTool === "rule"
-											? "Rule · click A, then click B to measure."
-											: `${master?.name ?? "No master"} layer · Escape returns to typing.`}
-				</span>
+				<span>{hint()}</span>
 			</toolbar-context>
 
-			{axes.length === 0 ? null : (
+			{(getAxes() ?? []).length === 0 ? null : (
 				<toolbar-section>
 					<h2>Design space</h2>
-					{axes.map((axis) => {
-						const coordinate = location[axis.id] ?? axis.default
+					{(getAxes() ?? []).map((axis) => {
+						const coordinate = (): number =>
+							getLocation()[axis.id] ?? axis.default
 						return (
 							<axis-control key={axis.id}>
 								<label htmlFor={`${instanceId}:${axis.id}`}>
@@ -84,7 +89,7 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 									min={axis.min}
 									max={axis.max}
 									step={1}
-									value={coordinate}
+									value={coordinate()}
 									aria-label={`${axis.name} coordinate`}
 									onInput={(event) =>
 										workspace.actions.setPreviewCoordinate(
@@ -93,7 +98,7 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 										)
 									}
 								/>
-								<output>{Math.round(coordinate)}</output>
+								<output>{Math.round(coordinate())}</output>
 							</axis-control>
 						)
 					})}
@@ -102,23 +107,23 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 
 			<toolbar-section>
 				<h2>View</h2>
-				{editingTextIndex === null ? (
+				{editingOutline() ? null : (
 					<button
 						type="button"
 						data-features
 						aria-label="Toggle font features"
-						aria-pressed={fontFeaturesEnabled}
+						aria-pressed={getFontFeaturesEnabled()}
 						onClick={workspace.actions.toggleFontFeatures}
 					>
 						<span>Features</span>
-						<small>{fontFeaturesEnabled ? "On" : "Off"}</small>
+						<small>{getFontFeaturesEnabled() ? "On" : "Off"}</small>
 					</button>
-				) : null}
+				)}
 				<zoom-controls aria-label="Canvas zoom">
 					<button
 						type="button"
 						aria-label="Zoom out"
-						onClick={() => zoom(view.zoom / 1.2)}
+						onClick={() => zoom(getView().zoom / 1.2)}
 					>
 						<svg.Minus aria-hidden="true" />
 					</button>
@@ -127,39 +132,39 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 						aria-label="Reset canvas view"
 						onClick={() => setView({ x: 72, y: 72, zoom: 1 })}
 					>
-						{Math.round(view.zoom * 100)}%
+						{Math.round(getView().zoom * 100)}%
 					</button>
 					<button
 						type="button"
 						aria-label="Zoom in"
-						onClick={() => zoom(view.zoom * 1.2)}
+						onClick={() => zoom(getView().zoom * 1.2)}
 					>
 						<svg.Plus aria-hidden="true" />
 					</button>
 				</zoom-controls>
-				{editingTextIndex === null ? null : (
+				{editingOutline() ? (
 					<button
 						type="button"
 						data-nodes
-						aria-pressed={showNodes}
+						aria-pressed={getShowNodes()}
 						onClick={() => setShowNodes((visible) => !visible)}
 					>
 						<svg.DotsHorizontal aria-hidden="true" />
 						Nodes
 					</button>
-				)}
-				{editingTextIndex === null ? null : (
+				) : null}
+				{editingOutline() ? (
 					<button
 						type="button"
 						data-measures
 						aria-label="Toggle measures"
-						aria-pressed={showMeasures}
+						aria-pressed={getShowMeasures()}
 						onClick={() => setShowMeasures((visible) => !visible)}
 					>
 						Measures
-						<small>{showMeasures ? "On" : "Off"}</small>
+						<small>{getShowMeasures() ? "On" : "Off"}</small>
 					</button>
-				)}
+				) : null}
 			</toolbar-section>
 		</canvas-toolbar>
 	)

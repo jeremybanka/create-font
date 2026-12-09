@@ -1,5 +1,6 @@
 import { resolve } from "node:path"
 
+import spa from "@atom.io/spa/vite"
 import { build } from "vite"
 
 export async function buildBrowserApplication(
@@ -16,6 +17,7 @@ export async function buildBrowserApplication(
 
 	await build({
 		configFile: false,
+		plugins: [spa()],
 		define: {
 			__CREATE_FONT_DEVELOPMENT__: JSON.stringify(development),
 		},

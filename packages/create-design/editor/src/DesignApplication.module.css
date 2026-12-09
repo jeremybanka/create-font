@@ -398,7 +398,10 @@ design-application.class {
 				overflow: hidden;
 				touch-action: none;
 
-				> div {
+				/* The Konva stage host, its container, and Konva's own surface. */
+				> canvas-stage,
+				> canvas-stage > div,
+				> canvas-stage > div > div {
 					display: block;
 					width: 100%;
 					height: 100%;

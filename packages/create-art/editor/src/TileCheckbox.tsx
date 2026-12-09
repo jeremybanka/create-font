@@ -1,44 +1,40 @@
-import type * as React from "react"
-import type { ReactNode } from "react"
-import { useId } from "react"
+import type { Children, SpaElement } from "@atom.io/spa"
+import { useId } from "@atom.io/spa"
+import type { JSX } from "@atom.io/spa/jsx-runtime"
 
+import { omitProps } from "./jsx-utils.ts"
 import css from "./TileCheckbox.module.css"
 
 export type TileCheckboxProps = Omit<
-	React.InputHTMLAttributes<HTMLInputElement>,
+	JSX.IntrinsicElements["input"],
 	"children" | "label" | "size" | "type"
 > &
 	Readonly<{
-		description?: ReactNode
-		label: ReactNode
+		description?: Children
+		label: Children
 	}>
 
-export function TileCheckbox({
-	description,
-	disabled,
-	id: providedId,
-	label,
-	...inputProps
-}: TileCheckboxProps) {
+export function TileCheckbox(props: TileCheckboxProps): SpaElement {
 	const generatedId = useId()
-	const id = providedId ?? generatedId
-	const descriptionId = `${id}-description`
+	const id = (): string => props.id ?? generatedId
 	return (
-		<tile-checkbox className={css.class} data-disabled={disabled || undefined}>
-			<label htmlFor={id}>
+		<tile-checkbox
+			className={css.class}
+			data-disabled={props.disabled || undefined}
+		>
+			<label htmlFor={id()}>
 				<input
-					{...inputProps}
-					id={id}
+					{...omitProps(props, "description", "label")}
+					id={id()}
 					type="checkbox"
-					disabled={disabled}
 					aria-describedby={
-						description === undefined ? undefined : descriptionId
+						props.description === undefined ? undefined : `${id()}-description`
 					}
 				/>
-				<span>{label}</span>
+				<span>{props.label}</span>
 			</label>
-			{description === undefined ? null : (
-				<small id={descriptionId}>{description}</small>
+			{props.description === undefined ? null : (
+				<small id={`${id()}-description`}>{props.description}</small>
 			)}
 		</tile-checkbox>
 	)

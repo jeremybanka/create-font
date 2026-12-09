@@ -58,11 +58,10 @@
 	},
 	"devDependencies": {
 		"@atom.io/eslint-plugin": "0.1.2",
+		"@atom.io/spa": "0.0.9",
 		"@create-font/target": "workspace:*",
 		"@types/node": "26.6.6",
-		"@types/react": "19.3.0",
 		"@typescript-eslint/parser": "8.72.1",
-		"@vitejs/plugin-react": "6.2.1",
 		"eslint": "10.14.0",
 		"happy-dom": "21.0.4",
 		"jiti": "2.7.0",

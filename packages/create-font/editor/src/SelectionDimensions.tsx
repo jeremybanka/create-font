@@ -1,23 +1,28 @@
-import { useO } from "@atom.io/react"
-import type * as React from "react"
-import { useId, useState } from "react"
+import type { SpaElement } from "@atom.io/spa"
+import {
+	onCleanup,
+	useDisposal,
+	useGetter,
+	useId,
+	useSetter,
+} from "@atom.io/spa"
+import type { TargetedEvent } from "@atom.io/spa/jsx-runtime"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
-import { EditorIcon } from "@create-art/editor"
-import { NumericInput } from "@create-art/editor"
+import { EditorIcon, NumericInput } from "@create-art/editor"
 import {
-	boundsOfControls,
-	resolveSelectionControls,
 	scaleSelectionControls,
 	SELECTION_ORIGINS,
 	selectionOriginPosition,
 	selectionScaleForDimension,
 	translateSelectionControls,
 	type SelectionOrigin,
+	type SelectionOriginPosition,
 	type SelectionTransformResult,
 } from "./outline-selection.ts"
 import css from "./SelectionDimensions.module.css"
 import { TooltipButton } from "./TooltipButton.tsx"
+import { selectionOriginAtoms } from "./ui-states.ts"
 
 export interface SelectionDimensionsProps {
 	readonly workspace: EditorWorkspace
@@ -52,59 +57,79 @@ function roundedTransform(
 	}
 }
 
-export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
-	const activeGlyphId = useO(workspace.ui.activeGlyphId)
-	const activeMasterId = useO(workspace.ui.activeMasterId)
-	const layer = useO(workspace.ui.activeLayer)
-	const selection = useO(workspace.ui.selection)
-	const constrainProportions = useO(workspace.ui.constrainProportions)
-	const constraintStatusId = useId()
-	const [origin, setOrigin] = useState<SelectionOrigin>("center")
-	const nodes = layer?.contours.flatMap((contour) => contour.nodes) ?? []
-	const controls = resolveSelectionControls(nodes, selection)
-	const bounds = boundsOfControls(controls)
-	const position =
-		bounds === null ? null : selectionOriginPosition(bounds, origin)
-	const width = bounds === null ? 0 : bounds.maxX - bounds.minX
-	const height = bounds === null ? 0 : bounds.maxY - bounds.minY
-	const proportionsAvailable = bounds !== null && width > 0 && height > 0
+export function SelectionDimensions(
+	props: SelectionDimensionsProps,
+): SpaElement {
+	const workspace = props.workspace
+	const id = useId()
+	const getActiveGlyphId = useGetter(workspace.ui.activeGlyphId)
+	const getActiveMasterId = useGetter(workspace.ui.activeMasterId)
+	const getControls = useGetter(workspace.ui.selectionControls)
+	const getBounds = useGetter(workspace.ui.selectionBounds)
+	const getConstrainProportions = useGetter(workspace.ui.constrainProportions)
+	const getOrigin = useGetter(selectionOriginAtoms, id)
+	const setOrigin = useSetter(selectionOriginAtoms, id)
+	// A member exists once it is read, and an empty selection never reads the
+	// origin. Read it now: cleanup disposes what exists.
+	getOrigin()
+	const dispose = useDisposal()
+	onCleanup(() => {
+		dispose(selectionOriginAtoms, id)
+	})
+	const position = (): SelectionOriginPosition | null => {
+		const bounds = getBounds()
+		return bounds === null ? null : selectionOriginPosition(bounds, getOrigin())
+	}
+	const width = (): number => {
+		const bounds = getBounds()
+		return bounds === null ? 0 : bounds.maxX - bounds.minX
+	}
+	const height = (): number => {
+		const bounds = getBounds()
+		return bounds === null ? 0 : bounds.maxY - bounds.minY
+	}
+	const proportionsAvailable = (): boolean =>
+		getBounds() !== null && width() > 0 && height() > 0
 	const commit = (result: SelectionTransformResult): void => {
+		const glyphId = getActiveGlyphId()
 		if (
-			activeGlyphId === null ||
+			glyphId === null ||
 			(result.points.length === 0 && result.handles.length === 0)
 		)
 			return
 		workspace.font.actions.transformControls({
-			masterId: activeMasterId,
-			glyphId: activeGlyphId,
+			masterId: getActiveMasterId(),
+			glyphId,
 			...roundedTransform(result),
 		})
 	}
 	const moveOrigin = (axis: "x" | "y", value: number): void => {
-		if (position === null) return
+		const current = position()
+		if (current === null) return
 		commit(
 			translateSelectionControls(
-				controls,
-				axis === "x" ? value - position.x : 0,
-				axis === "y" ? value - position.y : 0,
+				getControls(),
+				axis === "x" ? value - current.x : 0,
+				axis === "y" ? value - current.y : 0,
 			),
 		)
 	}
 	const resize = (dimension: "width" | "height", value: number): void => {
+		const bounds = getBounds()
 		if (bounds === null) return
 		const scale = selectionScaleForDimension(
 			bounds,
-			origin,
+			getOrigin(),
 			dimension,
 			value,
-			constrainProportions && proportionsAvailable,
+			getConstrainProportions() && proportionsAvailable(),
 		)
-		if (scale !== null) commit(scaleSelectionControls(controls, scale))
+		if (scale !== null) commit(scaleSelectionControls(getControls(), scale))
 	}
 	const movePickerFocus = (
-		event: React.KeyboardEvent<HTMLButtonElement>,
+		event: TargetedEvent<HTMLButtonElement, KeyboardEvent>,
 	): void => {
-		const index = SELECTION_ORIGINS.indexOf(origin)
+		const index = SELECTION_ORIGINS.indexOf(getOrigin())
 		const row = Math.floor(index / 3)
 		const column = index % 3
 		let nextRow = row
@@ -125,39 +150,10 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 			?.querySelector<HTMLButtonElement>(`button[data-origin="${next}"]`)
 			?.focus()
 	}
-	const constraintControl = (
-		<selection-constraint>
-			<TooltipButton
-				label="Constrain proportions"
-				description={
-					proportionsAvailable
-						? "Scale width and height together from the selected origin."
-						: "Set the proportional-scaling preference; it applies when both dimensions are nonzero."
-				}
-				placement="top"
-				aria-pressed={constrainProportions}
-				aria-describedby={constraintStatusId}
-				onClick={workspace.actions.toggleConstrainProportions}
-			>
-				<EditorIcon
-					name={constrainProportions ? "Link1Icon" : "LinkBreak1Icon"}
-				/>
-			</TooltipButton>
-			<small id={constraintStatusId} aria-live="polite">
-				{!proportionsAvailable
-					? constrainProportions
-						? "Linked; proportional scaling resumes for a nondegenerate selection."
-						: "Unlinked; proportional scaling is unavailable for this selection."
-					: constrainProportions
-						? `Width and height scale together from the ${ORIGIN_LABELS[origin].toLowerCase()} origin.`
-						: "Width and height scale independently."}
-			</small>
-		</selection-constraint>
-	)
 
 	return (
 		<selection-dimensions className={css.class}>
-			{bounds === null || position === null ? (
+			{getBounds() === null ? (
 				<>
 					<selection-empty>
 						<strong>No outline selection</strong>
@@ -179,7 +175,11 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 							</label>
 						))}
 					</selection-fields>
-					{constraintControl}
+					<SelectionConstraint
+						workspace={workspace}
+						origin={getOrigin()}
+						proportionsAvailable={proportionsAvailable()}
+					/>
 				</>
 			) : (
 				<>
@@ -194,8 +194,8 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 								role="radio"
 								data-origin={item}
 								aria-label={ORIGIN_LABELS[item]}
-								aria-checked={origin === item}
-								tabIndex={origin === item ? 0 : -1}
+								aria-checked={getOrigin() === item}
+								tabIndex={getOrigin() === item ? 0 : -1}
 								onClick={() => setOrigin(item)}
 								onKeyDown={movePickerFocus}
 							>
@@ -204,7 +204,7 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 						))}
 					</selection-origin-picker>
 					<selection-origin-status aria-live="polite">
-						{ORIGIN_LABELS[origin]} origin
+						{ORIGIN_LABELS[getOrigin()]} origin
 					</selection-origin-status>
 					<selection-fields>
 						<label>
@@ -212,7 +212,7 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 							<NumericInput
 								aria-label="Selection origin X"
 								appearance="strong"
-								value={position.x}
+								value={position()?.x ?? 0}
 								step="any"
 								min={-65_535}
 								max={65_535}
@@ -224,7 +224,7 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 							<NumericInput
 								aria-label="Selection origin Y"
 								appearance="strong"
-								value={position.y}
+								value={position()?.y ?? 0}
 								step="any"
 								min={-65_535}
 								max={65_535}
@@ -236,10 +236,10 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 							<NumericInput
 								aria-label="Selection width"
 								appearance="strong"
-								value={width}
+								value={width()}
 								min={0}
 								max={65_535}
-								disabled={width === 0}
+								disabled={width() === 0}
 								onCommit={(value) => resize("width", value)}
 							/>
 						</label>
@@ -248,16 +248,20 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 							<NumericInput
 								aria-label="Selection height"
 								appearance="strong"
-								value={height}
+								value={height()}
 								min={0}
 								max={65_535}
-								disabled={height === 0}
+								disabled={height() === 0}
 								onCommit={(value) => resize("height", value)}
 							/>
 						</label>
 					</selection-fields>
-					{constraintControl}
-					{width === 0 || height === 0 ? (
+					<SelectionConstraint
+						workspace={workspace}
+						origin={getOrigin()}
+						proportionsAvailable={proportionsAvailable()}
+					/>
+					{width() === 0 || height() === 0 ? (
 						<selection-degenerate role="status">
 							Zero dimensions cannot be expanded numerically; position and the
 							other dimension remain editable.
@@ -266,5 +270,44 @@ export function SelectionDimensions({ workspace }: SelectionDimensionsProps) {
 				</>
 			)}
 		</selection-dimensions>
+	)
+}
+
+function SelectionConstraint(props: {
+	readonly origin: SelectionOrigin
+	readonly proportionsAvailable: boolean
+	readonly workspace: EditorWorkspace
+}): SpaElement {
+	const workspace = props.workspace
+	const statusId = useId()
+	const getConstrainProportions = useGetter(workspace.ui.constrainProportions)
+	return (
+		<selection-constraint>
+			<TooltipButton
+				label="Constrain proportions"
+				description={
+					props.proportionsAvailable
+						? "Scale width and height together from the selected origin."
+						: "Set the proportional-scaling preference; it applies when both dimensions are nonzero."
+				}
+				placement="top"
+				aria-pressed={getConstrainProportions()}
+				aria-describedby={statusId}
+				onClick={workspace.actions.toggleConstrainProportions}
+			>
+				<EditorIcon
+					name={getConstrainProportions() ? "Link1Icon" : "LinkBreak1Icon"}
+				/>
+			</TooltipButton>
+			<small id={statusId} aria-live="polite">
+				{!props.proportionsAvailable
+					? getConstrainProportions()
+						? "Linked; proportional scaling resumes for a nondegenerate selection."
+						: "Unlinked; proportional scaling is unavailable for this selection."
+					: getConstrainProportions()
+						? `Width and height scale together from the ${ORIGIN_LABELS[props.origin].toLowerCase()} origin.`
+						: "Width and height scale independently."}
+			</small>
+		</selection-constraint>
 	)
 }

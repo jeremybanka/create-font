@@ -1,35 +1,35 @@
 import { CurvatureCombControls } from "@create-art/editor"
-import { useI, useO } from "@atom.io/react"
+import type { SpaElement } from "@atom.io/spa"
+import { useGetter, useSetter } from "@atom.io/spa"
 
 import css from "./CurvatureCombTile.module.css"
 import type { EditorWorkspace } from "./editor-workspace.ts"
 
-export function CurvatureCombTile({
-	workspace,
-}: {
+export function CurvatureCombTile(props: {
 	readonly workspace: EditorWorkspace
-}) {
-	const editingTextIndex = useO(workspace.ui.editingTextIndex)
-	const enabled = useO(workspace.ui.showCurvature)
-	const size = useO(workspace.ui.curvatureGain)
-	const intensity = useO(workspace.ui.curvatureOpacity)
-	const side = useO(workspace.ui.curvatureSide)
-	const setEnabled = useI(workspace.ui.showCurvature)
-	const setSize = useI(workspace.ui.curvatureGain)
-	const setIntensity = useI(workspace.ui.curvatureOpacity)
-	const setSide = useI(workspace.ui.curvatureSide)
+}): SpaElement {
+	const { ui } = props.workspace
+	const getEditingTextIndex = useGetter(ui.editingTextIndex)
+	const getEnabled = useGetter(ui.showCurvature)
+	const getSize = useGetter(ui.curvatureGain)
+	const getIntensity = useGetter(ui.curvatureOpacity)
+	const getSide = useGetter(ui.curvatureSide)
+	const setEnabled = useSetter(ui.showCurvature)
+	const setSize = useSetter(ui.curvatureGain)
+	const setIntensity = useSetter(ui.curvatureOpacity)
+	const setSide = useSetter(ui.curvatureSide)
 	return (
 		<curvature-comb-tile className={css.class}>
 			<CurvatureCombControls
-				enabled={enabled}
+				enabled={getEnabled()}
 				disabledReason={
-					editingTextIndex === null
+					getEditingTextIndex() === null
 						? "Double-click a glyph to enter outline editing."
 						: null
 				}
-				size={size}
-				intensity={intensity}
-				side={side}
+				size={getSize()}
+				intensity={getIntensity()}
+				side={getSide()}
 				onEnabledChange={setEnabled}
 				onSizeChange={setSize}
 				onIntensityChange={setIntensity}

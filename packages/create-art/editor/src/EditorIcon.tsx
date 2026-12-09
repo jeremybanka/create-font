@@ -1,24 +1,24 @@
+import type { SpaElement } from "@atom.io/spa"
+
+import css from "./EditorIcon.module.css"
 import {
 	AlignCenterVerticallyIcon,
+	CircleIcon,
 	CursorArrowIcon,
 	DotFilledIcon,
+	DoubleArrowLeftIcon,
+	DoubleArrowRightIcon,
 	Half2Icon,
 	HobbyKnifeIcon,
 	Link1Icon,
 	LinkBreak1Icon,
 	Pencil1Icon,
 	PlusIcon,
-	CircleIcon,
-	DoubleArrowLeftIcon,
-	DoubleArrowRightIcon,
 	ShuffleIcon,
-	StarIcon,
 	SquareIcon,
+	StarIcon,
 	TransformIcon,
-} from "@radix-ui/react-icons"
-import type * as Radix from "@radix-ui/react-icons"
-
-import css from "./EditorIcon.module.css"
+} from "./icons.ts"
 
 export type EditorIconName = keyof typeof EDITOR_ICONS
 
@@ -39,13 +39,16 @@ const EDITOR_ICONS = {
 	StarIcon,
 	SquareIcon,
 	TransformIcon,
-} as const satisfies Partial<typeof Radix>
+} as const
 
-export function EditorIcon({ name }: { readonly name: EditorIconName }) {
-	const Icon = EDITOR_ICONS[name]
+export function EditorIcon(props: {
+	readonly name: EditorIconName
+}): SpaElement {
 	return (
 		<editor-icon className={css.class}>
-			<Icon aria-hidden="true" />
+			{[EDITOR_ICONS[props.name]].map((Icon) => (
+				<Icon key={props.name} aria-hidden="true" />
+			))}
 		</editor-icon>
 	)
 }
