@@ -11,6 +11,7 @@ import type {
 	VariationAxis,
 } from "./model.ts"
 import { serializeLayout } from "./layout.ts"
+import { postGlyphNames } from "./post.ts"
 import { serializeGsub, type FeatureSubstitution } from "./opentype-layout.ts"
 
 function serializeGpos(font: VariableFont): Uint8Array {
@@ -767,7 +768,7 @@ function serializeOs2(font: VariableFont): Uint8Array {
 
 function serializePost(font: VariableFont): Uint8Array {
 	const writer = new BinaryWriter()
-	writer.fixed(3)
+	writer.fixed(2)
 	writer.fixed(Number(font.style.italicAngle))
 	writer.i16(Number(font.metrics.underlinePosition))
 	writer.i16(Number(font.metrics.underlineThickness))
@@ -776,6 +777,15 @@ function serializePost(font: VariableFont): Uint8Array {
 	writer.u32(0)
 	writer.u32(0)
 	writer.u32(0)
+	const names = postGlyphNames(font.glyphs)
+	writer.u16(names.indices.length)
+	for (const index of names.indices) writer.u16(index)
+	for (const name of names.customNames) {
+		writer.u8(name.length)
+		for (let offset = 0; offset < name.length; offset += 1) {
+			writer.u8(name.charCodeAt(offset))
+		}
+	}
 	return writer.toUint8Array()
 }
 

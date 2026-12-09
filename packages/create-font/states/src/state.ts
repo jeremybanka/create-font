@@ -43,6 +43,7 @@ import {
 	straightSegmentHandles,
 } from "./curve-geometry.ts"
 import { expandKerning, isKerningGroupRef, kerningPairKey } from "./kerning.ts"
+import { fvarInstances } from "./fvar-instances.ts"
 import { alignLayerComponents } from "./component-alignment.ts"
 import { buildGeneratedLayout, propagateAnchorsWith } from "./mark-layout.ts"
 import {
@@ -4800,7 +4801,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						metrics: metrics.value,
 						style: style.value,
 						axes: axes.value,
-						instances: instances.value,
+						instances: fvarInstances(names.value, axes.value, instances.value),
 						glyphs: glyphs.value,
 						cmap: cmap.value,
 						// The default master's kerning; builds add the other masters.

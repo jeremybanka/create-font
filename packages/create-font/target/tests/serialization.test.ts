@@ -114,6 +114,32 @@ function cmapGlyph(
 	return null
 }
 
+function readPostGlyphNames(
+	bytes: Uint8Array,
+	record: TableRecord,
+): readonly string[] {
+	const table = tableBytes(bytes, record)
+	const view = new DataView(table.buffer, table.byteOffset, table.byteLength)
+	expect(view.getUint32(0)).toBe(0x0002_0000)
+	const glyphCount = view.getUint16(32)
+	const indices = Array.from({ length: glyphCount }, (_, index) =>
+		view.getUint16(34 + index * 2),
+	)
+	const custom: string[] = []
+	let offset = 34 + glyphCount * 2
+	while (offset < table.length) {
+		const length = view.getUint8(offset)
+		custom.push(
+			String.fromCharCode(...table.slice(offset + 1, offset + 1 + length)),
+		)
+		offset += 1 + length
+	}
+	const standard: Record<number, string> = { 0: `.notdef`, 50: `O` }
+	return indices.map((index) =>
+		index < 258 ? (standard[index] ?? `#${index}`) : custom[index - 258]!,
+	)
+}
+
 function compile(source: VariableFontSource) {
 	const result = ingestVariableFont(source)
 	if (!result.ok) throw new Error(JSON.stringify(result.errors))
@@ -187,6 +213,27 @@ describe(`target-v1 SFNT serialization`, () => {
 		expect(view.getUint16(gvar.offset)).toBe(1)
 		expect(view.getUint16(gvar.offset + 4)).toBe(1)
 		expect(view.getUint16(gvar.offset + 12)).toBe(2)
+	})
+
+	it(`names glyphs in a format 2 post table`, () => {
+		const source = makeGeometricOFont()
+		const [notdef, o] = source.glyphs
+		const glyphs = [
+			notdef!,
+			o!,
+			{ ...o!, name: `O.ss01` },
+			{ ...o!, name: `O alt` },
+			{ ...o!, name: `glyph3` },
+		]
+		const bytes = serializeVariableFont(compile({ ...source, glyphs }))
+		const records = tableDirectory(bytes)
+		expect(readPostGlyphNames(bytes, records.get(`post`)!)).toEqual([
+			`.notdef`,
+			`O`,
+			`O.ss01`,
+			`glyph3_`,
+			`glyph3`,
+		])
 	})
 
 	it(`serializes optional avar, format-12 cmap, and mixed delta run widths`, () => {
