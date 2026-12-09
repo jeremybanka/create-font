@@ -1,6 +1,5 @@
 import type {
 	Diagnostic,
-	FontMetadataSource,
 	FontMetricsSource,
 	FontNamesSource,
 	FontStyleSource,
@@ -139,6 +138,10 @@ export type EditorOvershootSource = Readonly<
 >
 
 export interface EditorFontMetricsSource extends FontMetricsSource {
+	/** The em, in font units; every other metric is measured in it. */
+	readonly unitsPerEm: number
+	/** The smallest recommended size, in pixels per em (`head.lowestRecPPEM`). */
+	readonly lowestPpem: number
 	/** Editor-only alignment zones; omitted from the unhinted target v1 IR. */
 	readonly overshoots: EditorOvershootSource
 	/**
@@ -359,28 +362,17 @@ export type EditorKerningPairSource = Readonly<{
  * address individual entities independently of that order.
  */
 /**
- * Font metadata as authored. `fontRevision` is absent when the font has a
- * semantic `version`, which the build turns into the revision instead.
- */
-export type EditorFontMetadataSource = Omit<
-	FontMetadataSource,
-	"fontRevision"
-> & {
-	readonly fontRevision?: number
-}
-
-/**
- * Font names as authored. `version` (name ID 5) and `uniqueId` (name ID 3)
- * are absent when the font has a semantic `version`, which the build derives
- * them from. With `versionInFamilyName`, the build adds the version to the
- * family names, so "Theia" ships as "Theia 0.4.0".
+ * Font names as authored. The build derives the unique ID (name ID 3) and the
+ * version string (name ID 5) from the font's version. `vendorId` is the
+ * OS/2 vendor tag that identifies the foundry. With `versionInFamilyName`,
+ * the build adds the version to the family names, so "Theia" ships as
+ * "Theia 0.4.0".
  */
 export type EditorFontNamesSource = Omit<
 	FontNamesSource,
 	"uniqueId" | "version"
 > & {
-	readonly uniqueId?: string
-	readonly version?: string
+	readonly vendorId: string
 	readonly versionInFamilyName?: boolean
 }
 
@@ -389,11 +381,11 @@ export interface EditorFontSource {
 	readonly editorVersion: typeof CREATE_FONT_EDITOR_VERSION
 	/**
 	 * The font's semantic version, such as `0.4.0`. In a source directory it
-	 * comes from the `version` in the font's package.json, so release tools
-	 * such as changesets can bump it.
+	 * is the `version` in the font's package.json, so release tools such as
+	 * changesets can bump it. Builds derive `head.fontRevision`, the version
+	 * string, and the unique ID from it.
 	 */
-	readonly version?: string
-	readonly metadata: EditorFontMetadataSource
+	readonly version: string
 	readonly names: EditorFontNamesSource
 	readonly metrics: EditorFontMetricsSource
 	readonly style: FontStyleSource

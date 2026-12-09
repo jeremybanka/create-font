@@ -1565,6 +1565,23 @@ export function lowerGlyphsSource(
 	const major = number(root.versionMajor) ?? 1
 	const minor = number(root.versionMinor) ?? 0
 	const revision = major + minor / 1000
+	// Glyphs' versionMinor holds the revision's three decimals, which
+	// create-font reads as minor × 10 + patch: 1.005 is 1.0.5, 0.040 is 0.4.0.
+	const glyphsVersion = parseFontVersion(
+		Number.isInteger(major) &&
+			Number.isInteger(minor) &&
+			minor >= 0 &&
+			minor < 1000
+			? `${major}.${Math.floor(minor / 10)}.${minor % 10}`
+			: "",
+	)
+	if (!glyphsVersion.ok)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.versionMinor",
+			message: `Glyphs' version ${major}.${minor} has no semantic version; the font uses 1.0.0.`,
+		})
 	// create-font settings Glyphs has no field for, kept in the font's userData.
 	const createFontData = dictionary(
 		dictionary(root.userData)?.[CREATE_FONT_USER_DATA_KEY],
@@ -1579,14 +1596,21 @@ export function lowerGlyphsSource(
 			path: `$.userData.${CREATE_FONT_USER_DATA_KEY}.version`,
 			message: `The create-font version was ignored: ${parsedVersion.message}`,
 		})
-	const version = parsedVersion?.ok === true ? parsedVersion.value : undefined
-	if (version !== undefined && fontRevisionOf(version) !== revision)
+	const userDataVersion =
+		parsedVersion?.ok === true ? parsedVersion.value : undefined
+	if (
+		userDataVersion !== undefined &&
+		fontRevisionOf(userDataVersion) !== revision
+	)
 		warnings.push({
 			severity: "warning",
 			code: "glyphs.unsupported_data",
 			path: "$.versionMinor",
-			message: `Glyphs' version ${major}.${String(minor).padStart(3, "0")} differs from the create-font version ${version.text}; the font uses ${version.text}.`,
+			message: `Glyphs' version ${major}.${String(minor).padStart(3, "0")} differs from the create-font version ${userDataVersion.text}; the font uses ${userDataVersion.text}.`,
 		})
+	const version =
+		userDataVersion?.text ??
+		(glyphsVersion.ok ? glyphsVersion.value.text : "1.0.0")
 	const versionInFamilyName =
 		createFontData !== undefined &&
 		enabled(createFontData.versionInFamilyName, false)
@@ -1727,28 +1751,19 @@ export function lowerGlyphsSource(
 	const source: EditorFontSource = {
 		format: "create-font.editor",
 		editorVersion: 6,
-		...(version === undefined ? {} : { version: version.text }),
-		metadata: {
-			unitsPerEm: number(root.unitsPerEm) ?? 1000,
-			...(version === undefined ? { fontRevision: revision } : {}),
-			vendorId: string(parameters.get("vendorID")) ?? "NONE",
-			lowestPpem: number(parameters.get("lowestRecPPEM")) ?? 8,
-		},
+		version,
 		names: {
 			...legacyFontNames(family, subfamily),
-			...(version === undefined
-				? {
-						uniqueId: `${family}:${subfamily}:${revision.toFixed(3)}`,
-						version: `Version ${revision.toFixed(3)}`,
-					}
-				: {}),
 			...(versionInFamilyName ? { versionInFamilyName } : {}),
 			fullName: `${family} ${subfamily}`,
+			vendorId: string(parameters.get("vendorID")) ?? "NONE",
 			postScriptName: `${postScriptFamilyName(family)}-${postScriptFamilyName(subfamily)}`,
 			typographicFamily: family,
 			typographicSubfamily: subfamily,
 		},
 		metrics: {
+			unitsPerEm: number(root.unitsPerEm) ?? 1000,
+			lowestPpem: number(parameters.get("lowestRecPPEM")) ?? 8,
 			ascender,
 			descender,
 			lineGap: defaultLineMetrics?.typoLineGap ?? 0,

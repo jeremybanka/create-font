@@ -15,6 +15,8 @@ import {
 	serializeVariableFont,
 	withGeneratedLayout,
 	withVariableFontLayout,
+	withFontTimestamps,
+	type VariableFont,
 } from "@create-font/target"
 
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
@@ -167,7 +169,7 @@ export async function buildProject(
 				? analysis.layout
 				: withGeneratedLayout(analysis.layout, generated)
 		bytes = serializeVariableFont(
-			withVariableFontLayout(compilation.font, layout),
+			withBuildTimestamps(withVariableFontLayout(compilation.font, layout)),
 		)
 	} catch (error) {
 		return failure(root, [
@@ -202,4 +204,24 @@ export async function buildProject(
 	}
 
 	return { ok: true, root, outputs: [output] }
+}
+
+/** Seconds from the OpenType epoch, 1904-01-01, to the Unix epoch. */
+const OPENTYPE_EPOCH_OFFSET = 2_082_844_800n
+
+/**
+ * `head.created` and `head.modified` come from SOURCE_DATE_EPOCH when it is
+ * set, so reproducible builds can date the font. Otherwise they stay 0, and
+ * builds of the same source are byte-identical.
+ */
+function withBuildTimestamps(
+	font: VariableFont,
+	sourceDateEpoch = process.env.SOURCE_DATE_EPOCH,
+): VariableFont {
+	if (sourceDateEpoch === undefined || !/^\d+$/u.test(sourceDateEpoch))
+		return font
+	return withFontTimestamps(
+		font,
+		BigInt(sourceDateEpoch) + OPENTYPE_EPOCH_OFFSET,
+	)
 }

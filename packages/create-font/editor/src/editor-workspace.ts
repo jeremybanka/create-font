@@ -439,8 +439,7 @@ export function createEditorWorkspace(
 			get(font.atoms.documentRevision)
 			const activeMasterId = get(activeMasterIdAtom)
 			const metrics = font.silo.getState(font.atoms.metrics) ?? document.metrics
-			const metadata = font.silo.getState(font.atoms.metadata)
-			const unitsPerEm = metadata?.unitsPerEm ?? document.metadata.unitsPerEm
+			const unitsPerEm = metrics.unitsPerEm
 			const axisIds = font.silo.getState(font.atoms.axisIds)
 			const axisSources = axisIds.map((axisId) =>
 				font.silo.getState(font.atoms.axis, axisId),
@@ -550,7 +549,6 @@ export function createEditorWorkspace(
 			const signature = [
 				activeMasterId,
 				metrics,
-				metadata,
 				axisIds,
 				...axisSources,
 				location,
@@ -987,21 +985,14 @@ export function createEditorWorkspace(
 		key: "faviconPreview",
 		get: ({ get }) => {
 			const glyphId = get(font.atoms.cmapGlyph, 0x61)
-			const metadata = get(font.atoms.metadata)
 			const metrics = get(font.atoms.metrics)
 			const defaultMasterId = get(font.atoms.defaultMasterId)
-			if (
-				glyphId === null ||
-				metadata === null ||
-				metrics === null ||
-				defaultMasterId === null
-			)
+			if (glyphId === null || metrics === null || defaultMasterId === null)
 				return null
 			const glyph = get(font.selectors.editorGlyphSource, glyphId)
 			if (glyph === null) return null
 			return createFontFaviconPreview({
 				...source,
-				metadata,
 				metrics,
 				defaultMasterId,
 				glyphs: [glyph],
@@ -1392,7 +1383,7 @@ export function createEditorWorkspace(
 						color: "#d5963f",
 						layers: currentDocument.masters.map((master) => ({
 							masterId: master.id,
-							advanceWidth: currentDocument.metadata.unitsPerEm,
+							advanceWidth: currentDocument.metrics.unitsPerEm,
 							leftSideBearing: 80,
 							contours: [],
 						})),

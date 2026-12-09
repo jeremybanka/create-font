@@ -24,6 +24,7 @@ const theiaNames = {
 	typographicFamily: "Theia",
 	typographicSubfamily: "Medium",
 }
+const theiaSourceNames = { ...theiaNames, vendorId: "NONE" }
 
 describe("parseFontVersion", () => {
 	it("reads semantic versions with prerelease and build metadata", () => {
@@ -111,9 +112,8 @@ describe("versionedFontNames", () => {
 describe("projectFontNames", () => {
 	it("derives name IDs 3 and 5 from the version", () => {
 		const result = projectFontNames(
-			{ ...theiaNames, versionInFamilyName: true },
+			{ ...theiaSourceNames, versionInFamilyName: true },
 			version("0.4.0"),
-			"NONE",
 		)
 		expect(result).toMatchObject({
 			ok: true,
@@ -124,12 +124,11 @@ describe("projectFontNames", () => {
 			},
 		})
 		expect(result.ok && "versionInFamilyName" in result.value).toBe(false)
+		expect(result.ok && "vendorId" in result.value).toBe(false)
 	})
 
 	it("keeps the family without versionInFamilyName", () => {
-		expect(
-			projectFontNames(theiaNames, version("0.4.0"), "NONE"),
-		).toMatchObject({
+		expect(projectFontNames(theiaSourceNames, version("0.4.0"))).toMatchObject({
 			ok: true,
 			value: {
 				typographicFamily: "Theia",
@@ -138,43 +137,15 @@ describe("projectFontNames", () => {
 		})
 	})
 
-	it("uses the authored fields when there is no version", () => {
+	it("reports names that cannot take the version", () => {
 		expect(
 			projectFontNames(
-				{ ...theiaNames, uniqueId: "id", version: "Version 1.000" },
-				null,
-				"NONE",
-			),
-		).toMatchObject({
-			ok: true,
-			value: { uniqueId: "id", version: "Version 1.000" },
-		})
-	})
-
-	it("rejects authored fields beside a version, and missing ones without", () => {
-		expect(
-			projectFontNames(
-				{ ...theiaNames, version: "Version 1.000" },
+				{ ...theiaSourceNames, fullName: "Other", versionInFamilyName: true },
 				version("0.4.0"),
-				"NONE",
 			),
 		).toMatchObject({
 			ok: false,
-			errors: [{ code: "font.version_field", path: "$.names.version" }],
-		})
-		expect(
-			projectFontNames(
-				{ ...theiaNames, versionInFamilyName: true },
-				null,
-				"NONE",
-			),
-		).toMatchObject({
-			ok: false,
-			errors: [
-				{ code: "document.missing_field", path: "$.names.uniqueId" },
-				{ code: "document.missing_field", path: "$.names.version" },
-				{ code: "font.version", path: "$.names.versionInFamilyName" },
-			],
+			errors: [{ code: "font.version", path: "$.names.fullName" }],
 		})
 	})
 })

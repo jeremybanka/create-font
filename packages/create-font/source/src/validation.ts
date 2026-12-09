@@ -405,82 +405,6 @@ function requiredArray(
 		: arrayValue(value, propertyPath(path, key), context)
 }
 
-function optionalTimestamp(
-	record: SafeRecord,
-	key: "createdAt" | "modifiedAt",
-	path: string,
-	mode: TimestampMode,
-	context: ValidationContext,
-): bigint | undefined {
-	if (!Object.hasOwn(record, key)) return undefined
-	const keyPath = propertyPath(path, key)
-	const value = record[key]
-	if (mode === "state") {
-		if (typeof value !== "bigint") {
-			add(
-				context,
-				"source.timestamp",
-				keyPath,
-				"Expected an in-memory bigint timestamp.",
-			)
-			return 0n
-		}
-		return value
-	}
-	if (typeof value !== "string" || !/^(?:0|-?[1-9][0-9]*)$/u.test(value)) {
-		add(
-			context,
-			"source.timestamp",
-			keyPath,
-			"Expected a canonical base-ten bigint string.",
-		)
-		return 0n
-	}
-	return BigInt(value)
-}
-
-function parseMetadata(
-	value: unknown,
-	path: string,
-	mode: TimestampMode,
-	context: ValidationContext,
-): EditorFontSource["metadata"] {
-	const record = objectValue(value, path, context)
-	if (record === null) {
-		return { unitsPerEm: 0, vendorId: "", lowestPpem: 0 }
-	}
-	checkShape(
-		record,
-		[
-			"unitsPerEm",
-			"fontRevision",
-			"vendorId",
-			"lowestPpem",
-			"createdAt",
-			"modifiedAt",
-		],
-		path,
-		context,
-	)
-	const createdAt = optionalTimestamp(record, "createdAt", path, mode, context)
-	const modifiedAt = optionalTimestamp(
-		record,
-		"modifiedAt",
-		path,
-		mode,
-		context,
-	)
-	const fontRevision = optionalNumber(record, "fontRevision", path, context)
-	return {
-		unitsPerEm: requiredNumber(record, "unitsPerEm", path, context),
-		...(fontRevision === undefined ? {} : { fontRevision }),
-		vendorId: requiredString(record, "vendorId", path, context),
-		lowestPpem: requiredNumber(record, "lowestPpem", path, context),
-		...(createdAt === undefined ? {} : { createdAt }),
-		...(modifiedAt === undefined ? {} : { modifiedAt }),
-	}
-}
-
 function parseNames(
 	value: unknown,
 	path: string,
@@ -492,6 +416,7 @@ function parseNames(
 			family: "",
 			subfamily: "",
 			fullName: "",
+			vendorId: "",
 			postScriptName: "",
 			typographicFamily: "",
 			typographicSubfamily: "",
@@ -502,9 +427,8 @@ function parseNames(
 		[
 			"family",
 			"subfamily",
-			"uniqueId",
 			"fullName",
-			"version",
+			"vendorId",
 			"postScriptName",
 			"typographicFamily",
 			"typographicSubfamily",
@@ -513,8 +437,6 @@ function parseNames(
 		path,
 		context,
 	)
-	const uniqueId = optionalString(record, "uniqueId", path, context)
-	const version = optionalString(record, "version", path, context)
 	const versionInFamilyName = optionalBoolean(
 		record,
 		"versionInFamilyName",
@@ -524,9 +446,8 @@ function parseNames(
 	return {
 		family: requiredString(record, "family", path, context),
 		subfamily: requiredString(record, "subfamily", path, context),
-		...(uniqueId === undefined ? {} : { uniqueId }),
 		fullName: requiredString(record, "fullName", path, context),
-		...(version === undefined ? {} : { version }),
+		vendorId: requiredString(record, "vendorId", path, context),
 		...(versionInFamilyName === undefined ? {} : { versionInFamilyName }),
 		postScriptName: requiredString(record, "postScriptName", path, context),
 		typographicFamily: requiredString(
@@ -553,6 +474,8 @@ function parseMetrics(
 	const record = objectValue(value, path, context)
 	if (record === null) {
 		return {
+			unitsPerEm: 0,
+			lowestPpem: 0,
 			ascender: 0,
 			descender: 0,
 			lineGap: 0,
@@ -577,6 +500,8 @@ function parseMetrics(
 	checkShape(
 		record,
 		[
+			"unitsPerEm",
+			"lowestPpem",
 			"ascender",
 			"descender",
 			"lineGap",
@@ -646,6 +571,8 @@ function parseMetrics(
 		}
 	}
 	return {
+		unitsPerEm: requiredNumber(record, "unitsPerEm", path, context),
+		lowestPpem: requiredNumber(record, "lowestPpem", path, context),
 		ascender: requiredNumber(record, "ascender", path, context),
 		descender: requiredNumber(record, "descender", path, context),
 		lineGap: requiredNumber(record, "lineGap", path, context),
@@ -1654,20 +1581,19 @@ function parseRoot(
 		return {
 			format: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
-			metadata: {
-				unitsPerEm: 0,
-				vendorId: "",
-				lowestPpem: 0,
-			},
+			version: "0.0.0",
 			names: {
 				family: "",
 				subfamily: "",
 				fullName: "",
+				vendorId: "",
 				postScriptName: "",
 				typographicFamily: "",
 				typographicSubfamily: "",
 			},
 			metrics: {
+				unitsPerEm: 0,
+				lowestPpem: 0,
 				ascender: 0,
 				descender: 0,
 				lineGap: 0,
@@ -1711,7 +1637,6 @@ function parseRoot(
 			"format",
 			"editorVersion",
 			"version",
-			"metadata",
 			"names",
 			"metrics",
 			"style",
@@ -1750,8 +1675,7 @@ function parseRoot(
 		)
 	}
 
-	const version = optionalString(record, "version", "$", context)
-	const metadata = requiredField(record, "metadata", "$", context)
+	const version = requiredString(record, "version", "$", context)
 	const names = requiredField(record, "names", "$", context)
 	const metrics = requiredField(record, "metrics", "$", context)
 	const style = requiredField(record, "style", "$", context)
@@ -1773,13 +1697,7 @@ function parseRoot(
 	return {
 		format: CREATE_FONT_EDITOR_FORMAT,
 		editorVersion: CREATE_FONT_EDITOR_VERSION,
-		...(version === undefined ? {} : { version }),
-		metadata: parseMetadata(
-			metadata === ABSENT ? {} : metadata,
-			"$.metadata",
-			mode,
-			context,
-		),
+		version,
 		names: parseNames(names === ABSENT ? {} : names, "$.names", context),
 		metrics: parseMetrics(
 			metrics === ABSENT ? {} : metrics,

@@ -434,8 +434,8 @@ describe("font editor state", () => {
 		expect(() =>
 			editor.actions.load(replacement, [
 				{
-					atom: editor.atoms.metadata,
-					value: replacement.metadata,
+					atom: editor.atoms.names,
+					value: replacement.names,
 				},
 			]),
 		).toThrow("A font-load co-write requires a caller-owned plain atom.")

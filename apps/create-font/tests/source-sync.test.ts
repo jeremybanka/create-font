@@ -1,9 +1,14 @@
+import { resolve } from "node:path"
+
 import { describe, expect, it } from "vite-plus/test"
 
 import {
 	applySourceSyncDelta,
+	assembleSourceSyncState,
 	sourceSyncStateFromSnapshot,
+	sourceUnitWrites,
 } from "../public/source-sync.ts"
+import { createFileSystemSourceService } from "../src/source-service.ts"
 
 describe(`direct source synchronization`, () => {
 	it(`applies ordered changed and removed units without replacing the snapshot`, () => {
@@ -71,5 +76,23 @@ describe(`direct source synchronization`, () => {
 
 		expect(duplicate).toEqual({ status: `duplicate`, state })
 		expect(gap).toEqual({ status: `gap`, state })
+	})
+
+	it(`writes package.json only when the version changes, keeping its other fields`, async () => {
+		const source = await createFileSystemSourceService(
+			resolve(import.meta.dirname, `../../../fonts/theia`),
+		)
+		const state = sourceSyncStateFromSnapshot(await source.readSnapshot())
+		const { source: font } = assembleSourceSyncState(state)
+		// Units whose keys come back in another order are unchanged.
+		expect(sourceUnitWrites(state, font)).toEqual([])
+
+		const writes = sourceUnitWrites(state, { ...font, version: `0.4.1` })
+		expect(writes.map(({ path }) => path)).toEqual([`package.json`])
+		const current = state.units.get(`package.json`)?.value as object
+		expect(writes[0]?.value).toEqual({ ...current, version: `0.4.1` })
+		expect(Object.keys(writes[0]?.value as object)).toEqual(
+			Object.keys(current),
+		)
 	})
 })

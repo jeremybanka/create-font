@@ -35,7 +35,6 @@ import { postScriptFamilyName } from "./postscript-names.ts"
 /** Native font-level data as imported, compared field by field on export. */
 export type ImportedFontInfo = Pick<
 	EditorFontSource,
-	| "metadata"
 	| "names"
 	| "metrics"
 	| "style"
@@ -54,8 +53,7 @@ export const CREATE_FONT_USER_DATA_KEY = "create-font"
 
 export function importedFontInfo(source: EditorFontSource): ImportedFontInfo {
 	return {
-		...(source.version === undefined ? {} : { version: source.version }),
-		metadata: source.metadata,
+		version: source.version,
 		names: source.names,
 		metrics: source.metrics,
 		style: source.style,
@@ -81,16 +79,6 @@ function entry(
 	key: string,
 ): GlyphsPlistNode | undefined {
 	return dictionary.entries.find((item) => item.key === key)?.value
-}
-
-/** The revision Glyphs stores: from the semantic version when there is one. */
-function revisionOf(
-	version: string | undefined,
-	fontRevision: number | undefined,
-): number | undefined {
-	if (version === undefined) return fontRevision
-	const parsed = parseFontVersion(version)
-	return parsed.ok ? fontRevisionOf(parsed.value) : undefined
 }
 
 /**
@@ -308,12 +296,24 @@ export function writeBackFontInfo(
 		fullName: `${names.typographicFamily} ${names.typographicSubfamily}`,
 		postScriptName: `${postScriptFamilyName(names.typographicFamily)}-${postScriptFamilyName(names.typographicSubfamily)}`,
 	}
-	// With a semantic version, Glyphs derives the version string and unique ID
-	// from versionMajor and versionMinor, as the build does. The version itself
-	// and versionInFamilyName go in the font's userData.
-	const version =
-		source.version === undefined ? null : parseFontVersion(source.version)
+	// Glyphs stores the revision the build derives from the version. The
+	// version itself goes in the font's userData when the revision can't say
+	// all of it (a prerelease or build), as does versionInFamilyName.
+	const version = parseFontVersion(source.version)
 	const versionInFamilyName = names.versionInFamilyName === true
+	if (!version.ok) unwritten.push("version")
+	else if (source.version !== imported.version) {
+		const revision = fontRevisionOf(version.value)
+		const major = Math.floor(revision)
+		root = setEntries(root, [
+			["versionMajor", plistNumber(major)],
+			["versionMinor", plistNumber(Math.round((revision - major) * 1000))],
+		])
+	}
+	const versionInRevision =
+		version.ok &&
+		version.value.prerelease === undefined &&
+		version.value.build === undefined
 	if (
 		source.version !== imported.version ||
 		versionInFamilyName !== (imported.names.versionInFamilyName === true)
@@ -323,9 +323,7 @@ export function writeBackFontInfo(
 			plistDictionary([
 				[
 					"version",
-					source.version === undefined
-						? undefined
-						: plistString(source.version),
+					versionInRevision ? undefined : plistString(source.version),
 				],
 				[
 					"versionInFamilyName",
@@ -333,47 +331,32 @@ export function writeBackFontInfo(
 				],
 			]),
 		)
+	if (names.vendorId !== imported.names.vendorId)
+		root = withCustomParameter(root, "vendorID", plistString(names.vendorId))
 	for (const key of Object.keys(names) as (keyof typeof names)[]) {
 		if (
 			key === "typographicFamily" ||
 			key === "versionInFamilyName" ||
+			key === "vendorId" ||
 			names[key] === imported.names[key]
 		)
 			continue
-		if (version !== null && (key === "version" || key === "uniqueId")) continue
 		if (derived[key] !== undefined && names[key] === derived[key]) continue
 		unwritten.push(`names.${key}`)
 	}
 
-	// Metadata.
-	const { metadata } = source
-	if (metadata.unitsPerEm !== imported.metadata.unitsPerEm)
-		root = setEntries(root, [["unitsPerEm", plistNumber(metadata.unitsPerEm)]])
-	const fontRevision = revisionOf(source.version, metadata.fontRevision)
-	if (version !== null && !version.ok) unwritten.push("version")
-	if (
-		fontRevision !== undefined &&
-		fontRevision !==
-			revisionOf(imported.version, imported.metadata.fontRevision)
-	) {
-		const major = Math.floor(fontRevision)
-		const minor = Math.round((fontRevision - major) * 1000)
-		root = setEntries(root, [
-			["versionMajor", plistNumber(major)],
-			["versionMinor", plistNumber(minor)],
-		])
-	}
-	if (metadata.vendorId !== imported.metadata.vendorId)
-		root = withCustomParameter(root, "vendorID", plistString(metadata.vendorId))
-	if (metadata.lowestPpem !== imported.metadata.lowestPpem)
+	// The em and the smallest recommended size.
+	const { metrics } = source
+	if (metrics.unitsPerEm !== imported.metrics.unitsPerEm)
+		root = setEntries(root, [["unitsPerEm", plistNumber(metrics.unitsPerEm)]])
+	if (metrics.lowestPpem !== imported.metrics.lowestPpem)
 		root = withCustomParameter(
 			root,
 			"lowestRecPPEM",
-			plistNumber(metadata.lowestPpem),
+			plistNumber(metrics.lowestPpem),
 		)
 
 	// Vertical metrics belong to the default master in Glyphs.
-	const { metrics } = source
 	const metricTypes = dictionaries(entry(root, "metrics")).map((metric) =>
 		text(entry(metric, "type"))?.trim().toLowerCase(),
 	)

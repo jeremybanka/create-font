@@ -429,16 +429,6 @@ function throughProjectFiles(imported: ImportedGlyphsSource): ProjectState {
 			imported.featureFile === undefined
 				? []
 				: [{ path: imported.featureFile.path }],
-		// As create-font --from does, a versioned font gets a package.json.
-		...(imported.source.version === undefined
-			? {}
-			: {
-					"package.json": {
-						name: "imported-font",
-						version: imported.source.version,
-						private: true,
-					},
-				}),
 	}
 	const files: Record<string, unknown> = {}
 	for (const [path, value] of Object.entries(units)) {
@@ -780,7 +770,7 @@ A = 15;
 				family: "Round Trip Pro",
 				typographicFamily: "Round Trip Pro",
 			},
-			metadata: { ...base.metadata, fontRevision: 1.002 },
+			version: "1.0.2",
 			metrics: {
 				...base.metrics,
 				ascender: 810,
@@ -989,35 +979,34 @@ A = 15;
 		expect(cleared.text).not.toContain("Axis Location")
 	})
 
-	it("keeps a semantic version and versionInFamilyName in userData", () => {
+	it("reads Glyphs' version as semver and keeps the rest in userData", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
-		expect(project.source.version).toBeUndefined()
-		const { fontRevision: _revision, ...metadata } = project.source.metadata
-		const {
-			uniqueId: _uniqueId,
-			version: _version,
-			...names
-		} = project.source.names
+		// versionMinor holds minor × 10 + patch.
+		expect(project.source.version).toBe("1.0.0")
+		const plain = exportGlyphsSource({
+			...project,
+			source: { ...project.source, version: "0.4.1" },
+		})
+		expect(plain.warnings).toEqual([])
+		expect(plain.text).toContain(`versionMajor = 0;\nversionMinor = 41;`)
+		expect(plain.text).not.toContain(`"create-font"`)
+		expect(importOk(plain.text).source.version).toBe("0.4.1")
+
+		// A prerelease and versionInFamilyName have no Glyphs field.
 		const source: EditorFontSource = {
 			...project.source,
 			version: "0.4.1-beta.2",
-			metadata,
-			names: { ...names, versionInFamilyName: true },
+			names: { ...project.source.names, versionInFamilyName: true },
 		}
 		const exported = exportGlyphsSource({ ...project, source })
 		expect(exported.warnings).toEqual([])
-		// Glyphs gets the revision the build writes, 0.041.
 		expect(exported.text).toContain(`versionMajor = 0;\nversionMinor = 41;`)
 		expect(exported.text).toContain(
 			`"create-font" = {\nversion = "0.4.1-beta.2";\nversionInFamilyName = 1;\n};`,
 		)
-
 		const reimported = importOk(exported.text)
 		expect(reimported.source.version).toBe("0.4.1-beta.2")
 		expect(reimported.source.names.versionInFamilyName).toBe(true)
-		expect(reimported.source.metadata).not.toHaveProperty("fontRevision")
-		expect(reimported.source.names).not.toHaveProperty("version")
-		expect(reimported.source.names).not.toHaveProperty("uniqueId")
 		const roundTripped = throughProjectFiles(reimported)
 		expect(exportGlyphsSource(roundTripped).text).toBe(exported.text)
 

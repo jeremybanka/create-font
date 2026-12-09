@@ -234,8 +234,9 @@ describe("Glyphs.app import", () => {
 		expect(source.names).toMatchObject({
 			family: "Import Test",
 			subfamily: "Regular",
-			version: "Version 1.023",
 		})
+		// Glyphs' 1.023 is minor 2, patch 3.
+		expect(source.version).toBe("1.2.3")
 		expect(source.axes).toEqual([
 			{
 				id: "axis:wght",

@@ -4,6 +4,7 @@ import {
 	createLoweringPlan,
 	ingestVariableFont,
 	serializeVariableFont,
+	withFontTimestamps,
 	type VariableFontSource,
 } from "../src/index.ts"
 import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
@@ -183,6 +184,26 @@ describe(`target-v1 SFNT serialization`, () => {
 			if (tag === `head`) table.fill(0, 8, 12)
 			expect(checksum(table)).toBe(record.checksum)
 		}
+	})
+
+	it(`dates head.created and head.modified with withFontTimestamps`, () => {
+		const font = compile(makeGeometricOFont())
+		const read = (bytes: Uint8Array) => {
+			const head = tableDirectory(bytes).get(`head`)!
+			const view = new DataView(bytes.buffer, bytes.byteOffset)
+			return [
+				view.getBigUint64(head.offset + 20),
+				view.getBigUint64(head.offset + 28),
+			]
+		}
+		expect(read(serializeVariableFont(font))).toEqual([0n, 0n])
+		// 2026-01-01T00:00:00Z in the OpenType epoch.
+		const dated = withFontTimestamps(font, 1_767_225_600n + 2_082_844_800n)
+		expect(read(serializeVariableFont(dated))).toEqual([
+			3_850_070_400n,
+			3_850_070_400n,
+		])
+		expect(() => withFontTimestamps(font, -1n)).toThrow(RangeError)
 	})
 
 	it(`is independently readable across outline, variation, cmap, and naming tables`, () => {

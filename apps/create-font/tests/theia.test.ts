@@ -194,7 +194,7 @@ describe(`Theia`, () => {
 		const expected = await projectFiles(theiaRoot)
 		const actual = await projectFiles(importedRoot)
 		// The import writes its own package.json for the version, which the
-		// Glyphs file carries in its userData.
+		// Glyphs file carries as versionMajor and versionMinor.
 		const packageVersion = (text: string | undefined) =>
 			(JSON.parse(text ?? `{}`) as { version?: string }).version
 		expect(packageVersion(actual.get(`package.json`))).toBe(`0.4.0`)

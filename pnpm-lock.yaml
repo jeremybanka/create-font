@@ -454,6 +454,8 @@ importers:
 
   fonts/theia: {}
 
+  fonts/workbench-sans: {}
+
   packages/create-art/editor:
     dependencies:
       '@create-art/ui-layout':

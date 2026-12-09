@@ -26,7 +26,7 @@ loadable identities:
 
 ```text
 create-font.json
-metadata.json
+package.json
 names.json
 metrics.json
 style.json
@@ -49,16 +49,20 @@ cmap/
 
 - `create-font.json` has its own `create-font.source` format/version and separately
   declares the editor snapshot format/version it assembles.
-- `metadata.json`, `names.json`, `metrics.json`, and `style.json` correspond
-  directly to the state graph's compact singleton atoms.
-- an optional `package.json` makes the font an npm package, so release tools
-  such as changesets can version it. Its `version` is the font's semantic
-  version; create-font reads it and never writes the file. With a version,
-  builds derive `head.fontRevision` (minor × 10 + patch in three decimals,
-  so 0.4.0 is 0.040), the version string, and the unique ID, and
-  `metadata.json` and `names.json` leave those fields out.
-  `"versionInFamilyName": true` in `names.json` adds the version to the
-  family, so Theia 0.4.0 installs as "Theia 0.4.0" beside other releases.
+- `package.json` makes the font an npm package, so changesets and other
+  release tools can version it. Its `version` is the font's semantic version.
+  create-font keeps the file's other fields and only writes `version`, which
+  the editor shows but never changes. Builds derive `head.fontRevision`
+  (minor × 10 + patch in three decimals, so 0.4.0 is 0.040), the version
+  string (`Version 0.040; 0.4.0`), and the unique ID from it.
+- `names.json`, `metrics.json`, and `style.json` correspond directly to the
+  state graph's compact singleton atoms. `names.json` holds the vendor ID,
+  and `"versionInFamilyName": true` adds the version to the family, so Theia
+  0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
+  the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
+- `head.created` and `head.modified` are not source. Builds set them from
+  `SOURCE_DATE_EPOCH` when it is set, and otherwise write 0, so a build is a
+  function of its source.
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.
@@ -66,6 +70,23 @@ cmap/
   atom-family identity.
 - each indexed glyph file is one complete glyph timeline unit: glyph facts,
   complete independently authored outlines for all master layers.
+
+### Migrating from source version 1
+
+Version 1 projects had a `metadata.json` and kept the version in
+`names.json`. create-font no longer reads them; migrate a project by hand:
+
+1. Add a `package.json` with a `name`, `"private": true`, and a `version`
+   read from `fontRevision`: the integer part is the major version, and the
+   three decimals are minor × 10 + patch, so 1.1 (1.100) is `1.10.0` and 1.005
+   is `1.0.5`.
+2. Move `unitsPerEm` and `lowestPpem` from `metadata.json` to `metrics.json`,
+   and `vendorId` to `names.json`.
+3. Delete `metadata.json`, the dates in it, and `uniqueId` and `version` from
+   `names.json`.
+4. Set `"sourceVersion": 2` in `create-font.json`.
+5. In a pnpm workspace, add the font's directory to `pnpm-workspace.yaml` if
+   it isn't covered, and run `pnpm install`.
 
 The explicit indexes mean IDs and code points remain application identities
 rather than being treated as raw filenames. Existing repositories can retain

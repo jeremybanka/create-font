@@ -71,11 +71,7 @@ function geometricOWithEveryEditorField(): EditorFontSource {
 	const source = makeGeometricOEditorFont()
 	return {
 		...source,
-		metadata: {
-			...source.metadata,
-			createdAt: -1n,
-			modifiedAt: 18_446_744_073_709_551_615n,
-		},
+		names: { ...source.names, versionInFamilyName: true },
 		axes: source.axes.map((axis) => ({
 			...axis,
 			hidden: true,
@@ -278,9 +274,9 @@ describe("@create-font/source", () => {
 			"masters/index.json",
 			"masters/master%3Ablack~e935e1c2.json",
 			"masters/master%3Arazor~f06b8821.json",
-			"metadata.json",
 			"metrics.json",
 			"names.json",
+			"package.json",
 			"style.json",
 		])
 		expect(split.value["glyphs/index.json"]).toEqual([
@@ -292,18 +288,15 @@ describe("@create-font/source", () => {
 		])
 		expect(split.value["create-font.json"]).toEqual({
 			format: "create-font.source",
-			sourceVersion: 1,
+			sourceVersion: 2,
 			editorFormat: "create-font.editor",
 			editorVersion: 6,
 		})
 		expect(split.value["glyphs/glyph%3AO~e48dd026.json"]).toEqual(
 			source.glyphs[1],
 		)
-		expect(split.value["metadata.json"]).toEqual({
-			...source.metadata,
-			createdAt: "-1",
-			modifiedAt: "18446744073709551615",
-		})
+		expect(split.value["package.json"]).toEqual({ version: source.version })
+		expect(split.value["names.json"]).toEqual(source.names)
 		expect(split.value["axes/index.json"]).toEqual([
 			{ id: "axis:wght", path: "axes/axis%3Awght~8b338244.json" },
 		])
@@ -386,16 +379,8 @@ describe("@create-font/source", () => {
 		})
 	})
 
-	test("reads the font's version from package.json without owning the file", () => {
-		const base = makeGeometricOEditorFont()
-		const { fontRevision: _revision, ...metadata } = base.metadata
-		const { uniqueId: _uniqueId, version: _version, ...names } = base.names
-		const source: EditorFontSource = {
-			...base,
-			version: "0.4.0",
-			metadata,
-			names: { ...names, versionInFamilyName: true },
-		}
+	test("keeps the font's package.json and takes its version", () => {
+		const source = makeGeometricOEditorFont()
 		const packageFile = {
 			name: "@fonts/geometric-o",
 			version: "0.4.0",
@@ -406,18 +391,19 @@ describe("@create-font/source", () => {
 			[splitEditorFontSource, assembleEditorFontSource],
 			[splitBrowserEditorFontSource, assembleBrowserEditorFontSource],
 		] as const) {
-			const files = split(source)
+			const files = split({ ...source, version: "0.4.0" }, { packageFile })
 			if (!files.ok) throw new Error("fixture did not split")
-			// Release tools own package.json, so the editor never writes it.
-			expect(files.value).not.toHaveProperty("package.json")
-			expect(
-				assemble({ ...files.value, "package.json": packageFile }),
-			).toMatchObject({ ok: true, value: source })
-			const unversioned = assemble({
-				...files.value,
-				"package.json": { name: "@fonts/geometric-o" },
+			// The other fields and their order are kept, so an unchanged font
+			// writes nothing to package.json.
+			expect(JSON.stringify(files.value["package.json"])).toBe(
+				JSON.stringify(packageFile),
+			)
+			expect(assemble(files.value)).toMatchObject({
+				ok: true,
+				value: { version: "0.4.0" },
 			})
-			expect(unversioned.ok && unversioned.value.version).toBe(undefined)
+			const { "package.json": _package, ...unpackaged } = files.value
+			expect(assemble(unpackaged).ok).toBe(false)
 		}
 	})
 
@@ -460,8 +446,8 @@ describe("@create-font/source", () => {
 	test("publishes one Zod validator and JSON Schema per source unit kind", () => {
 		const kinds: readonly SourceUnitKind[] = [
 			"project",
-			"metadata",
 			"names",
+			"package",
 			"metrics",
 			"style",
 			"axis-index",
@@ -588,14 +574,14 @@ describe("@create-font/source", () => {
 	test("diagnoses missing, duplicate, and unindexed source units", () => {
 		const split = splitEditorFontSource(makeGeometricOEditorFont())
 		if (!split.ok) throw new Error("fixture did not split")
-		const { "metadata.json": _missing, ...withoutMetadata } = split.value
-		const missing = assembleEditorFontSource(withoutMetadata)
+		const { "names.json": _missing, ...withoutNames } = split.value
+		const missing = assembleEditorFontSource(withoutNames)
 		expect(missing.ok).toBe(false)
 		if (!missing.ok) {
 			expect(missing.errors[0]).toEqual(
 				expect.objectContaining({
 					code: "directory.missing_file",
-					unitPath: "metadata.json",
+					unitPath: "names.json",
 				}),
 			)
 		}
@@ -660,8 +646,6 @@ describe("@create-font/source", () => {
 			x: -266.6666666666667,
 			y: 0,
 		})
-		expect(decoded.value.metadata.createdAt).toBe(-1n)
-		expect(decoded.value.metadata.modifiedAt).toBe(18_446_744_073_709_551_615n)
 	})
 
 	test("round-trips open contours as valid work-in-progress source", () => {
@@ -697,8 +681,6 @@ describe("@create-font/source", () => {
 		expect(file.value.editorVersion).toBe(6)
 		expect(file.value).not.toHaveProperty("document")
 		expect(file.value).not.toHaveProperty("sourceVersion")
-		expect(file.value.metadata.createdAt).toBe("-1")
-		expect(file.value.metadata.modifiedAt).toBe("18446744073709551615")
 		expectTypeOf(file.value).toEqualTypeOf<EditorFontFile>()
 	})
 
@@ -886,7 +868,7 @@ describe("@create-font/source", () => {
 		const source = makeGeometricOEditorFont()
 		const inProgress: EditorFontSource = {
 			...source,
-			metadata: { ...source.metadata, unitsPerEm: -100 },
+			metrics: { ...source.metrics, unitsPerEm: -100 },
 			names: { ...source.names, family: "" },
 		}
 		const validated = validateEditorFontSource(inProgress)
@@ -1114,19 +1096,7 @@ describe("@create-font/source", () => {
 		)
 	})
 
-	test("rejects noncanonical timestamps and nonfinite in-memory numbers", () => {
-		const file = toEditorFontFile(geometricOWithEveryEditorField())
-		if (!file.ok) throw new Error("fixture did not convert")
-		const leadingZero = {
-			...file.value,
-			metadata: { ...file.value.metadata, createdAt: "01" },
-		}
-		expectFailure(
-			decodeEditorFontSource(JSON.stringify(leadingZero)),
-			"source.timestamp",
-			"$.metadata.createdAt",
-		)
-
+	test("rejects nonfinite in-memory numbers", () => {
 		const source = makeGeometricOEditorFont()
 		const invalid = {
 			...source,

@@ -2,7 +2,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { buildProject } from "../src/build.ts"
 import { runCreateFontCli } from "../src/create-font-cli.ts"
@@ -171,6 +171,28 @@ describe(`buildProject`, () => {
 			`name`,
 			`post`,
 		])
+	})
+
+	it(`dates head from SOURCE_DATE_EPOCH`, async () => {
+		const root = await copyWorkbenchSans()
+		const headDates = async () => {
+			const result = await buildProject(root)
+			if (!result.ok) throw new Error(`build failed`)
+			const bytes = new Uint8Array(await readFile(result.outputs[0]!))
+			const view = new DataView(bytes.buffer, bytes.byteOffset)
+			const index = tableTags(bytes).indexOf(`head`)
+			const offset = view.getUint32(12 + index * 16 + 8)
+			return [view.getBigUint64(offset + 20), view.getBigUint64(offset + 28)]
+		}
+		vi.stubEnv(`SOURCE_DATE_EPOCH`, undefined)
+		expect(await headDates()).toEqual([0n, 0n])
+		// 2026-01-01T00:00:00Z, in seconds since 1904.
+		vi.stubEnv(`SOURCE_DATE_EPOCH`, `1767225600`)
+		try {
+			expect(await headDates()).toEqual([3_850_070_400n, 3_850_070_400n])
+		} finally {
+			vi.unstubAllEnvs()
+		}
 	})
 
 	it(`preserves the last successful artifact when source validation fails`, async () => {

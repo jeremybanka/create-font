@@ -134,23 +134,19 @@ export function makeGeometricOEditorFont(): EditorFontSource {
 	return {
 		format: "create-font.editor",
 		editorVersion: 6,
-		metadata: {
-			unitsPerEm: 1_000,
-			fontRevision: 1,
-			vendorId: "CRFT",
-			lowestPpem: 8,
-		},
+		version: "1.0.0",
 		names: {
 			family: "Create Font O Razor",
 			subfamily: "Regular",
-			uniqueId: "CRFT:Create Font O Razor:1.000",
 			fullName: "Create Font O Razor",
-			version: "Version 1.000",
+			vendorId: "CRFT",
 			postScriptName: "CreateFontO-Razor",
 			typographicFamily: "Create Font O",
 			typographicSubfamily: "Razor",
 		},
 		metrics: {
+			unitsPerEm: 1_000,
+			lowestPpem: 8,
 			ascender: 800,
 			descender: -200,
 			lineGap: 0,
