@@ -16,10 +16,17 @@ import type {
 	EditorFontSource,
 	EditorGlyphLayerSource,
 	EditorGlyphSource,
+	EditorKerningSide,
 	GlyphId,
 	MasterId,
 	PointId,
 } from "@create-font/states"
+import { isKerningGroupRef } from "@create-font/states"
+
+import {
+	writeBackFontInfo,
+	type ImportedFontInfo,
+} from "./font-info-write-back.ts"
 
 import {
 	automaticFeatureGlyphs,
@@ -103,10 +110,12 @@ export interface GlyphsInterchangeFont {
 		glyphId: GlyphId
 	}>[]
 	/**
-	 * Fingerprint of the native font-level data at import. Export reports
-	 * font-level edits it cannot yet write back.
+	 * Native font info, axes, masters, and instances at import. Export writes
+	 * fields that changed since back through their Glyphs keys.
 	 */
-	readonly fontFingerprint: string
+	readonly importedFont?: ImportedFontInfo
+	/** Fingerprint of the native kerning at import. */
+	readonly kerningFingerprint?: string
 	/**
 	 * The glyphs as Glyphs' automatic feature generation saw them at import.
 	 * An automatic entry keeps Glyphs' own code while the current glyphs
@@ -199,20 +208,50 @@ export function glyphFingerprint(
 	)
 }
 
-/** Fingerprint of native font-level data that export does not write back. */
-export function fontFingerprint(source: EditorFontSource): string {
-	return fingerprint(
-		canonicalJson({
-			metadata: source.metadata,
-			names: source.names,
-			metrics: source.metrics,
-			style: source.style,
-			axes: source.axes,
-			masters: source.masters,
-			defaultMasterId: source.defaultMasterId,
-			instances: source.instances,
-			kerning: source.kerning ?? [],
-		}),
+/** Fingerprint of native kerning, which export writes back when it changes. */
+export function kerningFingerprint(source: EditorFontSource): string {
+	return fingerprint(canonicalJson(source.kerning ?? []))
+}
+
+/**
+ * Native kerning as Glyphs' `kerningLTR`: per Glyphs master, left side, then
+ * right side. A group is `@MMK_L_name` on the left and `@MMK_R_name` on the
+ * right. A pair with one value is written at every master.
+ */
+function glyphsKerning(
+	source: EditorFontSource,
+	glyphsMasterIds: ReadonlyMap<MasterId, string>,
+): GlyphsPlistDictionary | undefined {
+	const names = new Map(source.glyphs.map((glyph) => [glyph.id, glyph.name]))
+	const key = (side: EditorKerningSide, position: "L" | "R") =>
+		isKerningGroupRef(side)
+			? `@MMK_${position}_${side.slice(1)}`
+			: names.get(side)
+	const masters = new Map<string, Map<string, [string, GlyphsPlistNode][]>>()
+	for (const pair of source.kerning ?? []) {
+		const left = key(pair.left, "L")
+		const right = key(pair.right, "R")
+		if (left === undefined || right === undefined) continue
+		for (const master of source.masters) {
+			const value =
+				pair.values === undefined ? pair.value : pair.values[master.id]
+			const glyphsMasterId = glyphsMasterIds.get(master.id)
+			if (value === undefined || glyphsMasterId === undefined) continue
+			const lefts = masters.get(glyphsMasterId) ?? new Map()
+			masters.set(glyphsMasterId, lefts)
+			const rights = lefts.get(left) ?? []
+			lefts.set(left, rights)
+			rights.push([right, plistNumber(value)])
+		}
+	}
+	if (masters.size === 0) return undefined
+	return plistDictionary(
+		[...masters].map(([master, lefts]) => [
+			master,
+			plistDictionary(
+				[...lefts].map(([left, rights]) => [left, plistDictionary(rights)]),
+			),
+		]),
 	)
 }
 
@@ -1017,13 +1056,6 @@ export function exportGlyphsSource(
 			"Exporting Glyphs format 2 is not supported; open and save the source in Glyphs 3 or later before importing.",
 		)
 	const warnings: GlyphsExportDiagnostic[] = []
-	if (fontFingerprint(source) !== interchange.font.fontFingerprint)
-		warnings.push({
-			severity: "warning",
-			code: "glyphs.export_unmapped",
-			message:
-				"Font info, axes, masters, instances, or kerning changed in create-font; those edits are not yet written back to Glyphs, so the exported file keeps the imported values.",
-		})
 
 	const context: GlyphWriteContext = {
 		format,
@@ -1156,9 +1188,36 @@ export function exportGlyphsSource(
 		})
 	}
 
-	const document = decodeDictionary(interchange.font.document, format)
+	const importedDocument = decodeDictionary(interchange.font.document, format)
+	const fontInfo =
+		interchange.font.importedFont === undefined
+			? { document: importedDocument, unwritten: [] }
+			: writeBackFontInfo(
+					importedDocument,
+					interchange.font.importedFont,
+					source,
+					context.glyphsMasterIds,
+				)
+	if (fontInfo.unwritten.length > 0)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.export_unmapped",
+			message: `These font-level edits have no Glyphs counterpart and were not exported, so the file keeps Glyphs' values: ${fontInfo.unwritten.join(", ")}.`,
+		})
+	const document = fontInfo.document
+	// Kerning is regenerated only when it changed, so an unchanged import
+	// keeps Glyphs' own text.
+	const kerningKey = document.entries.some((entry) => entry.key === "kerning")
+		? "kerning"
+		: "kerningLTR"
+	const kerningEntries =
+		interchange.font.kerningFingerprint === undefined ||
+		kerningFingerprint(source) === interchange.font.kerningFingerprint
+			? []
+			: [[kerningKey, glyphsKerning(source, context.glyphsMasterIds)] as const]
 	const root = withEntries(document, [
 		["glyphs", plistList(glyphs)],
+		...kerningEntries,
 		...(Object.entries(FEATURE_LIST_KEYS) as [GlyphsFeatureKind, string][]).map(
 			([kind, key]) =>
 				[

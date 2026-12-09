@@ -651,6 +651,134 @@ describe("Glyphs round trip", () => {
 		)
 	})
 
+	it("writes kerning edits back to Glyphs", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const source: EditorFontSource = {
+			...project.source,
+			glyphs: project.source.glyphs.map((item) =>
+				item.name === "A" || item.name === "Aacute"
+					? { ...item, kerningGroups: { right: "A" } }
+					: item,
+			),
+			kerning: [
+				{
+					left: "@A",
+					right: "glyph:Aacute" as GlyphId,
+					values: {
+						["master:m01" as MasterId]: -40,
+						["master:m02" as MasterId]: -90,
+					},
+				},
+				{
+					left: "glyph:Aacute" as GlyphId,
+					right: "glyph:A" as GlyphId,
+					value: 15,
+				},
+			],
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.warnings).toEqual([])
+		expect(exported.text).toContain(`kerningLTR = {
+m01 = {
+"@MMK_L_A" = {
+Aacute = -40;
+};
+Aacute = {
+A = 15;
+};
+};
+m02 = {
+"@MMK_L_A" = {
+Aacute = -90;
+};
+Aacute = {
+A = 15;
+};
+};
+};
+`)
+		// Importing the exported file gives the same kerning, per master.
+		expect(importOk(exported.text).source.kerning).toEqual([
+			source.kerning![0],
+			{
+				left: "glyph:Aacute",
+				right: "glyph:A",
+				values: { "master:m01": 15, "master:m02": 15 },
+			},
+		])
+	})
+
+	it("writes font info, metrics, masters, and instances back to Glyphs", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const base = project.source
+		const source: EditorFontSource = {
+			...base,
+			names: { ...base.names, family: "Round Trip Pro" },
+			metadata: { ...base.metadata, fontRevision: 1.002 },
+			metrics: {
+				...base.metrics,
+				ascender: 810,
+				overshoots: { ...base.metrics.overshoots, baseline: 12 },
+			},
+			masters: base.masters.map((master) =>
+				master.kind === "source"
+					? {
+							...master,
+							name: "Heavy",
+							location: { ...master.location, "axis:wght": 750 },
+						}
+					: master,
+			),
+			instances: [
+				{
+					...base.instances[0]!,
+					name: "Book",
+					coordinates: { "axis:wght": 450 },
+				},
+				{
+					id: "instance:black",
+					name: "Black",
+					coordinates: { "axis:wght": 700 },
+				},
+			],
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.warnings).toEqual([])
+		const expected = compiledFeatureFixture
+			.replace('familyName = "Round Trip";', 'familyName = "Round Trip Pro";')
+			.replace("versionMinor = 0;", "versionMinor = 2;")
+			.replace(
+				"id = m01;\nmetricValues = (\n{\nover = 16;\npos = 800;\n},\n{\npos = 700;\n},\n{\nover = -16;\n}",
+				"id = m01;\nmetricValues = (\n{\nover = 16;\npos = 810;\n},\n{\npos = 700;\n},\n{\nover = -12;\n}",
+			)
+			.replace("700\n);\nid = m02;", "750\n);\nid = m02;")
+			.replace("name = Bold;", "name = Heavy;")
+			.replace(
+				"instances = (\n{\naxesValues = (\n550\n);\nname = Medium;\n}\n);",
+				"instances = (\n{\naxesValues = (\n450\n);\nname = Book;\n},\n{\naxesValues = (\n700\n);\nname = Black;\n}\n);",
+			)
+		expect(exported.text).toBe(expected)
+	})
+
+	it("reports font-level edits that have no Glyphs counterpart", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const source: EditorFontSource = {
+			...project.source,
+			metrics: { ...project.source.metrics, lineGap: 90 },
+			names: { ...project.source.names, postScriptName: "Custom-Name" },
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.text).toBe(compiledFeatureFixture)
+		expect(exported.warnings).toEqual([
+			expect.objectContaining({
+				code: "glyphs.export_unmapped",
+				message: expect.stringContaining(
+					"names.postScriptName, metrics.lineGap",
+				),
+			}),
+		])
+	})
+
 	it("keeps Glyphs feature code when the feature file is reformatted", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const [path, text] = [...project.featureFiles][0]!

@@ -98,9 +98,15 @@ file for the font and one per glyph. Export merges native state into it:
   alternates, and the other suffix features in the [Glyphs Handbook](https://handbook.glyphsapp.com/automatic-feature-generation/), and
   reproduces the Theia sample's ten automatic entries exactly. The editor
   previews the regenerated code for the saved glyphs.
-- Font info, axes, masters, instances, and kerning are written as imported.
-  Export warns when they were edited in create-font, because those edits are
-  not written back yet.
+- Font-level edits are written back field by field: the family name, units
+  per em, version, vendor ID, lowest readable size, underline, the default
+  master's ascender, cap height, descender, x-height, and their overshoots,
+  axis names, tags, and visibility, master names and locations, instance
+  names and locations, and added or removed instances. Kerning and kerning
+  groups are rewritten from native data when they change. Fields import
+  derives rather than reads, such as Windows metrics, name records other than
+  the family, and style classes, keep Glyphs' values, and export names each
+  one that changed.
 
 An unchanged format 3 import exports byte for byte. Format 4 files are parsed
 and written with the same rules but have not been checked against a file saved

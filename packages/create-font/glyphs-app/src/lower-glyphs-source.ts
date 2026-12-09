@@ -28,8 +28,9 @@ import {
 } from "@create-font/states"
 
 import { automaticFeatureGlyphs } from "./automatic-features.ts"
+import { importedFontInfo } from "./font-info-write-back.ts"
 import {
-	fontFingerprint,
+	kerningFingerprint,
 	hasAutomaticGlyphsFeatures,
 	glyphFingerprint,
 	GLYPHS_INTERCHANGE_FORMAT,
@@ -1812,7 +1813,8 @@ export function lowerGlyphsSource(
 				: { featurePath: GLYPHS_FEATURE_PATH }),
 			...(synthesizedGlyphs.length === 0 ? {} : { synthesizedGlyphs }),
 			...(synthesizedCodePoints.length === 0 ? {} : { synthesizedCodePoints }),
-			fontFingerprint: fontFingerprint(imported),
+			importedFont: importedFontInfo(imported),
+			kerningFingerprint: kerningFingerprint(imported),
 			...(featureText === undefined ||
 			!hasAutomaticGlyphsFeatures(features, formatVersion)
 				? {}

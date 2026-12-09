@@ -74,8 +74,11 @@ Not done:
 - **Automatic alignment and metrics keys** (phase 3). Anchors propagate for
   layout, and the editor shows propagated anchors with a dashed outline, but
   they are not stored or editable.
-- **Writing back other edits.** Changes to font info, masters, instances, or
-  kerning are not written to Glyphs yet. Export warns when they exist.
+- **Writing back derived font info.** Kerning, the family name, version,
+  vertical metrics, axes, masters, and instances are written back. Fields
+  import derives (Windows metrics, line gap, name records other than the
+  family, style classes, instance PostScript names) and adding, removing, or
+  changing the default master are not; export names each one that changed.
 - **Editing special layers.** Brace, bracket, backup, and background layers are
   kept for export but cannot be edited.
 
