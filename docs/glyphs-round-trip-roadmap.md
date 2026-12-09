@@ -84,8 +84,13 @@ Not done:
   import derives (Windows metrics, line gap, name records other than the
   family, style classes, instance PostScript names) and adding, removing, or
   changing the default master are not; export names each one that changed.
-- **Editing special layers.** Brace, bracket, backup, and background layers are
-  kept for export but cannot be edited.
+- **Brace and bracket layers** (deferred until a real font needs them; none of
+  the samples has one). They import as Glyphs-only layers and export
+  unchanged, but cannot be edited and are not compiled: a glyph with a brace
+  layer builds from its masters alone, and a glyph with a bracket layer builds
+  without the alternate. Import warns about both. See phase 5.
+- **Editing other special layers.** Backup and background layers are kept for
+  export but cannot be edited.
 
 ## Where we started
 
