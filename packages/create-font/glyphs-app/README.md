@@ -1,12 +1,13 @@
 # `@create-font/glyphs-app`
 
 Headless Glyphs.app source support for create-font. The package parses editable
-Glyphs 2 and 3 text files into a source-format AST, then explicitly lowers that
-AST into a validated native create-font project.
+Glyphs 2, 3, and 4 text files into a source-format AST, lowers that AST into a
+validated native create-font project, and writes the project back to a
+`.glyphs` file.
 
 ```ts
 import { readFile } from "node:fs/promises"
-import { importGlyphsSource } from "@create-font/glyphs-app"
+import { exportGlyphsSource, importGlyphsSource } from "@create-font/glyphs-app"
 import { parseGlyphsSource } from "@create-font/glyphs-app/parser"
 
 const text = await readFile("MyFont.glyphs", "utf8")
@@ -16,7 +17,15 @@ else console.log(parsed.value.root)
 
 const imported = importGlyphsSource(text)
 if (!imported.ok) console.error(imported.errors)
-else console.log(imported.value.source)
+else {
+	const { source, featureFile, interchange } = imported.value
+	const featureFiles = new Map(
+		featureFile === undefined ? [] : [[featureFile.path, featureFile.text]],
+	)
+	// An unchanged import writes the original file back byte for byte.
+	const exported = exportGlyphsSource({ source, featureFiles, interchange })
+	console.log(exported.text === text)
+}
 ```
 
 ## Architecture
@@ -27,31 +36,59 @@ else console.log(imported.value.source)
   original source text. The `@create-font/glyphs-app/parser` subpath is
   independent of create-font lowering at runtime.
 - `lowerGlyphsSource` translates a parsed Glyphs document into create-font's
-  editor model. Component expansion, axes, instances, cmap, metrics, kerning,
+  editor model. Components, anchors, axes, instances, cmap, metrics, kerning,
   feature validation, fidelity warnings, and native-source validation belong to
-  this stage.
+  this stage. It also returns the Glyphs interchange described below.
 - `importGlyphsSource` composes parsing and lowering for CLI consumers.
+- `exportGlyphsSource` writes native source, the project feature file, and the
+  interchange back to Glyphs text.
 
-The lowering boundary is explicit about what editor v5 can represent:
+The lowering boundary maps Glyphs data to editor v6 like this:
 
-| Glyphs data                                                                                              | Import behavior                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| family/version, UPM, master metrics and style                                                            | default-master values become native metrics/style; Windows metrics conservatively cover every master's outline and control bounds |
-| axes, masters, and instances                                                                             | converted to stable native entities and design locations                                                                          |
-| line and cubic path nodes                                                                                | converted to master-local contours with relative handles and smooth/hard modes                                                    |
-| components                                                                                               | recursively expanded per master with affine transforms; lost component editability is diagnosed                                   |
-| glyph names, export state, notes, widths, and Unicode values                                             | converted to native glyph/layer/cmap data                                                                                         |
-| default-master glyph and class kerning                                                                   | classes expanded to explicit native glyph pairs                                                                                   |
-| classes, prefixes, and features                                                                          | returned as Adobe feature text only when the complete result passes create-font semantic analysis                                 |
-| anchors, guides, backgrounds, special layers, per-master metrics/kerning, and instance export parameters | omitted with property-path warnings because editor v5 has no corresponding field                                                  |
+| Glyphs data                                                                       | Import behavior                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| family/version, UPM, master metrics and style                                     | default-master values become native metrics/style; Windows metrics conservatively cover every master's outline and control bounds                                 |
+| axes, masters, and instances                                                      | converted to stable native entities and design locations                                                                                                          |
+| line and cubic path nodes                                                         | converted to master-local contours with relative handles and smooth/hard modes                                                                                    |
+| components                                                                        | native per-layer components with position, scale, slant, rotation, and alignment; builds compile them into outlines                                               |
+| anchors                                                                           | native per-layer anchors                                                                                                                                          |
+| glyph names, export state, notes, widths, and Unicode values                      | converted to native glyph/layer/cmap data; U+00A0 maps to `space` when no glyph claims it, as in Glyphs exports                                                   |
+| glyph category                                                                    | nonspacing marks, from Glyphs' category keys or else from Unicode data and `comb` names, become `category: "nonspacing-mark"` and compile with zero advance width |
+| default-master glyph and class kerning                                            | classes expanded to explicit native glyph pairs                                                                                                                   |
+| classes, prefixes, and features                                                   | written to `features/glyphs.fea` when the complete result passes create-font semantic analysis; otherwise kept for Glyphs export only, with a warning             |
+| guides, backgrounds, special layers, per-master metrics/kerning, instance details | kept for Glyphs export with property-path warnings because editor v6 has no corresponding field                                                                   |
 
 Missing component references, cycles, invalid transforms/nodes, quadratic
-curves, and invalid resulting editor state are errors. Component expansion is
-memoized and rejects nesting beyond 64 references, or any master layer beyond
-10,000 contours or two million points.
+curves, and invalid resulting editor state are errors. Nesting beyond 64
+component references, or any compiled master layer beyond 10,000 contours or
+two million points, is rejected.
 
 Parsing never depends on filesystem state. All stages are bounded and return
 structured diagnostics instead of partially publishing a project.
+
+## Round trip
+
+Import also returns a Glyphs interchange: everything create-font does not model,
+stored as JSON under `interchange/glyphs-app/` in the font directory, with one
+file for the font and one per glyph. Export merges native state into it:
+
+- Glyphs are written from native outlines, components, anchors, widths, and
+  Unicode values. A glyph whose Glyphs text native state cannot reproduce, such
+  as one with named nodes, keeps that text and uses it until the glyph is
+  edited.
+- Feature entries in `features/glyphs.fea` are sections that start with a
+  `# @glyphs class|prefix|feature <name>` marker, so each maps back to one Glyphs
+  entry. A section that differs from the imported code only in whitespace
+  exports as the imported code, so formatting the file does not rewrite Glyphs
+  code. Removing a section deletes its entry; adding one adds an entry.
+- Font info, axes, masters, instances, and kerning are written as imported.
+  Export warns when they were edited in create-font, because those edits are
+  not written back yet.
+
+An unchanged format 3 import exports byte for byte. Format 4 files are parsed
+and written with the same rules but have not been checked against a file saved
+by Glyphs 4. Exporting format 2 is refused; save the source in Glyphs 3 or later
+first.
 
 ## Trademark
 

@@ -1,6 +1,27 @@
 export * from "./parser.ts"
 export { importGlyphsSource } from "./import-glyphs.ts"
-export { lowerGlyphsSource } from "./lower-glyphs-source.ts"
+export {
+	GLYPHS_FEATURE_PATH,
+	lowerGlyphsSource,
+} from "./lower-glyphs-source.ts"
+export {
+	exportGlyphsSource,
+	GLYPHS_INTERCHANGE_DIRECTORY,
+	GLYPHS_INTERCHANGE_FONT_PATH,
+	GlyphsExportError,
+	glyphsInterchangeGlyphPath,
+	readGlyphsFeatureFile,
+	readGlyphsInterchangeFiles,
+	writeGlyphsFeatureFile,
+	writeGlyphsInterchangeFiles,
+	type GlyphsExportDiagnostic,
+	type GlyphsExportInput,
+	type GlyphsExportOutput,
+	type GlyphsInterchange,
+	type GlyphsInterchangeFeature,
+	type GlyphsInterchangeFont,
+	type GlyphsInterchangeGlyph,
+} from "./glyphs-interchange.ts"
 export type {
 	GlyphsImportDiagnostic,
 	GlyphsImportDiagnosticCode,

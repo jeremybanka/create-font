@@ -31,6 +31,12 @@ import {
 } from "@create-font/target"
 
 import {
+	componentTransform,
+	isMirroringTransform,
+	transformPoint,
+	type AffineTransform,
+} from "./components.ts"
+import {
 	cubicCurveBounds,
 	splitCubicCurve,
 	straightSegmentHandles,
@@ -49,11 +55,16 @@ import {
 import {
 	CREATE_FONT_EDITOR_FORMAT,
 	CREATE_FONT_EDITOR_VERSION,
+	type AnchorId,
 	type AxisId,
+	type ComponentId,
 	type ContourId,
+	type EditorAnchorSource,
+	type EditorComponentSource,
 	type EditorAxisMapEntrySource,
 	type EditorCmapEntrySource,
 	type EditorFontSource,
+	type EditorGlyphCategory,
 	type EditorGlyphSource,
 	type EditorHandleKind,
 	type EditorHandleVectorSource,
@@ -92,12 +103,16 @@ const MAX_UINT16 = 65_535
 export const CUBIC_TO_QUADRATIC_TOLERANCE = 0.5
 export const MAX_CUBIC_SUBDIVISION_DEPTH = 8
 const LIVE_PREVIEW_COMPATIBILITY_CODES = new Set([
+	"compatibility.component_count",
+	"compatibility.component_glyph",
 	"compatibility.path_count",
 	"compatibility.closure",
 	"compatibility.node_count",
 	"compatibility.flattened_count",
 	"compatibility.flattened_pattern",
 ])
+
+const COMPONENT_ALIGNMENTS = new Set(["disabled", "forced", "horizontal"])
 
 export function isLivePreviewCompatibilityError(
 	error: Pick<ProjectionError, "code">,
@@ -356,6 +371,7 @@ interface GlyphState {
 	readonly name: string
 	readonly export: boolean
 	readonly overlap: boolean
+	readonly category: EditorGlyphCategory | null
 }
 
 interface GlyphEditorState {
@@ -952,6 +968,122 @@ function vectorWithLengthAlong(
 	}
 }
 
+/** Maximum component nesting before projection reports a runaway chain. */
+const MAX_COMPONENT_DEPTH = 64
+
+/** An on-curve node with absolute cubic control positions. */
+export interface ResolvedOutlinePoint {
+	readonly x: number
+	readonly y: number
+	readonly incoming?: Vector2
+	readonly outgoing?: Vector2
+}
+
+/** One contour of a layer outline with components resolved. */
+export interface ResolvedOutlineContour {
+	readonly closed: boolean
+	readonly points: readonly ResolvedOutlinePoint[]
+}
+
+function transformOutlineContour(
+	contour: ResolvedOutlineContour,
+	transform: AffineTransform,
+): ResolvedOutlineContour {
+	const points = contour.points.map((point) => ({
+		...transformPoint(transform, point),
+		...(point.incoming === undefined
+			? {}
+			: { incoming: transformPoint(transform, point.incoming) }),
+		...(point.outgoing === undefined
+			? {}
+			: { outgoing: transformPoint(transform, point.outgoing) }),
+	}))
+	if (!isMirroringTransform(transform))
+		return { closed: contour.closed, points }
+	// Mirroring reverses winding; reverse the traversal so filled regions keep
+	// the base glyph's direction. Each node's handles swap roles.
+	const reversed = points.toReversed().map((point) => ({
+		x: point.x,
+		y: point.y,
+		...(point.outgoing === undefined ? {} : { incoming: point.outgoing }),
+		...(point.incoming === undefined ? {} : { outgoing: point.incoming }),
+	}))
+	return {
+		closed: contour.closed,
+		points: contour.closed
+			? [reversed[reversed.length - 1]!, ...reversed.slice(0, -1)]
+			: reversed,
+	}
+}
+
+function outlineContourBounds(contour: ResolvedOutlineContour): readonly {
+	readonly minX: number
+	readonly minY: number
+	readonly maxX: number
+	readonly maxY: number
+}[] {
+	const result = contour.points.map((point) => ({
+		minX: point.x,
+		minY: point.y,
+		maxX: point.x,
+		maxY: point.y,
+	}))
+	const segmentCount = Math.max(
+		0,
+		contour.points.length - (contour.closed ? 0 : 1),
+	)
+	for (let index = 0; index < segmentCount; index += 1) {
+		const start = contour.points[index]!
+		const end = contour.points[(index + 1) % contour.points.length]!
+		if (start.outgoing === undefined && end.incoming === undefined) continue
+		result.push(
+			cubicCurveBounds({
+				p0: start,
+				c1: start.outgoing ?? start,
+				c2: end.incoming ?? end,
+				p3: end,
+			}),
+		)
+	}
+	return result
+}
+
+/** Reverse a closed quadratic contour, keeping its first on-curve point first. */
+function reverseQuadraticContour(
+	contour: readonly PointSource[],
+): readonly PointSource[] {
+	if (contour.length < 2) return contour
+	return [contour[0]!, ...contour.slice(1).toReversed()]
+}
+
+function componentCycleError(
+	path: string,
+	glyphId: GlyphId,
+	cycle: readonly GlyphId[],
+): ProjectionError {
+	return projectionError(
+		cycle.length > MAX_COMPONENT_DEPTH ? "component.depth" : "component.cycle",
+		`${path}.components`,
+		cycle.length > MAX_COMPONENT_DEPTH
+			? `Component nesting exceeds ${MAX_COMPONENT_DEPTH} levels.`
+			: `Components form a cycle: ${cycle.join(" → ")}.`,
+		glyphId,
+	)
+}
+
+function componentBaseError(
+	path: string,
+	component: EditorComponentSource,
+	masterId: MasterId,
+): ProjectionError {
+	return projectionError(
+		"component.base_invalid",
+		`${path}.components[${component.id}]`,
+		`Component base glyph ${component.glyphId} has no valid outline in ${masterId}.`,
+		component.id,
+	)
+}
+
 function validateEditorSourceStructure(source: EditorFontSource): void {
 	if (source.format !== CREATE_FONT_EDITOR_FORMAT) {
 		throw new TypeError(`Expected editor format ${CREATE_FONT_EDITOR_FORMAT}.`)
@@ -1100,6 +1232,48 @@ function validateEditorSourceStructure(source: EditorFontSource): void {
 					}
 				}
 			}
+			const components = layer.components ?? []
+			assertUnique(
+				components.map((component) => component.id),
+				`Component IDs in ${glyph.id}/${layer.masterId}`,
+			)
+			for (const component of components) {
+				if (!glyphIds.has(component.glyphId))
+					throw new TypeError(
+						`Component ${component.id} in ${glyph.id}/${layer.masterId} refers to unknown glyph ${component.glyphId}.`,
+					)
+				for (const value of [
+					component.x,
+					component.y,
+					component.scaleX ?? 1,
+					component.scaleY ?? 1,
+					component.angle ?? 0,
+					component.slantX ?? 0,
+					component.slantY ?? 0,
+				])
+					if (!Number.isFinite(value))
+						throw new TypeError(
+							`Component ${component.id} must contain finite transform values.`,
+						)
+				if (
+					component.alignment !== undefined &&
+					!COMPONENT_ALIGNMENTS.has(component.alignment)
+				)
+					throw new TypeError(
+						`Component ${component.id} has an invalid alignment.`,
+					)
+			}
+			const anchors = layer.anchors ?? []
+			assertUnique(
+				anchors.map((anchor) => anchor.id),
+				`Anchor IDs in ${glyph.id}/${layer.masterId}`,
+			)
+			assertUnique(
+				anchors.map((anchor) => anchor.name),
+				`Anchor names in ${glyph.id}/${layer.masterId}`,
+			)
+			for (const anchor of anchors)
+				assertFiniteVector(anchor, `Anchor ${anchor.id}`)
 		}
 		const ruleIds = new Set<string>()
 		for (const rule of glyph.rules ?? []) {
@@ -1331,6 +1505,20 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		key: "pointPositionValue",
 		default: null,
 	})
+	const layerComponentsAtoms = silo.atomFamily<
+		readonly EditorComponentSource[] | null,
+		LayerKey
+	>({
+		key: "layerComponents",
+		default: null,
+	})
+	const layerAnchorsAtoms = silo.atomFamily<
+		readonly EditorAnchorSource[] | null,
+		LayerKey
+	>({
+		key: "layerAnchors",
+		default: null,
+	})
 	const readAdvanceWidth = (
 		get: ReaderToolkit["get"],
 		key: LayerKey,
@@ -1491,6 +1679,8 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		incomingHandleYAtoms.key,
 		outgoingHandleXAtoms.key,
 		outgoingHandleYAtoms.key,
+		layerComponentsAtoms.key,
+		layerAnchorsAtoms.key,
 		cmapGlyphAtoms.key,
 	])
 	const assertCallerOwnedLoadAtom = (atom: RegularAtomToken<unknown>): void => {
@@ -1551,6 +1741,12 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				timelineKey: ([, glyphId]) => glyphId,
 			}),
 			scopeFamily(outgoingHandleYAtoms, {
+				timelineKey: ([, glyphId]) => glyphId,
+			}),
+			scopeFamily(layerComponentsAtoms, {
+				timelineKey: ([, glyphId]) => glyphId,
+			}),
+			scopeFamily(layerAnchorsAtoms, {
 				timelineKey: ([, glyphId]) => glyphId,
 			}),
 		],
@@ -1753,6 +1949,120 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			},
 	})
 
+	/**
+	 * The first component cycle or over-deep chain reachable from a layer, as
+	 * the glyph path that closes it; null when every reference terminates.
+	 * Reads only component atoms so recursive outline selectors can check it
+	 * before descending.
+	 */
+	const componentCycleSelectors = silo.selectorFamily<
+		readonly GlyphId[] | null,
+		LayerKey
+	>({
+		key: "componentCycle",
+		get:
+			([masterId, glyphId]) =>
+			({ get }) => {
+				const finished = new Set<GlyphId>()
+				const visit = (
+					current: GlyphId,
+					stack: readonly GlyphId[],
+				): readonly GlyphId[] | null => {
+					if (stack.includes(current)) return [...stack, current]
+					if (stack.length >= MAX_COMPONENT_DEPTH) return [...stack, current]
+					if (finished.has(current)) return null
+					const components = get(layerComponentsAtoms, [masterId, current])
+					for (const component of components ?? []) {
+						const cycle = visit(component.glyphId, [...stack, current])
+						if (cycle !== null) return cycle
+					}
+					finished.add(current)
+					return null
+				}
+				return visit(glyphId, [])
+			},
+	})
+
+	/**
+	 * A layer's complete outline in absolute coordinates, with every component
+	 * resolved recursively. Handles are absolute control-point positions.
+	 */
+	const layerOutlineSelectors = silo.selectorFamily<
+		ProjectionResult<readonly ResolvedOutlineContour[]>,
+		LayerKey
+	>({
+		key: "layerOutline",
+		get:
+			([masterId, glyphId]) =>
+			({ get }) => {
+				const path = `$.glyphs[${glyphId}].layers[${masterId}]`
+				const contourIds = get(glyphContourIdsAtoms, [masterId, glyphId])
+				if (contourIds === null)
+					return projectionFailure([
+						projectionError(
+							"layer.missing",
+							path,
+							"Glyph has no layer for this master.",
+							glyphId,
+						),
+					])
+				const errors: ProjectionError[] = []
+				const contours: ResolvedOutlineContour[] = []
+				for (const contourId of contourIds) {
+					const pointIds = get(contourPointIdsAtoms, [
+						masterId,
+						glyphId,
+						contourId,
+					])
+					const closed = get(contourClosedAtoms, [masterId, glyphId, contourId])
+					if (pointIds === null || closed === null) continue
+					const points: ResolvedOutlinePoint[] = []
+					for (const pointId of pointIds) {
+						const node = get(layerNodeSelectors, [masterId, glyphId, pointId])
+						if (!node.ok) {
+							errors.push(...node.errors)
+							continue
+						}
+						const { x, y, incoming, outgoing } = node.value
+						points.push({
+							x,
+							y,
+							...(incoming === undefined
+								? {}
+								: { incoming: { x: x + incoming.x, y: y + incoming.y } }),
+							...(outgoing === undefined
+								? {}
+								: { outgoing: { x: x + outgoing.x, y: y + outgoing.y } }),
+						})
+					}
+					contours.push({ closed, points })
+				}
+				const components = get(layerComponentsAtoms, [masterId, glyphId]) ?? []
+				if (components.length > 0) {
+					const cycle = get(componentCycleSelectors, [masterId, glyphId])
+					if (cycle !== null)
+						errors.push(componentCycleError(path, glyphId, cycle))
+					else
+						for (const component of components) {
+							const base = get(layerOutlineSelectors, [
+								masterId,
+								component.glyphId,
+							])
+							if (!base.ok) {
+								errors.push(componentBaseError(path, component, masterId))
+								continue
+							}
+							const transform = componentTransform(component)
+							for (const contour of base.value)
+								contours.push(transformOutlineContour(contour, transform))
+						}
+				}
+				return errors.length > 0
+					? projectionFailure(errors)
+					: projectionSuccess(contours)
+			},
+	})
+
 	const layerBoundsSelectors = silo.selectorFamily<
 		ProjectionResult<EditorLayerBounds>,
 		LayerKey
@@ -1846,6 +2156,30 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 							}),
 						)
 					}
+				}
+				const components = get(layerComponentsAtoms, [masterId, glyphId]) ?? []
+				if (components.length > 0) {
+					const path = `$.glyphs[${glyphId}].layers[${masterId}]`
+					const cycle = get(componentCycleSelectors, [masterId, glyphId])
+					if (cycle !== null)
+						errors.push(componentCycleError(path, glyphId, cycle))
+					else
+						for (const component of components) {
+							const base = get(layerOutlineSelectors, [
+								masterId,
+								component.glyphId,
+							])
+							if (!base.ok) {
+								errors.push(componentBaseError(path, component, masterId))
+								continue
+							}
+							const transform = componentTransform(component)
+							for (const contour of base.value)
+								for (const bounds of outlineContourBounds(
+									transformOutlineContour(contour, transform),
+								))
+									include(bounds)
+						}
 				}
 				if (errors.length > 0) return projectionFailure(errors)
 				return projectionSuccess(
@@ -2643,11 +2977,128 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		},
 	})
 
+	/** Closed contours of one master layer, as open-corner inference reads them. */
+	const inferableCornerContours = (
+		get: ReaderToolkit["get"],
+		masterId: MasterId,
+		glyphId: GlyphId,
+		contourIds: readonly ContourId[],
+	) =>
+		contourIds.flatMap((contourId) => {
+			const pointIds = get(contourPointIdsAtoms, [masterId, glyphId, contourId])
+			const closed = get(contourClosedAtoms, [masterId, glyphId, contourId])
+			if (pointIds === null || closed !== true) return []
+			const points = pointIds.flatMap((pointId) => {
+				const result = get(layerNodeSelectors, [masterId, glyphId, pointId])
+				if (!result.ok) return []
+				return [
+					{
+						id: pointId,
+						point: { x: result.value.x, y: result.value.y },
+						...(result.value.incoming === undefined
+							? {}
+							: {
+									incoming: {
+										x: result.value.x + result.value.incoming.x,
+										y: result.value.y + result.value.incoming.y,
+									},
+								}),
+						...(result.value.outgoing === undefined
+							? {}
+							: {
+									outgoing: {
+										x: result.value.x + result.value.outgoing.x,
+										y: result.value.y + result.value.outgoing.y,
+									},
+								}),
+						...(result.value.corner === undefined
+							? {}
+							: { corner: result.value.corner }),
+					},
+				]
+			})
+			return points.length === pointIds.length
+				? [{ id: contourId, closed: true as const, points }]
+				: []
+		})
+
+	/**
+	 * Masters correspond by contour and point order, not by ID, so recognized
+	 * corners are compared by their indices.
+	 */
+	const inferredCornerKeyFor = (
+		contourIds: readonly ContourId[],
+		contours: ReturnType<typeof inferableCornerContours>,
+	) => {
+		const contourIndex = new Map(contourIds.map((id, index) => [id, index]))
+		const pointIndex = new Map(
+			contours.flatMap((contour) =>
+				contour.points.map((point, index) => [point.id, index] as const),
+			),
+		)
+		return (
+			contourId: ContourId,
+			firstPointId: PointId,
+			secondPointId: PointId,
+		): string =>
+			`${contourIndex.get(contourId)}:${pointIndex.get(firstPointId)}:${pointIndex.get(secondPointId)}`
+	}
+
+	/**
+	 * Open corners every master of a glyph recognizes. Collapsing a corner in
+	 * some masters but not others would change point counts between masters
+	 * and make the glyph impossible to interpolate, so a corner collapses only
+	 * when all masters agree.
+	 */
+	const inferredCornerConsensusSelectors = silo.selectorFamily<
+		ReadonlySet<string>,
+		GlyphId
+	>({
+		key: "inferredCornerConsensus",
+		get:
+			(glyphId) =>
+			({ get }) => {
+				let consensus: Set<string> | undefined
+				for (const masterId of get(glyphLayerMasterIdsAtoms, glyphId) ?? []) {
+					const contourIds =
+						get(glyphContourIdsAtoms, [masterId, glyphId]) ?? []
+					const contours = inferableCornerContours(
+						get,
+						masterId,
+						glyphId,
+						contourIds,
+					)
+					const cornerKey = inferredCornerKeyFor(contourIds, contours)
+					const recognized = new Set(
+						lowerInferredCorners(contours).corners.map((corner) =>
+							cornerKey(
+								corner.firstContourId,
+								corner.firstPointId,
+								corner.secondPointId,
+							),
+						),
+					)
+					consensus =
+						consensus === undefined
+							? recognized
+							: new Set([...consensus].filter((key) => recognized.has(key)))
+					if (consensus.size === 0) break
+				}
+				return consensus ?? new Set()
+			},
+	})
+
 	const createGlyphLayerSelectors = (
 		key: string,
 		segmentPlanSelectors: typeof curveSegmentPlanSelectors,
-	) =>
-		silo.selectorFamily<ProjectionResult<CompiledGlyphLayer>, LayerKey>({
+	) => {
+		// Named so component layers can read their base glyphs from the same
+		// family; the key is a parameter because this factory makes two families.
+		const layerSelectors = silo.selectorFamily<
+			ProjectionResult<CompiledGlyphLayer>,
+			LayerKey
+		>({
+			// eslint-disable-next-line atom.io/naming-convention
 			key,
 			get:
 				([masterId, glyphId]) =>
@@ -2718,8 +3169,12 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						)
 					}
 
+					// Nonspacing marks take no horizontal space in compiled fonts,
+					// whatever width they are drawn with.
 					const advanceWidth = projectRoundedInteger(
-						readAdvanceWidth(get, [masterId, glyphId]),
+						glyph?.category === "nonspacing-mark"
+							? 0
+							: readAdvanceWidth(get, [masterId, glyphId]),
 						0,
 						MAX_UINT16,
 						`${path}.advanceWidth`,
@@ -2734,59 +3189,25 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					const inferredCornerPoints = new Map<string, Vector2>()
 					const inferredConsumedPoints = new Set<string>()
 					{
-						const inferableContours = (contourIds ?? []).flatMap(
-							(contourId) => {
-								const pointIds = get(contourPointIdsAtoms, [
-									masterId,
-									glyphId,
-									contourId,
-								])
-								const closed = get(contourClosedAtoms, [
-									masterId,
-									glyphId,
-									contourId,
-								])
-								if (pointIds === null || closed !== true) return []
-								const points = pointIds.flatMap((pointId) => {
-									const result = get(layerNodeSelectors, [
-										masterId,
-										glyphId,
-										pointId,
-									])
-									if (!result.ok) return []
-									return [
-										{
-											id: pointId,
-											point: { x: result.value.x, y: result.value.y },
-											...(result.value.incoming === undefined
-												? {}
-												: {
-														incoming: {
-															x: result.value.x + result.value.incoming.x,
-															y: result.value.y + result.value.incoming.y,
-														},
-													}),
-											...(result.value.outgoing === undefined
-												? {}
-												: {
-														outgoing: {
-															x: result.value.x + result.value.outgoing.x,
-															y: result.value.y + result.value.outgoing.y,
-														},
-													}),
-											...(result.value.corner === undefined
-												? {}
-												: { corner: result.value.corner }),
-										},
-									]
-								})
-								return points.length === pointIds.length
-									? [{ id: contourId, closed: true, points }]
-									: []
-							},
+						const inferableContours = inferableCornerContours(
+							get,
+							masterId,
+							glyphId,
+							contourIds ?? [],
 						)
-						for (const contour of lowerInferredCorners(inferableContours)
-							.contours) {
+						const consensus = get(inferredCornerConsensusSelectors, glyphId)
+						const cornerKey = inferredCornerKeyFor(
+							contourIds ?? [],
+							inferableContours,
+						)
+						for (const contour of lowerInferredCorners(
+							inferableContours,
+							{},
+							(contourId, firstPointId, secondPointId) =>
+								consensus.has(
+									cornerKey(contourId, firstPointId, secondPointId),
+								),
+						).contours) {
 							const loweredIds = new Set(
 								contour.points.map((point) => point.id),
 							)
@@ -3173,6 +3594,56 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						}
 						contours.push(contour)
 					}
+					const components =
+						get(layerComponentsAtoms, [masterId, glyphId]) ?? []
+					if (components.length > 0) {
+						const cycle = get(componentCycleSelectors, [masterId, glyphId])
+						if (cycle !== null)
+							errors.push(componentCycleError(path, glyphId, cycle))
+						else
+							for (const component of components) {
+								const base = get(layerSelectors, [masterId, component.glyphId])
+								if (!base.ok) {
+									errors.push(componentBaseError(path, component, masterId))
+									continue
+								}
+								const transform = componentTransform(component)
+								const mirrored = isMirroringTransform(transform)
+								for (const baseContour of base.value.contours) {
+									const transformed: PointSource[] = []
+									for (const point of baseContour) {
+										const position = transformPoint(transform, point)
+										const x = projectRoundedInteger(
+											position.x,
+											MIN_GLYPH_COORDINATE,
+											MAX_GLYPH_COORDINATE,
+											`${path}.components[${component.id}].x`,
+											component.id,
+										)
+										const y = projectRoundedInteger(
+											position.y,
+											MIN_GLYPH_COORDINATE,
+											MAX_GLYPH_COORDINATE,
+											`${path}.components[${component.id}].y`,
+											component.id,
+										)
+										if (!x.ok) errors.push(...x.errors)
+										if (!y.ok) errors.push(...y.errors)
+										if (x.ok && y.ok)
+											transformed.push({
+												x: x.value,
+												y: y.value,
+												onCurve: point.onCurve,
+											})
+									}
+									const ordered = mirrored
+										? reverseQuadraticContour(transformed)
+										: transformed
+									contours.push([...ordered])
+									flattenedPoints.push(...ordered)
+								}
+							}
+					}
 					if (errors.length > 0 || !advanceWidth.ok) {
 						return projectionFailure(errors, warnings)
 					}
@@ -3191,6 +3662,8 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					)
 				},
 		})
+		return layerSelectors
+	}
 	const glyphLayerSelectors = createGlyphLayerSelectors(
 		"glyphLayer",
 		curveSegmentPlanSelectors,
@@ -3418,6 +3891,39 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				if (!defaultLayer.ok || !collectedLayers.ok) {
 					return projectionFailure(errors, warnings)
 				}
+
+				const defaultComponents =
+					get(layerComponentsAtoms, [defaultMasterId, glyphId]) ?? []
+				for (const masterId of model.value.masterIds) {
+					const components =
+						get(layerComponentsAtoms, [masterId, glyphId]) ?? []
+					const layerPath = `$.glyphs[${glyphId}].layers[${masterId}].components`
+					if (components.length !== defaultComponents.length) {
+						errors.push(
+							projectionError(
+								"compatibility.component_count",
+								layerPath,
+								`Component count differs: ${defaultComponents.length} in ${defaultMasterId}, ${components.length} in ${masterId}.`,
+								glyphId,
+							),
+						)
+						continue
+					}
+					const mismatch = components.findIndex(
+						(component, index) =>
+							component.glyphId !== defaultComponents[index]?.glyphId,
+					)
+					if (mismatch >= 0)
+						errors.push(
+							projectionError(
+								"compatibility.component_glyph",
+								`${layerPath}[${mismatch}]`,
+								`Component ${mismatch} references ${components[mismatch]?.glyphId} in ${masterId} but ${defaultComponents[mismatch]?.glyphId} in ${defaultMasterId}.`,
+								components[mismatch]?.id ?? glyphId,
+							),
+						)
+				}
+				if (errors.length > 0) return projectionFailure(errors, warnings)
 
 				const componentCount = defaultLayer.value.flattenedPoints.length * 2 + 4
 				const rawVectors = Array.from(
@@ -4453,6 +4959,9 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					const advanceWidth = readAdvanceWidth(get, [masterId, glyphId])
 					const bounds = get(layerBoundsSelectors, [masterId, glyphId])
 					if (advanceWidth === null) return null
+					const components =
+						get(layerComponentsAtoms, [masterId, glyphId]) ?? []
+					const anchors = get(layerAnchorsAtoms, [masterId, glyphId]) ?? []
 					const allPoints = contours.flatMap((contour) => contour.points)
 					layers.push({
 						masterId,
@@ -4463,12 +4972,15 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 								? 0
 								: Math.min(...allPoints.map((point) => point.x)),
 						contours,
+						...(components.length === 0 ? {} : { components }),
+						...(anchors.length === 0 ? {} : { anchors }),
 					})
 				}
 				return deepFreeze({
 					id: glyphId,
 					name: glyph.name,
 					export: glyph.export,
+					...(glyph.category === null ? {} : { category: glyph.category }),
 					...(glyphEditor.note.length === 0 ? {} : { note: glyphEditor.note }),
 					...(glyphEditor.color === null ? {} : { color: glyphEditor.color }),
 					...(glyph.overlap ? { overlap: true } : {}),
@@ -4616,6 +5128,8 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					}
 					set(advanceWidthValueAtoms, [masterId, glyphId], null)
 					set(glyphContourIdsAtoms, [masterId, glyphId], null)
+					set(layerComponentsAtoms, [masterId, glyphId], null)
+					set(layerAnchorsAtoms, [masterId, glyphId], null)
 				}
 				set(glyphAtoms, glyphId, null)
 				set(glyphEditorAtoms, glyphId, null)
@@ -4724,6 +5238,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						name: glyph.name,
 						export: glyph.export,
 						overlap: glyph.overlap ?? false,
+						category: glyph.category ?? null,
 					}),
 				)
 				set(
@@ -4763,6 +5278,18 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						advanceWidthValueAtoms,
 						[layer.masterId, glyph.id],
 						layer.advanceWidth,
+					)
+					set(
+						layerComponentsAtoms,
+						[layer.masterId, glyph.id],
+						deepFreeze(
+							(layer.components ?? []).map((component) => ({ ...component })),
+						),
+					)
+					set(
+						layerAnchorsAtoms,
+						[layer.masterId, glyph.id],
+						deepFreeze((layer.anchors ?? []).map((anchor) => ({ ...anchor }))),
 					)
 					for (const point of points) {
 						const pointId = point.id

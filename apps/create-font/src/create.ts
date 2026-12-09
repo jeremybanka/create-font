@@ -10,8 +10,15 @@ import {
 } from "node:fs/promises"
 import { basename, dirname, join, resolve } from "node:path"
 
-import { formatSourceFea } from "@create-art/source-format"
-import type { ImportedGlyphsSource } from "@create-font/glyphs-app"
+import {
+	formatSourceFea,
+	formatSourceJson,
+	type SourceJsonValue,
+} from "@create-art/source-format"
+import {
+	writeGlyphsInterchangeFiles,
+	type ImportedGlyphsSource,
+} from "@create-font/glyphs-app"
 import {
 	CREATE_FONT_SOURCE_FORMAT,
 	CREATE_FONT_SOURCE_VERSION,
@@ -227,9 +234,9 @@ async function createFontFiles(
 					})()
 		if (imported !== undefined)
 			files["features/index.json"] =
-				imported.featureSource === undefined
+				imported.featureFile === undefined
 					? []
-					: [{ path: "features/glyphs-import.fea" }]
+					: [{ path: imported.featureFile.path }]
 		for (const [path, value] of Object.entries(files)) {
 			const destination = join(temporaryRoot, path)
 			const kind = sourceUnitKindForPath(path)
@@ -248,13 +255,27 @@ async function createFontFiles(
 			await mkdir(dirname(destination), { recursive: true })
 			await writeFile(destination, formatted.value, { flag: "wx" })
 		}
-		if (imported?.featureSource !== undefined) {
-			await mkdir(join(temporaryRoot, "features"), { recursive: true })
-			await writeFile(
-				join(temporaryRoot, "features", "glyphs-import.fea"),
-				formatSourceFea(imported.featureSource, "features/glyphs-import.fea"),
-				{ flag: "wx" },
+		// Glyphs interchange is written in canonical form like the rest of the
+		// project. Export keeps the imported Glyphs feature code wherever the
+		// formatted sections differ from it only in whitespace.
+		const glyphsFiles = new Map<string, string>()
+		if (imported?.featureFile !== undefined)
+			glyphsFiles.set(
+				imported.featureFile.path,
+				formatSourceFea(imported.featureFile.text, imported.featureFile.path),
 			)
+		if (imported !== undefined)
+			for (const [path, text] of writeGlyphsInterchangeFiles(
+				imported.interchange,
+			))
+				glyphsFiles.set(
+					path,
+					formatSourceJson(JSON.parse(text) as SourceJsonValue, path),
+				)
+		for (const [path, text] of glyphsFiles) {
+			const destination = join(temporaryRoot, path)
+			await mkdir(dirname(destination), { recursive: true })
+			await writeFile(destination, text, { flag: "wx" })
 		}
 		await rename(temporaryRoot, root)
 	} catch (error) {

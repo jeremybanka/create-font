@@ -1,5 +1,7 @@
 import type { EditorFontSource } from "@create-font/states"
 
+import type { GlyphsInterchange } from "./glyphs-interchange.ts"
+
 import type {
 	GlyphsSourceDiagnostic,
 	GlyphsSourceDiagnosticCode,
@@ -8,6 +10,7 @@ import type {
 export type GlyphsImportDiagnosticCode =
 	| GlyphsSourceDiagnosticCode
 	| "glyphs.component_cycle"
+	| "glyphs.export_unmapped"
 	| "glyphs.invalid_node"
 	| "glyphs.missing_component"
 	| "glyphs.missing_layer"
@@ -28,8 +31,15 @@ export interface GlyphsImportDiagnostic {
 
 export interface ImportedGlyphsSource {
 	readonly source: EditorFontSource
-	/** A best-effort Adobe feature source assembled from Glyphs classes and features. */
-	readonly featureSource?: string
+	/**
+	 * Project feature file with the Glyphs classes, prefixes, and features
+	 * create-font compiles, one marked section per entry. Absent when the
+	 * Glyphs feature code is outside create-font's supported subset; the
+	 * code is then kept only in interchange.
+	 */
+	readonly featureFile?: { readonly path: string; readonly text: string }
+	/** Glyphs data create-font does not model, for exact export. */
+	readonly interchange: GlyphsInterchange
 	readonly warnings: readonly GlyphsImportDiagnostic[]
 }
 

@@ -3,7 +3,7 @@ import type { EditorFontSource } from "@create-font/states"
 /** The file is the editor document itself; no additional envelope is added. */
 export const CREATE_FONT_EDITOR_FORMAT: EditorFontSource["format"] =
 	"create-font.editor"
-export const CREATE_FONT_EDITOR_VERSION: EditorFontSource["editorVersion"] = 5
+export const CREATE_FONT_EDITOR_VERSION: EditorFontSource["editorVersion"] = 6
 
 /**
  * JSON has no bigint scalar. OpenType timestamps therefore use canonical,

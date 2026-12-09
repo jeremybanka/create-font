@@ -2,21 +2,57 @@ import {
 	analyzeFeaProject,
 	validateEditorFontSource,
 } from "@create-font/source"
-import type {
-	EditorAxisSource,
-	EditorFontSource,
-	EditorGlyphLayerSource,
-	EditorGlyphSource,
-	EditorInstanceSource,
-	EditorMasterSource,
+import {
+	componentTransform,
+	createFontEditorState,
+	transformPoint,
+	type AnchorId,
+	type ComponentId,
+	type EditorAnchorSource,
+	type EditorAxisSource,
+	type EditorComponentAlignment,
+	type EditorComponentSource,
+	type EditorFontSource,
+	type EditorGlyphLayerSource,
+	type EditorGlyphSource,
+	type EditorInstanceSource,
+	type EditorMasterSource,
+	type GlyphId,
+	type MasterId,
+	type PointId,
 } from "@create-font/states"
 
+import {
+	fontFingerprint,
+	glyphFingerprint,
+	GLYPHS_INTERCHANGE_FORMAT,
+	GLYPHS_INTERCHANGE_VERSION,
+	residualJson,
+	writeGlyphDictionary,
+	writeGlyphsFeatureFile,
+	type GlyphsFeatureKind,
+	type GlyphsFeatureSection,
+	type GlyphsInterchange,
+	type GlyphsInterchangeFeature,
+	type GlyphsInterchangeGlyph,
+	type GlyphWriteContext,
+} from "./glyphs-interchange.ts"
+import { encodeGlyphsJson, type GlyphsJson } from "./glyphs-json.ts"
+import {
+	plistEntry,
+	writeGlyphsPlist,
+	type GlyphsPlistDictionary,
+	type GlyphsPlistNode,
+} from "./glyphs-plist.ts"
 import type {
 	GlyphsSourceDictionary as PlistDictionary,
 	GlyphsSourceDocument,
 	GlyphsSourceValue as PlistValue,
 } from "./glyphs-source-types.ts"
 import type { GlyphsImportDiagnostic, GlyphsImportResult } from "./types.ts"
+
+/** Project path of the feature file holding imported Glyphs features. */
+export const GLYPHS_FEATURE_PATH = "features/glyphs.fea"
 
 function dictionary(
 	value: PlistValue | undefined,
@@ -54,6 +90,16 @@ function dictionaries(
 		const record = dictionary(item)
 		return record === undefined ? [] : [record]
 	})
+}
+
+function lexicalDictionaries(
+	node: GlyphsPlistNode | undefined,
+): readonly GlyphsPlistDictionary[] {
+	return node?.kind === "array"
+		? node.items.filter(
+				(item): item is GlyphsPlistDictionary => item.kind === "dictionary",
+			)
+		: []
 }
 
 function identifier(value: string): string {
@@ -245,12 +291,17 @@ function parseNode(value: PlistValue): RawNode | undefined {
 type NativePoint = EditorGlyphLayerSource["contours"][number]["points"][number]
 type NativeContour = EditorGlyphLayerSource["contours"][number]
 
+interface SoftDowngrade {
+	readonly path: string
+	readonly pointId: PointId
+}
+
 function convertPath(
 	path: PlistDictionary,
 	idPrefix: string,
 	diagnosticPath: string,
 	errors: GlyphsImportDiagnostic[],
-	softDowngrades: string[],
+	softDowngrades: SoftDowngrade[],
 ): NativeContour | undefined {
 	const rawNodes = array(path.nodes).map(parseNode)
 	if (rawNodes.some((node) => node === undefined)) {
@@ -329,6 +380,9 @@ function convertPath(
 			})
 		}
 	}
+	// Glyphs permits approximately smooth handles. Native soft nodes have an
+	// exact geometric invariant, so keep their geometry and relax only the
+	// mode; interchange remembers the Glyphs flag for export.
 	for (let pointIndex = 0; pointIndex < points.length; pointIndex += 1) {
 		const point = points[pointIndex]
 		if (point === undefined || point.mode !== "soft") continue
@@ -350,42 +404,12 @@ function convertPath(
 						})()
 		if (valid) continue
 		points[pointIndex] = { ...point, mode: "hard" }
-		softDowngrades.push(
-			`${diagnosticPath}.nodes[${onCurveIndices[pointIndex] ?? pointIndex}]`,
-		)
+		softDowngrades.push({
+			path: `${diagnosticPath}.nodes[${onCurveIndices[pointIndex] ?? pointIndex}]`,
+			pointId: point.id,
+		})
 	}
 	return { id: `contour:${idPrefix}`, closed, points }
-}
-
-interface Transform {
-	readonly a: number
-	readonly b: number
-	readonly c: number
-	readonly d: number
-	readonly tx: number
-	readonly ty: number
-}
-
-const identityTransform: Transform = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 }
-
-function parseTransform(value: PlistValue | undefined): Transform | undefined {
-	if (value === undefined) return identityTransform
-	const text = string(value)
-	if (text === undefined) return undefined
-	const values = text
-		.replace(/[{}()]/gu, "")
-		.split(",")
-		.map((part) => Number(part.trim()))
-	if (values.length !== 6 || values.some((item) => !Number.isFinite(item)))
-		return undefined
-	return {
-		a: values[0] as number,
-		b: values[1] as number,
-		c: values[2] as number,
-		d: values[3] as number,
-		tx: values[4] as number,
-		ty: values[5] as number,
-	}
 }
 
 function tupleNumbers(
@@ -398,64 +422,129 @@ function tupleNumbers(
 		: undefined
 }
 
-function componentTransform(shape: PlistDictionary): Transform | undefined {
-	if (shape.transform !== undefined) return parseTransform(shape.transform)
-	const position = tupleNumbers(shape.pos, 2) ?? [0, 0]
-	const scale = tupleNumbers(shape.scale, 2) ?? [1, 1]
-	const slant = tupleNumbers(shape.slant, 2) ?? [0, 0]
-	const angle = number(shape.angle) ?? 0
-	if (
-		[...position, ...scale, ...slant, angle].some(
-			(item) => !Number.isFinite(item),
-		)
-	)
+/** Parse a Glyphs 2 `"{x, y}"` point string. */
+function legacyPoint(
+	value: PlistValue | undefined,
+): readonly number[] | undefined {
+	const text = string(value)
+	if (text === undefined) return undefined
+	const values = text
+		.replace(/[{}]/gu, "")
+		.split(",")
+		.map((part) => Number(part.trim()))
+	return values.length === 2 && values.every(Number.isFinite)
+		? values
+		: undefined
+}
+
+const DEGREES = 180 / Math.PI
+
+/** Round away floating-point noise from decomposition. */
+function clean(value: number): number {
+	const rounded = Math.round(value * 1e9) / 1e9
+	return Object.is(rounded, -0) ? 0 : rounded
+}
+
+/**
+ * Decompose a Glyphs 2 affine component transform into the native
+ * scale → horizontal slant → counterclockwise rotation order.
+ */
+function decomposeLegacyTransform(
+	value: PlistValue | undefined,
+): Omit<EditorComponentSource, "id" | "glyphId"> | undefined {
+	const text = string(value)
+	if (text === undefined) return undefined
+	const values = text
+		.replace(/[{}()]/gu, "")
+		.split(",")
+		.map((part) => Number(part.trim()))
+	if (values.length !== 6 || values.some((item) => !Number.isFinite(item)))
 		return undefined
-	const horizontalSlant = Math.tan(((slant[0] ?? 0) * Math.PI) / 180)
-	const verticalSlant = Math.tan(((slant[1] ?? 0) * Math.PI) / 180)
-	const radians = (-angle * Math.PI) / 180
-	const cosine = Math.cos(radians)
-	const sine = Math.sin(radians)
-	const a = scale[0] ?? 1
-	const b = verticalSlant * a
-	const d = scale[1] ?? 1
-	const c = horizontalSlant * d
+	const [a, b, c, d, tx, ty] = values as [
+		number,
+		number,
+		number,
+		number,
+		number,
+		number,
+	]
+	if (b === 0 && c === 0) return { x: tx, y: ty, scaleX: a, scaleY: d }
+	const scaleX = Math.hypot(a, b)
+	if (scaleX === 0) return undefined
+	const angle = Math.atan2(b, a) * DEGREES
+	const cosine = a / scaleX
+	const sine = b / scaleX
+	const shear = cosine * c + sine * d
+	const scaleY = -sine * c + cosine * d
+	if (scaleY === 0) return undefined
 	return {
-		a: cosine * a - sine * b,
-		b: sine * a + cosine * b,
-		c: cosine * c - sine * d,
-		d: sine * c + cosine * d,
-		tx: position[0] ?? 0,
-		ty: position[1] ?? 0,
+		x: tx,
+		y: ty,
+		scaleX: clean(scaleX),
+		scaleY: clean(scaleY),
+		angle: clean(angle),
+		slantX: clean(Math.atan(shear / scaleY) * DEGREES),
 	}
 }
 
-function transformContour(
-	contour: NativeContour,
-	transform: Transform,
-	id: string,
-): NativeContour {
-	const vector = (point: Readonly<{ x: number; y: number }>) => ({
-		x: transform.a * point.x + transform.c * point.y,
-		y: transform.b * point.x + transform.d * point.y,
-	})
+const ALIGNMENTS: ReadonlyMap<number, EditorComponentAlignment> = new Map([
+	[-1, "disabled"],
+	[1, "forced"],
+	[3, "horizontal"],
+])
+
+function convertComponent(
+	shape: PlistDictionary,
+	id: ComponentId,
+	glyphId: GlyphId,
+	diagnosticPath: string,
+	errors: GlyphsImportDiagnostic[],
+): EditorComponentSource | undefined {
+	let geometry: Omit<EditorComponentSource, "id" | "glyphId"> | undefined
+	if (shape.transform !== undefined)
+		geometry = decomposeLegacyTransform(shape.transform)
+	else {
+		const position = tupleNumbers(shape.pos, 2) ?? [0, 0]
+		const scale = tupleNumbers(shape.scale, 2) ?? [1, 1]
+		const slant = tupleNumbers(shape.slant, 2) ?? [0, 0]
+		const angle = number(shape.angle) ?? 0
+		const valid =
+			(shape.pos === undefined || tupleNumbers(shape.pos, 2) !== undefined) &&
+			(shape.scale === undefined ||
+				tupleNumbers(shape.scale, 2) !== undefined) &&
+			(shape.slant === undefined ||
+				tupleNumbers(shape.slant, 2) !== undefined) &&
+			(shape.angle === undefined || number(shape.angle) !== undefined)
+		geometry = valid
+			? {
+					x: position[0]!,
+					y: position[1]!,
+					scaleX: scale[0]!,
+					scaleY: scale[1]!,
+					angle,
+					slantX: slant[0]!,
+					slantY: slant[1]!,
+				}
+			: undefined
+	}
+	if (geometry === undefined) {
+		errors.push({
+			severity: "error",
+			code: "glyphs.invalid_value",
+			path: `${diagnosticPath}.transform`,
+			message:
+				"A component transform must contain finite legacy affine values or finite v3 position, scale, angle, and slant values.",
+		})
+		return undefined
+	}
+	const alignment = ALIGNMENTS.get(number(shape.alignment) ?? 0)
+	const anchor = string(shape.anchor)
 	return {
-		...contour,
-		id: `contour:${id}`,
-		points: contour.points.map((point, pointIndex) => {
-			const transformed = vector(point)
-			return {
-				...point,
-				id: `point:${id}:${pointIndex}`,
-				x: transformed.x + transform.tx,
-				y: transformed.y + transform.ty,
-				...(point.incoming === undefined
-					? {}
-					: { incoming: vector(point.incoming) }),
-				...(point.outgoing === undefined
-					? {}
-					: { outgoing: vector(point.outgoing) }),
-			}
-		}),
+		id,
+		glyphId,
+		...geometry,
+		...(alignment === undefined ? {} : { alignment }),
+		...(anchor === undefined ? {} : { anchor }),
 	}
 }
 
@@ -466,42 +555,123 @@ function layerShapes(layer: PlistDictionary): readonly PlistDictionary[] {
 		: [...dictionaries(layer.paths), ...dictionaries(layer.components)]
 }
 
-function featureSource(root: PlistDictionary): string | undefined {
-	const chunks: string[] = []
-	for (const item of dictionaries(root.classes)) {
-		if (enabled(item.disabled, false)) continue
-		const name = string(item.name)
-		const code = string(item.code)
-		if (name !== undefined && code !== undefined)
-			chunks.push(`@${name} = [\n${code}\n];`)
-	}
-	for (const item of dictionaries(root.featurePrefixes)) {
-		if (enabled(item.disabled, false)) continue
-		const code = string(item.code)
-		if (code !== undefined && code.trim() !== "") chunks.push(code)
-	}
-	for (const item of dictionaries(root.features)) {
-		if (enabled(item.disabled, false)) continue
-		const name = string(item.tag ?? item.name)
-		const code = string(item.code)
-		if (name !== undefined && code !== undefined)
-			chunks.push(`feature ${name} {\n${code}\n} ${name};`)
-	}
-	return chunks.length === 0 ? undefined : `${chunks.join("\n\n")}\n`
+function isComponentShape(shape: PlistDictionary): boolean {
+	return (
+		shape.nodes === undefined && string(shape.ref ?? shape.name) !== undefined
+	)
 }
 
 function postScriptFamilyName(name: string): string {
 	return name.normalize("NFKD").replace(/[^A-Za-z0-9]/gu, "") || "ImportedFont"
 }
 
+/** Glyph properties native create-font glyph data supplies. */
+const NATIVE_GLYPH_KEYS = new Set(["glyphname", "layers", "export", "note"])
+/** Master-layer properties native create-font layers supply. */
+const NATIVE_LAYER_KEYS = new Set([
+	"width",
+	"shapes",
+	"anchors",
+	"paths",
+	"components",
+])
+/** Root properties held natively or in their own interchange records. */
+const SEPARATE_ROOT_KEYS = new Set([
+	"glyphs",
+	"classes",
+	"featurePrefixes",
+	"features",
+])
+const FEATURE_LISTS: readonly (readonly [GlyphsFeatureKind, string])[] = [
+	["class", "classes"],
+	["prefix", "featurePrefixes"],
+	["feature", "features"],
+]
+
+/**
+ * Whether Glyphs treats a glyph as a nonspacing mark, which it exports with
+ * zero advance width. Explicit category keys win; otherwise Glyphs' glyph
+ * data classifies combining characters, their suffixed variants, and glyphs
+ * named like `acutecomb`.
+ */
+function isNonspacingMark(
+	name: string,
+	glyph: PlistDictionary,
+	glyphByName: ReadonlyMap<string, PlistDictionary>,
+	codePointsOf: (glyph: PlistDictionary) => readonly number[],
+	seen = new Set<string>(),
+): boolean {
+	const category = string(glyph.category)
+	if (category !== undefined)
+		return category === "Mark" && string(glyph.subCategory) === "Nonspacing"
+	if (
+		codePointsOf(glyph).some((codePoint) =>
+			/\p{Mn}|\p{Me}/u.test(String.fromCodePoint(codePoint)),
+		)
+	)
+		return true
+	const base = name.split(".")[0] ?? name
+	const baseGlyph = glyphByName.get(base)
+	if (base !== name && baseGlyph !== undefined && !seen.has(base)) {
+		seen.add(name)
+		return isNonspacingMark(base, baseGlyph, glyphByName, codePointsOf, seen)
+	}
+	return /comb$/u.test(base)
+}
+
+const MAXIMUM_COMPONENT_DEPTH = 64
+const MAXIMUM_LAYER_CONTOURS = 10_000
+const MAXIMUM_LAYER_POINTS = 2_000_000
+
+/** Copy left side bearings as create-font derives them from loaded outlines. */
+let sideBearingEditorCount = 0
+function withDerivedSideBearings(source: EditorFontSource): EditorFontSource {
+	sideBearingEditorCount += 1
+	const editor = createFontEditorState({
+		key: `glyphs-import/side-bearings/${sideBearingEditorCount}`,
+	})
+	editor.actions.load(source)
+	const derived = editor.read.editorSource()
+	if (derived === null) return source
+	const bearings = new Map(
+		derived.glyphs.flatMap((glyph) =>
+			glyph.layers.map(
+				(layer) =>
+					[`${glyph.id}\0${layer.masterId}`, layer.leftSideBearing] as const,
+			),
+		),
+	)
+	return {
+		...source,
+		glyphs: source.glyphs.map((glyph) => ({
+			...glyph,
+			layers: glyph.layers.map((layer) => ({
+				...layer,
+				leftSideBearing:
+					bearings.get(`${glyph.id}\0${layer.masterId}`) ??
+					layer.leftSideBearing,
+			})),
+		})),
+	}
+}
+
+interface GlyphDraft {
+	readonly name: string
+	readonly lexical: GlyphsPlistDictionary
+	properties: GlyphsJson
+	readonly layers: GlyphsJson[]
+	readonly smoothNodes: PointId[]
+	readonly shapeOrder: Record<MasterId, string>
+}
+
 /** Lower one parsed Glyphs source document into validated create-font data. */
 export function lowerGlyphsSource(
 	document: GlyphsSourceDocument,
 ): GlyphsImportResult {
-	const { formatVersion, root } = document
+	const { formatVersion, root, tree } = document
 	const errors: GlyphsImportDiagnostic[] = []
 	const warnings: GlyphsImportDiagnostic[] = []
-	const softDowngrades: string[] = []
+	const softDowngrades: SoftDowngrade[] = []
 	const family = string(root.familyName)?.trim() || "Imported Font"
 	const rawMasters = dictionaries(root.fontMaster ?? root.masters)
 	if (rawMasters.length === 0) {
@@ -565,7 +735,7 @@ export function lowerGlyphsSource(
 	}
 	const masterIds = rawMasters.map(
 		(master, index) =>
-			`master:${identifier(string(master.id) ?? `master-${index + 1}`)}` as const,
+			`master:${identifier(string(master.id) ?? `master-${index + 1}`)}` as MasterId,
 	)
 	const axes: EditorAxisSource[] = definitions.map((definition, axisIndex) => {
 		const values = [...masterCoordinates, ...instanceCoordinates].map(
@@ -584,7 +754,7 @@ export function lowerGlyphsSource(
 		}
 	})
 	const masters: EditorMasterSource[] = rawMasters.map((master, index) => {
-		const id = masterIds[index] as (typeof masterIds)[number]
+		const id = masterIds[index] as MasterId
 		const name =
 			string(master.name) ?? string(master.weight) ?? `Master ${index + 1}`
 		if (index === defaultMasterIndex) return { id, kind: "default", name }
@@ -601,18 +771,21 @@ export function lowerGlyphsSource(
 			support: { kind: "non-intermediate" },
 		}
 	})
+	const glyphsMasterIds = rawMasters.map((master) => string(master.id))
+	const knownMasterIds = new Set(glyphsMasterIds.flatMap((id) => id ?? []))
+
+	// -------------------------------------------------------------------------
+	// Glyph inventory
+
 	const rawGlyphs = dictionaries(root.glyphs)
-	let componentCount = 0
-	let firstComponentPath: string | undefined
-	let firstAnchorPath: string | undefined
-	let firstGuidePath: string | undefined
-	let firstSpecialLayerPath: string | undefined
-	let firstBackgroundPath: string | undefined
-	const knownMasterIds = new Set(
-		rawMasters.flatMap((master) => string(master.id) ?? []),
-	)
+	const lexicalGlyphs = lexicalDictionaries(plistEntry(tree, "glyphs"))
 	const glyphByName = new Map<string, PlistDictionary>()
 	const glyphIndexByName = new Map<string, number>()
+	const lexicalByName = new Map<string, GlyphsPlistDictionary>()
+	let firstGuidePath: string | undefined
+	let firstBackgroundPath: string | undefined
+	let firstSpecialLayerPath: string | undefined
+	let firstAlternateLayerPath: string | undefined
 	for (const [index, glyph] of rawGlyphs.entries()) {
 		const name = string(glyph.glyphname ?? glyph.glyphName)
 		if (name === undefined || name === "") {
@@ -635,10 +808,10 @@ export function lowerGlyphsSource(
 		}
 		glyphByName.set(name, glyph)
 		glyphIndexByName.set(name, index)
+		const lexical = lexicalGlyphs[index]
+		if (lexical !== undefined) lexicalByName.set(name, lexical)
 		for (const [layerIndex, layer] of dictionaries(glyph.layers).entries()) {
 			const layerPath = `$.glyphs[${index}].layers[${layerIndex}]`
-			if (array(layer.anchors).length > 0 && firstAnchorPath === undefined)
-				firstAnchorPath = `${layerPath}.anchors`
 			if (
 				array(layer.guides ?? layer.guideLines).length > 0 &&
 				firstGuidePath === undefined
@@ -647,46 +820,32 @@ export function lowerGlyphsSource(
 			if (layer.background !== undefined && firstBackgroundPath === undefined)
 				firstBackgroundPath = `${layerPath}.background`
 			const layerId = string(layer.layerId)
-			if (
-				layerId !== undefined &&
-				!knownMasterIds.has(layerId) &&
-				firstSpecialLayerPath === undefined
-			)
-				firstSpecialLayerPath = layerPath
-			for (const [shapeIndex, shape] of layerShapes(layer).entries()) {
-				if (
-					shape.nodes !== undefined ||
-					string(shape.ref ?? shape.name) === undefined
-				)
-					continue
-				componentCount += 1
-				firstComponentPath ??= `${layerPath}.shapes[${shapeIndex}]`
-			}
+			if (layerId === undefined || knownMasterIds.has(layerId)) continue
+			const attributes = dictionary(layer.attr)
+			const alternate =
+				attributes?.coordinates !== undefined ||
+				attributes?.axisRules !== undefined ||
+				/[[{]/u.test(string(layer.name) ?? "")
+			if (alternate) firstAlternateLayerPath ??= layerPath
+			else firstSpecialLayerPath ??= layerPath
 		}
 	}
-	if (firstComponentPath !== undefined)
-		warnings.push({
-			severity: "warning",
-			code: "glyphs.unsupported_data",
-			path: firstComponentPath,
-			message: `${componentCount} component shape${componentCount === 1 ? " was" : "s were"} expanded to contours; component editability is not represented by create-font.`,
-		})
 	for (const [path, message] of [
 		[
-			firstAnchorPath,
-			"Anchors are not represented by create-font and were omitted.",
-		],
-		[
 			firstGuidePath,
-			"Layer guides are not represented by create-font and were omitted.",
+			"Layer guides are kept for Glyphs export but are not shown or edited in create-font.",
 		],
 		[
 			firstBackgroundPath,
-			"Layer backgrounds are not represented by create-font and were omitted.",
+			"Layer backgrounds are kept for Glyphs export but are not shown or edited in create-font.",
 		],
 		[
 			firstSpecialLayerPath,
-			"Brace, bracket, color, and other non-master layers are not represented by create-font and were omitted.",
+			"Backup and other non-master layers are kept for Glyphs export but are not shown or edited in create-font.",
+		],
+		[
+			firstAlternateLayerPath,
+			"Brace and bracket layers are kept for Glyphs export, but create-font does not compile them, so built fonts lack their intermediate or alternate designs.",
 		],
 	] as const) {
 		if (path !== undefined)
@@ -697,217 +856,278 @@ export function lowerGlyphsSource(
 				message,
 			})
 	}
+	const glyphIdByName = new Map(
+		[...glyphByName.keys()].map(
+			(name) => [name, `glyph:${identifier(name)}` as GlyphId] as const,
+		),
+	)
 
-	const componentLayerCache = new Map<string, readonly NativeContour[]>()
-	const maximumComponentDepth = 64
-	const maximumLayerContours = 10_000
-	const maximumLayerPoints = 2_000_000
-	const contoursForLayer = (
-		glyphName: string,
-		masterId: string,
-		stack: readonly string[] = [],
-	): readonly NativeContour[] => {
-		const cacheKey = `${glyphName}\0${masterId}`
-		const cached = componentLayerCache.get(cacheKey)
-		if (cached !== undefined) return cached
-		if (stack.length >= maximumComponentDepth) {
-			errors.push({
-				severity: "error",
-				code: "glyphs.resource_limit",
-				path: `$.glyphs[${glyphIndexByName.get(glyphName) ?? 0}]`,
-				message: `Component nesting exceeds the maximum depth of ${maximumComponentDepth}.`,
-			})
-			return []
+	// -------------------------------------------------------------------------
+	// Component graph: references must exist, be acyclic, and stay bounded.
+
+	const masterLayerOf = (
+		glyph: PlistDictionary,
+		glyphsMasterId: string,
+	):
+		| { readonly layer: PlistDictionary; readonly index: number }
+		| undefined => {
+		const layers = dictionaries(glyph.layers)
+		const index = layers.findIndex(
+			(item) =>
+				string(item.layerId ?? item.associatedMasterId) === glyphsMasterId,
+		)
+		return index < 0 ? undefined : { layer: layers[index]!, index }
+	}
+	const references = new Map<string, Set<string>>()
+	for (const [name, glyph] of glyphByName) {
+		const refs = new Set<string>()
+		for (const glyphsMasterId of knownMasterIds) {
+			const found = masterLayerOf(glyph, glyphsMasterId)
+			if (found === undefined) continue
+			for (const [shapeIndex, shape] of layerShapes(found.layer).entries()) {
+				if (!isComponentShape(shape)) continue
+				const reference = string(shape.ref ?? shape.name) as string
+				if (glyphByName.has(reference)) refs.add(reference)
+				else
+					errors.push({
+						severity: "error",
+						code: "glyphs.missing_component",
+						path: `$.glyphs[${glyphIndexByName.get(name) ?? 0}].layers[${found.index}].shapes[${shapeIndex}]`,
+						message: `Component ${JSON.stringify(reference)} does not refer to an imported glyph.`,
+					})
+			}
 		}
-		if (stack.includes(glyphName)) {
+		references.set(name, refs)
+	}
+	const depthByName = new Map<string, number>()
+	const visiting: string[] = []
+	let graphFailed = false
+	const componentDepth = (name: string): number => {
+		const known = depthByName.get(name)
+		if (known !== undefined) return known
+		const cycleStart = visiting.indexOf(name)
+		if (cycleStart >= 0) {
+			graphFailed = true
 			errors.push({
 				severity: "error",
 				code: "glyphs.component_cycle",
-				path: `$.glyphs[${glyphIndexByName.get(glyphName) ?? 0}]`,
-				message: `Component cycle detected: ${[...stack, glyphName].join(" -> ")}.`,
+				path: `$.glyphs[${glyphIndexByName.get(name) ?? 0}]`,
+				message: `Component cycle detected: ${[...visiting.slice(cycleStart), name].join(" -> ")}.`,
 			})
-			return []
+			return 0
 		}
-		const glyph = glyphByName.get(glyphName)
-		if (glyph === undefined) {
-			errors.push({
-				severity: "error",
-				code: "glyphs.missing_component",
-				path: "$",
-				message: `Component glyph ${JSON.stringify(glyphName)} does not exist.`,
-			})
-			return []
-		}
-		const layers = dictionaries(glyph.layers)
-		const layerIndex = layers.findIndex(
-			(item) => string(item.layerId ?? item.associatedMasterId) === masterId,
-		)
-		const layer = layers[layerIndex]
-		if (layer === undefined) {
-			errors.push({
-				severity: "error",
-				code: "glyphs.missing_layer",
-				path: `$.glyphs[${glyphIndexByName.get(glyphName) ?? 0}].layers`,
-				message: `Glyph ${JSON.stringify(glyphName)} has no geometry for master ${JSON.stringify(masterId)}.`,
-			})
-			return []
-		}
-		const layerPath = `$.glyphs[${glyphIndexByName.get(glyphName) ?? 0}].layers[${layerIndex}]`
-		const contours: NativeContour[] = []
-		let pointCount = 0
-		for (const [shapeIndex, shape] of layerShapes(layer).entries()) {
-			const nodes = shape.nodes
-			if (nodes !== undefined) {
-				const contour = convertPath(
-					shape,
-					`${identifier(glyphName)}:${identifier(masterId)}:${shapeIndex}`,
-					`${layerPath}.shapes[${shapeIndex}]`,
-					errors,
-					softDowngrades,
-				)
-				if (contour !== undefined) {
-					if (pointCount + contour.points.length > maximumLayerPoints) {
-						errors.push({
-							severity: "error",
-							code: "glyphs.resource_limit",
-							path: `${layerPath}.shapes[${shapeIndex}]`,
-							message: `Expanded component layer exceeds ${maximumLayerPoints.toLocaleString("en-US")} points.`,
-						})
-						break
-					}
-					pointCount += contour.points.length
-					contours.push(contour)
-				}
-				continue
-			}
-			const reference = string(shape.ref ?? shape.name)
-			if (reference === undefined) continue
-			if (!glyphByName.has(reference)) {
-				errors.push({
-					severity: "error",
-					code: "glyphs.missing_component",
-					path: `${layerPath}.shapes[${shapeIndex}]`,
-					message: `Component ${JSON.stringify(reference)} does not refer to an imported glyph.`,
-				})
-				continue
-			}
-			const transform = componentTransform(shape)
-			if (transform === undefined) {
-				errors.push({
-					severity: "error",
-					code: "glyphs.invalid_value",
-					path: `${layerPath}.shapes[${shapeIndex}].transform`,
-					message:
-						"A component transform must contain finite legacy affine values or finite v3 position, scale, angle, and slant values.",
-				})
-				continue
-			}
-			for (const [componentContourIndex, contour] of contoursForLayer(
-				reference,
-				masterId,
-				[...stack, glyphName],
-			).entries()) {
-				if (
-					contours.length >= maximumLayerContours ||
-					pointCount + contour.points.length > maximumLayerPoints
-				) {
-					errors.push({
-						severity: "error",
-						code: "glyphs.resource_limit",
-						path: `${layerPath}.shapes[${shapeIndex}]`,
-						message:
-							contours.length >= maximumLayerContours
-								? `Expanded component layer exceeds ${maximumLayerContours.toLocaleString("en-US")} contours.`
-								: `Expanded component layer exceeds ${maximumLayerPoints.toLocaleString("en-US")} points.`,
-					})
-					break
-				}
-				pointCount += contour.points.length
-				contours.push(
-					transformContour(
-						contour,
-						transform,
-						`${identifier(glyphName)}:${identifier(masterId)}:${shapeIndex}:${componentContourIndex}`,
-					),
-				)
-			}
-		}
-		componentLayerCache.set(cacheKey, contours)
-		return contours
+		if (visiting.length > MAXIMUM_COMPONENT_DEPTH) return 0
+		visiting.push(name)
+		let depth = 0
+		for (const reference of references.get(name) ?? [])
+			depth = Math.max(depth, componentDepth(reference) + 1)
+		visiting.pop()
+		depthByName.set(name, depth)
+		return depth
 	}
-	// Glyphs permits approximately smooth handles. Native soft nodes have an
-	// exact geometric invariant, so keep their geometry and relax only the mode.
-	// This is summarized to keep large imports actionable instead of noisy.
+	for (const name of glyphByName.keys()) {
+		if (componentDepth(name) < MAXIMUM_COMPONENT_DEPTH) continue
+		graphFailed = true
+		errors.push({
+			severity: "error",
+			code: "glyphs.resource_limit",
+			path: `$.glyphs[${glyphIndexByName.get(name) ?? 0}]`,
+			message: `Component nesting exceeds the maximum depth of ${MAXIMUM_COMPONENT_DEPTH}.`,
+		})
+		break
+	}
+
+	// -------------------------------------------------------------------------
+	// Native glyphs and interchange drafts
+
+	const unicodeStrings = (glyph: PlistDictionary): readonly string[] => {
+		const rawUnicode = glyph.unicode ?? glyph.unicodes
+		return Array.isArray(rawUnicode)
+			? rawUnicode.flatMap((item) => string(item) ?? [])
+			: string(rawUnicode) === undefined
+				? []
+				: formatVersion >= 3
+					? [string(rawUnicode) as string]
+					: (string(rawUnicode) as string).split(",")
+	}
+	const glyphCodePoints = (glyph: PlistDictionary): readonly number[] =>
+		unicodeStrings(glyph).flatMap((unicode) => {
+			const value = Number.parseInt(unicode, formatVersion >= 3 ? 10 : 16)
+			return Number.isInteger(value) && value >= 0 && value <= 0x10ffff
+				? [value]
+				: []
+		})
 
 	const glyphs: EditorGlyphSource[] = []
+	const drafts = new Map<GlyphId, GlyphDraft>()
 	const cmap: EditorFontSource["cmap"][number][] = []
 	const glyphNameById = new Map<string, string>()
 	let omittedUnexportedUnicodeCount = 0
 	let firstUnexportedUnicodePath: string | undefined
-	for (const [glyphIndex, [name, glyph]] of [...glyphByName].entries()) {
+	for (const [name, glyph] of glyphByName) {
+		const glyphIndex = glyphIndexByName.get(name) ?? 0
+		const glyphPath = `$.glyphs[${glyphIndex}]`
+		const id = glyphIdByName.get(name) as GlyphId
+		const collidingName = glyphNameById.get(id)
+		if (collidingName !== undefined) {
+			errors.push({
+				severity: "error",
+				code: "glyphs.invalid_value",
+				path: `${glyphPath}.glyphname`,
+				message: `Glyph names ${JSON.stringify(collidingName)} and ${JSON.stringify(name)} map to the same create-font ID ${JSON.stringify(id)}.`,
+			})
+			continue
+		}
+		glyphNameById.set(id, name)
+		const lexical = lexicalByName.get(name)
+		const lexicalLayers = lexicalDictionaries(
+			lexical === undefined ? undefined : plistEntry(lexical, "layers"),
+		)
+		const nativeLayerIndices = new Set<number>()
+		const firstDowngrade = softDowngrades.length
+		const draft: GlyphDraft = {
+			name,
+			lexical: lexical ?? { kind: "dictionary", entries: [], inline: false },
+			properties: {},
+			layers: [],
+			smoothNodes: [],
+			shapeOrder: {},
+		}
 		const layers: EditorGlyphLayerSource[] = []
 		for (
 			let masterIndex = 0;
 			masterIndex < rawMasters.length;
 			masterIndex += 1
 		) {
-			const sourceMasterId = string(rawMasters[masterIndex]?.id)
+			const glyphsMasterId = glyphsMasterIds[masterIndex]
 			const masterId = masterIds[masterIndex]
-			if (sourceMasterId === undefined || masterId === undefined) continue
-			const layer = dictionaries(glyph.layers).find(
-				(item) =>
-					string(item.layerId ?? item.associatedMasterId) === sourceMasterId,
-			)
-			if (layer === undefined) {
+			if (glyphsMasterId === undefined || masterId === undefined) continue
+			const found = masterLayerOf(glyph, glyphsMasterId)
+			if (found === undefined) {
 				errors.push({
 					severity: "error",
 					code: "glyphs.missing_layer",
-					path: `$.glyphs[${glyphIndex}].layers`,
-					message: `Glyph ${JSON.stringify(name)} has no geometry for master ${JSON.stringify(sourceMasterId)}.`,
+					path: `${glyphPath}.layers`,
+					message: `Glyph ${JSON.stringify(name)} has no geometry for master ${JSON.stringify(glyphsMasterId)}.`,
 				})
 				continue
 			}
-			const contours = contoursForLayer(name, sourceMasterId)
-			const minimumX = contours.flatMap((contour) =>
-				contour.points.map((point) => point.x),
-			)
+			nativeLayerIndices.add(found.index)
+			const { layer } = found
+			const layerPath = `${glyphPath}.layers[${found.index}]`
+			const prefix = `${identifier(name)}:${identifier(glyphsMasterId)}`
+			const contours: NativeContour[] = []
+			const components: EditorComponentSource[] = []
+			let order = ""
+			for (const [shapeIndex, shape] of layerShapes(layer).entries()) {
+				const shapePath = `${layerPath}.shapes[${shapeIndex}]`
+				if (isComponentShape(shape)) {
+					order += "c"
+					const reference = string(shape.ref ?? shape.name) as string
+					const referenceId = glyphIdByName.get(reference)
+					if (referenceId === undefined) continue
+					const component = convertComponent(
+						shape,
+						`component:${prefix}:${shapeIndex}`,
+						referenceId,
+						shapePath,
+						errors,
+					)
+					if (component !== undefined) components.push(component)
+					continue
+				}
+				if (shape.nodes === undefined) continue
+				order += "p"
+				const contour = convertPath(
+					shape,
+					`${prefix}:${shapeIndex}`,
+					shapePath,
+					errors,
+					softDowngrades,
+				)
+				if (contour !== undefined) contours.push(contour)
+			}
+			if (!/^p*c*$/u.test(order)) draft.shapeOrder[masterId] = order
+			const anchors: EditorAnchorSource[] = []
+			const anchorNames = new Set<string>()
+			for (const [anchorIndex, anchor] of dictionaries(
+				layer.anchors,
+			).entries()) {
+				const anchorName = string(anchor.name)
+				const position =
+					anchor.pos === undefined
+						? (legacyPoint(anchor.position) ?? [0, 0])
+						: tupleNumbers(anchor.pos, 2)
+				if (
+					anchorName === undefined ||
+					position === undefined ||
+					anchorNames.has(anchorName)
+				) {
+					errors.push({
+						severity: "error",
+						code: "glyphs.invalid_value",
+						path: `${layerPath}.anchors[${anchorIndex}]`,
+						message:
+							anchorName !== undefined && anchorNames.has(anchorName)
+								? `Anchor ${JSON.stringify(anchorName)} appears more than once in this layer.`
+								: "An anchor must have a name and a finite position.",
+					})
+					continue
+				}
+				anchorNames.add(anchorName)
+				anchors.push({
+					id: `anchor:${prefix}:${identifier(anchorName)}` as AnchorId,
+					name: anchorName,
+					x: position[0]!,
+					y: position[1]!,
+				})
+			}
 			layers.push({
 				masterId,
 				advanceWidth: number(layer.width) ?? 0,
-				leftSideBearing:
-					number(layer.LSB) ??
-					(minimumX.length === 0 ? 0 : Math.min(...minimumX)),
+				leftSideBearing: 0,
 				contours,
+				...(components.length === 0 ? {} : { components }),
+				...(anchors.length === 0 ? {} : { anchors }),
 			})
 		}
-		const id = `glyph:${identifier(name)}` as const
-		const collidingName = glyphNameById.get(id)
-		if (collidingName !== undefined) {
-			errors.push({
-				severity: "error",
-				code: "glyphs.invalid_value",
-				path: `$.glyphs[${glyphIndexByName.get(name) ?? glyphIndex}].glyphname`,
-				message: `Glyph names ${JSON.stringify(collidingName)} and ${JSON.stringify(name)} map to the same create-font ID ${JSON.stringify(id)}.`,
-			})
-			continue
-		}
-		glyphNameById.set(id, name)
-		const note = string(glyph.note)
+		draft.smoothNodes.push(
+			...softDowngrades.slice(firstDowngrade).map((item) => item.pointId),
+		)
 		const glyphExports = enabled(glyph.export, true)
+		const note = string(glyph.note)
+		const nonspacingMark = isNonspacingMark(
+			name,
+			glyph,
+			glyphByName,
+			glyphCodePoints,
+		)
 		glyphs.push({
 			id,
 			name,
 			export: glyphExports,
+			...(nonspacingMark ? { category: "nonspacing-mark" as const } : {}),
 			...(note === undefined ? {} : { note }),
 			layers,
 		})
-		const rawUnicode = glyph.unicode ?? glyph.unicodes
-		const unicodeValues = Array.isArray(rawUnicode)
-			? rawUnicode.flatMap((item) => string(item) ?? [])
-			: string(rawUnicode) === undefined
-				? []
-				: [string(rawUnicode) as string]
-		for (const unicode of unicodeValues) {
+		const format = formatVersion
+		const omitGlyph = new Set(NATIVE_GLYPH_KEYS)
+		if (glyphExports) omitGlyph.add("unicode")
+		draft.properties = residualJson(draft.lexical, omitGlyph, format)
+		draft.layers.push(
+			...lexicalLayers.map((layer, layerIndex) =>
+				residualJson(
+					layer,
+					nativeLayerIndices.has(layerIndex)
+						? NATIVE_LAYER_KEYS
+						: new Set<string>(),
+					format,
+				),
+			),
+		)
+		drafts.set(id, draft)
+
+		for (const unicode of unicodeStrings(glyph)) {
 			const syntax = formatVersion >= 3 ? /^[0-9]+$/u : /^[0-9A-Fa-f]+$/u
 			const codePoint = syntax.test(unicode)
 				? Number.parseInt(unicode, formatVersion >= 3 ? 10 : 16)
@@ -921,26 +1141,91 @@ export function lowerGlyphsSource(
 				errors.push({
 					severity: "error",
 					code: "glyphs.invalid_value",
-					path: `$.glyphs[${glyphIndex}].unicode`,
+					path: `${glyphPath}.unicode`,
 					message: `Unicode value ${JSON.stringify(unicode)} is not a valid ${formatVersion >= 3 ? "decimal" : "hexadecimal"} scalar value for Glyphs format ${formatVersion}.`,
 				})
 				continue
 			}
 			if (!glyphExports) {
 				omittedUnexportedUnicodeCount += 1
-				firstUnexportedUnicodePath ??= `$.glyphs[${glyphIndexByName.get(name) ?? glyphIndex}].unicode`
+				firstUnexportedUnicodePath ??= `${glyphPath}.unicode`
 				continue
 			}
 			cmap.push({ codePoint, glyphId: id })
 		}
 	}
+
+	// Component expansion stays bounded so compiled layers stay tractable.
+	if (!graphFailed) {
+		const glyphById = new Map(glyphs.map((glyph) => [glyph.id, glyph]))
+		const sizes = new Map<string, { contours: number; points: number }>()
+		const layerSize = (
+			glyphId: GlyphId,
+			masterId: MasterId,
+		): { contours: number; points: number } => {
+			const key = `${glyphId}\0${masterId}`
+			const known = sizes.get(key)
+			if (known !== undefined) return known
+			const layer = glyphById
+				.get(glyphId)
+				?.layers.find((item) => item.masterId === masterId)
+			const size = { contours: 0, points: 0 }
+			for (const contour of layer?.contours ?? []) {
+				size.contours += 1
+				size.points += contour.points.length
+			}
+			for (const component of layer?.components ?? []) {
+				const nested = layerSize(component.glyphId, masterId)
+				size.contours += nested.contours
+				size.points += nested.points
+			}
+			sizes.set(key, size)
+			return size
+		}
+		search: for (const glyph of glyphs)
+			for (const layer of glyph.layers) {
+				const size = layerSize(glyph.id, layer.masterId)
+				if (
+					size.contours <= MAXIMUM_LAYER_CONTOURS &&
+					size.points <= MAXIMUM_LAYER_POINTS
+				)
+					continue
+				errors.push({
+					severity: "error",
+					code: "glyphs.resource_limit",
+					path: `$.glyphs[${glyphIndexByName.get(glyph.name) ?? 0}]`,
+					message:
+						size.contours > MAXIMUM_LAYER_CONTOURS
+							? `Expanded component layer exceeds ${MAXIMUM_LAYER_CONTOURS.toLocaleString("en-US")} contours.`
+							: `Expanded component layer exceeds ${MAXIMUM_LAYER_POINTS.toLocaleString("en-US")} points.`,
+				})
+				break search
+			}
+	}
+
 	if (firstUnexportedUnicodePath !== undefined)
 		warnings.push({
 			severity: "warning",
 			code: "glyphs.unsupported_data",
 			path: firstUnexportedUnicodePath,
-			message: `${omittedUnexportedUnicodeCount} Unicode mapping${omittedUnexportedUnicodeCount === 1 ? " was" : "s were"} omitted because exported fonts cannot map characters to non-exporting glyphs.`,
+			message: `${omittedUnexportedUnicodeCount} Unicode mapping${omittedUnexportedUnicodeCount === 1 ? " was" : "s were"} left out of the character map because exported fonts cannot map characters to non-exporting glyphs; Glyphs export keeps them.`,
 		})
+	// Glyphs maps U+00A0 to `space` on export when no glyph claims it.
+	const synthesizedCodePoints: { codePoint: number; glyphId: GlyphId }[] = []
+	const spaceGlyph = glyphs.find(
+		(glyph) => glyph.name === "space" && glyph.export,
+	)
+	if (
+		spaceGlyph !== undefined &&
+		!cmap.some((entry) => entry.codePoint === 0xa0) &&
+		![...glyphByName.values()].some((glyph) =>
+			glyphCodePoints(glyph).includes(0xa0),
+		)
+	) {
+		cmap.push({ codePoint: 0xa0, glyphId: spaceGlyph.id })
+		synthesizedCodePoints.push({ codePoint: 0xa0, glyphId: spaceGlyph.id })
+	}
+	const fileGlyphOrder = glyphs.map((glyph) => glyph.id)
 	const glyphOrder = array(customParameters(root).get("glyphOrder")).flatMap(
 		(item) => string(item) ?? [],
 	)
@@ -952,6 +1237,7 @@ export function lowerGlyphsSource(
 				(order.get(b.name) ?? Number.MAX_SAFE_INTEGER),
 		)
 	}
+	const synthesizedGlyphs: GlyphId[] = []
 	const notdefIndex = glyphs.findIndex((glyph) => glyph.name === ".notdef")
 	if (notdefIndex < 0) {
 		glyphs.unshift({
@@ -965,12 +1251,13 @@ export function lowerGlyphsSource(
 				contours: [],
 			})),
 		})
+		synthesizedGlyphs.push("glyph:.notdef")
 		warnings.push({
 			severity: "warning",
 			code: "glyphs.unsupported_data",
 			path: "$.glyphs",
 			message:
-				"A minimal .notdef glyph was synthesized at glyph ID 0 because the Glyphs source did not contain one.",
+				"A minimal .notdef glyph was synthesized at glyph ID 0 because the Glyphs source did not contain one; Glyphs export leaves it out.",
 		})
 	} else if (notdefIndex > 0) {
 		const [notdef] = glyphs.splice(notdefIndex, 1)
@@ -980,9 +1267,12 @@ export function lowerGlyphsSource(
 		warnings.push({
 			severity: "warning",
 			code: "glyphs.unsupported_data",
-			path: softDowngrades[0] as string,
-			message: `${softDowngrades.length} approximately smooth node${softDowngrades.length === 1 ? " was" : "s were"} preserved geometrically and imported as hard because create-font soft handles must be exactly collinear and opposed.`,
+			path: softDowngrades[0]!.path,
+			message: `${softDowngrades.length} approximately smooth node${softDowngrades.length === 1 ? " was" : "s were"} preserved geometrically and imported as hard because create-font soft handles must be exactly collinear and opposed; Glyphs export keeps them smooth.`,
 		})
+
+	// -------------------------------------------------------------------------
+	// Font-level data
 
 	const defaultMaster = rawMasters[defaultMasterIndex] as PlistDictionary
 	const defaultMasterId = string(defaultMaster.id) ?? ""
@@ -999,12 +1289,12 @@ export function lowerGlyphsSource(
 				"Only default-master kerning is represented by create-font; other masters were omitted.",
 		})
 	if (defaultKerning !== undefined) {
-		const glyphIdByName = new Map(glyphs.map((glyph) => [glyph.name, glyph.id]))
+		const glyphIdOfName = new Map(glyphs.map((glyph) => [glyph.name, glyph.id]))
 		const leftGroups = new Map<string, string[]>()
 		const rightGroups = new Map<string, string[]>()
 		for (const glyph of rawGlyphs) {
 			const name = string(glyph.glyphname ?? glyph.glyphName)
-			const id = name === undefined ? undefined : glyphIdByName.get(name)
+			const id = name === undefined ? undefined : glyphIdOfName.get(name)
 			if (id === undefined) continue
 			const left = string(glyph.kernLeft ?? glyph.leftKerningGroup)
 			const right = string(glyph.kernRight ?? glyph.rightKerningGroup)
@@ -1017,7 +1307,7 @@ export function lowerGlyphsSource(
 			key: string,
 			side: "left" | "right",
 		): readonly string[] => {
-			const direct = glyphIdByName.get(key)
+			const direct = glyphIdOfName.get(key)
 			if (direct !== undefined) return [direct]
 			const match = /^@MMK_[LR]_(.*)$/u.exec(key)
 			if (match === null) return []
@@ -1056,13 +1346,13 @@ export function lowerGlyphsSource(
 						)
 						const pairKey = `${left}\0${right}`
 						const priority =
-							(glyphIdByName.has(leftKey) ? 1 : 0) +
-							(glyphIdByName.has(rightKey) ? 1 : 0)
+							(glyphIdOfName.has(leftKey) ? 1 : 0) +
+							(glyphIdOfName.has(rightKey) ? 1 : 0)
 						if ((pairPriorities.get(pairKey) ?? -1) > priority) continue
 						pairPriorities.set(pairKey, priority)
 						pairs.set(pairKey, {
-							left: left as `glyph:${string}`,
-							right: right as `glyph:${string}`,
+							left: left as GlyphId,
+							right: right as GlyphId,
 							value,
 						})
 					}
@@ -1154,28 +1444,88 @@ export function lowerGlyphsSource(
 		number(root.italicAngle) ??
 		defaultMetrics?.italicAngle?.pos ??
 		0
+
+	// Windows metrics cover every control point of every resolved outline,
+	// including components placed by their transforms.
+	const glyphById = new Map(glyphs.map((glyph) => [glyph.id, glyph]))
+	const yExtents = new Map<string, readonly [number, number] | null>()
+	const layerYExtent = (
+		glyphId: GlyphId,
+		masterId: MasterId,
+	): readonly [number, number] | null => {
+		const key = `${glyphId}\0${masterId}`
+		if (yExtents.has(key)) return yExtents.get(key)!
+		yExtents.set(key, null)
+		const layer = glyphById
+			.get(glyphId)
+			?.layers.find((item) => item.masterId === masterId)
+		let minimum = Number.POSITIVE_INFINITY
+		let maximum = Number.NEGATIVE_INFINITY
+		const include = (y: number): void => {
+			minimum = Math.min(minimum, y)
+			maximum = Math.max(maximum, y)
+		}
+		for (const contour of layer?.contours ?? [])
+			for (const point of contour.points) {
+				include(point.y)
+				if (point.incoming !== undefined) include(point.y + point.incoming.y)
+				if (point.outgoing !== undefined) include(point.y + point.outgoing.y)
+			}
+		for (const component of layer?.components ?? []) {
+			const transform = componentTransform(component)
+			const nested = resolvedControlPoints(component.glyphId, masterId)
+			for (const point of nested) include(transformPoint(transform, point).y)
+		}
+		const extent: readonly [number, number] | null =
+			minimum <= maximum ? [minimum, maximum] : null
+		yExtents.set(key, extent)
+		return extent
+	}
+	const controlPoints = new Map<string, readonly { x: number; y: number }[]>()
+	const resolvedControlPoints = (
+		glyphId: GlyphId,
+		masterId: MasterId,
+	): readonly { x: number; y: number }[] => {
+		const key = `${glyphId}\0${masterId}`
+		const known = controlPoints.get(key)
+		if (known !== undefined) return known
+		controlPoints.set(key, [])
+		const layer = glyphById
+			.get(glyphId)
+			?.layers.find((item) => item.masterId === masterId)
+		const points: { x: number; y: number }[] = []
+		for (const contour of layer?.contours ?? [])
+			for (const point of contour.points) {
+				points.push({ x: point.x, y: point.y })
+				if (point.incoming !== undefined)
+					points.push({
+						x: point.x + point.incoming.x,
+						y: point.y + point.incoming.y,
+					})
+				if (point.outgoing !== undefined)
+					points.push({
+						x: point.x + point.outgoing.x,
+						y: point.y + point.outgoing.y,
+					})
+			}
+		for (const component of layer?.components ?? []) {
+			const transform = componentTransform(component)
+			for (const point of resolvedControlPoints(component.glyphId, masterId))
+				points.push(transformPoint(transform, point))
+		}
+		controlPoints.set(key, points)
+		return points
+	}
 	let outlineMaximumY = 0
 	let outlineMinimumY = 0
-	for (const glyph of glyphs) {
-		for (const layer of glyph.layers) {
-			for (const contour of layer.contours) {
-				for (const point of contour.points) {
-					for (const y of [
-						point.y,
-						...(point.incoming === undefined
-							? []
-							: [point.y + point.incoming.y]),
-						...(point.outgoing === undefined
-							? []
-							: [point.y + point.outgoing.y]),
-					]) {
-						outlineMaximumY = Math.max(outlineMaximumY, y)
-						outlineMinimumY = Math.min(outlineMinimumY, y)
-					}
-				}
+	if (errors.length === 0)
+		for (const glyph of glyphs)
+			for (const layer of glyph.layers) {
+				const extent = layerYExtent(glyph.id, layer.masterId)
+				if (extent === null) continue
+				outlineMinimumY = Math.min(outlineMinimumY, extent[0])
+				outlineMaximumY = Math.max(outlineMaximumY, extent[1])
 			}
-		}
-	}
 	const metricAscenders = metricsByMaster.flatMap((metrics) =>
 		metrics.ascender === undefined ? [] : [metrics.ascender.pos],
 	)
@@ -1211,7 +1561,7 @@ export function lowerGlyphsSource(
 		Math.min(16_383, Math.max(0, Math.round(Math.abs(value ?? 0))))
 	const source: EditorFontSource = {
 		format: "create-font.editor",
-		editorVersion: 5,
+		editorVersion: 6,
 		metadata: {
 			unitsPerEm: number(root.unitsPerEm) ?? 1000,
 			fontRevision: revision,
@@ -1262,9 +1612,7 @@ export function lowerGlyphsSource(
 		},
 		axes,
 		masters,
-		defaultMasterId: masterIds[
-			defaultMasterIndex
-		] as (typeof masterIds)[number],
+		defaultMasterId: masterIds[defaultMasterIndex] as MasterId,
 		instances,
 		glyphs,
 		cmap,
@@ -1287,21 +1635,55 @@ export function lowerGlyphsSource(
 			})) as [GlyphsImportDiagnostic, ...GlyphsImportDiagnostic[]],
 		}
 	}
-	const candidateFeatureSource = featureSource(root)
-	let importedFeatureSource: string | undefined
-	if (candidateFeatureSource !== undefined) {
+	const imported = withDerivedSideBearings(validated.value)
+
+	// -------------------------------------------------------------------------
+	// Features: compiled entries share one project file; the rest stay in
+	// interchange.
+
+	const featureEntries: {
+		readonly kind: GlyphsFeatureKind
+		readonly name: string
+		readonly code: string
+		readonly disabled: boolean
+		readonly lexical: GlyphsPlistDictionary
+	}[] = []
+	for (const [kind, key] of FEATURE_LISTS) {
+		const semantic = dictionaries(root[key])
+		const lexical = lexicalDictionaries(plistEntry(tree, key))
+		for (const [index, item] of semantic.entries()) {
+			featureEntries.push({
+				kind,
+				name:
+					(kind === "feature"
+						? string(item.tag ?? item.name)
+						: string(item.name)) ?? "",
+				code: string(item.code) ?? "",
+				disabled: enabled(item.disabled, false),
+				lexical: lexical[index] ?? {
+					kind: "dictionary",
+					entries: [],
+					inline: false,
+				},
+			})
+		}
+	}
+	const compiledSections: GlyphsFeatureSection[] = featureEntries
+		.filter((entry) => !entry.disabled)
+		.map(({ kind, name, code }) => ({ kind, name, code }))
+	let featureText: string | undefined
+	if (compiledSections.length > 0) {
+		const candidate = writeGlyphsFeatureFile(compiledSections)
 		const analysis = analyzeFeaProject({
-			entries: ["features/glyphs-import.fea"],
-			glyphs: validated.value.glyphs.map((glyph, id) => ({
+			entries: [GLYPHS_FEATURE_PATH],
+			glyphs: imported.glyphs.map((glyph, id) => ({
 				id,
 				name: glyph.name,
 				export: glyph.export,
 			})),
-			sources: new Map([
-				["features/glyphs-import.fea", candidateFeatureSource],
-			]),
+			sources: new Map([[GLYPHS_FEATURE_PATH, candidate]]),
 		})
-		if (analysis.ok) importedFeatureSource = candidateFeatureSource
+		if (analysis.ok) featureText = candidate
 		else {
 			const first = analysis.diagnostics.find(
 				(diagnostic) => diagnostic.severity === "error",
@@ -1310,17 +1692,130 @@ export function lowerGlyphsSource(
 				severity: "warning",
 				code: "glyphs.unsupported_feature",
 				path: "$.features",
-				message: `Glyphs feature source is not in create-font's supported semantic subset and was omitted${first === undefined ? "." : `: ${first.message}`}`,
+				message: `Glyphs feature code is not in create-font's supported subset yet, so it is kept for Glyphs export but not compiled into built fonts${first === undefined ? "." : `: ${first.message}`}`,
 			})
 		}
+	}
+	const features: GlyphsInterchangeFeature[] = featureEntries.map((entry) => ({
+		kind: entry.kind,
+		name: entry.name,
+		properties: residualJson(entry.lexical, new Set(["code"]), formatVersion),
+		...(entry.disabled || featureText === undefined
+			? { code: entry.code }
+			: { importedCode: entry.code }),
+	}))
+
+	// -------------------------------------------------------------------------
+	// Interchange: keep each glyph's original serialization wherever native
+	// data cannot regenerate it exactly.
+
+	const masterMap = Object.fromEntries(
+		masterIds.flatMap((masterId, index) =>
+			glyphsMasterIds[index] === undefined
+				? []
+				: [[masterId, glyphsMasterIds[index]] as const],
+		),
+	) as Record<MasterId, string>
+	const context: GlyphWriteContext = {
+		format: formatVersion,
+		glyphNames: new Map(imported.glyphs.map((glyph) => [glyph.id, glyph.name])),
+		glyphsMasterIds: new Map(Object.entries(masterMap)) as ReadonlyMap<
+			MasterId,
+			string
+		>,
+	}
+	// Code points as the Glyphs file records them, without those Glyphs adds
+	// on export; export reads the native character map the same way.
+	const codePointsByGlyph = new Map<GlyphId, number[]>()
+	for (const entry of imported.cmap) {
+		if (
+			synthesizedCodePoints.some(
+				(item) =>
+					item.codePoint === entry.codePoint && item.glyphId === entry.glyphId,
+			)
+		)
+			continue
+		const list = codePointsByGlyph.get(entry.glyphId) ?? []
+		list.push(entry.codePoint)
+		codePointsByGlyph.set(entry.glyphId, list)
+	}
+	const interchangeGlyphs = new Map<GlyphId, GlyphsInterchangeGlyph>()
+	let regeneratedCount = 0
+	for (const glyph of imported.glyphs) {
+		const draft = drafts.get(glyph.id)
+		if (draft === undefined) continue
+		const codePoints = (codePointsByGlyph.get(glyph.id) ?? []).toSorted(
+			(a, b) => a - b,
+		)
+		const record: GlyphsInterchangeGlyph = {
+			format: GLYPHS_INTERCHANGE_FORMAT,
+			version: GLYPHS_INTERCHANGE_VERSION,
+			glyphId: glyph.id,
+			properties: draft.properties,
+			layers: draft.layers,
+			...(draft.smoothNodes.length === 0
+				? {}
+				: { smoothNodes: draft.smoothNodes }),
+			...(Object.keys(draft.shapeOrder).length === 0
+				? {}
+				: { shapeOrder: draft.shapeOrder }),
+		}
+		const original = writeGlyphsPlist(draft.lexical, formatVersion)
+		let regenerated: string | undefined
+		try {
+			regenerated = writeGlyphsPlist(
+				writeGlyphDictionary(glyph, codePoints, record, context),
+				formatVersion,
+			)
+		} catch {
+			regenerated = undefined
+		}
+		if (regenerated === original) {
+			regeneratedCount += 1
+			interchangeGlyphs.set(glyph.id, record)
+		} else
+			interchangeGlyphs.set(glyph.id, {
+				...record,
+				original: {
+					fingerprint: glyphFingerprint(glyph, codePoints),
+					glyph: encodeGlyphsJson(draft.lexical, "$", formatVersion),
+				},
+			})
+	}
+	const fallbackCount = interchangeGlyphs.size - regeneratedCount
+	if (fallbackCount > 0)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.glyphs",
+			message: `${fallbackCount} glyph${fallbackCount === 1 ? " uses" : "s use"} Glyphs data create-font cannot regenerate exactly; ${fallbackCount === 1 ? "it is" : "they are"} exported exactly as imported until edited in create-font.`,
+		})
+	const interchange: GlyphsInterchange = {
+		font: {
+			format: GLYPHS_INTERCHANGE_FORMAT,
+			version: GLYPHS_INTERCHANGE_VERSION,
+			glyphsFormatVersion: formatVersion,
+			document: residualJson(tree, SEPARATE_ROOT_KEYS, formatVersion),
+			glyphOrder: fileGlyphOrder,
+			masters: masterMap,
+			features,
+			...(featureText === undefined
+				? {}
+				: { featurePath: GLYPHS_FEATURE_PATH }),
+			...(synthesizedGlyphs.length === 0 ? {} : { synthesizedGlyphs }),
+			...(synthesizedCodePoints.length === 0 ? {} : { synthesizedCodePoints }),
+			fontFingerprint: fontFingerprint(imported),
+		},
+		glyphs: interchangeGlyphs,
 	}
 	return {
 		ok: true,
 		value: {
-			source: validated.value,
-			...(importedFeatureSource === undefined
+			source: imported,
+			...(featureText === undefined
 				? {}
-				: { featureSource: importedFeatureSource }),
+				: { featureFile: { path: GLYPHS_FEATURE_PATH, text: featureText } }),
+			interchange,
 			warnings,
 		},
 	}

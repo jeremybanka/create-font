@@ -153,9 +153,11 @@ logical unit is next written.
 
 One JSON document can still represent one complete `EditorFontSource`
 snapshot: the JSON root is the state document itself, with
-`format: "create-font.editor"` and `editorVersion: 5` discriminants. Version 3
-and 4 files and directory manifests are migrated on read; every new write emits
-version 5. Version 3 gains zero-depth alignment overshoots. Version 4 shared
+`format: "create-font.editor"` and `editorVersion: 6` discriminants. Version 6
+adds per-layer components and anchors and an optional glyph `category`. Version
+3, 4, and 5 files and directory manifests are migrated on read; every new write
+emits version 6. Version 5 is version 6 without components or anchors. Version
+3 gains zero-depth alignment overshoots. Version 4 shared
 topology is joined to each layer by `pointId`: the default layer preserves IDs,
 other layers receive deterministic master-qualified IDs, and missing,
 duplicate, or unknown joins produce actionable diagnostics. There is no

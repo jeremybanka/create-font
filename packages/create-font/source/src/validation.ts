@@ -1,6 +1,12 @@
 import type {
+	AnchorId,
 	AxisId,
+	ComponentId,
 	ContourId,
+	EditorAnchorSource,
+	EditorComponentAlignment,
+	EditorGlyphCategory,
+	EditorComponentSource,
 	EditorAxisMapEntrySource,
 	EditorAxisSource,
 	EditorCmapEntrySource,
@@ -34,6 +40,17 @@ import {
 
 const LEGACY_EDITOR_VERSION = 3 as const
 const SHARED_TOPOLOGY_EDITOR_VERSION = 4 as const
+/** Version 5 is version 6 without components or anchors. */
+const CONTOUR_ONLY_EDITOR_VERSION = 5 as const
+const COMPONENT_ALIGNMENTS: ReadonlySet<string> =
+	new Set<EditorComponentAlignment>(["disabled", "forced", "horizontal"])
+const GLYPH_CATEGORIES: ReadonlySet<string> = new Set<EditorGlyphCategory>([
+	"base",
+	"ligature",
+	"mark",
+	"nonspacing-mark",
+	"component",
+])
 const MAX_OVERSHOOT_DEPTH = 16_383
 
 type TimestampMode = "file" | "state"
@@ -1076,9 +1093,93 @@ function localPointId(
 	return preserve ? id : `point:${masterId}:${id.slice("point:".length)}`
 }
 
+function optionalNumber(
+	record: SafeRecord,
+	key: string,
+	path: string,
+	context: ValidationContext,
+): number | undefined {
+	if (!Object.hasOwn(record, key)) return undefined
+	return numberValue(record[key], propertyPath(path, key), context)
+}
+
+function parseComponent(
+	value: unknown,
+	path: string,
+	context: ValidationContext,
+): EditorComponentSource {
+	const record = objectValue(value, path, context)
+	if (record === null)
+		return { id: "component:", glyphId: "glyph:", x: 0, y: 0 }
+	checkShape(
+		record,
+		[
+			"id",
+			"glyphId",
+			"x",
+			"y",
+			"scaleX",
+			"scaleY",
+			"angle",
+			"slantX",
+			"slantY",
+			"alignment",
+			"anchor",
+		],
+		path,
+		context,
+	)
+	const optional = {
+		scaleX: optionalNumber(record, "scaleX", path, context),
+		scaleY: optionalNumber(record, "scaleY", path, context),
+		angle: optionalNumber(record, "angle", path, context),
+		slantX: optionalNumber(record, "slantX", path, context),
+		slantY: optionalNumber(record, "slantY", path, context),
+	}
+	const alignment = optionalString(record, "alignment", path, context)
+	if (alignment !== undefined && !COMPONENT_ALIGNMENTS.has(alignment))
+		add(
+			context,
+			"source.schema",
+			`${path}.alignment`,
+			'Expected "disabled", "forced", or "horizontal".',
+		)
+	const anchor = optionalString(record, "anchor", path, context)
+	return {
+		id: requiredId<ComponentId>(record, "id", "component:", path, context),
+		glyphId: requiredId<GlyphId>(record, "glyphId", "glyph:", path, context),
+		x: requiredNumber(record, "x", path, context),
+		y: requiredNumber(record, "y", path, context),
+		...Object.fromEntries(
+			Object.entries(optional).filter(([, item]) => item !== undefined),
+		),
+		...(alignment === undefined
+			? {}
+			: { alignment: alignment as EditorComponentAlignment }),
+		...(anchor === undefined ? {} : { anchor }),
+	}
+}
+
+function parseAnchor(
+	value: unknown,
+	path: string,
+	context: ValidationContext,
+): EditorAnchorSource {
+	const record = objectValue(value, path, context)
+	if (record === null) return { id: "anchor:", name: "", x: 0, y: 0 }
+	checkShape(record, ["id", "name", "x", "y"], path, context)
+	return {
+		id: requiredId<AnchorId>(record, "id", "anchor:", path, context),
+		name: requiredString(record, "name", path, context),
+		x: requiredNumber(record, "x", path, context),
+		y: requiredNumber(record, "y", path, context),
+	}
+}
+
 function parseLayer(
 	value: unknown,
 	path: string,
+	editorVersion: number,
 	context: ValidationContext,
 ): EditorGlyphLayerSource {
 	const record = objectValue(value, path, context)
@@ -1092,11 +1193,25 @@ function parseLayer(
 	}
 	checkShape(
 		record,
-		["masterId", "advanceWidth", "leftSideBearing", "contours"],
+		[
+			"masterId",
+			"advanceWidth",
+			"leftSideBearing",
+			"contours",
+			...(editorVersion > CONTOUR_ONLY_EDITOR_VERSION
+				? ["components", "anchors"]
+				: []),
+		],
 		path,
 		context,
 	)
 	const contours = requiredArray(record, "contours", path, context)
+	const components = Object.hasOwn(record, "components")
+		? requiredArray(record, "components", path, context)
+		: null
+	const anchors = Object.hasOwn(record, "anchors")
+		? requiredArray(record, "anchors", path, context)
+		: null
 	return {
 		masterId: requiredId<MasterId>(
 			record,
@@ -1111,6 +1226,20 @@ function parseLayer(
 			contours?.map((contour, index) =>
 				parseContour(contour, `${path}.contours[${index}]`, context),
 			) ?? [],
+		...(components === null || components.length === 0
+			? {}
+			: {
+					components: components.map((component, index) =>
+						parseComponent(component, `${path}.components[${index}]`, context),
+					),
+				}),
+		...(anchors === null || anchors.length === 0
+			? {}
+			: {
+					anchors: anchors.map((anchor, index) =>
+						parseAnchor(anchor, `${path}.anchors[${index}]`, context),
+					),
+				}),
 	}
 }
 
@@ -1180,6 +1309,7 @@ function parseGlyph(
 			"id",
 			"name",
 			"export",
+			"category",
 			"note",
 			"color",
 			"overlap",
@@ -1193,6 +1323,14 @@ function parseGlyph(
 	const note = optionalString(record, "note", path, context)
 	const color = optionalString(record, "color", path, context)
 	const overlap = optionalBoolean(record, "overlap", path, context)
+	const category = optionalString(record, "category", path, context)
+	if (category !== undefined && !GLYPH_CATEGORIES.has(category))
+		add(
+			context,
+			"source.schema",
+			`${path}.category`,
+			'Expected "base", "ligature", "mark", "nonspacing-mark", or "component".',
+		)
 	const rawRules = Object.hasOwn(record, "rules")
 		? requiredArray(record, "rules", path, context)
 		: undefined
@@ -1298,13 +1436,16 @@ function parseGlyph(
 	} else {
 		parsedLayers =
 			layers?.map((layer, index) =>
-				parseLayer(layer, `${path}.layers[${index}]`, context),
+				parseLayer(layer, `${path}.layers[${index}]`, editorVersion, context),
 			) ?? []
 	}
 	return {
 		id: requiredId<GlyphId>(record, "id", "glyph:", path, context),
 		name: requiredString(record, "name", path, context),
 		export: requiredBoolean(record, "export", path, context),
+		...(category === undefined
+			? {}
+			: { category: category as EditorGlyphCategory }),
 		...(note === undefined ? {} : { note }),
 		...(color === undefined ? {} : { color }),
 		...(overlap === undefined ? {} : { overlap }),
@@ -1448,7 +1589,8 @@ function parseRoot(
 	const migratesLegacy =
 		mode === "file" &&
 		(editorVersion === LEGACY_EDITOR_VERSION ||
-			editorVersion === SHARED_TOPOLOGY_EDITOR_VERSION)
+			editorVersion === SHARED_TOPOLOGY_EDITOR_VERSION ||
+			editorVersion === CONTOUR_ONLY_EDITOR_VERSION)
 	if (editorVersion !== CREATE_FONT_EDITOR_VERSION && !migratesLegacy) {
 		add(
 			context,
@@ -1736,6 +1878,32 @@ function diagnoseStructure(
 				"layer contour ID",
 				context,
 			)
+			diagnoseDuplicates(
+				(layer.components ?? []).map((component) => component.id),
+				(index) => `${layerPath}.components[${index}].id`,
+				"layer component ID",
+				context,
+			)
+			for (const [index, component] of (layer.components ?? []).entries())
+				if (!glyphIds.has(component.glyphId))
+					add(
+						context,
+						"source.reference",
+						`${layerPath}.components[${index}].glyphId`,
+						`Unknown glyph reference ${JSON.stringify(component.glyphId)}.`,
+					)
+			diagnoseDuplicates(
+				(layer.anchors ?? []).map((anchor) => anchor.id),
+				(index) => `${layerPath}.anchors[${index}].id`,
+				"layer anchor ID",
+				context,
+			)
+			diagnoseDuplicates(
+				(layer.anchors ?? []).map((anchor) => anchor.name),
+				(index) => `${layerPath}.anchors[${index}].name`,
+				"layer anchor name",
+				context,
+			)
 			const layerPointIds = new Set<PointId>()
 			for (
 				let contourIndex = 0;
@@ -1892,6 +2060,7 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 				id: glyph.id,
 				name: glyph.name,
 				export: glyph.export,
+				...(glyph.category === undefined ? {} : { category: glyph.category }),
 				...(glyph.note === undefined || glyph.note.length === 0
 					? {}
 					: { note: glyph.note }),
@@ -1921,6 +2090,47 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 							...(point.corner === undefined ? {} : { corner: point.corner }),
 						})),
 					})),
+					...(layer.components === undefined || layer.components.length === 0
+						? {}
+						: {
+								components: layer.components.map((component) => ({
+									id: component.id,
+									glyphId: component.glyphId,
+									x: component.x,
+									y: component.y,
+									...(component.scaleX === undefined || component.scaleX === 1
+										? {}
+										: { scaleX: component.scaleX }),
+									...(component.scaleY === undefined || component.scaleY === 1
+										? {}
+										: { scaleY: component.scaleY }),
+									...(component.angle === undefined || component.angle === 0
+										? {}
+										: { angle: component.angle }),
+									...(component.slantX === undefined || component.slantX === 0
+										? {}
+										: { slantX: component.slantX }),
+									...(component.slantY === undefined || component.slantY === 0
+										? {}
+										: { slantY: component.slantY }),
+									...(component.alignment === undefined
+										? {}
+										: { alignment: component.alignment }),
+									...(component.anchor === undefined
+										? {}
+										: { anchor: component.anchor }),
+								})),
+							}),
+					...(layer.anchors === undefined || layer.anchors.length === 0
+						? {}
+						: {
+								anchors: layer.anchors.map((anchor) => ({
+									id: anchor.id,
+									name: anchor.name,
+									x: anchor.x,
+									y: anchor.y,
+								})),
+							}),
 				})),
 			}
 		}),

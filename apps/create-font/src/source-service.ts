@@ -166,13 +166,23 @@ function normalizeUnitPath(path: string): string {
 	return segments.join(`/`)
 }
 
+/**
+ * Project directories that hold data for other tools rather than create-font
+ * source units, such as the Glyphs.app interchange written by `--from`.
+ */
+function isForeignDirectory(root: string, directory: string, name: string) {
+	return (
+		name === `.create-font` || (directory === root && name === `interchange`)
+	)
+}
+
 async function collectSourcePaths(
 	root: string,
 	directory = root,
 ): Promise<readonly string[]> {
 	const paths: string[] = []
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
-		if (entry.name === `.create-font`) continue
+		if (isForeignDirectory(root, directory, entry.name)) continue
 		const absolute = join(directory, entry.name)
 		if (entry.isSymbolicLink()) {
 			throw new Error(`Font source cannot contain symbolic links: ${absolute}`)
@@ -195,11 +205,15 @@ async function collectSourcePaths(
 
 async function collectDirectories(
 	directory: string,
+	root = directory,
 ): Promise<readonly string[]> {
 	const directories = [directory]
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
-		if (entry.name === `.create-font` || !entry.isDirectory()) continue
-		directories.push(...(await collectDirectories(join(directory, entry.name))))
+		if (isForeignDirectory(root, directory, entry.name) || !entry.isDirectory())
+			continue
+		directories.push(
+			...(await collectDirectories(join(directory, entry.name), root)),
+		)
 	}
 	return directories
 }

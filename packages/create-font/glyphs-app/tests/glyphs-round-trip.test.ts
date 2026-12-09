@@ -1,0 +1,688 @@
+import { existsSync, readFileSync } from "node:fs"
+
+import {
+	assembleEditorFontSource,
+	formatSourceUnit,
+	parseSourceUnitText,
+	sourceUnitKindForPath,
+	splitEditorFontSource,
+} from "@create-font/source"
+import {
+	createFontEditorState,
+	type EditorFontSource,
+	type GlyphId,
+	type MasterId,
+} from "@create-font/states"
+import { describe, expect, it } from "vite-plus/test"
+
+import {
+	exportGlyphsSource,
+	importGlyphsSource,
+	readGlyphsInterchangeFiles,
+	writeGlyphsInterchangeFiles,
+	type ImportedGlyphsSource,
+} from "../src/index.ts"
+
+// A small font written the way Glyphs 3 writes files: sorted keys, one
+// property per line, and inline tuples only for positions and nodes. It
+// covers components (automatic, disabled alignment, rotated and mirrored,
+// placed before contours), anchors, smooth and approximately smooth nodes,
+// a backup layer, a background, a node name, a non-exporting glyph with a
+// Unicode value, classes, prefixes, and enabled and disabled features.
+const fixture = `{
+.appVersion = "3343";
+.formatVersion = 3;
+axes = (
+{
+name = Weight;
+tag = wght;
+}
+);
+classes = (
+{
+code = "A
+Aacute
+";
+name = Uppercase;
+}
+);
+familyName = "Round Trip";
+featurePrefixes = (
+{
+code = "languagesystem DFLT dflt;
+";
+name = Languagesystems;
+}
+);
+features = (
+{
+code = "sub A by Aacute;";
+tag = salt;
+},
+{
+code = "this is not compiled";
+disabled = 1;
+tag = ss01;
+}
+);
+fontMaster = (
+{
+axesValues = (
+400
+);
+id = m01;
+metricValues = (
+{
+over = 16;
+pos = 800;
+},
+{
+pos = 700;
+},
+{
+over = -16;
+}
+);
+name = Regular;
+},
+{
+axesValues = (
+700
+);
+id = m02;
+metricValues = (
+{
+over = 16;
+pos = 800;
+},
+{
+pos = 700;
+},
+{
+over = -16;
+}
+);
+name = Bold;
+}
+);
+glyphs = (
+{
+glyphname = .notdef;
+layers = (
+{
+layerId = m01;
+width = 500;
+},
+{
+layerId = m02;
+width = 500;
+}
+);
+},
+{
+glyphname = A;
+kernLeft = A;
+lastChange = "2026-01-01 00:00:00 +0000";
+layers = (
+{
+anchors = (
+{
+name = bottom;
+pos = (300,0);
+},
+{
+name = top;
+pos = (300,700);
+}
+);
+background = {
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(300,700,l),
+(600,0,l)
+);
+}
+);
+};
+layerId = m01;
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(300,700,l),
+(600,0,l)
+);
+}
+);
+width = 600;
+},
+{
+anchors = (
+{
+name = bottom;
+pos = (320,0);
+},
+{
+name = top;
+pos = (320,700);
+}
+);
+layerId = m02;
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(320,700,l),
+(640,0,l)
+);
+}
+);
+width = 640;
+},
+{
+associatedMasterId = m01;
+layerId = "6A1D4C2B-7E0F-4A8B-9C3D-2E1F0A9B8C7D";
+name = "Jan 1 26, 00:00";
+shapes = (
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(290,700,l),
+(580,0,l)
+);
+}
+);
+width = 580;
+}
+);
+unicode = 65;
+},
+{
+glyphname = acutecomb;
+layers = (
+{
+anchors = (
+{
+name = _top;
+pos = (100,700);
+}
+);
+layerId = m01;
+shapes = (
+{
+closed = 1;
+nodes = (
+(60,700,l),
+(120,760,o),
+(160,800,o),
+(200,800,cs),
+(240,800,o),
+(260,790,o),
+(260,760,c),
+(140,700,l,{name = foot;})
+);
+}
+);
+width = 0;
+},
+{
+anchors = (
+{
+name = _top;
+pos = (100,700);
+}
+);
+layerId = m02;
+shapes = (
+{
+closed = 1;
+nodes = (
+(60,700,l),
+(120,770,o),
+(160,810,o),
+(200,810,cs),
+(240,811,o),
+(270,790,o),
+(270,760,c),
+(150,700,l,{name = foot;})
+);
+}
+);
+width = 0;
+}
+);
+unicode = 769;
+},
+{
+glyphname = Aacute;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+ref = A;
+},
+{
+alignment = -1;
+pos = (200,0);
+ref = acutecomb;
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+shapes = (
+{
+ref = A;
+},
+{
+alignment = -1;
+pos = (220,0);
+ref = acutecomb;
+}
+);
+width = 640;
+}
+);
+unicode = 193;
+},
+{
+glyphname = turned;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+angle = 90;
+pos = (700,0);
+ref = A;
+scale = (1,-1);
+},
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(50,0,l),
+(50,50,l)
+);
+}
+);
+width = 700;
+},
+{
+layerId = m02;
+shapes = (
+{
+angle = 90;
+pos = (700,0);
+ref = A;
+scale = (1,-1);
+},
+{
+closed = 1;
+nodes = (
+(0,0,l),
+(60,0,l),
+(60,60,l)
+);
+}
+);
+width = 700;
+}
+);
+},
+{
+export = 0;
+glyphname = A.ref;
+layers = (
+{
+layerId = m01;
+shapes = (
+{
+ref = A;
+}
+);
+width = 600;
+},
+{
+layerId = m02;
+shapes = (
+{
+ref = A;
+}
+);
+width = 640;
+}
+);
+unicode = 57344;
+}
+);
+instances = (
+{
+axesValues = (
+550
+);
+name = Medium;
+}
+);
+metrics = (
+{
+type = ascender;
+},
+{
+type = "cap height";
+},
+{
+type = baseline;
+}
+);
+unitsPerEm = 1000;
+versionMajor = 1;
+versionMinor = 0;
+}
+`
+
+// The same font with only features create-font compiles today, so its
+// features become a project feature file instead of staying in interchange.
+const compiledFeatureFixture = fixture
+	.replace(/classes = \(\n[\s\S]*?\n\);\n(?=familyName)/u, "")
+	.replace(/featurePrefixes = \(\n[\s\S]*?\n\);\n(?=features)/u, "")
+
+interface ProjectState {
+	readonly source: EditorFontSource
+	readonly featureFiles: Map<string, string>
+	readonly interchange: ImportedGlyphsSource["interchange"]
+}
+
+/** Write an import as project files and read them back, as on disk. */
+function throughProjectFiles(imported: ImportedGlyphsSource): ProjectState {
+	const split = splitEditorFontSource(imported.source)
+	if (!split.ok) throw new Error(JSON.stringify(split.errors))
+	const units: Record<string, unknown> = {
+		...split.value,
+		"features/index.json":
+			imported.featureFile === undefined
+				? []
+				: [{ path: imported.featureFile.path }],
+	}
+	const files: Record<string, unknown> = {}
+	for (const [path, value] of Object.entries(units)) {
+		const kind = sourceUnitKindForPath(path)
+		if (kind === null) throw new Error(`Unknown unit ${path}`)
+		const text = formatSourceUnit(kind, value, path)
+		if (!text.ok) throw new Error(JSON.stringify(text.errors))
+		const parsed = parseSourceUnitText(kind, text.value, path)
+		if (!parsed.ok) throw new Error(JSON.stringify(parsed.errors))
+		files[path] = parsed.value
+	}
+	if (imported.featureFile !== undefined)
+		files[imported.featureFile.path] = imported.featureFile.text
+	const assembled = assembleEditorFontSource(files)
+	if (!assembled.ok) throw new Error(JSON.stringify(assembled.errors))
+	return {
+		source: assembled.value,
+		featureFiles: new Map(
+			imported.featureFile === undefined
+				? []
+				: [[imported.featureFile.path, imported.featureFile.text]],
+		),
+		interchange: readGlyphsInterchangeFiles(
+			writeGlyphsInterchangeFiles(imported.interchange),
+		),
+	}
+}
+
+function importOk(text: string): ImportedGlyphsSource {
+	const result = importGlyphsSource(text)
+	if (!result.ok) throw new Error(JSON.stringify(result.errors, null, 2))
+	return result.value
+}
+
+function glyph(source: EditorFontSource, name: string) {
+	const found = source.glyphs.find((item) => item.name === name)
+	if (found === undefined) throw new Error(`No glyph ${name}`)
+	return found
+}
+
+describe("Glyphs round trip", () => {
+	it("keeps components and anchors native", () => {
+		const { source, interchange } = importOk(fixture)
+		expect(source.editorVersion).toBe(6)
+		const regular = "master:m01" as MasterId
+		const layerOf = (name: string) =>
+			glyph(source, name).layers.find((layer) => layer.masterId === regular)!
+		expect(layerOf("Aacute").contours).toEqual([])
+		expect(layerOf("Aacute").components).toEqual([
+			{ id: "component:Aacute:m01:0", glyphId: "glyph:A", x: 0, y: 0 },
+			{
+				id: "component:Aacute:m01:1",
+				glyphId: "glyph:acutecomb",
+				x: 200,
+				y: 0,
+				alignment: "disabled",
+			},
+		])
+		expect(layerOf("A").anchors).toEqual([
+			{ id: "anchor:A:m01:bottom", name: "bottom", x: 300, y: 0 },
+			{ id: "anchor:A:m01:top", name: "top", x: 300, y: 700 },
+		])
+		expect(layerOf("turned").components).toEqual([
+			expect.objectContaining({ angle: 90, scaleY: -1, x: 700 }),
+		])
+		// Glyphs data classifies combining marks, which export with no advance.
+		expect(glyph(source, "acutecomb").category).toBe("nonspacing-mark")
+		expect(glyph(source, "A").category).toBeUndefined()
+		// The non-exporting glyph keeps its Unicode value for Glyphs only.
+		expect(source.cmap).not.toContainEqual(
+			expect.objectContaining({ glyphId: "glyph:A.ref" }),
+		)
+		// Every glyph except the one with a named node regenerates exactly.
+		expect(
+			[...interchange.glyphs.values()]
+				.filter((record) => record.original !== undefined)
+				.map((record) => record.glyphId),
+		).toEqual(["glyph:acutecomb"])
+		expect(
+			interchange.glyphs.get("glyph:turned" as GlyphId)?.shapeOrder,
+		).toEqual({ "master:m01": "cp", "master:m02": "cp" })
+		expect(
+			interchange.glyphs.get("glyph:acutecomb" as GlyphId)?.smoothNodes,
+		).toEqual(["point:acutecomb:m02:0:1"])
+	})
+
+	it("rotates components counterclockwise and mirrors without reversing fill", () => {
+		const { source } = importOk(fixture)
+		const editor = createFontEditorState({ key: "glyphs/round-trip/rotation" })
+		editor.actions.load(source)
+		const layer = editor.read.glyphLayer(
+			"master:m01" as MasterId,
+			"glyph:turned" as GlyphId,
+		)
+		expect(layer.ok).toBe(true)
+		if (!layer.ok) return
+		// scale (1, -1), then 90° counterclockwise, then (700, 0):
+		// (x, y) → (700 + y, x).
+		expect(layer.value.contours[1]).toEqual(
+			expect.arrayContaining([
+				{ x: 700, y: 0, onCurve: true },
+				{ x: 1400, y: 300, onCurve: true },
+				{ x: 700, y: 600, onCurve: true },
+			]),
+		)
+		const compilation = editor.read.compilation()
+		expect(compilation.ok).toBe(true)
+	})
+
+	it("writes an unchanged import back byte for byte", () => {
+		for (const text of [fixture, compiledFeatureFixture]) {
+			const exported = exportGlyphsSource(throughProjectFiles(importOk(text)))
+			expect(exported.warnings).toEqual([])
+			expect(exported.text).toBe(text)
+		}
+	})
+
+	it("keeps feature code create-font cannot compile yet for Glyphs export", () => {
+		const imported = importOk(fixture)
+		expect(imported.featureFile).toBeUndefined()
+		expect(imported.warnings).toContainEqual(
+			expect.objectContaining({ code: "glyphs.unsupported_feature" }),
+		)
+		expect(
+			imported.interchange.font.features.map(({ kind, name, code }) => ({
+				kind,
+				name,
+				code,
+			})),
+		).toEqual([
+			{ kind: "class", name: "Uppercase", code: "A\nAacute\n" },
+			{
+				kind: "prefix",
+				name: "Languagesystems",
+				code: "languagesystem DFLT dflt;\n",
+			},
+			{ kind: "feature", name: "salt", code: "sub A by Aacute;" },
+			{ kind: "feature", name: "ss01", code: "this is not compiled" },
+		])
+	})
+
+	it("writes create-font edits back to Glyphs", () => {
+		const imported = importOk(compiledFeatureFixture)
+		expect(imported.featureFile).toEqual({
+			path: "features/glyphs.fea",
+			text: "# @glyphs feature salt\nfeature salt {\nsub A by Aacute;\n} salt;\n",
+		})
+		// The disabled feature is not compiled, so it stays in interchange.
+		expect(imported.interchange.font.features.at(-1)).toMatchObject({
+			name: "ss01",
+			code: "this is not compiled",
+		})
+		const project = throughProjectFiles(imported)
+		const source: EditorFontSource = {
+			...project.source,
+			glyphs: project.source.glyphs.map((item) =>
+				item.name !== "Aacute"
+					? item
+					: {
+							...item,
+							layers: item.layers.map((layer) => ({
+								...layer,
+								components: (layer.components ?? []).map((component) =>
+									component.glyphId === "glyph:acutecomb"
+										? { ...component, x: component.x + 5, y: 12 }
+										: component,
+								),
+							})),
+						},
+			),
+		}
+		const featureFiles = new Map(project.featureFiles)
+		const [path, text] = [...featureFiles][0]!
+		featureFiles.set(path, text.replace("sub A by Aacute;", "sub A by A.ref;"))
+		const exported = exportGlyphsSource({ ...project, source, featureFiles })
+		const expected = compiledFeatureFixture
+			.replace(
+				"pos = (200,0);\nref = acutecomb;",
+				"pos = (205,12);\nref = acutecomb;",
+			)
+			.replace(
+				"pos = (220,0);\nref = acutecomb;",
+				"pos = (225,12);\nref = acutecomb;",
+			)
+			.replace('code = "sub A by Aacute;";', 'code = "sub A by A.ref;";')
+		expect(exported.text).toBe(expected)
+	})
+
+	it("keeps Glyphs feature code when the feature file is reformatted", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [path, text] = [...project.featureFiles][0]!
+		// What the project formatter does: indent feature bodies and change the
+		// blank lines between sections.
+		const formatted = `\n${text.replace("\nsub A by Aacute;\n", "\n  sub A by Aacute;\n")}\n\n`
+		expect(formatted).toContain("{\n  sub A by Aacute;\n} salt;")
+		const unchanged = exportGlyphsSource({
+			...project,
+			featureFiles: new Map([[path, formatted]]),
+		})
+		expect(unchanged.text).toBe(compiledFeatureFixture)
+		// An edited section exports without the formatter's indentation.
+		const edited = exportGlyphsSource({
+			...project,
+			featureFiles: new Map([
+				[
+					path,
+					formatted.replace(
+						"  sub A by Aacute;",
+						"  sub A by A.ref;\n  sub Aacute by A;",
+					),
+				],
+			]),
+		})
+		expect(edited.text).toContain('code = "sub A by A.ref;\nsub Aacute by A;";')
+	})
+
+	it("regenerates a fallback glyph once it is edited natively", () => {
+		const project = throughProjectFiles(importOk(fixture))
+		const source: EditorFontSource = {
+			...project.source,
+			glyphs: project.source.glyphs.map((item) =>
+				item.name !== "acutecomb" ? item : { ...item, note: "edited" },
+			),
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		// The node name is not modeled, so the regenerated glyph loses it.
+		expect(exported.text).toContain("glyphname = acutecomb;\nlayers = (")
+		expect(exported.text).toContain("note = edited;\nunicode = 769;")
+		expect(exported.text).not.toContain("{name = foot;}")
+		expect(exported.text).toContain("(200,810,cs)")
+	})
+})
+
+const theia = new URL("../../../../samples/theia/", import.meta.url)
+const theiaFiles = ["Theia_Glyphs_3.glyphs", "Theia_Glyphs_4.glyphs"].filter(
+	(name) => existsSync(new URL(name, theia)),
+)
+
+describe.skipIf(theiaFiles.length === 0)("Theia round trip", () => {
+	it.each(theiaFiles)(
+		"writes %s back byte for byte through project files",
+		(name) => {
+			const text = readFileSync(new URL(name, theia), "utf8")
+			const imported = importOk(text)
+			const components = imported.source.glyphs.flatMap((item) =>
+				item.layers.flatMap((layer) => layer.components ?? []),
+			)
+			const anchors = imported.source.glyphs.flatMap((item) =>
+				item.layers.flatMap((layer) => layer.anchors ?? []),
+			)
+			expect(components).toHaveLength(1291)
+			expect(anchors).toHaveLength(350)
+			// Glyphs' export conventions, made native: no-break space and
+			// zero-width combining marks.
+			expect(imported.source.cmap).toContainEqual({
+				codePoint: 0xa0,
+				glyphId: glyph(imported.source, "space").id,
+			})
+			expect(
+				imported.source.glyphs.filter(
+					(item) => item.category === "nonspacing-mark",
+				),
+			).toHaveLength(21)
+			expect(
+				[...imported.interchange.glyphs.values()].filter(
+					(record) => record.original !== undefined,
+				),
+			).toEqual([])
+			const exported = exportGlyphsSource(throughProjectFiles(imported))
+			expect(exported.warnings).toEqual([])
+			expect(exported.text === text).toBe(true)
+		},
+		60_000,
+	)
+})

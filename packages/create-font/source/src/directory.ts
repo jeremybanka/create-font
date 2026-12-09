@@ -40,6 +40,8 @@ export const glyphIdSchema = z.templateLiteral(["glyph:", z.string()])
 const contourIdSchema = z.templateLiteral(["contour:", z.string()])
 export const pointIdSchema = z.templateLiteral(["point:", z.string()])
 const ruleIdSchema = z.templateLiteral(["rule:", z.string()])
+const componentIdSchema = z.templateLiteral(["component:", z.string()])
+const anchorIdSchema = z.templateLiteral(["anchor:", z.string()])
 
 const locationSchema = z.record(axisIdSchema, finiteNumberSchema)
 
@@ -51,6 +53,7 @@ export const projectFileSchema = z
 		editorVersion: z.union([
 			z.literal(3),
 			z.literal(4),
+			z.literal(5),
 			z.literal(CREATE_FONT_EDITOR_VERSION),
 		]),
 	})
@@ -217,12 +220,39 @@ const contourSchema = z
 		points: z.array(layerPointSchema),
 	})
 	.strict()
+const componentSchema = z
+	.object({
+		id: componentIdSchema,
+		glyphId: glyphIdSchema,
+		x: finiteNumberSchema,
+		y: finiteNumberSchema,
+		scaleX: finiteNumberSchema.optional(),
+		scaleY: finiteNumberSchema.optional(),
+		angle: finiteNumberSchema.optional(),
+		slantX: finiteNumberSchema.optional(),
+		slantY: finiteNumberSchema.optional(),
+		alignment: z.enum(["disabled", "forced", "horizontal"]).optional(),
+		anchor: z.string().optional(),
+	})
+	.strict()
+	.meta({ title: "create-font component" })
+const anchorSchema = z
+	.object({
+		id: anchorIdSchema,
+		name: z.string(),
+		x: finiteNumberSchema,
+		y: finiteNumberSchema,
+	})
+	.strict()
+	.meta({ title: "create-font anchor" })
 const glyphLayerSchema = z
 	.object({
 		masterId: masterIdSchema,
 		advanceWidth: finiteNumberSchema,
 		leftSideBearing: finiteNumberSchema,
 		contours: z.array(contourSchema),
+		components: z.array(componentSchema).optional(),
+		anchors: z.array(anchorSchema).optional(),
 	})
 	.strict()
 const ruleSchema = z
@@ -238,6 +268,9 @@ const currentGlyphFileSchema = z
 		id: glyphIdSchema,
 		name: z.string(),
 		export: z.boolean(),
+		category: z
+			.enum(["base", "ligature", "mark", "nonspacing-mark", "component"])
+			.optional(),
 		note: z.string().optional(),
 		color: z.string().optional(),
 		overlap: z.boolean().optional(),

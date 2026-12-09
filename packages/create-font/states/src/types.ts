@@ -10,7 +10,7 @@ import type {
 } from "@create-font/target"
 
 export const CREATE_FONT_EDITOR_FORMAT = "create-font.editor" as const
-export const CREATE_FONT_EDITOR_VERSION = 5 as const
+export const CREATE_FONT_EDITOR_VERSION = 6 as const
 
 /** Stable, serialization-safe identifiers scoped by editor entity kind. */
 export type AxisId = `axis:${string}`
@@ -19,6 +19,8 @@ export type InstanceId = `instance:${string}`
 export type GlyphId = `glyph:${string}`
 export type ContourId = `contour:${string}`
 export type PointId = `point:${string}`
+export type ComponentId = `component:${string}`
+export type AnchorId = `anchor:${string}`
 export type RuleId = `rule:${string}`
 
 export type EditorEntityId =
@@ -28,6 +30,8 @@ export type EditorEntityId =
 	| GlyphId
 	| ContourId
 	| PointId
+	| ComponentId
+	| AnchorId
 	| RuleId
 
 /**
@@ -162,6 +166,56 @@ export interface EditorLayerPointSource extends EditorPointSource {
 	readonly outgoing?: EditorHandleVectorSource
 }
 
+/**
+ * How a component is positioned relative to the components before it.
+ *
+ * Omitted means automatic: a component whose glyph has an attaching anchor
+ * (`_top`) is placed on the matching anchor (`top`) of the preceding
+ * components, and the layer takes its advance width from them.
+ */
+export type EditorComponentAlignment = "disabled" | "forced" | "horizontal"
+
+/**
+ * A reference to another glyph's same-master layer, placed by an affine
+ * transform. The referenced outline is resolved during projection, so edits
+ * to the base glyph flow into every glyph that uses it.
+ *
+ * The transform is applied as scale, then slant, then rotation, then
+ * translation by (`x`, `y`).
+ */
+export interface EditorComponentSource {
+	readonly id: ComponentId
+	readonly glyphId: GlyphId
+	readonly x: number
+	readonly y: number
+	/** Horizontal scale factor; omitted for 1. */
+	readonly scaleX?: number
+	/** Vertical scale factor; omitted for 1. */
+	readonly scaleY?: number
+	/** Counterclockwise rotation in degrees; omitted for 0. */
+	readonly angle?: number
+	/** Horizontal slant in degrees; omitted for 0. */
+	readonly slantX?: number
+	/** Vertical slant in degrees; omitted for 0. */
+	readonly slantY?: number
+	/** Omitted for automatic alignment. */
+	readonly alignment?: EditorComponentAlignment
+	/** Base anchor to attach to when the base offers several candidates. */
+	readonly anchor?: string
+}
+
+/**
+ * A named attachment point. Base glyphs carry anchors such as `top`; marks
+ * carry the matching attaching anchor `_top`. Anchors position components
+ * and generate mark-attachment positioning in builds.
+ */
+export interface EditorAnchorSource {
+	readonly id: AnchorId
+	readonly name: string
+	readonly x: number
+	readonly y: number
+}
+
 /** One independently authored, ordered glyph outline at one master. */
 export interface EditorGlyphLayerSource {
 	readonly masterId: MasterId
@@ -169,6 +223,14 @@ export interface EditorGlyphLayerSource {
 	readonly leftSideBearing: number
 	/** Authored order is the ordinal interpolation contract and export order. */
 	readonly contours: readonly EditorContourSource[]
+	/**
+	 * Ordered component references. Like contours, component _n_ in one master
+	 * corresponds to component _n_ in every other master and must reference
+	 * the same glyph.
+	 */
+	readonly components?: readonly EditorComponentSource[]
+	/** Named anchors; names are unique within a layer. */
+	readonly anchors?: readonly EditorAnchorSource[]
 }
 
 /** A glyph-scoped, editor-only oriented measuring line. */
@@ -178,11 +240,25 @@ export interface EditorRuleSource {
 	readonly b: Readonly<{ x: number; y: number }>
 }
 
+/**
+ * OpenType glyph class (GDEF). `nonspacing-mark` is a mark that is drawn over
+ * or under another glyph and takes no horizontal space: compiled fonts give it
+ * a zero advance width in every master, whatever its authored width.
+ */
+export type EditorGlyphCategory =
+	| "base"
+	| "ligature"
+	| "mark"
+	| "nonspacing-mark"
+	| "component"
+
 export interface EditorGlyphSource {
 	readonly id: GlyphId
 	readonly name: string
 	/** Whether the glyph participates in projection and export. */
 	readonly export: boolean
+	/** Absent means unclassified. */
+	readonly category?: EditorGlyphCategory
 	/** Editor-only annotation; never projected into the low-level IR. */
 	readonly note?: string
 	/** Editor-only color label expressed as a CSS color string. */

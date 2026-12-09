@@ -7,7 +7,9 @@ export interface GlyphsSourceDictionary {
 	readonly [key: string]: GlyphsSourceValue
 }
 
-export type GlyphsSourceFormatVersion = 2 | 3
+import type { GlyphsPlistDictionary } from "./glyphs-plist.ts"
+
+export type GlyphsSourceFormatVersion = 2 | 3 | 4
 
 export interface GlyphsSourceSpan {
 	readonly start: number
@@ -36,6 +38,8 @@ export interface GlyphsSourceDocument {
 	readonly formatVersion: GlyphsSourceFormatVersion
 	/** Unknown and version-specific properties remain available in this tree. */
 	readonly root: GlyphsSourceDictionary
+	/** Lexical tree preserving quoting and layout, for byte-exact writing. */
+	readonly tree: GlyphsPlistDictionary
 	/** Original source retained for inspection and future round-trip tooling. */
 	readonly rawSource: string
 }
