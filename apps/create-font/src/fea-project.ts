@@ -30,7 +30,7 @@ export const AUTOMATIC_FEATURES_PATH = `features/automatic.generated.fea`
  * For a project not imported from Glyphs, automatic features generated from
  * its glyph names, as Glyphs does, leaving out what its own files define.
  */
-export function nativeAutomaticFeatures(
+function nativeAutomaticFeatures(
 	input: AnalyzeFeaProjectInput,
 	glyphs: readonly AutomaticFeatureGlyph[],
 ): string | undefined {
