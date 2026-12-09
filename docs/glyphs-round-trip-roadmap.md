@@ -33,6 +33,11 @@ Done:
   - Feature code: named and inline classes, multi-glyph rules, feaLib's
     lookup splitting, `lookupflag` and mark filtering sets, named lookups,
     `languagesystem`/`script`/`language`, and `aalt`.
+  - Positioning in feature code: single, pair (glyph pairs win over class
+    pairs, as in feaLib), cursive, mark-to-base, mark-to-ligature, and
+    mark-to-mark with `markClass`, contextual rules and `ignore pos`,
+    `anchorDef`, and `valueRecordDef`. Brahmin Roman's automatic `cpsp`
+    compiles.
   - `GDEF` from glyph category, anchors, and names; `mark` and `mkmk` from
     anchors propagated through components, with variable positions.
   - Automatic features regenerate from glyph names at build and export, as in
@@ -65,9 +70,14 @@ Not done:
   deleted, is still `.formatVersion = 3`, and round-trips byte for byte. The
   v4 specification allows both values for `.formatVersion`.
 - **Exporting format 2.** This is refused with a message.
-- **Positioning in feature code.** `pos` rules, `markClass`, and `table`
-  blocks are `fea.unsupported`. Positioning comes only from kerning and
-  anchors.
+- **`table` blocks, device tables, and variable values in feature code.**
+  These are `fea.unsupported`, as are contour-point anchors and
+  `MarkAttachmentType`.
+- **Feature-code positioning in the editor preview.** Builds apply `pos`
+  rules; the preview shows kerning and anchor-based marks only.
+- **Cursive attachment from `entry` and `exit` anchors.** Feature code can
+  write `pos cursive`, but `curs` is not generated from anchors yet. None of
+  the samples has these anchors.
 - **Automatic features beyond Glyphs imports.** Native projects do not get
   them. The editor previews regenerated code for the saved glyphs, so unsaved
   glyph edits show in the preview after they are saved.

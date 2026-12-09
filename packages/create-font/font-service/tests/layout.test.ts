@@ -9,6 +9,8 @@ import {
 import { describe, expect, test } from "vite-plus/test"
 
 import { createFontService, type FontIdentityDescriptor } from "../src/index.ts"
+// Relative, like the fixture: font-service does not depend on the compiler.
+import { analyzeFeaProject } from "../../source/src/fea.ts"
 import { makeGeometricOFont } from "../../target/tests/fixtures/geometric-o.ts"
 
 const descriptor: FontIdentityDescriptor = {
@@ -293,5 +295,165 @@ describe("compiled OpenType layout", () => {
 		expect(gsubLookupTypes(bytes)).toEqual([7, 7, 7, 7, 7, 7])
 		expect(shape("AB").map(({ glyphId }) => glyphId)).toEqual([Aalt, B])
 		expect(shape("OBO").map(({ glyphId }) => glyphId)).toEqual([O, Balt, O])
+	})
+})
+
+describe("positioning compiled from feature code", () => {
+	const names = [
+		".notdef",
+		"O",
+		"f",
+		"i",
+		"f_i",
+		"A",
+		"B",
+		"acutecomb",
+		"idotaccent",
+		"A.alt",
+		"B.alt",
+	]
+
+	function compile(code: string): OpenTypeLayout {
+		const path = "features/test.fea"
+		const analysis = analyzeFeaProject({
+			entries: [path],
+			glyphs: names.map((name, id) => ({ export: true, id, name })),
+			sources: new Map([[path, code]]),
+		})
+		if (!analysis.ok) throw new Error(JSON.stringify(analysis.diagnostics))
+		return {
+			...analysis.layout,
+			glyphClasses: [
+				{ glyph: A, glyphClass: 1 },
+				{ glyph: B, glyphClass: 1 },
+				{ glyph: f_i, glyphClass: 2 },
+				{ glyph: acutecomb, glyphClass: 3 },
+			],
+		}
+	}
+
+	const noLiga = { features: [{ tag: "liga", value: 0 }] }
+
+	test("adjusts single glyphs with value records", () => {
+		const { shape } = register(
+			compile(`
+				valueRecordDef <20 30 40 0> LIFT;
+				feature kern { pos A <LIFT>; pos [f i] 5; } kern;
+			`),
+		)
+		const [a] = shape("A")
+		expect([a!.xOffset, a!.yOffset, a!.xAdvance]).toEqual([20, 30, 740])
+		expect(shape("fi", noLiga).map((glyph) => glyph.xAdvance)).toEqual([
+			405, 245,
+		])
+	})
+
+	test("positions pairs, with glyph pairs ahead of class pairs", () => {
+		const { shape } = register(
+			compile(`
+				@AB = [A B];
+				feature kern {
+					pos @AB i -99;
+					pos A i -10;
+					enum pos [f i] A 7;
+					pos A <0 0 0 0> B <0 50 0 0>;
+				} kern;
+			`),
+		)
+		expect(shape("Ai", noLiga)[0]!.xAdvance).toBe(690)
+		expect(shape("Bi", noLiga)[0]!.xAdvance).toBe(581)
+		expect(shape("fA", noLiga)[0]!.xAdvance).toBe(407)
+		expect(shape("iA", noLiga)[0]!.xAdvance).toBe(247)
+		expect(shape("AB")[1]!.yOffset).toBe(50)
+	})
+
+	test("joins cursive glyphs at their entry and exit anchors", () => {
+		const { shape } = register(
+			compile(`
+				feature curs {
+					pos cursive f <anchor NULL> <anchor 380 100>;
+					pos cursive i <anchor 0 0> <anchor NULL>;
+				} curs;
+			`),
+		)
+		const [first, second] = shape("fi", noLiga)
+		expect(first!.xAdvance).toBe(380)
+		expect(second!.yOffset - first!.yOffset).toBe(100)
+	})
+
+	test("attaches marks to bases, ligature components and other marks", () => {
+		const { shape } = register(
+			compile(`
+				markClass acutecomb <anchor 100 700> @TOP;
+				anchorDef 350 700 A_TOP;
+				feature liga { lookupflag IgnoreMarks; sub f i by f_i; } liga;
+				feature mark {
+					pos base A <anchor A_TOP> mark @TOP;
+					pos ligature f_i <anchor 200 700> mark @TOP
+						ligComponent <anchor 450 720> mark @TOP;
+				} mark;
+				feature mkmk { pos mark acutecomb <anchor 100 900> mark @TOP; } mkmk;
+			`),
+		)
+		const attached =
+			(base: { x: number; xOffset: number; yOffset: number }) =>
+			(mark: { x: number; xOffset: number; yOffset: number }) => [
+				mark.x + mark.xOffset + 100 - base.x - base.xOffset,
+				mark.yOffset + 700 - base.yOffset,
+			]
+		const [a, acute] = shape("Á")
+		expect(attached(a!)(acute!)).toEqual([350, 700])
+		const [ligature, ligatureAcute] = shape("fi\u0301")
+		expect(ligature!.glyphId).toBe(f_i)
+		expect(attached(ligature!)(ligatureAcute!)).toEqual([450, 720])
+		const [, first, second] = shape("Á́")
+		// The second acute sits on the first one's mark2 anchor (100, 900).
+		expect(second!.yOffset - first!.yOffset).toBe(200)
+	})
+
+	test("positions in context, inline and through named lookups", () => {
+		const { shape } = register(
+			compile(`
+				lookup SHIFT { pos B -5; } SHIFT;
+				feature kern {
+					ignore pos A A';
+					pos A' 25 B;
+					pos A B' lookup SHIFT;
+				} kern;
+			`),
+		)
+		expect(shape("AB").map((glyph) => glyph.xAdvance)).toEqual([725, 675])
+		expect(shape("AO")[0]!.xAdvance).toBe(700)
+		expect(shape("AAB").map((glyph) => glyph.xAdvance)).toEqual([700, 700, 675])
+	})
+
+	test("reports positioning it cannot compile", () => {
+		const analysis = analyzeFeaProject({
+			entries: ["a.fea"],
+			glyphs: names.map((name, id) => ({ export: true, id, name })),
+			sources: new Map([
+				[
+					"a.fea",
+					`markClass acutecomb <anchor 100 700> @TOP;
+					feature kern {
+						pos A <1 2 3 4 <device 11 -1> <device NULL> <device NULL> <device NULL>>;
+						pos base A <anchor 1 2> mark @MISSING;
+						pos base B <anchor 1 2> mark @TOP;
+						lookup L { sub A by B; } L;
+						pos A' lookup L B;
+					} kern;
+					markClass acutecomb <anchor 100 700> @TOP;`,
+				],
+			]),
+		})
+		expect(analysis.ok).toBe(false)
+		expect(
+			analysis.diagnostics.map((diagnostic) => diagnostic.message),
+		).toEqual([
+			"Device tables and variable values are not supported in value records.",
+			"Unknown mark class @MISSING.",
+			"Lookup L substitutes glyphs, so a positioning rule cannot apply it.",
+			"Mark class @TOP is extended after a rule used it; define all of its marks first.",
+		])
 	})
 })

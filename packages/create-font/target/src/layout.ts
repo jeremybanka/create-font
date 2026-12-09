@@ -93,14 +93,66 @@ export interface LayoutKerningPair {
 	readonly xAdvanceDeltas?: readonly number[]
 }
 
+/** An OpenType ValueRecord; omitted fields are zero. */
+export interface LayoutValueRecord {
+	readonly xPlacement?: number
+	readonly yPlacement?: number
+	readonly xAdvance?: number
+	readonly yAdvance?: number
+}
+
+/** A glyph pair with a value record for either glyph, from feature code. */
+export interface LayoutValuePair {
+	readonly left: number
+	readonly right: number
+	readonly first?: LayoutValueRecord
+	readonly second?: LayoutValueRecord
+}
+
+export interface LayoutLigatureAttachment {
+	readonly classCount: number
+	readonly marks: LayoutMarkAttachment["marks"]
+	/** Each ligature has one anchor slot per mark class for every component. */
+	readonly ligatures: readonly {
+		readonly glyph: number
+		readonly components: readonly (readonly (LayoutAnchor | null)[])[]
+	}[]
+}
+
 export type GposLookup = LayoutLookupFlags &
 	(
+		| {
+				readonly type: "single"
+				readonly values: readonly {
+					readonly glyph: number
+					readonly value: LayoutValueRecord
+				}[]
+		  }
 		| {
 				readonly type: "pair"
 				readonly pairs: readonly LayoutKerningPair[]
 		  }
+		| {
+				readonly type: "pairValues"
+				/** The first pair listed for a glyph pair wins. */
+				readonly pairs: readonly LayoutValuePair[]
+		  }
+		| {
+				readonly type: "cursive"
+				readonly entries: readonly {
+					readonly glyph: number
+					readonly entry: LayoutAnchor | null
+					readonly exit: LayoutAnchor | null
+				}[]
+		  }
 		| ({ readonly type: "markToBase" } & LayoutMarkAttachment)
+		| ({ readonly type: "markToLigature" } & LayoutLigatureAttachment)
 		| ({ readonly type: "markToMark" } & LayoutMarkAttachment)
+		| {
+				readonly type: "chain"
+				/** Each rule is one subtable, so the first matching rule wins. */
+				readonly rules: readonly LayoutChainRule[]
+		  }
 	)
 
 export interface LayoutFeature {
@@ -727,29 +779,39 @@ function checkGsubLookup(
 			}
 			break
 		case "chain":
-			for (const rule of lookup.rules) {
-				if (rule.input.length === 0)
-					throw new RangeError(`${path}: a contextual rule has no input.`)
-				for (const set of [...rule.backtrack, ...rule.input, ...rule.lookahead])
-					set.forEach(glyph)
-				for (const reference of rule.lookups) {
-					if (
-						!Number.isInteger(reference.sequenceIndex) ||
-						reference.sequenceIndex < 0 ||
-						reference.sequenceIndex >= rule.input.length
-					)
-						throw new RangeError(`${path}: invalid sequence index.`)
-					if (
-						!Number.isInteger(reference.lookupIndex) ||
-						reference.lookupIndex < 0 ||
-						reference.lookupIndex >= lookupCount
-					)
-						throw new RangeError(
-							`${path}: lookup ${reference.lookupIndex} does not exist.`,
-						)
-				}
-			}
+			checkChainRules(lookup.rules, lookupCount, context, path)
 			break
+	}
+}
+
+function checkChainRules(
+	rules: readonly LayoutChainRule[],
+	lookupCount: number,
+	context: LayoutContext,
+	path: string,
+): void {
+	const glyph = (value: number) => checkGlyph(value, context, path)
+	for (const rule of rules) {
+		if (rule.input.length === 0)
+			throw new RangeError(`${path}: a contextual rule has no input.`)
+		for (const set of [...rule.backtrack, ...rule.input, ...rule.lookahead])
+			set.forEach(glyph)
+		for (const reference of rule.lookups) {
+			if (
+				!Number.isInteger(reference.sequenceIndex) ||
+				reference.sequenceIndex < 0 ||
+				reference.sequenceIndex >= rule.input.length
+			)
+				throw new RangeError(`${path}: invalid sequence index.`)
+			if (
+				!Number.isInteger(reference.lookupIndex) ||
+				reference.lookupIndex < 0 ||
+				reference.lookupIndex >= lookupCount
+			)
+				throw new RangeError(
+					`${path}: lookup ${reference.lookupIndex} does not exist.`,
+				)
+		}
 	}
 }
 
@@ -898,6 +960,158 @@ function markAttachmentSubtable(
 		.offset16(baseArray)
 }
 
+const VALUE_FIELDS = [
+	["xPlacement", 0x1],
+	["yPlacement", 0x2],
+	["xAdvance", 0x4],
+	["yAdvance", 0x8],
+] as const
+
+/** The ValueFormat covering every nonzero field of the given records. */
+function valueFormat(records: Iterable<LayoutValueRecord | undefined>): number {
+	let format = 0
+	for (const record of records)
+		if (record !== undefined)
+			for (const [field, bit] of VALUE_FIELDS)
+				if (Math.round(record[field] ?? 0) !== 0) format |= bit
+	return format
+}
+
+function writeValue(
+	table: OTTable,
+	record: LayoutValueRecord | undefined,
+	format: number,
+): void {
+	for (const [field, bit] of VALUE_FIELDS)
+		if ((format & bit) !== 0) table.i16(Math.round(record?.[field] ?? 0))
+}
+
+function valueSize(format: number): number {
+	let size = 0
+	for (const [, bit] of VALUE_FIELDS) if ((format & bit) !== 0) size += 2
+	return size
+}
+
+/** SinglePos format 2 over every glyph, sharing one ValueFormat. */
+function singlePositionSubtable(
+	values: readonly {
+		readonly glyph: number
+		readonly value: LayoutValueRecord
+	}[],
+): OTTable {
+	const byGlyph = new Map<number, LayoutValueRecord>()
+	for (const { glyph, value } of values)
+		if (!byGlyph.has(glyph)) byGlyph.set(glyph, value)
+	const glyphs = sortedUnique(byGlyph.keys())
+	const format = valueFormat(byGlyph.values())
+	const table = new OTTable()
+		.u16(2)
+		.offset16(coverageTable(glyphs))
+		.u16(format)
+		.u16(glyphs.length)
+	for (const glyph of glyphs) writeValue(table, byGlyph.get(glyph), format)
+	return table
+}
+
+/** PairPos format 1 subtables for feature-code pairs; the first pair listed wins. */
+function pairValueSubtables(pairs: readonly LayoutValuePair[]): OTTable[] {
+	const grouped = new Map<number, Map<number, LayoutValuePair>>()
+	for (const pair of pairs) {
+		const group = grouped.get(pair.left) ?? new Map<number, LayoutValuePair>()
+		if (!group.has(pair.right)) group.set(pair.right, pair)
+		grouped.set(pair.left, group)
+	}
+	const format1 = valueFormat(pairs.map((pair) => pair.first))
+	const format2 = valueFormat(pairs.map((pair) => pair.second))
+	const record = 2 + valueSize(format1) + valueSize(format2)
+	const chunks: number[][] = []
+	let chunk: number[] = []
+	let size = 0
+	for (const left of sortedUnique(grouped.keys())) {
+		const cost = 6 + grouped.get(left)!.size * record
+		if (chunk.length > 0 && size + cost > PAIR_SUBTABLE_BUDGET) {
+			chunks.push(chunk)
+			chunk = []
+			size = 0
+		}
+		chunk.push(left)
+		size += cost
+	}
+	if (chunk.length > 0) chunks.push(chunk)
+	return chunks.map((lefts) => {
+		const table = new OTTable()
+			.u16(1)
+			.offset16(coverageTable(lefts))
+			.u16(format1)
+			.u16(format2)
+			.u16(lefts.length)
+		for (const left of lefts) {
+			const group = grouped.get(left)!
+			const set = new OTTable().u16(group.size)
+			for (const right of sortedUnique(group.keys())) {
+				const pair = group.get(right)!
+				set.u16(right)
+				writeValue(set, pair.first, format1)
+				writeValue(set, pair.second, format2)
+			}
+			table.offset16(set)
+		}
+		return table
+	})
+}
+
+function cursiveSubtable(
+	entries: (GposLookup & { type: "cursive" })["entries"],
+	store: ItemVariationStoreBuilder,
+): OTTable {
+	const sorted = [...entries].sort((left, right) => left.glyph - right.glyph)
+	const table = new OTTable()
+		.u16(1)
+		.offset16(coverageTable(sorted.map((entry) => entry.glyph)))
+		.u16(sorted.length)
+	for (const entry of sorted)
+		table
+			.offset16(entry.entry === null ? null : anchorTable(entry.entry, store))
+			.offset16(entry.exit === null ? null : anchorTable(entry.exit, store))
+	return table
+}
+
+function ligatureAttachmentSubtable(
+	attachment: LayoutLigatureAttachment,
+	store: ItemVariationStoreBuilder,
+): OTTable {
+	const marks = [...attachment.marks].sort(
+		(left, right) => left.glyph - right.glyph,
+	)
+	const ligatures = [...attachment.ligatures].sort(
+		(left, right) => left.glyph - right.glyph,
+	)
+	const markArray = new OTTable().u16(marks.length)
+	for (const mark of marks)
+		markArray.u16(mark.markClass).offset16(anchorTable(mark.anchor, store))
+	const ligatureArray = new OTTable().u16(ligatures.length)
+	for (const ligature of ligatures) {
+		const attach = new OTTable().u16(ligature.components.length)
+		for (const component of ligature.components)
+			for (
+				let markClass = 0;
+				markClass < attachment.classCount;
+				markClass += 1
+			) {
+				const anchor = component[markClass] ?? null
+				attach.offset16(anchor === null ? null : anchorTable(anchor, store))
+			}
+		ligatureArray.offset16(attach)
+	}
+	return new OTTable()
+		.u16(1)
+		.offset16(coverageTable(marks.map((mark) => mark.glyph)))
+		.offset16(coverageTable(ligatures.map((ligature) => ligature.glyph)))
+		.u16(attachment.classCount)
+		.offset16(markArray)
+		.offset16(ligatureArray)
+}
+
 /** Keeps each subtable's 16-bit offsets in range. */
 const PAIR_SUBTABLE_BUDGET = 48_000
 
@@ -967,53 +1181,100 @@ function pairSubtables(
 function checkGposLookup(
 	lookup: GposLookup,
 	index: number,
+	lookupCount: number,
 	context: LayoutContext,
 ): void {
 	const path = `GPOS.lookups[${index}]`
 	checkFlags(lookup, context, path)
 	const glyph = (value: number) => checkGlyph(value, context, path)
-	const deltas = (anchor: LayoutAnchor) => {
+	const deltas = (anchor: LayoutAnchor | null) => {
+		if (anchor === null) return
 		for (const values of [anchor.xDeltas, anchor.yDeltas])
 			if (values !== undefined && values.length !== context.regionCount)
 				throw new RangeError(
 					`${path}: anchor deltas do not match the variation regions.`,
 				)
 	}
-	if (lookup.type === "pair") {
-		for (const pair of lookup.pairs) {
-			glyph(pair.left)
-			glyph(pair.right)
-			if (
-				pair.xAdvanceDeltas !== undefined &&
-				pair.xAdvanceDeltas.length !== context.regionCount
-			)
-				throw new RangeError(
-					`${path}: kerning deltas do not match the variation regions.`,
-				)
+	const unique = (glyphs: readonly number[], role: string) => {
+		const seen = new Set<number>()
+		for (const value of glyphs) {
+			glyph(value)
+			if (seen.has(value))
+				throw new RangeError(`${path}: ${role} glyph ${value} appears twice.`)
+			seen.add(value)
 		}
-		return
 	}
-	const marks = new Set<number>()
-	for (const mark of lookup.marks) {
-		glyph(mark.glyph)
-		if (marks.has(mark.glyph))
-			throw new RangeError(`${path}: mark glyph ${mark.glyph} appears twice.`)
-		marks.add(mark.glyph)
-		if (
-			!Number.isInteger(mark.markClass) ||
-			mark.markClass < 0 ||
-			mark.markClass >= lookup.classCount
+	const marks = (list: LayoutMarkAttachment["marks"], classCount: number) => {
+		unique(
+			list.map((mark) => mark.glyph),
+			"mark",
 		)
-			throw new RangeError(`${path}: invalid mark class ${mark.markClass}.`)
-		deltas(mark.anchor)
+		for (const mark of list) {
+			if (
+				!Number.isInteger(mark.markClass) ||
+				mark.markClass < 0 ||
+				mark.markClass >= classCount
+			)
+				throw new RangeError(`${path}: invalid mark class ${mark.markClass}.`)
+			deltas(mark.anchor)
+		}
 	}
-	const bases = new Set<number>()
-	for (const base of lookup.bases) {
-		glyph(base.glyph)
-		if (bases.has(base.glyph))
-			throw new RangeError(`${path}: base glyph ${base.glyph} appears twice.`)
-		bases.add(base.glyph)
-		for (const anchor of base.anchors) if (anchor !== null) deltas(anchor)
+	switch (lookup.type) {
+		case "single":
+			for (const value of lookup.values) glyph(value.glyph)
+			return
+		case "pair":
+			for (const pair of lookup.pairs) {
+				glyph(pair.left)
+				glyph(pair.right)
+				if (
+					pair.xAdvanceDeltas !== undefined &&
+					pair.xAdvanceDeltas.length !== context.regionCount
+				)
+					throw new RangeError(
+						`${path}: kerning deltas do not match the variation regions.`,
+					)
+			}
+			return
+		case "pairValues":
+			for (const pair of lookup.pairs) {
+				glyph(pair.left)
+				glyph(pair.right)
+			}
+			return
+		case "cursive":
+			unique(
+				lookup.entries.map((entry) => entry.glyph),
+				"cursive",
+			)
+			for (const entry of lookup.entries) {
+				deltas(entry.entry)
+				deltas(entry.exit)
+			}
+			return
+		case "markToBase":
+		case "markToMark":
+			marks(lookup.marks, lookup.classCount)
+			unique(
+				lookup.bases.map((base) => base.glyph),
+				"base",
+			)
+			for (const base of lookup.bases) base.anchors.forEach(deltas)
+			return
+		case "markToLigature":
+			marks(lookup.marks, lookup.classCount)
+			unique(
+				lookup.ligatures.map((ligature) => ligature.glyph),
+				"ligature",
+			)
+			for (const ligature of lookup.ligatures) {
+				if (ligature.components.length === 0)
+					throw new RangeError(`${path}: a ligature has no components.`)
+				for (const component of ligature.components) component.forEach(deltas)
+			}
+			return
+		case "chain":
+			checkChainRules(lookup.rules, lookupCount, context, path)
 	}
 }
 
@@ -1024,19 +1285,42 @@ function serializeGposTable(
 ): Uint8Array {
 	checkTable(table, "GPOS")
 	table.lookups.forEach((lookup, index) =>
-		checkGposLookup(lookup, index, context),
+		checkGposLookup(lookup, index, table.lookups.length, context),
 	)
 	return layoutHeader(table, (extension) =>
 		table.lookups.map((lookup) => {
 			const ext = extension ? 9 : undefined
 			switch (lookup.type) {
+				case "single":
+					return lookupTable(
+						1,
+						lookup,
+						[singlePositionSubtable(lookup.values)],
+						ext,
+					)
 				case "pair":
 					return lookupTable(2, lookup, pairSubtables(lookup.pairs, store), ext)
+				case "pairValues":
+					return lookupTable(2, lookup, pairValueSubtables(lookup.pairs), ext)
+				case "cursive":
+					return lookupTable(
+						3,
+						lookup,
+						[cursiveSubtable(lookup.entries, store)],
+						ext,
+					)
 				case "markToBase":
 					return lookupTable(
 						4,
 						lookup,
 						[markAttachmentSubtable(lookup, store)],
+						ext,
+					)
+				case "markToLigature":
+					return lookupTable(
+						5,
+						lookup,
+						[ligatureAttachmentSubtable(lookup, store)],
 						ext,
 					)
 				case "markToMark":
@@ -1046,6 +1330,8 @@ function serializeGposTable(
 						[markAttachmentSubtable(lookup, store)],
 						ext,
 					)
+				case "chain":
+					return lookupTable(8, lookup, lookup.rules.map(chainSubtable), ext)
 			}
 		}),
 	)

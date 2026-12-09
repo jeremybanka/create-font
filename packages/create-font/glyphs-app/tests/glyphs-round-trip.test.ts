@@ -547,11 +547,13 @@ describe("Glyphs round trip", () => {
 	})
 
 	it("keeps feature code create-font cannot compile yet for Glyphs export", () => {
-		// Positioning rules in feature code are not compiled yet.
+		// Device tables in feature code are not compiled.
+		const device =
+			"pos A <0 0 -10 0 <device 11 -1> <device NULL> <device NULL> <device NULL>>;"
 		const imported = importOk(
 			fixture.replace(
 				'code = "sub A by Aacute;";\ntag = salt;',
-				'code = "pos A Aacute -10;";\ntag = kern;',
+				`code = "${device}";\ntag = kern;`,
 			),
 		)
 		expect(imported.featureFile).toBeUndefined()
@@ -571,9 +573,21 @@ describe("Glyphs round trip", () => {
 				name: "Languagesystems",
 				code: "languagesystem DFLT dflt;\n",
 			},
-			{ kind: "feature", name: "kern", code: "pos A Aacute -10;" },
+			{ kind: "feature", name: "kern", code: device },
 			{ kind: "feature", name: "ss01", code: "this is not compiled" },
 		])
+	})
+
+	it("compiles positioning rules in Glyphs feature code", () => {
+		const imported = importOk(
+			fixture.replace(
+				'code = "sub A by Aacute;";\ntag = salt;',
+				'code = "pos A Aacute -10;";\ntag = kern;',
+			),
+		)
+		expect(imported.featureFile?.text).toContain(
+			"feature kern {\npos A Aacute -10;\n} kern;",
+		)
 	})
 
 	it("compiles Glyphs classes and language systems into the feature file", () => {

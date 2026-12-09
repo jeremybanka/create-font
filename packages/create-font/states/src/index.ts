@@ -36,7 +36,10 @@ export type {
 	LayoutChainRule,
 	LayoutGlyphSet,
 	LayoutLanguageSystem,
+	LayoutLigatureAttachment,
 	LayoutMarkAttachment,
 	LayoutTable,
+	LayoutValuePair,
+	LayoutValueRecord,
 	OpenTypeLayout,
 } from "@create-font/target"

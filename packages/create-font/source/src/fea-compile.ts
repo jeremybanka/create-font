@@ -1,6 +1,6 @@
 /**
  * Compiles Adobe feature syntax (as parsed by fea-rs) into resolved OpenType
- * layout: GSUB lookups registered per language system.
+ * layout: GSUB and GPOS lookups registered per language system.
  *
  * Lookup boundaries, language-system registration and `aalt` follow
  * fontTools feaLib, so feature files compile the way Glyphs, fontmake and
@@ -10,9 +10,13 @@
  */
 
 import type {
+	GposLookup,
 	GsubLookup,
+	LayoutAnchor,
 	LayoutLanguageSystem,
 	LayoutTable,
+	LayoutValuePair,
+	LayoutValueRecord,
 	OpenTypeLayout,
 } from "@create-font/states"
 
@@ -76,9 +80,64 @@ type Builder = BuilderBase &
 				readonly ligatures: Map<string, { components: number[]; glyph: number }>
 		  }
 		| { readonly kind: "chain"; readonly rules: ChainRule[] }
+		| {
+				readonly kind: "singlePos"
+				readonly values: Map<number, LayoutValueRecord>
+		  }
+		| {
+				readonly kind: "pairPos"
+				/** Glyph pairs win over class pairs, and earlier pairs over later ones. */
+				readonly glyphPairs: Map<string, LayoutValuePair>
+				readonly classPairs: Map<string, LayoutValuePair>
+		  }
+		| {
+				readonly kind: "cursive"
+				readonly entries: Map<
+					number,
+					{ entry: LayoutAnchor | null; exit: LayoutAnchor | null }
+				>
+		  }
+		| (MarkAttachmentBuilder & {
+				readonly kind: "markBase" | "markMark"
+				readonly bases: Map<number, (LayoutAnchor | null)[]>
+		  })
+		| (MarkAttachmentBuilder & {
+				readonly kind: "markLigature"
+				readonly ligatures: Map<number, (LayoutAnchor | null)[][]>
+		  })
+		| { readonly kind: "chainPos"; readonly rules: ChainRule[] }
 	)
 
+interface MarkAttachmentBuilder {
+	/** Mark class names in order of first use; the index is the class. */
+	readonly classes: string[]
+	readonly marks: Map<number, { markClass: number; anchor: LayoutAnchor }>
+}
+
 type BuilderKind = Builder["kind"]
+
+const GPOS_KINDS: ReadonlySet<BuilderKind> = new Set([
+	"singlePos",
+	"pairPos",
+	"cursive",
+	"markBase",
+	"markMark",
+	"markLigature",
+	"chainPos",
+])
+
+function tableOf(lookup: Builder): "GSUB" | "GPOS" {
+	return GPOS_KINDS.has(lookup.kind) ? "GPOS" : "GSUB"
+}
+
+interface MarkClass {
+	/** Members in definition order with their anchors. */
+	readonly glyphs: Map<number, LayoutAnchor>
+	used: boolean
+}
+
+/** Features whose bare-number value records adjust the vertical advance. */
+const VERTICAL_FEATURES = new Set(["vkrn", "vpal", "vhal", "valt"])
 
 interface ChainRule {
 	readonly backtrack: number[][]
@@ -151,6 +210,22 @@ function unique(glyphs: readonly number[]): number[] {
 	return [...new Set(glyphs)]
 }
 
+function sameValue(left: LayoutValueRecord, right: LayoutValueRecord): boolean {
+	return (
+		(left.xPlacement ?? 0) === (right.xPlacement ?? 0) &&
+		(left.yPlacement ?? 0) === (right.yPlacement ?? 0) &&
+		(left.xAdvance ?? 0) === (right.xAdvance ?? 0) &&
+		(left.yAdvance ?? 0) === (right.yAdvance ?? 0)
+	)
+}
+
+function samePair(left: LayoutValuePair, right: LayoutValuePair): boolean {
+	return (
+		sameValue(left.first ?? {}, right.first ?? {}) &&
+		sameValue(left.second ?? {}, right.second ?? {})
+	)
+}
+
 class FeaCompiler {
 	readonly diagnostics: FeaCompileDiagnostic[] = []
 	readonly ir: FeatureSubstitutionIr[] = []
@@ -165,6 +240,9 @@ class FeaCompiler {
 	readonly #aaltFeatures: string[] = []
 	#aaltSystems: LayoutLanguageSystem[] | undefined
 	readonly #activeIncludes: string[] = []
+	readonly #markClasses = new Map<string, MarkClass>()
+	readonly #anchors = new Map<string, LayoutAnchor>()
+	readonly #values = new Map<string, LayoutValueRecord | null>()
 
 	// Current block state.
 	#path = ""
@@ -305,6 +383,27 @@ class FeaCompiler {
 				case "GsubIgnore":
 					if (context === "top") this.#unsupported(node)
 					else this.#substitution(node)
+					break
+				case "MarkClassNode":
+					this.#markClass(node)
+					break
+				case "AnchorDefNode":
+					this.#anchorDefinition(node)
+					break
+				case "ValueRecordDefNode":
+					this.#valueDefinition(node)
+					break
+				case "GposType1":
+				case "GposType2":
+				case "GposType3":
+				case "GposType4":
+				case "GposType5":
+				case "GposType6":
+				case "GposType7":
+				case "GposType8":
+				case "GposIgnore":
+					if (context === "top") this.#unsupported(node)
+					else this.#positioning(node)
 					break
 				default:
 					this.#unsupported(node)
@@ -599,7 +698,11 @@ class FeaCompiler {
 					return { glyphs, isClass: names.length > 1, node: element }
 				}
 				case "NamedGlyphClass": {
-					const glyphs = this.#classes.get(element.text)
+					const glyphs =
+						this.#classes.get(element.text) ??
+						(this.#markClasses.has(element.text)
+							? [...this.#markClasses.get(element.text)!.glyphs.keys()]
+							: undefined)
 					if (glyphs === undefined) {
 						this.#error(element, `Unknown glyph class ${element.text}.`)
 						return undefined
@@ -759,7 +862,36 @@ class FeaCompiler {
 				lookup = { ...base, kind, ligatures: new Map() }
 				break
 			case "chain":
+			case "chainPos":
 				lookup = { ...base, kind, rules: [] }
+				break
+			case "singlePos":
+				lookup = { ...base, kind, values: new Map() }
+				break
+			case "pairPos":
+				lookup = { ...base, kind, glyphPairs: new Map(), classPairs: new Map() }
+				break
+			case "cursive":
+				lookup = { ...base, kind, entries: new Map() }
+				break
+			case "markBase":
+			case "markMark":
+				lookup = {
+					...base,
+					kind,
+					classes: [],
+					marks: new Map(),
+					bases: new Map(),
+				}
+				break
+			case "markLigature":
+				lookup = {
+					...base,
+					kind,
+					classes: [],
+					marks: new Map(),
+					ligatures: new Map(),
+				}
 				break
 		}
 		this.#lookups.push(lookup)
@@ -1032,17 +1164,9 @@ class FeaCompiler {
 		const chain = this.#getLookup("chain", node)
 		if (chain?.kind !== "chain") return
 		if (inline === undefined) {
-			lookups = []
-			for (const names of parts.references) {
-				const resolved: Builder[] = []
-				for (const name of names) {
-					if (!this.#named.has(name))
-						return this.#error(node, `Unknown lookup ${name}.`)
-					const lookup = this.#named.get(name)
-					if (lookup !== null && lookup !== undefined) resolved.push(lookup)
-				}
-				lookups.push(resolved)
-			}
+			const resolved = this.#referencedLookups(node, parts.references, "GSUB")
+			if (resolved === undefined) return
+			lookups = resolved
 		} else {
 			const replacementElements = inline.children.filter(
 				(element) =>
@@ -1135,7 +1259,7 @@ class FeaCompiler {
 		return this.#resolve(element)
 	}
 
-	#subsidiaries(chain: Builder & { kind: "chain" }): Builder[] {
+	#subsidiaries(chain: Builder & { kind: "chain" | "chainPos" }): Builder[] {
 		const result: Builder[] = []
 		for (const rule of chain.rules.toReversed())
 			for (const lookups of rule.lookups) result.push(...lookups)
@@ -1199,9 +1323,41 @@ class FeaCompiler {
 		return "\0anonymous"
 	}
 
-	#ignore(node: FeaSyntaxNode): void {
-		const chain = this.#getLookup("chain", node)
-		if (chain?.kind !== "chain") return
+	/** Lookups named at each marked position; they must belong to `table`. */
+	#referencedLookups(
+		node: FeaSyntaxNode,
+		references: readonly (readonly string[])[],
+		table: "GSUB" | "GPOS",
+	): Builder[][] | undefined {
+		const lookups: Builder[][] = []
+		for (const names of references) {
+			const resolved: Builder[] = []
+			for (const name of names) {
+				if (!this.#named.has(name)) {
+					this.#error(node, `Unknown lookup ${name}.`)
+					return undefined
+				}
+				const lookup = this.#named.get(name)
+				if (lookup === null || lookup === undefined) continue
+				if (tableOf(lookup) !== table) {
+					this.#error(
+						node,
+						table === "GSUB"
+							? `Lookup ${name} positions glyphs, so a substitution rule cannot apply it.`
+							: `Lookup ${name} substitutes glyphs, so a positioning rule cannot apply it.`,
+					)
+					return undefined
+				}
+				resolved.push(lookup)
+			}
+			lookups.push(resolved)
+		}
+		return lookups
+	}
+
+	#ignore(node: FeaSyntaxNode, kind: "chain" | "chainPos" = "chain"): void {
+		const chain = this.#getLookup(kind, node)
+		if (chain?.kind !== "chain" && chain?.kind !== "chainPos") return
 		for (const rule of childNodes(node).filter(
 			(candidate) => candidate.kind === "IgnoreRuleStatementNode",
 		)) {
@@ -1214,6 +1370,535 @@ class FeaCompiler {
 				lookups: parts.input.map(() => []),
 			})
 		}
+	}
+
+	// -- Anchors, value records and mark classes -----------------------
+
+	#number(token: FeaSyntaxToken): number | undefined {
+		const value = Number(token.text)
+		if (!Number.isInteger(value) || value < -0x8000 || value > 0x7fff) {
+			this.#error(token, `${token.text} is not a 16-bit integer.`)
+			return undefined
+		}
+		return value
+	}
+
+	/** Reads `<anchor x y>`, `<anchor NULL>` or `<anchor NAME>`; null means NULL. */
+	#anchor(node: FeaSyntaxNode): LayoutAnchor | null | undefined {
+		if (
+			childNodes(node).length > 0 ||
+			childTokens(node).some((token) => token.kind === "ContourpointKw")
+		) {
+			this.#error(
+				node,
+				"Contour-point, device and variable anchors are not supported; use plain coordinates.",
+				"fea.unsupported",
+			)
+			return undefined
+		}
+		const tokens = childTokens(node)
+		if (tokens.some((token) => token.kind === "NullKw")) return null
+		const name = tokens.find((token) => token.kind === "Ident")
+		if (name !== undefined) {
+			const anchor = this.#anchors.get(name.text)
+			if (anchor === undefined)
+				this.#error(node, `Unknown anchor ${name.text}.`)
+			return anchor
+		}
+		const numbers = tokens.filter((token) => token.kind === "Number")
+		if (numbers.length !== 2) {
+			this.#error(node, "An anchor needs an x and a y coordinate.")
+			return undefined
+		}
+		const x = this.#number(numbers[0]!)
+		const y = this.#number(numbers[1]!)
+		return x === undefined || y === undefined ? undefined : { x, y }
+	}
+
+	/** Reads a value record; null is `<NULL>`, which adjusts nothing. */
+	#valueRecord(node: FeaSyntaxNode): LayoutValueRecord | null | undefined {
+		if (childNodes(node).length > 0) {
+			this.#error(
+				node,
+				"Device tables and variable values are not supported in value records.",
+				"fea.unsupported",
+			)
+			return undefined
+		}
+		const tokens = childTokens(node)
+		if (tokens.some((token) => token.kind === "NullKw")) return null
+		const name = tokens.find((token) => token.kind === "Ident")
+		if (name !== undefined) {
+			if (!this.#values.has(name.text)) {
+				this.#error(node, `Unknown value record ${name.text}.`)
+				return undefined
+			}
+			return this.#values.get(name.text)
+		}
+		const numbers: number[] = []
+		for (const token of tokens.filter((token) => token.kind === "Number")) {
+			const value = this.#number(token)
+			if (value === undefined) return undefined
+			numbers.push(value)
+		}
+		if (numbers.length === 1)
+			return this.#feature !== undefined && VERTICAL_FEATURES.has(this.#feature)
+				? { yAdvance: numbers[0]! }
+				: { xAdvance: numbers[0]! }
+		if (numbers.length === 4) {
+			const [xPlacement, yPlacement, xAdvance, yAdvance] = numbers as [
+				number,
+				number,
+				number,
+				number,
+			]
+			return { xPlacement, yPlacement, xAdvance, yAdvance }
+		}
+		this.#error(node, "A value record has one or four numbers.")
+		return undefined
+	}
+
+	#anchorDefinition(node: FeaSyntaxNode): void {
+		const name = childTokens(node).find((token) => token.kind === "Ident")
+		const anchorNode = child(node, "AnchorNode")
+		if (name === undefined || anchorNode === undefined)
+			return this.#error(node, "Expected an anchor definition.")
+		const anchor = this.#anchor(anchorNode)
+		if (anchor === undefined) return
+		if (anchor === null)
+			return this.#error(node, "An anchor definition needs coordinates.")
+		this.#anchors.set(name.text, anchor)
+	}
+
+	#valueDefinition(node: FeaSyntaxNode): void {
+		const name = childTokens(node).find((token) => token.kind === "Ident")
+		const valueNode = child(node, "ValueRecordNode")
+		if (name === undefined || valueNode === undefined)
+			return this.#error(node, "Expected a value record definition.")
+		const value = this.#valueRecord(valueNode)
+		if (value !== undefined) this.#values.set(name.text, value)
+	}
+
+	#markClass(node: FeaSyntaxNode): void {
+		const tokens = childTokens(node)
+		const names = tokens.filter((token) => token.kind === "NamedGlyphClass")
+		const name = names.at(-1)
+		const anchorNode = child(node, "AnchorNode")
+		const glyphElement = node.children.find(
+			(element) =>
+				element !== name &&
+				((isNode(element) && element.kind === "GlyphClass") ||
+					(element.type === "token" &&
+						["GlyphName", "GlyphNameOrRange", "NamedGlyphClass"].includes(
+							element.kind,
+						))),
+		)
+		if (
+			name === undefined ||
+			anchorNode === undefined ||
+			glyphElement === undefined
+		)
+			return this.#error(node, "Expected `markClass <glyphs> <anchor> @name;`.")
+		if (this.#classes.has(name.text))
+			return this.#error(
+				node,
+				`${name.text} is already a glyph class, so it cannot be a mark class.`,
+			)
+		const anchor = this.#anchor(anchorNode)
+		if (anchor === undefined) return
+		if (anchor === null)
+			return this.#error(node, "A mark class anchor needs coordinates.")
+		const resolved = this.#resolveAll([glyphElement], node)
+		if (resolved === undefined) return
+		let markClass = this.#markClasses.get(name.text)
+		if (markClass === undefined) {
+			markClass = { glyphs: new Map(), used: false }
+			this.#markClasses.set(name.text, markClass)
+		} else if (markClass.used)
+			return this.#error(
+				node,
+				`Mark class ${name.text} is extended after a rule used it; define all of its marks first.`,
+			)
+		for (const glyph of resolved[0]!.glyphs) {
+			const existing = markClass.glyphs.get(glyph)
+			if (
+				existing !== undefined &&
+				(existing.x !== anchor.x || existing.y !== anchor.y)
+			)
+				return this.#error(
+					node,
+					`A glyph is already in ${name.text} with a different anchor.`,
+				)
+			markClass.glyphs.set(glyph, anchor)
+		}
+	}
+
+	// -- Positioning rules -------------------------------------------------
+
+	#positioning(node: FeaSyntaxNode): void {
+		switch (node.kind) {
+			case "GposType1":
+				return this.#singlePosition(node)
+			case "GposType2":
+				return this.#pairPosition(node)
+			case "GposType3":
+				return this.#cursive(node)
+			case "GposType4":
+				return this.#markAttachment(node, "markBase")
+			case "GposType5":
+				return this.#ligatureAttachment(node)
+			case "GposType6":
+				return this.#markAttachment(node, "markMark")
+			case "GposType8":
+				return this.#contextualPosition(node)
+			case "GposIgnore":
+				return this.#ignore(node, "chainPos")
+			default:
+				return this.#unsupported(node)
+		}
+	}
+
+	/** Glyph operands of a statement, in written order. */
+	#operandElements(node: FeaSyntaxNode): FeaSyntaxElement[] {
+		return node.children.filter(
+			(element) =>
+				(isNode(element) && element.kind === "GlyphClass") ||
+				(element.type === "token" &&
+					["GlyphName", "GlyphNameOrRange", "NamedGlyphClass"].includes(
+						element.kind,
+					)),
+		)
+	}
+
+	#setSingleValues(
+		node: FeaSyntaxNode,
+		lookup: Builder & { kind: "singlePos" },
+		glyphs: readonly number[],
+		value: LayoutValueRecord,
+	): boolean {
+		for (const glyph of glyphs) {
+			const existing = lookup.values.get(glyph)
+			if (existing !== undefined && !sameValue(existing, value)) {
+				this.#error(
+					node,
+					"This glyph already has a different single position in this lookup.",
+				)
+				return false
+			}
+			lookup.values.set(glyph, value)
+		}
+		return true
+	}
+
+	#singlePosition(node: FeaSyntaxNode): void {
+		const elements = this.#operandElements(node)
+		const valueNode = child(node, "ValueRecordNode")
+		if (elements.length !== 1 || valueNode === undefined)
+			return this.#error(node, "A single position adjusts one glyph or class.")
+		const operands = this.#resolveAll(elements, node)
+		const value = this.#valueRecord(valueNode)
+		if (operands === undefined || value === undefined) return
+		const lookup = this.#getLookup("singlePos", node)
+		if (lookup?.kind !== "singlePos") return
+		this.#setSingleValues(node, lookup, operands[0]!.glyphs, value ?? {})
+	}
+
+	#pairPosition(node: FeaSyntaxNode): void {
+		const elements = this.#operandElements(node)
+		if (elements.length !== 2)
+			return this.#error(node, "A pair position names two glyphs or classes.")
+		const secondAt = node.children.indexOf(elements[1]!)
+		let first: LayoutValueRecord | null | undefined
+		let second: LayoutValueRecord | null | undefined
+		const values = childNodes(node).filter(
+			(candidate) => candidate.kind === "ValueRecordNode",
+		)
+		for (const valueNode of values) {
+			const value = this.#valueRecord(valueNode)
+			if (value === undefined) return
+			if (node.children.indexOf(valueNode) < secondAt || first === undefined)
+				first = value
+			else second = value
+		}
+		if (values.length === 0 || values.length > 2)
+			return this.#error(
+				node,
+				"A pair position needs one or two value records.",
+			)
+		const operands = this.#resolveAll(elements, node)
+		if (operands === undefined) return
+		const lookup = this.#getLookup("pairPos", node)
+		if (lookup?.kind !== "pairPos") return
+		const enumerated = childTokens(node).some(
+			(token) => token.kind === "EnumKw",
+		)
+		const specific =
+			enumerated || (!operands[0]!.isClass && !operands[1]!.isClass)
+		const target = specific ? lookup.glyphPairs : lookup.classPairs
+		for (const left of operands[0]!.glyphs)
+			for (const right of operands[1]!.glyphs) {
+				const key = `${left},${right}`
+				const pair: LayoutValuePair = {
+					left,
+					right,
+					...(first === null || first === undefined ? {} : { first }),
+					...(second === null || second === undefined ? {} : { second }),
+				}
+				const existing = target.get(key)
+				if (existing === undefined) target.set(key, pair)
+				else if (specific && !samePair(existing, pair))
+					this.#warning(
+						node,
+						"This pair is already positioned in this lookup; the first rule wins.",
+						"fea.duplicate_pair",
+					)
+			}
+	}
+
+	#cursive(node: FeaSyntaxNode): void {
+		const elements = this.#operandElements(node)
+		const anchorNodes = childNodes(node).filter(
+			(candidate) => candidate.kind === "AnchorNode",
+		)
+		if (elements.length !== 1 || anchorNodes.length !== 2)
+			return this.#error(
+				node,
+				"A cursive position names glyphs, an entry anchor and an exit anchor.",
+			)
+		const operands = this.#resolveAll(elements, node)
+		const entry = this.#anchor(anchorNodes[0]!)
+		const exit = this.#anchor(anchorNodes[1]!)
+		if (operands === undefined || entry === undefined || exit === undefined)
+			return
+		const lookup = this.#getLookup("cursive", node)
+		if (lookup?.kind !== "cursive") return
+		for (const glyph of operands[0]!.glyphs) {
+			if (lookup.entries.has(glyph))
+				return this.#error(
+					node,
+					"This glyph already has cursive anchors in this lookup.",
+				)
+			lookup.entries.set(glyph, { entry, exit })
+		}
+	}
+
+	/**
+	 * Reads `<anchor> mark @CLASS` pairs, registering each class with the
+	 * lookup. Returns slots by lookup class index; undefined on error.
+	 */
+	#anchorMarks(
+		node: FeaSyntaxNode,
+		lookup: Builder & MarkAttachmentBuilder,
+		anchorMarkNodes: readonly FeaSyntaxNode[],
+	): (LayoutAnchor | null)[] | undefined {
+		const slots: (LayoutAnchor | null)[] = []
+		for (const anchorMark of anchorMarkNodes) {
+			const anchorNode = child(anchorMark, "AnchorNode")
+			const className = childTokens(anchorMark).find(
+				(token) => token.kind === "NamedGlyphClass",
+			)?.text
+			if (anchorNode === undefined) {
+				this.#error(node, "Expected an anchor.")
+				return undefined
+			}
+			const anchor = this.#anchor(anchorNode)
+			if (anchor === undefined) return undefined
+			if (className === undefined) {
+				if (anchor !== null) {
+					this.#error(node, "An attachment anchor needs `mark @class`.")
+					return undefined
+				}
+				continue
+			}
+			const markClass = this.#markClasses.get(className)
+			if (markClass === undefined) {
+				this.#error(node, `Unknown mark class ${className}.`)
+				return undefined
+			}
+			markClass.used = true
+			let index = lookup.classes.indexOf(className)
+			if (index < 0) {
+				index = lookup.classes.length
+				lookup.classes.push(className)
+				for (const [glyph, markAnchor] of markClass.glyphs) {
+					const existing = lookup.marks.get(glyph)
+					if (existing !== undefined && existing.markClass !== index) {
+						this.#error(
+							node,
+							`A mark in ${className} is also in ${lookup.classes[existing.markClass]}, and one lookup can give a mark only one class.`,
+						)
+						return undefined
+					}
+					lookup.marks.set(glyph, { markClass: index, anchor: markAnchor })
+				}
+			}
+			slots[index] = anchor
+		}
+		return slots
+	}
+
+	#mergeSlots(
+		node: FeaSyntaxNode,
+		existing: (LayoutAnchor | null)[],
+		slots: readonly (LayoutAnchor | null)[],
+	): boolean {
+		for (const [index, anchor] of slots.entries()) {
+			if (anchor === undefined) continue
+			const previous = existing[index]
+			if (
+				previous !== undefined &&
+				previous !== null &&
+				anchor !== null &&
+				(previous.x !== anchor.x || previous.y !== anchor.y)
+			) {
+				this.#error(
+					node,
+					"This glyph already has a different anchor for that mark class in this lookup.",
+				)
+				return false
+			}
+			existing[index] = anchor
+		}
+		return true
+	}
+
+	#markAttachment(node: FeaSyntaxNode, kind: "markBase" | "markMark"): void {
+		const elements = this.#operandElements(node)
+		if (elements.length !== 1)
+			return this.#error(node, "Expected the glyphs that marks attach to.")
+		const operands = this.#resolveAll(elements, node)
+		if (operands === undefined) return
+		const lookup = this.#getLookup(kind, node)
+		if (lookup?.kind !== kind) return
+		const slots = this.#anchorMarks(
+			node,
+			lookup,
+			childNodes(node).filter(
+				(candidate) => candidate.kind === "AnchorMarkNode",
+			),
+		)
+		if (slots === undefined) return
+		for (const glyph of operands[0]!.glyphs) {
+			const anchors = lookup.bases.get(glyph) ?? []
+			if (!this.#mergeSlots(node, anchors, slots)) return
+			lookup.bases.set(glyph, anchors)
+		}
+	}
+
+	#ligatureAttachment(node: FeaSyntaxNode): void {
+		const elements = this.#operandElements(node)
+		if (elements.length !== 1)
+			return this.#error(node, "Expected the ligatures that marks attach to.")
+		const operands = this.#resolveAll(elements, node)
+		if (operands === undefined) return
+		const lookup = this.#getLookup("markLigature", node)
+		if (lookup?.kind !== "markLigature") return
+		const components: (LayoutAnchor | null)[][] = []
+		for (const component of childNodes(node).filter(
+			(candidate) => candidate.kind === "LigatureComponentNode",
+		)) {
+			const slots = this.#anchorMarks(
+				node,
+				lookup,
+				childNodes(component).filter(
+					(candidate) => candidate.kind === "AnchorMarkNode",
+				),
+			)
+			if (slots === undefined) return
+			components.push(slots)
+		}
+		if (components.length === 0)
+			return this.#error(node, "A ligature attachment needs components.")
+		for (const glyph of operands[0]!.glyphs) {
+			const existing = lookup.ligatures.get(glyph)
+			if (existing === undefined) {
+				lookup.ligatures.set(
+					glyph,
+					components.map((slots) => [...slots]),
+				)
+				continue
+			}
+			if (existing.length !== components.length)
+				return this.#error(
+					node,
+					"This ligature already has a different number of components in this lookup.",
+				)
+			for (const [index, slots] of components.entries())
+				if (!this.#mergeSlots(node, existing[index]!, slots)) return
+		}
+	}
+
+	#contextualPosition(node: FeaSyntaxNode): void {
+		const parts = this.#contextParts(node)
+		if (parts === undefined) return
+		const marked = childNodes(child(node, "ContextSequence")!).filter(
+			(candidate) => candidate.kind === "ContextGlyphNode",
+		)
+		const inline = marked.map((glyphNode) =>
+			child(glyphNode, "ValueRecordNode"),
+		)
+		if (
+			inline.some(
+				(valueNode, index) =>
+					valueNode !== undefined && parts.references[index]!.length > 0,
+			)
+		)
+			return this.#error(
+				node,
+				"A marked glyph cannot both reference lookups and have a value record.",
+			)
+		const references = this.#referencedLookups(node, parts.references, "GPOS")
+		if (references === undefined) return
+		const values: (LayoutValueRecord | null | undefined)[] = []
+		for (const valueNode of inline) {
+			if (valueNode === undefined) {
+				values.push(undefined)
+				continue
+			}
+			const value = this.#valueRecord(valueNode)
+			if (value === undefined) return
+			values.push(value)
+		}
+		const chain = this.#getLookup("chainPos", node)
+		if (chain?.kind !== "chainPos") return
+		const lookups = references.map((resolved, index) => {
+			const value = values[index]
+			if (value === undefined) return resolved
+			const glyphs = parts.input[index]!
+			const record = value ?? {}
+			const sub =
+				this.#chainableSinglePosition(chain, glyphs, record) ??
+				this.#newBuilder("singlePos")
+			if (sub.kind === "singlePos")
+				for (const glyph of glyphs) sub.values.set(glyph, record)
+			return [sub]
+		})
+		chain.rules.push({
+			backtrack: parts.backtrack,
+			input: parts.input,
+			lookahead: parts.lookahead,
+			lookups,
+		})
+	}
+
+	/** An inline single position of this chain that can also take these glyphs. */
+	#chainableSinglePosition(
+		chain: Builder & { kind: "chainPos" },
+		glyphs: readonly number[],
+		value: LayoutValueRecord,
+	): Builder | undefined {
+		let found: Builder | undefined
+		for (const sub of this.#subsidiaries(chain))
+			if (
+				sub.kind === "singlePos" &&
+				!this.#named.has(this.#nameOf(sub)) &&
+				glyphs.every((glyph) => {
+					const existing = sub.values.get(glyph)
+					return existing === undefined || sameValue(existing, value)
+				})
+			)
+				found = sub
+		return found
 	}
 
 	// -- Editor preview ----------------------------------------------------
@@ -1313,13 +1998,28 @@ class FeaCompiler {
 		return lookup
 	}
 
-	#lookupIr(lookup: Builder): GsubLookup {
-		const flags = {
+	#flagsIr(lookup: Builder) {
+		return {
 			flags: lookup.flags,
 			...(lookup.markFilteringSet === undefined
 				? {}
 				: { markFilteringSet: lookup.markFilteringSet }),
 		}
+	}
+
+	#chainRulesIr(rules: readonly ChainRule[]) {
+		return rules.map((rule) => ({
+			backtrack: rule.backtrack,
+			input: rule.input,
+			lookahead: rule.lookahead,
+			lookups: rule.lookups.flatMap((subs, sequenceIndex) =>
+				subs.map((sub) => ({ sequenceIndex, lookupIndex: sub.index })),
+			),
+		}))
+	}
+
+	#gsubIr(lookup: Builder): GsubLookup {
+		const flags = this.#flagsIr(lookup)
 		switch (lookup.kind) {
 			case "single":
 				return { ...flags, type: "single", mapping: [...lookup.mapping] }
@@ -1339,25 +2039,89 @@ class FeaCompiler {
 				return {
 					...flags,
 					type: "chain",
-					rules: lookup.rules.map((rule) => ({
-						backtrack: rule.backtrack,
-						input: rule.input,
-						lookahead: rule.lookahead,
-						lookups: rule.lookups.flatMap((subs, sequenceIndex) =>
-							subs.map((sub) => ({ sequenceIndex, lookupIndex: sub.index })),
-						),
-					})),
+					rules: this.#chainRulesIr(lookup.rules),
 				}
+			default:
+				throw new TypeError(`${lookup.kind} is not a substitution lookup.`)
 		}
 	}
 
-	#build(): OpenTypeLayout {
-		const aalt = this.#buildAalt()
-		const ordered =
-			aalt === undefined ? this.#lookups : [aalt, ...this.#lookups]
-		ordered.forEach((lookup, index) => {
+	#gposIr(lookup: Builder): GposLookup {
+		const flags = this.#flagsIr(lookup)
+		const marks = (builder: MarkAttachmentBuilder) =>
+			[...builder.marks].map(([glyph, mark]) => ({ glyph, ...mark }))
+		const slots = (anchors: readonly (LayoutAnchor | null)[], count: number) =>
+			Array.from({ length: count }, (_, index) => anchors[index] ?? null)
+		switch (lookup.kind) {
+			case "singlePos":
+				return {
+					...flags,
+					type: "single",
+					values: [...lookup.values].map(([glyph, value]) => ({
+						glyph,
+						value,
+					})),
+				}
+			case "pairPos":
+				return {
+					...flags,
+					type: "pairValues",
+					pairs: [...lookup.glyphPairs.values(), ...lookup.classPairs.values()],
+				}
+			case "cursive":
+				return {
+					...flags,
+					type: "cursive",
+					entries: [...lookup.entries].map(([glyph, anchors]) => ({
+						glyph,
+						...anchors,
+					})),
+				}
+			case "markBase":
+			case "markMark":
+				return {
+					...flags,
+					type: lookup.kind === "markBase" ? "markToBase" : "markToMark",
+					classCount: lookup.classes.length,
+					marks: marks(lookup),
+					bases: [...lookup.bases].map(([glyph, anchors]) => ({
+						glyph,
+						anchors: slots(anchors, lookup.classes.length),
+					})),
+				}
+			case "markLigature":
+				return {
+					...flags,
+					type: "markToLigature",
+					classCount: lookup.classes.length,
+					marks: marks(lookup),
+					ligatures: [...lookup.ligatures].map(([glyph, components]) => ({
+						glyph,
+						components: components.map((anchors) =>
+							slots(anchors, lookup.classes.length),
+						),
+					})),
+				}
+			case "chainPos":
+				return {
+					...flags,
+					type: "chain",
+					rules: this.#chainRulesIr(lookup.rules),
+				}
+			default:
+				throw new TypeError(`${lookup.kind} is not a positioning lookup.`)
+		}
+	}
+
+	#table<Lookup>(
+		lookups: readonly Builder[],
+		toIr: (lookup: Builder) => Lookup,
+	): LayoutTable<Lookup> | undefined {
+		if (lookups.length === 0) return undefined
+		lookups.forEach((lookup, index) => {
 			lookup.index = index
 		})
+		const members = new Set(lookups)
 		const features: { tag: string; lookups: number[] }[] = []
 		const featureIndex = new Map<string, number>()
 		const systems = new Map<
@@ -1365,13 +2129,17 @@ class FeaCompiler {
 			LayoutLanguageSystem & { features: number[] }
 		>()
 		for (const entry of this.#features.values()) {
-			const lookups = unique(entry.lookups.map((lookup) => lookup.index))
-			if (lookups.length === 0) continue
-			const key = `${entry.feature}\0${lookups.join(",")}`
+			const indices = unique(
+				entry.lookups
+					.filter((lookup) => members.has(lookup))
+					.map((lookup) => lookup.index),
+			)
+			if (indices.length === 0) continue
+			const key = `${entry.feature}\0${indices.join(",")}`
 			let index = featureIndex.get(key)
 			if (index === undefined) {
 				index = features.length
-				features.push({ tag: entry.feature, lookups })
+				features.push({ tag: entry.feature, lookups: indices })
 				featureIndex.set(key, index)
 			}
 			const systemKey = `${entry.script}\0${entry.language}`
@@ -1386,16 +2154,35 @@ class FeaCompiler {
 			}
 			if (!system.features.includes(index)) system.features.push(index)
 		}
-		const gsub: LayoutTable<GsubLookup> | undefined =
-			ordered.length === 0
-				? undefined
-				: {
-						lookups: ordered.map((lookup) => this.#lookupIr(lookup)),
-						features,
-						languageSystems: [...systems.values()],
-					}
+		return {
+			lookups: lookups.map(toIr),
+			features,
+			languageSystems: [...systems.values()],
+		}
+	}
+
+	#build(): OpenTypeLayout {
+		const aalt = this.#buildAalt()
+		const substitutions = this.#lookups.filter(
+			(lookup) => tableOf(lookup) === "GSUB",
+		)
+		// Index both tables before converting, since chains refer to indices.
+		const gsubLookups =
+			aalt === undefined ? substitutions : [aalt, ...substitutions]
+		const gposLookups = this.#lookups.filter(
+			(lookup) => tableOf(lookup) === "GPOS",
+		)
+		gsubLookups.forEach((lookup, index) => {
+			lookup.index = index
+		})
+		gposLookups.forEach((lookup, index) => {
+			lookup.index = index
+		})
+		const gsub = this.#table(gsubLookups, (lookup) => this.#gsubIr(lookup))
+		const gpos = this.#table(gposLookups, (lookup) => this.#gposIr(lookup))
 		return {
 			...(gsub === undefined ? {} : { gsub }),
+			...(gpos === undefined ? {} : { gpos }),
 			languageSystems: this.#defaultSystems(),
 			...(this.#markSets.length === 0
 				? {}
