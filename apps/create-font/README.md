@@ -84,14 +84,19 @@ back to a `.glyphs` file, replacing it atomically. An unchanged import exports
 byte for byte. Outlines, components, anchors, widths, Unicode values, and
 feature code edited in create-font are written back; edits to font info, axes,
 masters, instances, and kerning are not yet, and the command warns when it
-finds them. Fonts imported from Glyphs format 2 cannot be exported; save the
-source in Glyphs 3 or later and import it again.
+finds them. Feature entries Glyphs generates automatically are regenerated from
+the current glyphs when the font builds, validates, or exports, as Glyphs does
+when it exports. Fonts imported from Glyphs format 2 cannot be exported; save
+the source in Glyphs 3 or later and import it again.
 
 The target-v1 profile supports simple unhinted quadratic glyphs, complete
 `gvar` point deltas, a Windows Unicode `cmap`, named instances, the required
-13-table variable TrueType set, and optional `avar`. Composite glyphs,
-OpenType Layout, color, vertical metrics, and instructions remain later
-profiles.
+13-table variable TrueType set, and optional `avar`. Builds add `GSUB` from
+feature code, `GPOS` kerning and `mark`/`mkmk` attachment from anchors, with
+anchor positions that vary across masters, and a `GDEF` class for each glyph:
+its `category` when set, otherwise a base when it has anchors marks attach to
+and a ligature when its name joins glyphs with `_`. Composite glyphs, color,
+vertical metrics, and instructions remain later profiles.
 
 `font dev [name]` starts the Elysia workspace process on loopback by default. It
 discovers `fonts/*/create-font.json`, selects the sole project automatically, and
@@ -132,12 +137,13 @@ but do not affect the exit code. `NO_COLOR` disables terminal color and
 All feature consumers use the same project-aware operation from
 `@create-font/source`. The operation calls the Rust/`fea-rs` parser through its
 versioned Wasm ABI, resolves includes in the project host, converts UTF-8 parser
-ranges to UTF-16, checks exported glyph names, and lowers only the semantic
-subset the target supports. Adobe syntax accepted by `fea-rs` is not
-necessarily compilable by create-font: unsupported positioning, lookup, class,
-table, and other constructs produce `fea.unsupported` diagnostics rather than
-being ignored. dprint formatting likewise establishes syntactic validity, not
-create-font semantic support.
+ranges to UTF-16, checks exported glyph names, and compiles only the semantic
+subset the target supports: classes, substitution, lookups, lookup flags, and
+language systems, with feaLib's lookup semantics. Adobe syntax accepted by
+`fea-rs` is not necessarily compilable by create-font: positioning rules,
+`markClass`, `table` blocks, and other constructs produce `fea.unsupported`
+diagnostics rather than being ignored. dprint formatting likewise establishes
+syntactic validity, not create-font semantic support.
 
 `create-font-fea-lsp --stdio` starts the standalone language server. It supports
 incremental document synchronization, multiple workspace folders, open-buffer

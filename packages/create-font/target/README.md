@@ -260,10 +260,16 @@ required tables:
 `cmap`, `head`, `hhea`, `hmtx`, `maxp`, `name`, `OS/2`, `post`, `glyf`, `loca`,
 `fvar`, `gvar`, and `STAT`.
 
-A lowerer additionally emits an `avar` table when an axis has a non-null
-map. `HVAR` is not required for TrueType outlines because `gvar` carries metric
+A lowerer additionally emits an `avar` table when an axis has a non-null map.
+`HVAR` is not required for TrueType outlines because `gvar` carries metric
 variation through phantom points, though the OpenType specification recommends
 adding it for performance.
+
+A font carrying an `OpenTypeLayout` (`withVariableFontLayout`) also emits
+`GSUB`, `GPOS`, and `GDEF` as its lookups and glyph classes require. Anchor
+positions that differ between masters are stored as variation deltas, and
+lookups whose subtables overflow 16-bit offsets are wrapped in Extension
+lookups.
 
 The logical model intentionally excludes binary-only and redundant fields.
 `createLoweringPlan(font)` currently derives immutable glyph bounds/counts,
@@ -307,12 +313,13 @@ design-space/master compiler: `deriveSimpleGlyphDeltas` is a narrow
 topology-checking subtraction helper, and `instantiateGlyph` is a conformance
 evaluator for already-compiled tuple data. Version 1 excludes composite glyphs,
 TrueType instructions, sparse/IUP `gvar`, `HVAR`, `MVAR`, vertical metrics,
-CFF/CFF2, OpenType Layout, color, and bitmap tables.
+CFF/CFF2, feature variations, color, and bitmap tables. OpenType Layout arrives
+already resolved to glyph IDs; compiling feature code is a source concern.
 
 Higher-level packages target `VariableFontSource`, use ingestion as the
 technical validity boundary, and hand only a validated `VariableFont` to the
-serializer. Future target profiles can add composites, layout, hinting, and
-other tables without weakening that proof boundary.
+serializer. Future target profiles can add composites, hinting, and other
+tables without weakening that proof boundary.
 
 ## OpenType references
 

@@ -18,7 +18,9 @@ import { describe, expect, it } from "vite-plus/test"
 import {
 	exportGlyphsSource,
 	importGlyphsSource,
+	readGlyphsFeatureFile,
 	readGlyphsInterchangeFiles,
+	writeGlyphsFeatureFile,
 	writeGlyphsInterchangeFiles,
 	type ImportedGlyphsSource,
 } from "../src/index.ts"
@@ -389,11 +391,27 @@ versionMinor = 0;
 }
 `
 
-// The same font with only features create-font compiles today, so its
-// features become a project feature file instead of staying in interchange.
+// The same font with only a feature (no classes or prefixes), so its
+// feature file holds one section.
 const compiledFeatureFixture = fixture
 	.replace(/classes = \(\n[\s\S]*?\n\);\n(?=familyName)/u, "")
 	.replace(/featurePrefixes = \(\n[\s\S]*?\n\);\n(?=features)/u, "")
+
+// The fixture with Glyphs' automatic entries: an Uppercase class written the
+// way an older Glyphs wrote it, the language systems, and aalt.
+const automaticFixture = fixture
+	.replace(
+		'{\ncode = "A\nAacute\n";\nname = Uppercase;',
+		'{\nautomatic = 1;\ncode = "A\nAacute\n";\nname = Uppercase;',
+	)
+	.replace(
+		'{\ncode = "languagesystem DFLT dflt;\n";\nname = Languagesystems;',
+		'{\nautomatic = 1;\ncode = "languagesystem DFLT dflt;\n";\nname = Languagesystems;',
+	)
+	.replace(
+		'features = (\n{\ncode = "sub A by Aacute;";',
+		'features = (\n{\nautomatic = 1;\ncode = "feature salt;\n";\ntag = aalt;\n},\n{\ncode = "sub A by Aacute;";',
+	)
 
 interface ProjectState {
 	readonly source: EditorFontSource
@@ -529,7 +547,13 @@ describe("Glyphs round trip", () => {
 	})
 
 	it("keeps feature code create-font cannot compile yet for Glyphs export", () => {
-		const imported = importOk(fixture)
+		// Positioning rules in feature code are not compiled yet.
+		const imported = importOk(
+			fixture.replace(
+				'code = "sub A by Aacute;";\ntag = salt;',
+				'code = "pos A Aacute -10;";\ntag = kern;',
+			),
+		)
 		expect(imported.featureFile).toBeUndefined()
 		expect(imported.warnings).toContainEqual(
 			expect.objectContaining({ code: "glyphs.unsupported_feature" }),
@@ -547,9 +571,18 @@ describe("Glyphs round trip", () => {
 				name: "Languagesystems",
 				code: "languagesystem DFLT dflt;\n",
 			},
-			{ kind: "feature", name: "salt", code: "sub A by Aacute;" },
+			{ kind: "feature", name: "kern", code: "pos A Aacute -10;" },
 			{ kind: "feature", name: "ss01", code: "this is not compiled" },
 		])
+	})
+
+	it("compiles Glyphs classes and language systems into the feature file", () => {
+		const imported = importOk(fixture)
+		expect(imported.featureFile?.text).toContain("@Uppercase = [")
+		expect(imported.featureFile?.text).toContain("languagesystem DFLT dflt;")
+		expect(imported.warnings).not.toContainEqual(
+			expect.objectContaining({ code: "glyphs.unsupported_feature" }),
+		)
 	})
 
 	it("writes create-font edits back to Glyphs", () => {
@@ -625,6 +658,71 @@ describe("Glyphs round trip", () => {
 			]),
 		})
 		expect(edited.text).toContain('code = "sub A by A.ref;\nsub Aacute by A;";')
+	})
+
+	it("keeps Glyphs' automatic code while the glyphs generate the same code", () => {
+		expect(automaticFixture).toContain('automatic = 1;\ncode = "feature salt;')
+		const imported = importOk(automaticFixture)
+		expect(
+			Object.keys(imported.interchange.font.automaticFeatures ?? {}),
+		).toEqual(["class:Uppercase", "feature:aalt", "prefix:Languagesystems"])
+		// create-font would write the class on one line, but nothing changed.
+		const exported = exportGlyphsSource(throughProjectFiles(imported))
+		expect(exported.text).toBe(automaticFixture)
+	})
+
+	it("regenerates automatic code when the glyphs change", () => {
+		const project = throughProjectFiles(importOk(automaticFixture))
+		const capital = glyph(project.source, "A")
+		const source: EditorFontSource = {
+			...project.source,
+			glyphs: [
+				...project.source.glyphs,
+				{ ...capital, id: "glyph:A.case" as GlyphId, name: "A.case" },
+			],
+		}
+		const { text } = exportGlyphsSource({ ...project, source })
+		expect(text).toContain(
+			'automatic = 1;\ncode = "A Aacute A.case";\nname = Uppercase;',
+		)
+		// A new automatic feature, placed in Glyphs' feature order, and
+		// referenced from aalt.
+		expect(text).toContain(
+			'automatic = 1;\ncode = "feature case;\nfeature salt;\n";\ntag = aalt;\n},\n{\nautomatic = 1;\ncode = "sub A by A.case;\n";\ntag = case;\n},\n{\ncode = "sub A by Aacute;";\ntag = salt;',
+		)
+		// Nothing about the language systems changed.
+		expect(text).toContain(
+			'automatic = 1;\ncode = "languagesystem DFLT dflt;\n";',
+		)
+	})
+
+	it("makes edited automatic entries manual and keeps deleted ones deleted", () => {
+		const project = throughProjectFiles(importOk(automaticFixture))
+		const [path, text] = [...project.featureFiles][0]!
+		const sections = readGlyphsFeatureFile(text, path)
+			.filter((section) => section.name !== "aalt")
+			.map((section) =>
+				section.name === "Uppercase" ? { ...section, code: "A" } : section,
+			)
+		const capital = glyph(project.source, "A")
+		const exported = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				glyphs: [
+					...project.source.glyphs,
+					{ ...capital, id: "glyph:A.case" as GlyphId, name: "A.case" },
+				],
+			},
+			featureFiles: new Map([[path, writeGlyphsFeatureFile(sections)]]),
+		})
+		expect(exported.text).toContain(
+			"classes = (\n{\ncode = A;\nname = Uppercase;",
+		)
+		expect(exported.text).not.toContain("tag = aalt;")
+		expect(exported.text).toContain(
+			'automatic = 1;\ncode = "sub A by A.case;\n";\ntag = case;',
+		)
 	})
 
 	it("regenerates a fallback glyph once it is edited natively", () => {

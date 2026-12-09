@@ -173,10 +173,10 @@ describe(`create-font CLI`, () => {
 					`utf8`,
 				),
 			),
-		).toEqual([{ path: `features/glyphs-import.fea` }])
+		).toEqual([{ path: `features/glyphs.fea` }])
 		expect(
 			await readFile(
-				join(projects[0]?.root ?? ``, `features/glyphs-import.fea`),
+				join(projects[0]?.root ?? ``, `features/glyphs.fea`),
 				`utf8`,
 			),
 		).toContain(`feature salt {`)

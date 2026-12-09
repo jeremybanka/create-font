@@ -1,5 +1,6 @@
 export * from "./remote.ts"
 export * from "./components.ts"
+export { buildGeneratedLayout, propagateAnchors } from "./mark-layout.ts"
 export * from "./curve-geometry.ts"
 export * from "./state.ts"
 export * from "./types.ts"
@@ -19,3 +20,16 @@ export {
 	type NormalizedTagLocation,
 	type ScalarMatrix,
 } from "./variation-model.ts"
+export type {
+	GeneratedLayout,
+	GlyphClass,
+	GposLookup,
+	GsubLookup,
+	LayoutAnchor,
+	LayoutChainRule,
+	LayoutGlyphSet,
+	LayoutLanguageSystem,
+	LayoutMarkAttachment,
+	LayoutTable,
+	OpenTypeLayout,
+} from "@create-font/target"

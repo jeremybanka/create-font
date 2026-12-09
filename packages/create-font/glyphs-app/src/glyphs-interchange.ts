@@ -22,6 +22,11 @@ import type {
 } from "@create-font/states"
 
 import {
+	automaticFeatureKey,
+	generateGlyphsAlternatesFeature,
+	generateGlyphsAutomaticFeatures,
+} from "./automatic-features.ts"
+import {
 	decodeGlyphsJson,
 	encodeGlyphsJson,
 	type GlyphsJson,
@@ -100,6 +105,13 @@ export interface GlyphsInterchangeFont {
 	 * font-level edits it cannot yet write back.
 	 */
 	readonly fontFingerprint: string
+	/**
+	 * Fingerprints of the code create-font generated at import for Glyphs'
+	 * automatic classes, prefixes, and features, keyed `kind:name`. While
+	 * the glyphs still generate the same code, Glyphs' own code is kept;
+	 * once they generate different code, it replaces Glyphs' code.
+	 */
+	readonly automaticFeatures?: Readonly<Record<string, string>>
 }
 
 export interface GlyphsInterchangeGlyph {
@@ -596,13 +608,24 @@ function dedent(code: string): string {
  * Whether two pieces of feature code differ only in indentation, blank
  * lines, and runs of spaces. Line breaks still count: they end comments.
  */
+/**
+ * Whether two feature code snippets differ only in layout. Feature syntax is
+ * free-form, so line breaks matter only where they end a comment.
+ */
 function sameFeatureCode(left: string, right: string): boolean {
 	const normalize = (code: string) =>
 		code
 			.split("\n")
-			.map((line) => line.trim().replaceAll(/\s+/gu, " "))
-			.filter((line) => line !== "")
-			.join("\n")
+			.map((line) => {
+				const comment = line.indexOf("#")
+				return comment < 0
+					? line
+					: `${line.slice(0, comment)}\u0000${line.slice(comment).trim()}\u0001`
+			})
+			.join(" ")
+			.replaceAll(/\s+/gu, " ")
+			.replaceAll(/ ?([[\]{}();,<>=]) ?/gu, "$1")
+			.trim()
 	return normalize(left) === normalize(right)
 }
 
@@ -696,6 +719,273 @@ function featureEntry(
 	])
 }
 
+// ---------------------------------------------------------------------------
+// Automatic features
+
+function hasUppercaseClass(sections: readonly GlyphsFeatureSection[]): boolean {
+	return sections.some(
+		(section) => section.kind === "class" && section.name === "Uppercase",
+	)
+}
+
+/** Whether Glyphs generates a feature entry's code (`automatic = 1`). */
+function isAutomaticEntry(
+	entry: GlyphsInterchangeFeature,
+	format: GlyphsWriterFormat,
+): boolean {
+	const automatic = decodeDictionary(entry.properties, format).entries.find(
+		(property) => property.key === "automatic",
+	)?.value
+	return automatic?.kind === "string" && automatic.value === "1"
+}
+
+function sectionKey(section: GlyphsFeatureSection): string {
+	return automaticFeatureKey(section.kind, section.name)
+}
+
+/**
+ * Fingerprints of the automatic code create-font generates for a source and
+ * its feature sections, recorded at import as the baseline that later
+ * regeneration is compared with.
+ */
+export function glyphsAutomaticFeatureFingerprints(
+	source: EditorFontSource,
+	sections: readonly GlyphsFeatureSection[],
+): Record<string, string> {
+	const generated = generateGlyphsAutomaticFeatures(source, {
+		uppercaseClass: hasUppercaseClass(sections),
+	})
+	const alternates = generateGlyphsAlternatesFeature(source, sections)
+	if (alternates !== undefined)
+		generated.set(automaticFeatureKey("feature", "aalt"), alternates)
+	return Object.fromEntries(
+		[...generated]
+			.map(([key, code]) => [key, fingerprint(code)] as const)
+			.toSorted(([left], [right]) => (left < right ? -1 : 1)),
+	)
+}
+
+/** Glyphs' usual feature order, for placing newly generated features. */
+const FEATURE_ORDER = [
+	"aalt",
+	"ccmp",
+	"locl",
+	"subs",
+	"sinf",
+	"sups",
+	"numr",
+	"dnom",
+	"frac",
+	"ordn",
+	"lnum",
+	"pnum",
+	"tnum",
+	"onum",
+	"case",
+	"c2sc",
+	"smcp",
+	"c2pc",
+	"pcap",
+	"liga",
+	"dlig",
+	"hlig",
+	"rlig",
+	"calt",
+	"salt",
+	...Array.from(
+		{ length: 20 },
+		(_, index) => `ss${String(index + 1).padStart(2, "0")}`,
+	),
+	...Array.from(
+		{ length: 99 },
+		(_, index) => `cv${String(index + 1).padStart(2, "0")}`,
+	),
+	"swsh",
+	"titl",
+	"hist",
+	"init",
+	"medi",
+	"fina",
+	"isol",
+	"zero",
+	"fwid",
+	"hwid",
+	"ital",
+]
+
+/** Where a newly generated section goes among the existing ones. */
+function insertionIndex(
+	sections: readonly GlyphsFeatureSection[],
+	section: GlyphsFeatureSection,
+): number {
+	const lastOf = (kinds: readonly GlyphsFeatureKind[]) =>
+		sections.findLastIndex((candidate) => kinds.includes(candidate.kind)) + 1
+	if (section.kind === "class") return lastOf(["class"])
+	if (section.kind === "prefix") {
+		const firstPrefix = sections.findIndex(
+			(candidate) => candidate.kind === "prefix",
+		)
+		return firstPrefix < 0 ? lastOf(["class"]) : firstPrefix
+	}
+	const rank = FEATURE_ORDER.indexOf(section.name)
+	if (rank >= 0) {
+		const later = sections.findIndex((candidate) => {
+			const candidateRank = FEATURE_ORDER.indexOf(candidate.name)
+			return candidate.kind === "feature" && candidateRank > rank
+		})
+		if (later >= 0) return later
+	}
+	return lastOf(["class", "prefix", "feature"])
+}
+
+export interface GlyphsAutomaticFeatureUpdate {
+	/** The project's sections with automatic code brought up to date. */
+	readonly sections: readonly GlyphsFeatureSection[]
+	/** Whether any section was regenerated, added, or removed. */
+	readonly changed: boolean
+	/** Keys of automatic entries that regeneration created. */
+	readonly added: ReadonlySet<string>
+	/**
+	 * Keys of automatic entries whose code was edited in create-font. As in
+	 * Glyphs, editing automatic code makes the entry manual.
+	 */
+	readonly edited: ReadonlySet<string>
+}
+
+/**
+ * Regenerate Glyphs' automatic classes, prefixes, and features from the
+ * current glyphs, as Glyphs does on export. Entries keep Glyphs' own code
+ * while create-font would still generate what it generated at import, so
+ * an unchanged glyph set round-trips exactly. Entries edited in the project
+ * stay as edited, and entries deleted from the project stay deleted.
+ */
+export function updateGlyphsAutomaticFeatures(
+	source: EditorFontSource,
+	font: GlyphsInterchangeFont,
+	sections: readonly GlyphsFeatureSection[],
+): GlyphsAutomaticFeatureUpdate {
+	const baseline = font.automaticFeatures
+	const added = new Set<string>()
+	const edited = new Set<string>()
+	if (baseline === undefined) return { sections, changed: false, added, edited }
+	const entries = new Map(
+		font.features.map((entry) => [
+			automaticFeatureKey(entry.kind, entry.name),
+			entry,
+		]),
+	)
+	const differs = (key: string, code: string | undefined) =>
+		baseline[key] !== (code === undefined ? undefined : fingerprint(code))
+	const regenerates = (section: GlyphsFeatureSection): boolean => {
+		const entry = entries.get(sectionKey(section))
+		if (entry === undefined || entry.code !== undefined) return false
+		if (!isAutomaticEntry(entry, font.glyphsFormatVersion)) return false
+		if (
+			entry.importedCode !== undefined &&
+			!sameFeatureCode(section.code, entry.importedCode)
+		) {
+			edited.add(sectionKey(section))
+			return false
+		}
+		return true
+	}
+
+	const generated = generateGlyphsAutomaticFeatures(source, {
+		uppercaseClass: hasUppercaseClass(sections),
+	})
+	const aaltKey = automaticFeatureKey("feature", "aalt")
+	let changed = false
+	let aalt: "regenerate" | "keep" = "keep"
+	const result: GlyphsFeatureSection[] = []
+	for (const section of sections) {
+		const key = sectionKey(section)
+		if (!regenerates(section)) result.push(section)
+		else if (key === aaltKey) {
+			aalt = "regenerate"
+			result.push(section)
+		} else {
+			const code = generated.get(key)
+			if (!differs(key, code)) result.push(section)
+			else {
+				changed = true
+				if (code !== undefined) result.push({ ...section, code })
+			}
+		}
+	}
+	const present = new Set(result.map(sectionKey))
+	for (const [key, code] of generated) {
+		if (entries.has(key) || present.has(key) || !differs(key, code)) continue
+		const [kind, name] = key.split(/:(.*)/su) as [GlyphsFeatureKind, string]
+		const section = { kind, name, code }
+		result.splice(insertionIndex(result, section), 0, section)
+		added.add(key)
+		changed = true
+	}
+
+	// `aalt` follows the other features' code. While every section is still
+	// the code Glyphs wrote, it is unchanged too, and compiling can be skipped.
+	const asImported = result.every((section) => {
+		const entry = entries.get(sectionKey(section))
+		return (
+			entry?.code === undefined &&
+			entry?.importedCode !== undefined &&
+			sameFeatureCode(section.code, entry.importedCode)
+		)
+	})
+	if (
+		!asImported &&
+		(aalt === "regenerate" || (!entries.has(aaltKey) && !present.has(aaltKey)))
+	) {
+		const index = result.findIndex((section) => sectionKey(section) === aaltKey)
+		const code = generateGlyphsAlternatesFeature(
+			source,
+			result.filter((_, position) => position !== index),
+		)
+		if (differs(aaltKey, code)) {
+			changed = true
+			if (index >= 0) {
+				if (code === undefined) result.splice(index, 1)
+				else result[index] = { ...result[index]!, code }
+			} else if (code !== undefined) {
+				const section = { kind: "feature" as const, name: "aalt", code }
+				result.splice(insertionIndex(result, section), 0, section)
+				added.add(aaltKey)
+			}
+		}
+	}
+	return { sections: result, changed, added, edited }
+}
+
+/**
+ * The project feature file with Glyphs' automatic code regenerated, or
+ * `undefined` when nothing changes (or the file no longer splits into Glyphs
+ * entries, in which case it compiles as written).
+ */
+export function regenerateGlyphsFeatureFile(
+	source: EditorFontSource,
+	font: GlyphsInterchangeFont,
+	text: string,
+): string | undefined {
+	if (font.featurePath === undefined || font.automaticFeatures === undefined)
+		return undefined
+	let sections: GlyphsFeatureSection[]
+	try {
+		sections = readGlyphsFeatureFile(text, font.featurePath)
+	} catch {
+		return undefined
+	}
+	const update = updateGlyphsAutomaticFeatures(source, font, sections)
+	return update.changed ? writeGlyphsFeatureFile(update.sections) : undefined
+}
+
+/** Read the font-level Glyphs interchange file, if a project has one. */
+export function readGlyphsInterchangeFont(text: string): GlyphsInterchangeFont {
+	return interchangeRecord(
+		text,
+		GLYPHS_INTERCHANGE_FONT_PATH,
+	) as unknown as GlyphsInterchangeFont
+}
+
 /** Write a create-font project with Glyphs interchange as a `.glyphs` file. */
 export function exportGlyphsSource(
 	input: GlyphsExportInput,
@@ -762,10 +1052,17 @@ export function exportGlyphsSource(
 			code: "glyphs.export_unmapped",
 			message: `${featurePath} is missing; its Glyphs classes, prefixes, and features were not exported.`,
 		})
-	const sections =
+	// Automatic entries are regenerated from the current glyphs, as Glyphs
+	// does on export.
+	const update =
 		featureText === undefined
-			? []
-			: readGlyphsFeatureFile(featureText, featurePath!)
+			? undefined
+			: updateGlyphsAutomaticFeatures(
+					source,
+					interchange.font,
+					readGlyphsFeatureFile(featureText, featurePath!),
+				)
+	const sections = update?.sections ?? []
 	const remaining = [...sections]
 	const takeSection = (
 		kind: GlyphsFeatureKind,
@@ -776,34 +1073,68 @@ export function exportGlyphsSource(
 		)
 		return index < 0 ? undefined : remaining.splice(index, 1)[0]
 	}
-	const featureLists: Record<GlyphsFeatureKind, GlyphsPlistNode[]> = {
+	interface PlacedEntry {
+		readonly section?: GlyphsFeatureSection
+		readonly node: GlyphsPlistNode
+	}
+	const featureLists: Record<GlyphsFeatureKind, PlacedEntry[]> = {
 		class: [],
 		prefix: [],
 		feature: [],
 	}
 	for (const entry of interchange.font.features) {
-		const properties = decodeDictionary(entry.properties, format)
+		let properties = decodeDictionary(entry.properties, format)
 		if (entry.code !== undefined) {
-			featureLists[entry.kind].push(
-				withEntries(properties, [["code", plistString(entry.code)]]),
-			)
+			featureLists[entry.kind].push({
+				node: withEntries(properties, [["code", plistString(entry.code)]]),
+			})
 			continue
 		}
 		const section = takeSection(entry.kind, entry.name)
 		// An entry whose section was removed from the project is deleted.
-		if (section !== undefined)
-			featureLists[entry.kind].push(
-				featureEntry(
-					properties,
-					entry.importedCode !== undefined &&
-						sameFeatureCode(section.code, entry.importedCode)
-						? { ...section, code: entry.importedCode }
-						: section,
+		if (section === undefined) continue
+		if (update?.edited.has(sectionKey(section)) === true)
+			properties = {
+				...properties,
+				entries: properties.entries.filter(
+					(property) => property.key !== "automatic",
 				),
-			)
+			}
+		featureLists[entry.kind].push({
+			section,
+			node: featureEntry(
+				properties,
+				entry.importedCode !== undefined &&
+					sameFeatureCode(section.code, entry.importedCode)
+					? { ...section, code: entry.importedCode }
+					: section,
+			),
+		})
 	}
-	for (const section of remaining)
-		featureLists[section.kind].push(featureEntry(plistDictionary([]), section))
+	// Sections new to the project go before the next section, in project
+	// order, that is already placed.
+	for (const section of remaining) {
+		const list = featureLists[section.kind]
+		const placed = new Set(list.map((item) => item.section))
+		const next = sections
+			.slice(sections.indexOf(section) + 1)
+			.find((candidate) => placed.has(candidate))
+		const index =
+			next === undefined
+				? list.length
+				: list.findIndex((item) => item.section === next)
+		list.splice(index, 0, {
+			section,
+			node: featureEntry(
+				plistDictionary(
+					update?.added.has(sectionKey(section)) === true
+						? [["automatic", plistNumber(1)]]
+						: [],
+				),
+				section,
+			),
+		})
+	}
 
 	const document = decodeDictionary(interchange.font.document, format)
 	const root = withEntries(document, [
@@ -814,7 +1145,7 @@ export function exportGlyphsSource(
 					key,
 					featureLists[kind].length === 0
 						? undefined
-						: plistList(featureLists[kind]),
+						: plistList(featureLists[kind].map((item) => item.node)),
 				] as const,
 		),
 	])

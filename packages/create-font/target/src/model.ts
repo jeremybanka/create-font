@@ -1,3 +1,5 @@
+import type { OpenTypeLayout } from "./layout.ts"
+
 declare const scalarBrand: unique symbol
 
 declare class ValidatedFontProof {
@@ -331,6 +333,8 @@ export type VariableFont = {
 	readonly cmap: NonEmptyReadonlyArray<CharacterMapEntry>
 	readonly kerning: readonly KerningPair[]
 	readonly substitutions?: readonly FeatureSubstitutionSource[]
+	/** Resolved OpenType layout; when present it owns GSUB, GPOS and GDEF. */
+	readonly layout?: OpenTypeLayout
 } & ValidatedFontProof
 
 export type DiagnosticSeverity = "error" | "warning"

@@ -35,8 +35,10 @@ import {
 	type FontSourceDirectoryFiles,
 	type SourceDiagnostic,
 } from "@create-font/source"
+import type { GlyphsInterchangeFont } from "@create-font/glyphs-app"
 import type { EditorFontSource } from "@create-font/states"
 
+import { readGlyphsProjectFont } from "./glyphs-features.ts"
 import { analyzeFontSourceFeatures } from "./fea-project.ts"
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
 import { createSourceVersionControl } from "./source-version-control.ts"
@@ -130,8 +132,9 @@ function validationError(
 function validateFeatureReferences(
 	values: FontSourceDirectoryFiles,
 	source: EditorFontSource,
+	glyphsFont: GlyphsInterchangeFont | undefined,
 ): void {
-	const analysis = analyzeFontSourceFeatures(values, source)
+	const analysis = analyzeFontSourceFeatures(values, source, glyphsFont)
 	if (analysis.ok) return
 	throw validationError(
 		analysis.diagnostics
@@ -331,7 +334,11 @@ async function loadProjectDirectory(
 	if (!assembled.ok) throw validationError(assembled.errors)
 	const assembledAt =
 		onProjectLoad === undefined ? undefined : performance.now()
-	validateFeatureReferences(values, assembled.value)
+	validateFeatureReferences(
+		values,
+		assembled.value,
+		await readGlyphsProjectFont(projectRoot),
+	)
 	const units = paths.map((path) => ({
 		path,
 		revision: revisions.get(path) ?? revisionForText(``),
@@ -544,6 +551,7 @@ export async function createFileSystemSourceService(
 		validateFeatureReferences(
 			candidate as FontSourceDirectoryFiles,
 			assembled.value,
+			await readGlyphsProjectFont(projectRoot),
 		)
 
 		const transactionRoot = join(

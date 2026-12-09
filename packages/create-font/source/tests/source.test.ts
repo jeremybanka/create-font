@@ -255,7 +255,7 @@ describe("@create-font/source", () => {
 			format: "create-font.source",
 			sourceVersion: 1,
 			editorFormat: "create-font.editor",
-			editorVersion: 5,
+			editorVersion: 6,
 		})
 		expect(split.value["glyphs/glyph%3AO~e48dd026.json"]).toEqual(
 			source.glyphs[1],
@@ -620,7 +620,7 @@ describe("@create-font/source", () => {
 		expect(file.ok).toBe(true)
 		if (!file.ok) return
 		expect(file.value.format).toBe("create-font.editor")
-		expect(file.value.editorVersion).toBe(5)
+		expect(file.value.editorVersion).toBe(6)
 		expect(file.value).not.toHaveProperty("document")
 		expect(file.value).not.toHaveProperty("sourceVersion")
 		expect(file.value.metadata.createdAt).toBe("-1")
@@ -925,7 +925,7 @@ describe("@create-font/source", () => {
 			"source.unknown_property",
 			"$.surprise",
 		)
-		const future = { ...file.value, editorVersion: 6 }
+		const future = { ...file.value, editorVersion: 7 }
 		expectFailure(
 			decodeEditorFontSource(JSON.stringify(future)),
 			"source.version",
@@ -955,7 +955,7 @@ describe("@create-font/source", () => {
 		const decoded = decodeEditorFontSource(JSON.stringify(legacy))
 		expect(decoded.ok).toBe(true)
 		if (!decoded.ok) return
-		expect(decoded.value.editorVersion).toBe(5)
+		expect(decoded.value.editorVersion).toBe(6)
 		expect(decoded.value.metrics.overshoots).toEqual({
 			baseline: 0,
 			ascender: 0,
@@ -999,7 +999,7 @@ describe("@create-font/source", () => {
 			const result = assemble(legacy)
 			expect(result.ok).toBe(true)
 			if (!result.ok) continue
-			expect(result.value.editorVersion).toBe(5)
+			expect(result.value.editorVersion).toBe(6)
 			expect(result.value.metrics.overshoots.xHeight).toBe(0)
 		}
 	})

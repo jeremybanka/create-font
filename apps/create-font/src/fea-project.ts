@@ -5,8 +5,13 @@ import {
 	analyzeFeaProject,
 	featureIndexFileSchema,
 	type FeaProjectAnalysis,
+	type FeaProjectGlyph,
 	type FontSourceDirectoryFiles,
 } from "@create-font/source"
+import {
+	regenerateGlyphsFeatureFile,
+	type GlyphsInterchangeFont,
+} from "@create-font/glyphs-app"
 import type { EditorFontSource } from "@create-font/states"
 
 async function collectFeatureSources(
@@ -34,6 +39,8 @@ async function collectFeatureSources(
 export function analyzeFontSourceFeatures(
 	values: FontSourceDirectoryFiles,
 	source: EditorFontSource,
+	/** Glyphs interchange; its automatic features are checked regenerated. */
+	glyphsFont?: GlyphsInterchangeFont,
 ): FeaProjectAnalysis {
 	const entries =
 		(values[`features/index.json`] as
@@ -48,6 +55,17 @@ export function analyzeFontSourceFeatures(
 				: [],
 		),
 	)
+	const featurePath = glyphsFont?.featurePath
+	const featureText =
+		featurePath === undefined ? undefined : sources.get(featurePath)
+	if (glyphsFont !== undefined && featureText !== undefined) {
+		const regenerated = regenerateGlyphsFeatureFile(
+			source,
+			glyphsFont,
+			featureText,
+		)
+		if (regenerated !== undefined) sources.set(featurePath!, regenerated)
+	}
 	return analyzeFeaProject({
 		entries: entries.map((entry) => entry.path),
 		glyphs: source.glyphs.map((glyph, id) => ({
@@ -63,6 +81,8 @@ export async function analyzeFontProjectFeatures(
 	rootInput: string,
 	source?: EditorFontSource,
 	overrides: ReadonlyMap<string, string> = new Map(),
+	/** Glyph IDs to compile against; defaults to source order. */
+	compiledGlyphs?: readonly FeaProjectGlyph[],
 ): Promise<FeaProjectAnalysis> {
 	const root = resolve(rootInput)
 	const indexText = await readFile(join(root, `features`, `index.json`), `utf8`)
@@ -79,6 +99,7 @@ export async function analyzeFontProjectFeatures(
 		}
 	}
 	const glyphs =
+		compiledGlyphs ??
 		source?.glyphs.map((glyph, id) => ({
 			export: glyph.export,
 			id,

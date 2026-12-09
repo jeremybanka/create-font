@@ -505,7 +505,7 @@ export function makeWorkbenchSans(): EditorFontSource {
 	]
 	return {
 		format: "create-font.editor",
-		editorVersion: 5,
+		editorVersion: 6,
 		metadata: {
 			unitsPerEm: 1_000,
 			fontRevision: 1.1,

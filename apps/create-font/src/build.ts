@@ -13,10 +13,12 @@ import {
 } from "@create-font/states"
 import {
 	serializeVariableFont,
-	withVariableFontSubstitutions,
+	withGeneratedLayout,
+	withVariableFontLayout,
 } from "@create-font/target"
 
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
+import { glyphsAutomaticFeatureOverrides } from "./glyphs-features.ts"
 import { analyzeFontProjectFeatures } from "./fea-project.ts"
 
 export type { BuildResult } from "@create-font/server"
@@ -88,8 +90,9 @@ export async function buildProject(
 	}
 
 	let compilation: FontCompilation
+	let state: ReturnType<typeof createFontEditorState>
 	try {
-		const state = createFontEditorState({
+		state = createFontEditorState({
 			key: `create-font/build/${randomUUID()}`,
 		})
 		state.actions.load(source)
@@ -131,7 +134,24 @@ export async function buildProject(
 
 	let bytes: Uint8Array
 	try {
-		const analysis = await analyzeFontProjectFeatures(root, source)
+		// Feature code addresses glyphs by name; resolve names to the compiled
+		// glyph order, which leaves out glyphs that do not export.
+		const glyphs = [
+			...compilation.font.glyphs.map((glyph, id) => ({
+				export: true,
+				id,
+				name: String(glyph.name),
+			})),
+			...source.glyphs
+				.filter((glyph) => !glyph.export)
+				.map((glyph) => ({ export: false, id: -1, name: glyph.name })),
+		]
+		const analysis = await analyzeFontProjectFeatures(
+			root,
+			source,
+			await glyphsAutomaticFeatureOverrides(root, source),
+			glyphs,
+		)
 		if (!analysis.ok)
 			throw new Error(
 				analysis.diagnostics
@@ -141,8 +161,13 @@ export async function buildProject(
 					)
 					.join(`\n`),
 			)
+		const generated = state.read.generatedLayout()
+		const layout =
+			generated === null
+				? analysis.layout
+				: withGeneratedLayout(analysis.layout, generated)
 		bytes = serializeVariableFont(
-			withVariableFontSubstitutions(compilation.font, analysis.ir),
+			withVariableFontLayout(compilation.font, layout),
 		)
 	} catch (error) {
 		return failure(root, [

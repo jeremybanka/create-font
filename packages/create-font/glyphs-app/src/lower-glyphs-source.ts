@@ -24,6 +24,7 @@ import {
 
 import {
 	fontFingerprint,
+	glyphsAutomaticFeatureFingerprints,
 	glyphFingerprint,
 	GLYPHS_INTERCHANGE_FORMAT,
 	GLYPHS_INTERCHANGE_VERSION,
@@ -1760,6 +1761,12 @@ export function lowerGlyphsSource(
 				? {}
 				: { shapeOrder: draft.shapeOrder }),
 		}
+		// Exporting format 2 is refused, so its glyphs need no fallback.
+		if (formatVersion === 2) {
+			regeneratedCount += 1
+			interchangeGlyphs.set(glyph.id, record)
+			continue
+		}
 		const original = writeGlyphsPlist(draft.lexical, formatVersion)
 		let regenerated: string | undefined
 		try {
@@ -1805,6 +1812,14 @@ export function lowerGlyphsSource(
 			...(synthesizedGlyphs.length === 0 ? {} : { synthesizedGlyphs }),
 			...(synthesizedCodePoints.length === 0 ? {} : { synthesizedCodePoints }),
 			fontFingerprint: fontFingerprint(imported),
+			...(featureText === undefined
+				? {}
+				: {
+						automaticFeatures: glyphsAutomaticFeatureFingerprints(
+							imported,
+							compiledSections,
+						),
+					}),
 		},
 		glyphs: interchangeGlyphs,
 	}

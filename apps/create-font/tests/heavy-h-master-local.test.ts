@@ -10,7 +10,7 @@ describe("Workbench Sans Heavy H master-local editing", () => {
 		const source = await loadEditorFontSourceDirectory(
 			resolve(import.meta.dirname, "../../../fonts/workbench-sans"),
 		)
-		expect(source.editorVersion).toBe(5)
+		expect(source.editorVersion).toBe(6)
 		const h = source.glyphs.find((glyph) => glyph.id === "glyph:H")
 		const heavy = h?.layers.find((layer) => layer.masterId === "master:heavy")
 		const text = h?.layers.find((layer) => layer.masterId === "master:text")

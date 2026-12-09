@@ -24,7 +24,19 @@ Done:
 - **Feature code.** Entries create-font can compile go to
   `features/glyphs.fea`, one marked section per Glyphs entry. Everything else
   stays in interchange. Running the project formatter over the file does not
-  change the exported Glyphs code.
+  change the exported Glyphs code. All of Theia's feature code compiles.
+- **Layout compilation** (phase 7 layout). Shaping the Theia build with
+  HarfBuzz matches Glyphs' OTFs for every string tested at wght 30, 100, and
+  140: 75,157 contextual-alternate strings, 21,261 mark strings, 286 `locl`
+  strings, and 3,600 optional-feature strings. `GDEF` classes match for all
+  678 glyphs.
+  - Feature code: named and inline classes, multi-glyph rules, feaLib's
+    lookup splitting, `lookupflag` and mark filtering sets, named lookups,
+    `languagesystem`/`script`/`language`, and `aalt`.
+  - `GDEF` from glyph category, anchors, and names; `mark` and `mkmk` from
+    anchors propagated through components, with variable positions.
+  - Automatic features regenerate from glyph names at build and export, as in
+    Glyphs. The generator reproduces Theia's ten automatic entries exactly.
 - **Glyphs' export conventions.**
   - A glyph `category`: nonspacing marks compile with zero advance, as in
     Glyphs.
@@ -42,11 +54,16 @@ Not done:
 - **Format 4.** The "Glyphs 4" sample is format 3: only `.appVersion`
   differs. A real `.formatVersion = 4` save is needed to test against.
 - **Exporting format 2.** This is refused with a message.
-- **Layout compilation: GSUB, GPOS mark and mkmk, and GDEF.** Theia's classes,
-  `languagesystem`, contextual ligatures, `ccmp`, and `locl` are outside
-  create-font's feature subset. They are kept for Glyphs but not compiled, so
-  shaping differs for ligatures and mark positioning.
-- **Automatic alignment, anchor propagation, and metrics keys** (phase 3).
+- **Positioning in feature code.** `pos` rules, `markClass`, and `table`
+  blocks are `fea.unsupported`. Positioning comes only from kerning and
+  anchors.
+- **Automatic features beyond Glyphs imports.** Regeneration needs the
+  fingerprints stored at import, so native projects and older imports do not
+  get it. The editor preview shapes with the feature file as saved. A change
+  to the generator itself also counts as a glyph change, so upgrading
+  create-font can replace automatic code Glyphs wrote.
+- **Automatic alignment and metrics keys** (phase 3). Anchors propagate for
+  layout, but the propagated anchors are not stored or editable.
 - **Writing back other edits.** Changes to font info, masters, instances, or
   kerning are not written to Glyphs yet. Export warns when they exist.
 - **Editing special layers.** Brace, bracket, backup, and background layers are
@@ -290,7 +307,8 @@ Level 3. This can proceed in parallel after phase 2.
 - Composite `glyf` records with component deltas in `gvar`, falling back to
   flattening when a transform cannot be expressed.
 - GPOS `mark` and `mkmk` from anchors, `kern` from group kerning, and a GDEF
-  with glyph classes.
+  with glyph classes. Done except `kern` from group kerning, which is still
+  expanded to glyph pairs.
 - Sparse `gvar` and feature variations, for phase 5.
 - A comparison harness: build the same source with create-font and with fontc
   or a Glyphs export, then diff glyph outlines, advances, and shaped sample
@@ -332,6 +350,8 @@ Level 3. This can proceed in parallel after phase 2.
   <https://github.com/googlefonts/glyphsLib/issues/1189>
 - glyphs4to3, a third-party v4 → v3 reader shim (unverified claims are marked
   as such above): <https://github.com/displaay/glyphs4to3>
+- Glyphs Handbook, automatic feature generation:
+  <https://handbook.glyphsapp.com/automatic-feature-generation/>
 - Glyphs Handbook, source formats:
   <https://handbook.glyphsapp.com/source-formats/>
 - Glyphs forum, "Glyphs 4 and backward compatibility":

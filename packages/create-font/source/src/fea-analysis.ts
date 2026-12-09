@@ -1,5 +1,7 @@
+import type { OpenTypeLayout } from "@create-font/states"
+
+import { compileFeaLayout, type FeaCompileDocument } from "./fea-compile.ts"
 import {
-	lowerFeaSubstitutions,
 	type FeaDiagnostic,
 	type FeaSourceRange,
 	type FeaSyntaxDocument,
@@ -33,7 +35,13 @@ export interface FeaAnalysisDocument {
 export interface FeaProjectAnalysis {
 	readonly diagnostics: readonly FeaAnalysisDiagnostic[]
 	readonly documents: readonly FeaAnalysisDocument[]
+	/** Literal substitutions for the editor's preview shaper. */
 	readonly ir: readonly FeatureSubstitutionIr[]
+	/**
+	 * The layout compiled from every document that parsed; partial when
+	 * any document has errors, so check `ok` before building with it.
+	 */
+	readonly layout: OpenTypeLayout
 	readonly ok: boolean
 }
 
@@ -169,16 +177,6 @@ function nodes(node: FeaSyntaxNode): readonly FeaSyntaxNode[] {
 	)
 }
 
-function diagnosticCode(diagnostic: FeaDiagnostic): string {
-	if (diagnostic.code) return diagnostic.code
-	if (diagnostic.message.startsWith("Unsupported create-font"))
-		return "fea.unsupported"
-	if (diagnostic.message.startsWith("Unknown glyph")) return "fea.unknown_glyph"
-	if (diagnostic.message.startsWith("Unexported glyph"))
-		return "fea.unexported_glyph"
-	return "fea.semantic"
-}
-
 function normalizeProjectPath(path: string): string | undefined {
 	if (path.startsWith("/") || /^[A-Za-z]:[/\\]/u.test(path)) return
 	const normalized = normalizePosixPath(path)
@@ -215,7 +213,6 @@ export function analyzeFeaProjectWithParser(
 ): FeaProjectAnalysis {
 	const diagnostics: FeaAnalysisDiagnostic[] = []
 	const documents = new Map<string, FeaAnalysisDocument>()
-	const ir: FeatureSubstitutionIr[] = []
 	const exportedGlyphs = new Map(
 		input.glyphs
 			.filter((glyph) => glyph.export !== false)
@@ -227,6 +224,7 @@ export function analyzeFeaProjectWithParser(
 			.map((glyph) => glyph.name),
 	)
 	const active: string[] = []
+	const lineIndices = new Map<string, FeaLineIndex>()
 
 	const analyze = (rawPath: string, includeRange?: FeaSourceRange): void => {
 		const path = normalizeProjectPath(rawPath)
@@ -280,6 +278,7 @@ export function analyzeFeaProjectWithParser(
 			return
 		}
 		documents.set(path, { path, source, syntax })
+		lineIndices.set(path, lineIndex)
 		for (const diagnostic of syntax.diagnostics) {
 			diagnostics.push({
 				code: diagnostic.code,
@@ -309,44 +308,39 @@ export function analyzeFeaProjectWithParser(
 			} else analyze(resolved, lineIndex.fromBytes(includePath.range))
 		}
 
-		if (
-			!syntax.diagnostics.some((diagnostic) => diagnostic.severity === "error")
-		) {
-			const parsed = input.parser.parseFea(source)
-			if (!parsed.ok) {
-				for (const diagnostic of parsed.errors)
-					diagnostics.push({
-						code: diagnosticCode(diagnostic),
-						message: diagnostic.message,
-						path,
-						range: diagnostic.range,
-						severity: diagnostic.severity ?? "error",
-					})
-			} else {
-				const lowered = lowerFeaSubstitutions(parsed.value, exportedGlyphs)
-				for (const diagnostic of lowered.errors) {
-					const match = /^Unknown glyphs?: (.+)\.$/u.exec(diagnostic.message)
-					const missing = match?.[1]?.split(", ") ?? []
-					const onlyUnexported =
-						missing.length > 0 &&
-						missing.every((glyph) => unexportedGlyphs.has(glyph))
-					diagnostics.push({
-						code: onlyUnexported ? "fea.unexported_glyph" : "fea.unknown_glyph",
-						message: onlyUnexported
-							? `Unexported glyph${missing.length === 1 ? "" : "s"}: ${missing.join(", ")}.`
-							: diagnostic.message,
-						path,
-						range: diagnostic.range,
-						severity: "error",
-					})
-				}
-				ir.push(...lowered.ir)
-			}
-		}
 		active.pop()
 	}
 
-	for (const entry of [...new Set(input.entries)].toSorted()) analyze(entry)
+	const entries = [...new Set(input.entries)].toSorted()
+	for (const entry of entries) analyze(entry)
+	// Compile every document that parsed; a broken include or syntax error
+	// elsewhere still leaves the other files' semantic diagnostics useful.
+	const compileDocuments = new Map<string, FeaCompileDocument>()
+	for (const [path, document] of documents) {
+		if (
+			document.syntax.diagnostics.some(
+				(diagnostic) => diagnostic.severity === "error",
+			)
+		)
+			continue
+		const lineIndex = lineIndices.get(path)!
+		compileDocuments.set(path, {
+			syntax: document.syntax,
+			toRange: (range) => lineIndex.fromBytes(range),
+		})
+	}
+	const compiled = compileFeaLayout({
+		entries: entries.flatMap((entry) => {
+			const path = normalizeProjectPath(entry)
+			return path === undefined ? [] : [path]
+		}),
+		documents: compileDocuments,
+		resolveInclude: (from, include) =>
+			normalizeProjectPath(`${dirname(from)}/${include}`),
+		glyphs: exportedGlyphs,
+		unexportedGlyphs,
+	})
+	diagnostics.push(...compiled.diagnostics)
 	const orderedDiagnostics = uniqueDiagnostics(
 		diagnostics.toSorted(compareDiagnostics),
 	)
@@ -355,7 +349,8 @@ export function analyzeFeaProjectWithParser(
 		documents: [...documents.values()].toSorted((left, right) =>
 			left.path.localeCompare(right.path),
 		),
-		ir,
+		ir: compiled.ir,
+		layout: compiled.layout,
 		ok: !orderedDiagnostics.some(
 			(diagnostic) => diagnostic.severity === "error",
 		),

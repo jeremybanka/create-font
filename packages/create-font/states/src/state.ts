@@ -21,6 +21,7 @@ import {
 	CREATE_FONT_FORMAT,
 	CREATE_FONT_IR_VERSION,
 	type CharacterMapEntrySource,
+	type GeneratedLayout,
 	type GlyphVariationSource,
 	type NamedInstanceSource,
 	type PointSource,
@@ -41,6 +42,7 @@ import {
 	splitCubicCurve,
 	straightSegmentHandles,
 } from "./curve-geometry.ts"
+import { buildGeneratedLayout } from "./mark-layout.ts"
 
 import {
 	collectProjectionResults,
@@ -55,9 +57,7 @@ import {
 import {
 	CREATE_FONT_EDITOR_FORMAT,
 	CREATE_FONT_EDITOR_VERSION,
-	type AnchorId,
 	type AxisId,
-	type ComponentId,
 	type ContourId,
 	type EditorAnchorSource,
 	type EditorComponentSource,
@@ -9173,6 +9173,17 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				silo.getState(fontCompilationSelector),
 			livePreviewCompilation: (): FontCompilation =>
 				silo.getState(livePreviewFontCompilationSelector),
+			/**
+			 * Mark positioning and GDEF classes generated from anchors, in
+			 * compiled glyph IDs; null while the font does not project.
+			 */
+			generatedLayout: (): GeneratedLayout | null => {
+				const source = silo.getState(editorSourceSelector)
+				const exported = silo.getState(exportedGlyphIdsSelector)
+				const model = silo.getState(variationModelSelector)
+				if (source === null || !exported.ok || !model.ok) return null
+				return buildGeneratedLayout(source, exported.value, model.value)
+			},
 		},
 		undo: (glyphId: GlyphId): void => {
 			assertKnownGlyphHistory(glyphId)

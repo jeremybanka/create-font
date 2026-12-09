@@ -81,6 +81,21 @@ file for the font and one per glyph. Export merges native state into it:
   entry. A section that differs from the imported code only in whitespace
   exports as the imported code, so formatting the file does not rewrite Glyphs
   code. Removing a section deletes its entry; adding one adds an entry.
+- Entries Glyphs marks `automatic` are regenerated from glyph names, as Glyphs
+  does when it exports, whenever the project builds, validates, or exports.
+  Import stores a fingerprint of the code create-font generates for each one.
+  While the glyphs still generate that code, the entry keeps Glyphs' own text;
+  when they generate different code, as after adding `A.case` or unexporting
+  a glyph, the generated code replaces it, a feature newly generated is added
+  in Glyphs' feature order, and one no longer generated is removed. `aalt` is
+  rebuilt from the features with single and alternate substitutions. Editing
+  an automatic section makes it manual, like unchecking "Generate feature
+  automatically" in Glyphs; deleting one keeps it deleted. The generator
+  covers the `Uppercase` class, `Languagesystems`, `aalt`, `ccmp`, `locl`,
+  ligatures, fractions, figures, `case`, small caps, stylistic sets and
+  alternates, and the other suffix features in the [Glyphs Handbook](https://handbook.glyphsapp.com/automatic-feature-generation/), and
+  reproduces the Theia sample's ten automatic entries exactly. Projects
+  imported before fingerprints existed are not regenerated.
 - Font info, axes, masters, instances, and kerning are written as imported.
   Export warns when they were edited in create-font, because those edits are
   not written back yet.
@@ -88,7 +103,15 @@ file for the font and one per glyph. Export merges native state into it:
 An unchanged format 3 import exports byte for byte. Format 4 files are parsed
 and written with the same rules but have not been checked against a file saved
 by Glyphs 4. Exporting format 2 is refused; save the source in Glyphs 3 or later
-first.
+first. Format 2 imports therefore store no per-glyph Glyphs text.
+
+Builds derive OpenType layout the way Glyphs exports it. Anchors propagate
+through components, so `Aacute` takes `top` from its `acutecomb` component. Each
+mark class (`_top` on a mark) gets `mark` and `mkmk` lookups. `GDEF` classes
+come from the glyph's `category` when set; otherwise a glyph is a base when one
+of its anchors takes marks, and an anchorless name that joins glyphs with `_`
+is a ligature. Spacing accents, such as `acute` (U+00B4) and its variants, get
+no class and are never bases.
 
 ## Trademark
 

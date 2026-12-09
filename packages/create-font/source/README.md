@@ -100,10 +100,18 @@ const substitutions = parseFea("feature liga { sub f i by f_i; } liga;")
 `analyzeFeaProject({ entries, sources, glyphs })` is the reusable,
 filesystem-independent project analysis boundary used by build, live source
 validation, `font check`, and the feature language server. `entries` contains
-indexed project-relative paths, `sources` includes entry and include-only
-source text, and `glyphs` supplies stable IDs, names, and export state. Its
+indexed project-relative paths, `sources` includes entry and include-only source
+text, and `glyphs` supplies stable IDs, names, and export state. Its
 deterministic result separates source-located diagnostics, analyzed documents,
-and validated compiler IR. `FeaLineIndex` converts the Rust ABI's UTF-8 byte
+literal substitutions for the editor's preview shaper, and the compiled
+`layout`. The compiler follows feaLib: a feature block gets one lookup, split
+where the lookup type or flags change; named lookups are shared by reference;
+`languagesystem`, `script`, and `language` select which lookups apply; and
+`aalt` collects the single and alternate substitutions of the features it names.
+It supports glyph classes and ranges, substitution types 1 to 6 and `ignore`,
+`lookupflag` with mark filtering sets, and `subtable`. Positioning rules,
+`markClass`, and `table` blocks are `fea.unsupported`; positioning comes from
+kerning and anchors instead. `FeaLineIndex` converts the Rust ABI's UTF-8 byte
 ranges to JavaScript/LSP UTF-16 offsets and positions.
 
 Includes are preserved by the Wasm syntax tree and resolved only by this host
