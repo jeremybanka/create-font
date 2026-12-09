@@ -1,0 +1,105 @@
+{
+	"export": true,
+	"id": "glyph:greater",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 210,
+							"y": 1100
+						},
+						{
+							"id": "point:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 80,
+							"y": 990
+						},
+						{
+							"id": "point:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 620,
+							"y": 500
+						},
+						{
+							"id": "point:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 80,
+							"y": 10
+						},
+						{
+							"id": "point:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 210,
+							"y": -100
+						},
+						{
+							"id": "point:greater:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"x": 850,
+							"y": 500
+						}
+					]
+				}
+			],
+			"leftSideBearing": 80,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 210,
+							"y": 1100
+						},
+						{
+							"id": "point:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 190,
+							"y": 1080
+						},
+						{
+							"id": "point:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 777,
+							"y": 500
+						},
+						{
+							"id": "point:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 190,
+							"y": -80
+						},
+						{
+							"id": "point:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 210,
+							"y": -100
+						},
+						{
+							"id": "point:greater:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"x": 810,
+							"y": 500
+						}
+					]
+				}
+			],
+			"leftSideBearing": 190,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "greater"
+}

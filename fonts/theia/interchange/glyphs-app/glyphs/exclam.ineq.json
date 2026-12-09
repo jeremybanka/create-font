@@ -1,0 +1,16 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:exclam.ineq",
+	"layers": [
+		{
+			"guides": [{ "angle": 263.4324, "pos": [650, 768] }],
+			"layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"guides": [{ "angle": 263.4324, "pos": [650, 768] }],
+			"layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"properties": { "lastChange": "2020-04-18 21:48:24 +0000" },
+	"version": 1
+}

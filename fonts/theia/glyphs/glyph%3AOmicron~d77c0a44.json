@@ -1,0 +1,51 @@
+{
+	"export": true,
+	"id": "glyph:Omicron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Omicron:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:topleft",
+					"name": "topleft",
+					"x": 220,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Omicron:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Omicron:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:topleft",
+					"name": "topleft",
+					"x": 120,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Omicron:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "Omicron"
+}

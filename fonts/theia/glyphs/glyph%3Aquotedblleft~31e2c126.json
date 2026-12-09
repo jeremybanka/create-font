@@ -1,0 +1,38 @@
+{
+	"export": true,
+	"id": "glyph:quotedblleft",
+	"kerningGroups": { "left": "ql", "right": "ql" },
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:quotedblright",
+					"id": "component:quotedblleft:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 1000,
+					"y": 1490
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:quotedblright",
+					"id": "component:quotedblleft:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 1000,
+					"y": 1490
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "quotedblleft"
+}

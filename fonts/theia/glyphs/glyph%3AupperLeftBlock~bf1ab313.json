@@ -1,0 +1,81 @@
+{
+	"export": true,
+	"id": "glyph:upperLeftBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperLeftBlock:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:upperLeftBlock:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 552
+						},
+						{
+							"id": "point:upperLeftBlock:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 500,
+							"y": 552
+						},
+						{
+							"id": "point:upperLeftBlock:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 500,
+							"y": 1552
+						},
+						{
+							"id": "point:upperLeftBlock:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperLeftBlock:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:upperLeftBlock:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 552
+						},
+						{
+							"id": "point:upperLeftBlock:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 500,
+							"y": 552
+						},
+						{
+							"id": "point:upperLeftBlock:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 500,
+							"y": 1552
+						},
+						{
+							"id": "point:upperLeftBlock:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "upperLeftBlock"
+}

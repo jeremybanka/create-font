@@ -1,0 +1,51 @@
+{
+	"export": true,
+	"id": "glyph:Iota",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Iota:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:topleft",
+					"name": "topleft",
+					"x": 178,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:I",
+					"id": "component:Iota:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Iota:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:topleft",
+					"name": "topleft",
+					"x": 110,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:I",
+					"id": "component:Iota:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "Iota"
+}

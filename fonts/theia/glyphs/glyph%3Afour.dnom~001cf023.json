@@ -1,0 +1,177 @@
+{
+	"export": false,
+	"id": "glyph:four.dnom",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 606,
+							"y": 0
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 730,
+							"y": 0
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 730,
+							"y": 754
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 606,
+							"y": 754
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"points": [
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:0",
+							"mode": "hard",
+							"x": 130,
+							"y": 219
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:1",
+							"mode": "hard",
+							"x": 130,
+							"y": 183
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:2",
+							"mode": "hard",
+							"x": 960,
+							"y": 183
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:3",
+							"mode": "hard",
+							"x": 970,
+							"y": 301
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:4",
+							"mode": "hard",
+							"x": 262,
+							"y": 301
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:5",
+							"mode": "hard",
+							"x": 303,
+							"y": 754
+						},
+						{
+							"id": "point:four.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:6",
+							"mode": "hard",
+							"x": 180,
+							"y": 754
+						}
+					]
+				}
+			],
+			"leftSideBearing": 130,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 606,
+							"y": 0
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 730,
+							"y": 0
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 730,
+							"y": 754
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 606,
+							"y": 754
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"points": [
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:0",
+							"mode": "hard",
+							"x": 130,
+							"y": 219
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:1",
+							"mode": "hard",
+							"x": 130,
+							"y": 183
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:2",
+							"mode": "hard",
+							"x": 960,
+							"y": 183
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:3",
+							"mode": "hard",
+							"x": 970,
+							"y": 301
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:4",
+							"mode": "hard",
+							"x": 262,
+							"y": 301
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:5",
+							"mode": "hard",
+							"x": 303,
+							"y": 754
+						},
+						{
+							"id": "point:four.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:6",
+							"mode": "hard",
+							"x": 180,
+							"y": 754
+						}
+					]
+				}
+			],
+			"leftSideBearing": 130,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "four.dnom"
+}

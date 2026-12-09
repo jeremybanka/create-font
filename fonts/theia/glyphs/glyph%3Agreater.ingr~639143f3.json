@@ -1,0 +1,35 @@
+{
+	"export": true,
+	"id": "glyph:greater.ingr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.ingr:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 200,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 280,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.ingr:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 200,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 390,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "greater.ingr"
+}

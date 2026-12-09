@@ -1,0 +1,47 @@
+{
+	"export": true,
+	"id": "glyph:plusminus",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:hyphen",
+					"id": "component:plusminus:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": -350
+				},
+				{
+					"glyphId": "glyph:plus",
+					"id": "component:plusminus:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 0,
+					"y": 250
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 70,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:hyphen",
+					"id": "component:plusminus:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": -350
+				},
+				{
+					"glyphId": "glyph:plus",
+					"id": "component:plusminus:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 0,
+					"y": 250
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 70,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "plusminus"
+}

@@ -1,0 +1,37 @@
+{
+	"export": true,
+	"id": "glyph:parenleft.full.vert",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": -90,
+					"glyphId": "glyph:parenleft",
+					"id": "component:parenleft.full.vert:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 500
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -305,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": -90,
+					"glyphId": "glyph:parenleft",
+					"id": "component:parenleft.full.vert:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 500
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -305,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "parenleft.full.vert"
+}

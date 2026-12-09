@@ -1,0 +1,58 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:uniE0B0",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[0, -448, "l"],
+							[375, -448, "l"],
+							[375, 1920, "l"],
+							[0, 1920, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[625, -448, "l"],
+							[769, -448, "l"],
+							[769, 1920, "l"],
+							[625, 1920, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[0, -448, "l"],
+							[375, -448, "l"],
+							[375, 1920, "l"],
+							[0, 1920, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[625, -448, "l"],
+							[769, -448, "l"],
+							[769, 1920, "l"],
+							[625, 1920, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"properties": { "lastChange": "2020-04-20 19:02:45 +0000" },
+	"version": 1
+}

@@ -1,0 +1,99 @@
+{
+	"export": true,
+	"id": "glyph:upArrow",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 90,
+					"glyphId": "glyph:greater",
+					"id": "component:upArrow:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 1000,
+					"y": 175
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upArrow:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:upArrow:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 570,
+							"y": 0
+						},
+						{
+							"id": "point:upArrow:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 570,
+							"y": 893
+						},
+						{
+							"id": "point:upArrow:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 430,
+							"y": 905
+						},
+						{
+							"id": "point:upArrow:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 430,
+							"y": 0
+						}
+					]
+				}
+			],
+			"leftSideBearing": -100,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 90,
+					"glyphId": "glyph:greater",
+					"id": "component:upArrow:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 1000,
+					"y": 175
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upArrow:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:upArrow:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 515,
+							"y": 0
+						},
+						{
+							"id": "point:upArrow:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 515,
+							"y": 959
+						},
+						{
+							"id": "point:upArrow:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 485,
+							"y": 959
+						},
+						{
+							"id": "point:upArrow:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 485,
+							"y": 0
+						}
+					]
+				}
+			],
+			"leftSideBearing": -100,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "upArrow"
+}

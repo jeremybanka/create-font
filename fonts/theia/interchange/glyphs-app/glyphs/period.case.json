@@ -1,0 +1,22 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:period.case",
+	"layers": [
+		{ "layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E" },
+		{
+			"associatedMasterId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
+			"layerId": "0E016FE9-1274-4158-9124-B31868069CD1",
+			"name": "Condensed",
+			"width": 600
+		},
+		{ "layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC" },
+		{
+			"associatedMasterId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC",
+			"layerId": "60FE444D-DF18-492E-9E38-F4E28C84836B",
+			"name": "Condensed",
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2020-04-18 04:01:42 +0000" },
+	"version": 1
+}

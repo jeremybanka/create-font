@@ -1,0 +1,13 @@
+{
+	"defaultMasterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
+	"entries": [
+		{
+			"id": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
+			"path": "masters/master%3A7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E~926b7226.json"
+		},
+		{
+			"id": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC",
+			"path": "masters/master%3A75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC~5b1607ad.json"
+		}
+	]
+}

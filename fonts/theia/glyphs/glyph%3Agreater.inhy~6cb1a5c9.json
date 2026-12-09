@@ -1,0 +1,97 @@
+{
+	"export": true,
+	"id": "glyph:greater.inhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.inhy:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 100,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:greater.inhy:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:greater.inhy:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 770,
+							"y": 437
+						},
+						{
+							"id": "point:greater.inhy:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 437
+						},
+						{
+							"id": "point:greater.inhy:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 564
+						},
+						{
+							"id": "point:greater.inhy:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 782,
+							"y": 564
+						}
+					]
+				}
+			],
+			"leftSideBearing": 180,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.inhy:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 100,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:greater.inhy:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:greater.inhy:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 888,
+							"y": 487
+						},
+						{
+							"id": "point:greater.inhy:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 487
+						},
+						{
+							"id": "point:greater.inhy:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 514
+						},
+						{
+							"id": "point:greater.inhy:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 888,
+							"y": 514
+						}
+					]
+				}
+			],
+			"leftSideBearing": 290,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "greater.inhy"
+}

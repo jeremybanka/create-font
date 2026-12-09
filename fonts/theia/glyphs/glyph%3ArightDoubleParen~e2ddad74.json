@@ -1,0 +1,37 @@
+{
+	"export": true,
+	"id": "glyph:rightDoubleParen",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:leftDoubleParen",
+					"id": "component:rightDoubleParen:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -110,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:leftDoubleParen",
+					"id": "component:rightDoubleParen:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"scaleX": -1,
+					"x": 940,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -55,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "rightDoubleParen"
+}

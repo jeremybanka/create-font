@@ -1,0 +1,110 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:gravecomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 768
+				},
+				{
+					"id": "anchor:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:top",
+					"name": "top",
+					"x": 500,
+					"y": 1180
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 560,
+							"y": 870
+						},
+						{
+							"id": "point:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 670,
+							"y": 960
+						},
+						{
+							"id": "point:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 330,
+							"y": 1360
+						},
+						{
+							"id": "point:gravecomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 220,
+							"y": 1270
+						}
+					]
+				}
+			],
+			"leftSideBearing": 220,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 768
+				},
+				{
+					"id": "anchor:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:top",
+					"name": "top",
+					"x": 500,
+					"y": 1180
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 558,
+							"y": 939
+						},
+						{
+							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 580,
+							"y": 961
+						},
+						{
+							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 252,
+							"y": 1341
+						},
+						{
+							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 230,
+							"y": 1319
+						}
+					]
+				}
+			],
+			"leftSideBearing": 230,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "gravecomb"
+}

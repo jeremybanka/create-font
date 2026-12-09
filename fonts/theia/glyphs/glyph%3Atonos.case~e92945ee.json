@@ -1,0 +1,97 @@
+{
+	"export": true,
+	"id": "glyph:tonos.case",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:tonos.case:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:_topleft",
+					"name": "_topleft",
+					"x": 314,
+					"y": 1044
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:tonos.case:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:tonos.case:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 134,
+							"y": 1136
+						},
+						{
+							"id": "point:tonos.case:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 852
+						},
+						{
+							"id": "point:tonos.case:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 162,
+							"y": 852
+						},
+						{
+							"id": "point:tonos.case:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 294,
+							"y": 1124
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:tonos.case:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:_topleft",
+					"name": "_topleft",
+					"x": 191,
+					"y": 1044
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:tonos.case:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:tonos.case:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 133,
+							"y": 1136
+						},
+						{
+							"id": "point:tonos.case:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 852
+						},
+						{
+							"id": "point:tonos.case:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 34,
+							"y": 852
+						},
+						{
+							"id": "point:tonos.case:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 161,
+							"y": 1124
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "tonos.case"
+}
