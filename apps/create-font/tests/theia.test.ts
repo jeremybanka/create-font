@@ -63,6 +63,27 @@ function verticalMetrics(font: Buffer) {
 	}
 }
 
+function nameStrings(font: Buffer): ReadonlyMap<number, string> {
+	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+	let name = 0
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		if (font.toString(`latin1`, record, record + 4) === `name`)
+			name = view.getUint32(record + 8)
+	}
+	const strings = new Map<number, string>()
+	const storage = name + view.getUint16(name + 4)
+	for (let index = 0; index < view.getUint16(name + 2); index += 1) {
+		const record = name + 6 + index * 12
+		const start = storage + view.getUint16(record + 10)
+		let value = ``
+		for (let byte = 0; byte < view.getUint16(record + 8); byte += 2)
+			value += String.fromCharCode(view.getUint16(start + byte))
+		strings.set(view.getUint16(record + 6), value)
+	}
+	return strings
+}
+
 function namedInstances(font: Buffer) {
 	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
 	const tables = new Map<string, number>()
@@ -213,6 +234,17 @@ describe(`Theia`, () => {
 			{ name: `Medium`, wght: 500, postScriptName: `Theia03-Medium` },
 		])
 		expect(postVersion(font)).toBe(2)
+		// Legacy names link Regular/Italic/Bold/Bold Italic, so Medium moves into
+		// the legacy family; the typographic names keep the style.
+		const names = nameStrings(font)
+		expect([1, 2, 4, 6, 16, 17].map((id) => names.get(id))).toEqual([
+			`Theia 0.3 Medium`,
+			`Regular`,
+			`Theia 0.3 Medium`,
+			`Theia03-Medium`,
+			`Theia 0.3`,
+			`Medium`,
+		])
 		// Masters sit at stem widths 30 and 140; users see weights 100–500, and
 		// avar takes those back to the stems.
 		expect(weightAxis(font)).toEqual({

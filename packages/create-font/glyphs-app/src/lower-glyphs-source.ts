@@ -7,6 +7,7 @@ import {
 	createFontEditorState,
 	designToUser,
 	kerningGroupRef,
+	legacyFontNames,
 	kerningPairKey,
 	transformPoint,
 	type AnchorId,
@@ -1706,8 +1707,7 @@ export function lowerGlyphsSource(
 			lowestPpem: number(parameters.get("lowestRecPPEM")) ?? 8,
 		},
 		names: {
-			family,
-			subfamily,
+			...legacyFontNames(family, subfamily),
 			uniqueId: `${family}:${subfamily}:${revision.toFixed(3)}`,
 			fullName: `${family} ${subfamily}`,
 			version: `Version ${revision.toFixed(3)}`,

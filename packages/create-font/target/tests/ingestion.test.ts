@@ -50,6 +50,22 @@ describe("ingestVariableFont", () => {
 		expect(result.value.glyphs[1]?.name).toBe("O")
 	})
 
+	it("warns when the legacy subfamily isn't Regular, Italic, Bold, or Bold Italic", () => {
+		const source = makeGeometricOFont()
+		const result = ingestVariableFont({
+			...source,
+			names: { ...source.names, subfamily: "Razor" },
+		})
+		expect(result.ok).toBe(true)
+		if (!result.ok) return
+		expect(result.warnings).toContainEqual(
+			expect.objectContaining({
+				code: "recommendation.legacy_subfamily",
+				path: "$.names.subfamily",
+			}),
+		)
+	})
+
 	it("warns when a default-location instance cannot reuse default names", () => {
 		const source = makeGeometricOFont()
 		const result = ingestVariableFont({

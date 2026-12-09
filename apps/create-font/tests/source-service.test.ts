@@ -304,7 +304,7 @@ describe(`filesystem font source service`, () => {
 		await writeFile(
 			namesPath,
 			namesText.replace(
-				`"family": "Workbench Sans"`,
+				`"family": "Workbench Sans Text"`,
 				`"family": "Workbench Sans Snapshot"`,
 			),
 		)
@@ -347,7 +347,7 @@ describe(`filesystem font source service`, () => {
 
 		expect(manifest.units.length).toBeGreaterThan(20)
 		expect(names.value).toEqual(
-			expect.objectContaining({ family: `Workbench Sans` }),
+			expect.objectContaining({ family: `Workbench Sans Text` }),
 		)
 
 		const updated = await source.writeUnit({
@@ -553,7 +553,7 @@ describe(`filesystem font source service`, () => {
 		await writeFile(
 			namesPath,
 			namesText.replace(
-				`"family": "Workbench Sans"`,
+				`"family": "Workbench Sans Text"`,
 				`"family": "Workbench Sans External"`,
 			),
 		)
@@ -621,7 +621,7 @@ describe(`filesystem font source service`, () => {
 			})
 		}
 
-		expect(assembled.value.names.family).toBe(`Workbench Sans`)
+		expect(assembled.value.names.family).toBe(`Workbench Sans Text`)
 		expect(assembled.value.cmap).toHaveLength(95)
 		expect(assembled.value.cmap.map(({ codePoint }) => codePoint)).toEqual(
 			Array.from({ length: 95 }, (_, index) => 0x20 + index),
