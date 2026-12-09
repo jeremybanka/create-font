@@ -5,6 +5,7 @@ import type {
 import type { EditorFontSource } from "@create-font/states"
 import { createFontRpcClient } from "@create-font/server/client"
 import type {
+	CompiledFeatureSources,
 	FontWorkspaceInventory,
 	SourceChangedEvent,
 	SourceComparison,
@@ -524,6 +525,26 @@ async function showSource(
 	}
 }
 
+/**
+ * Feature text as builds compile it, so the preview matches the built font:
+ * a Glyphs import's automatic code regenerated from the saved glyphs. Empty
+ * when nothing is regenerated or the server has moved to another revision.
+ */
+async function readCompiledFeatures(
+	revision: string,
+): Promise<ReadonlyMap<string, string>> {
+	try {
+		const response = await rpcClient.api.source.features.compiled.get()
+		if (response.error !== null || response.data === null) return new Map()
+		const compiled = response.data as CompiledFeatureSources
+		return compiled.revision === revision
+			? new Map(Object.entries(compiled.sources))
+			: new Map()
+	} catch {
+		return new Map()
+	}
+}
+
 async function showSourceState(state: SourceSyncState): Promise<void> {
 	if (sourceEventsDisposed) return
 	const assembled = assembleSourceSyncState(state)
@@ -535,14 +556,15 @@ async function showSourceState(state: SourceSyncState): Promise<void> {
 		currentSource = recovery
 	}
 	const processing = sourceSyncWorker.process(state, rendered)
-	const [, validation] = await Promise.all([
+	const [, validation, compiledFeatures] = await Promise.all([
 		processing.writes,
 		processing.validation,
+		readCompiledFeatures(state.revision),
 	])
 	if (sourceEventsDisposed) return
 	await showSource(rendered, validation, {
 		entries: assembled.featureEntries,
-		sources: assembled.featureSources,
+		sources: new Map([...assembled.featureSources, ...compiledFeatures]),
 	})
 }
 

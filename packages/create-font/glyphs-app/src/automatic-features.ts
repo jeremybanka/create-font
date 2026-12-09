@@ -24,6 +24,44 @@ export interface AutomaticFeatureSection {
 	readonly code: string
 }
 
+/**
+ * What the generator reads about one glyph, in glyph order. Storing this
+ * list at import lets later builds ask whether the current glyphs generate
+ * different code than the imported ones, whatever create-font version runs.
+ */
+export interface AutomaticFeatureGlyph {
+	readonly name: string
+	/** Unicode values, ascending; omitted when there are none. */
+	readonly codePoints?: readonly number[]
+	/** Set when the glyph does not export. */
+	readonly unexported?: true
+	/** Set when the glyph's category makes it a mark. */
+	readonly mark?: true
+}
+
+/** The generator's inputs for a source. */
+export function automaticFeatureGlyphs(
+	source: EditorFontSource,
+): AutomaticFeatureGlyph[] {
+	const codePoints = new Map<string, number[]>()
+	for (const entry of source.cmap) {
+		const list = codePoints.get(entry.glyphId) ?? []
+		list.push(entry.codePoint)
+		codePoints.set(entry.glyphId, list)
+	}
+	return source.glyphs.map((glyph) => {
+		const values = codePoints.get(glyph.id)?.toSorted((a, b) => a - b)
+		return {
+			name: glyph.name,
+			...(values === undefined ? {} : { codePoints: values }),
+			...(glyph.export ? {} : { unexported: true as const }),
+			...(glyph.category === "mark" || glyph.category === "nonspacing-mark"
+				? { mark: true as const }
+				: {}),
+		}
+	})
+}
+
 /** Identity of a feature entry, as `kind:name`. */
 export function automaticFeatureKey(
 	kind: AutomaticFeatureKind,
@@ -147,23 +185,18 @@ class GlyphFacts {
 	readonly #byCodePoint = new Map<number, string>()
 	readonly #marks = new Set<string>()
 
-	constructor(source: EditorFontSource) {
-		const exported = source.glyphs.filter((glyph) => glyph.export)
+	constructor(glyphs: readonly AutomaticFeatureGlyph[]) {
+		const exported = glyphs.filter((glyph) => glyph.unexported !== true)
 		this.names = exported.map((glyph) => glyph.name)
 		this.#names = new Set(this.names)
-		const nameOf = new Map(exported.map((glyph) => [glyph.id, glyph.name]))
-		for (const entry of source.cmap) {
-			const name = nameOf.get(entry.glyphId)
-			if (name === undefined) continue
-			const known = this.#codePoints.get(name)
-			if (known === undefined || entry.codePoint < known)
-				this.#codePoints.set(name, entry.codePoint)
-			if (!this.#byCodePoint.has(entry.codePoint))
-				this.#byCodePoint.set(entry.codePoint, name)
+		for (const glyph of exported) {
+			const [first] = glyph.codePoints ?? []
+			if (first !== undefined) this.#codePoints.set(glyph.name, first)
+			for (const codePoint of glyph.codePoints ?? [])
+				if (!this.#byCodePoint.has(codePoint))
+					this.#byCodePoint.set(codePoint, glyph.name)
+			if (glyph.mark === true) this.#marks.add(glyph.name)
 		}
-		for (const glyph of exported)
-			if (glyph.category === "mark" || glyph.category === "nonspacing-mark")
-				this.#marks.add(glyph.name)
 	}
 
 	has(name: string): boolean {
@@ -494,10 +527,10 @@ function ordinalCode(facts: GlyphFacts): string | undefined {
  * features' final code; see {@link generateGlyphsAlternatesFeature}.
  */
 export function generateGlyphsAutomaticFeatures(
-	source: EditorFontSource,
+	glyphs: readonly AutomaticFeatureGlyph[],
 	options: { readonly uppercaseClass: boolean },
 ): Map<string, string> {
-	const facts = new GlyphFacts(source)
+	const facts = new GlyphFacts(glyphs)
 	const generated = new Map<string, string>()
 	const set = (
 		kind: AutomaticFeatureKind,
@@ -702,7 +735,7 @@ const NOT_ALTERNATES = new Set(["aalt", "ccmp", "liga", "dlig", "hlig", "rlig"])
  * one-to-one substitutions, except composition and ligature features.
  */
 export function generateGlyphsAlternatesFeature(
-	source: EditorFontSource,
+	glyphs: readonly AutomaticFeatureGlyph[],
 	sections: readonly AutomaticFeatureSection[],
 ): string | undefined {
 	const features = sections.filter(
@@ -723,8 +756,8 @@ export function generateGlyphsAlternatesFeature(
 		.join("")
 	const analysis = analyzeFeaProject({
 		entries: [path],
-		glyphs: source.glyphs.map((glyph, id) => ({
-			export: glyph.export,
+		glyphs: glyphs.map((glyph, id) => ({
+			export: glyph.unexported !== true,
 			id,
 			name: glyph.name,
 		})),

@@ -83,10 +83,12 @@ file for the font and one per glyph. Export merges native state into it:
   code. Removing a section deletes its entry; adding one adds an entry.
 - Entries Glyphs marks `automatic` are regenerated from glyph names, as Glyphs
   does when it exports, whenever the project builds, validates, or exports.
-  Import stores a fingerprint of the code create-font generates for each one.
-  While the glyphs still generate that code, the entry keeps Glyphs' own text;
-  when they generate different code, as after adding `A.case` or unexporting
-  a glyph, the generated code replaces it, a feature newly generated is added
+  Import stores what generation reads about each glyph: its name, Unicode
+  values, export state, and whether it is a mark. While the current glyphs
+  generate the same code as the imported ones, the entry keeps Glyphs' own
+  text, so a newer create-font generating slightly different code changes
+  nothing. When they generate different code, as after adding `A.case` or
+  unexporting a glyph, the generated code replaces it, a feature newly generated is added
   in Glyphs' feature order, and one no longer generated is removed. `aalt` is
   rebuilt from the features with single and alternate substitutions. Editing
   an automatic section makes it manual, like unchecking "Generate feature
@@ -94,8 +96,8 @@ file for the font and one per glyph. Export merges native state into it:
   covers the `Uppercase` class, `Languagesystems`, `aalt`, `ccmp`, `locl`,
   ligatures, fractions, figures, `case`, small caps, stylistic sets and
   alternates, and the other suffix features in the [Glyphs Handbook](https://handbook.glyphsapp.com/automatic-feature-generation/), and
-  reproduces the Theia sample's ten automatic entries exactly. Projects
-  imported before fingerprints existed are not regenerated.
+  reproduces the Theia sample's ten automatic entries exactly. The editor
+  previews the regenerated code for the saved glyphs.
 - Font info, axes, masters, instances, and kerning are written as imported.
   Export warns when they were edited in create-font, because those edits are
   not written back yet.

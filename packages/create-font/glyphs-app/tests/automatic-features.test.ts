@@ -4,6 +4,7 @@ import type { EditorFontSource, GlyphId } from "@create-font/states"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+	automaticFeatureGlyphs,
 	generateGlyphsAlternatesFeature,
 	generateGlyphsAutomaticFeatures,
 } from "../src/automatic-features.ts"
@@ -43,7 +44,9 @@ function sourceOf(
 
 const generate = (source: EditorFontSource, uppercaseClass = true) =>
 	Object.fromEntries(
-		generateGlyphsAutomaticFeatures(source, { uppercaseClass }),
+		generateGlyphsAutomaticFeatures(automaticFeatureGlyphs(source), {
+			uppercaseClass,
+		}),
 	)
 
 describe("Glyphs automatic features", () => {
@@ -257,7 +260,7 @@ describe("Glyphs automatic features", () => {
 			code,
 		})
 		expect(
-			generateGlyphsAlternatesFeature(source, [
+			generateGlyphsAlternatesFeature(automaticFeatureGlyphs(source), [
 				{ kind: "class", name: "ab", code: "a b" },
 				feature("aalt", "feature salt;\n"),
 				feature("ccmp", "sub a' b by a.alt;\n"),
@@ -290,12 +293,18 @@ describe.skipIf(theiaFiles.length === 0)("Theia automatic features", () => {
 				name,
 				code: importedCode!,
 			}))
-			const generated = generateGlyphsAutomaticFeatures(source, {
-				uppercaseClass: true,
-			})
+			const generated = generateGlyphsAutomaticFeatures(
+				automaticFeatureGlyphs(source),
+				{
+					uppercaseClass: true,
+				},
+			)
 			generated.set(
 				"feature:aalt",
-				generateGlyphsAlternatesFeature(source, sections)!,
+				generateGlyphsAlternatesFeature(
+					automaticFeatureGlyphs(source),
+					sections,
+				)!,
 			)
 			const automatic = entries.filter(
 				(entry) =>

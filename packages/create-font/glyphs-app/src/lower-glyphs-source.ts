@@ -22,9 +22,10 @@ import {
 	type PointId,
 } from "@create-font/states"
 
+import { automaticFeatureGlyphs } from "./automatic-features.ts"
 import {
 	fontFingerprint,
-	glyphsAutomaticFeatureFingerprints,
+	hasAutomaticGlyphsFeatures,
 	glyphFingerprint,
 	GLYPHS_INTERCHANGE_FORMAT,
 	GLYPHS_INTERCHANGE_VERSION,
@@ -1812,14 +1813,10 @@ export function lowerGlyphsSource(
 			...(synthesizedGlyphs.length === 0 ? {} : { synthesizedGlyphs }),
 			...(synthesizedCodePoints.length === 0 ? {} : { synthesizedCodePoints }),
 			fontFingerprint: fontFingerprint(imported),
-			...(featureText === undefined
+			...(featureText === undefined ||
+			!hasAutomaticGlyphsFeatures(features, formatVersion)
 				? {}
-				: {
-						automaticFeatures: glyphsAutomaticFeatureFingerprints(
-							imported,
-							compiledSections,
-						),
-					}),
+				: { automaticFeatureGlyphs: automaticFeatureGlyphs(imported) }),
 		},
 		glyphs: interchangeGlyphs,
 	}

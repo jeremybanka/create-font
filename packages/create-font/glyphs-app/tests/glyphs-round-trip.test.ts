@@ -663,9 +663,12 @@ describe("Glyphs round trip", () => {
 	it("keeps Glyphs' automatic code while the glyphs generate the same code", () => {
 		expect(automaticFixture).toContain('automatic = 1;\ncode = "feature salt;')
 		const imported = importOk(automaticFixture)
+		// The glyphs as automatic feature generation saw them at import.
 		expect(
-			Object.keys(imported.interchange.font.automaticFeatures ?? {}),
-		).toEqual(["class:Uppercase", "feature:aalt", "prefix:Languagesystems"])
+			imported.interchange.font.automaticFeatureGlyphs?.map(
+				(item) => item.name,
+			),
+		).toEqual(imported.source.glyphs.map((item) => item.name))
 		// create-font would write the class on one line, but nothing changed.
 		const exported = exportGlyphsSource(throughProjectFiles(imported))
 		expect(exported.text).toBe(automaticFixture)
@@ -694,6 +697,24 @@ describe("Glyphs round trip", () => {
 		expect(text).toContain(
 			'automatic = 1;\ncode = "languagesystem DFLT dflt;\n";',
 		)
+	})
+
+	it("keeps Glyphs' automatic code through edits that leave the glyphs alone", () => {
+		const project = throughProjectFiles(importOk(automaticFixture))
+		// Glyphs wrote the Uppercase class over two lines; create-font would
+		// write it on one, but the glyphs generate what they did at import.
+		expect(project.interchange.font.automaticFeatureGlyphs).toBeDefined()
+		const renamed: EditorFontSource = {
+			...project.source,
+			names: { ...project.source.names, family: "Renamed" },
+		}
+		const { text } = exportGlyphsSource({ ...project, source: renamed })
+		expect(text).toContain('code = "A\nAacute\n";\nname = Uppercase;')
+	})
+
+	it("does not regenerate a project imported without automatic entries", () => {
+		const imported = importOk(fixture)
+		expect(imported.interchange.font.automaticFeatureGlyphs).toBeUndefined()
 	})
 
 	it("makes edited automatic entries manual and keeps deleted ones deleted", () => {

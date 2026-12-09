@@ -202,6 +202,8 @@ unitsPerEm = 1000;
 			unit.path.includes(`period.case`),
 		)!.path
 		const unit = await source.readUnit(path)
+		// The file on disk is what Glyphs wrote, so nothing is regenerated yet.
+		expect((await source.readCompiledFeatures?.())?.sources).toEqual({})
 		await source.writeUnits({
 			idempotencyKey: `unexport-period-case`,
 			writes: [
@@ -212,6 +214,11 @@ unitsPerEm = 1000;
 				},
 			],
 		})
+		// The editor preview gets the feature file as the build compiles it.
+		const compiled = await source.readCompiledFeatures?.()
+		expect(compiled?.revision).toBe((await source.readManifest()).revision)
+		// `case` was the only feature, and nothing generates it now.
+		expect(compiled?.sources[`features/glyphs.fea`]).toBe(``)
 		const rebuilt = await buildProject(root)
 		expect(rebuilt.ok).toBe(true)
 		if (!rebuilt.ok) return

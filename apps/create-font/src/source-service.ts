@@ -38,7 +38,10 @@ import {
 import type { GlyphsInterchangeFont } from "@create-font/glyphs-app"
 import type { EditorFontSource } from "@create-font/states"
 
-import { readGlyphsProjectFont } from "./glyphs-features.ts"
+import {
+	glyphsAutomaticFeatureOverrides,
+	readGlyphsProjectFont,
+} from "./glyphs-features.ts"
 import { analyzeFontSourceFeatures } from "./fea-project.ts"
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
 import { createSourceVersionControl } from "./source-version-control.ts"
@@ -53,6 +56,7 @@ type LoadedProject = Readonly<{
 
 type SourceProjectLoadTrigger =
 	| `initialization`
+	| `read-compiled-features`
 	| `read-manifest`
 	| `read-snapshot`
 	| `read-unit`
@@ -667,6 +671,18 @@ export async function createFileSystemSourceService(
 				return result
 			}),
 		readComparison: (input) => comparisonVersionControl.readComparison(input),
+		readCompiledFeatures: () =>
+			withLock(async () => {
+				const project = await loadProject(`read-compiled-features`)
+				const overrides = await glyphsAutomaticFeatureOverrides(
+					projectRoot,
+					project.source,
+				)
+				return {
+					revision: project.manifest.revision,
+					sources: Object.fromEntries(overrides),
+				}
+			}),
 		readManifest: () =>
 			withLock(async () => (await loadProject(`read-manifest`)).manifest),
 		readSnapshot: () =>

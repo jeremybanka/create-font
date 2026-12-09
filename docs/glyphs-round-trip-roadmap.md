@@ -51,17 +51,17 @@ Done:
 
 Not done:
 
-- **Format 4.** The "Glyphs 4" sample is format 3: only `.appVersion`
-  differs. A real `.formatVersion = 4` save is needed to test against.
+- **Format 4** (deferred until there is a real format 4 font). Glyphs 4
+  keeps a format 3 file in format 3: a Theia save from build 4208, with glyphs
+  deleted, is still `.formatVersion = 3`, and round-trips byte for byte. The
+  v4 specification allows both values for `.formatVersion`.
 - **Exporting format 2.** This is refused with a message.
 - **Positioning in feature code.** `pos` rules, `markClass`, and `table`
   blocks are `fea.unsupported`. Positioning comes only from kerning and
   anchors.
-- **Automatic features beyond Glyphs imports.** Regeneration needs the
-  fingerprints stored at import, so native projects and older imports do not
-  get it. The editor preview shapes with the feature file as saved. A change
-  to the generator itself also counts as a glyph change, so upgrading
-  create-font can replace automatic code Glyphs wrote.
+- **Automatic features beyond Glyphs imports.** Native projects do not get
+  them. The editor previews regenerated code for the saved glyphs, so unsaved
+  glyph edits show in the preview after they are saved.
 - **Automatic alignment and metrics keys** (phase 3). Anchors propagate for
   layout, but the propagated anchors are not stored or editable.
 - **Writing back other edits.** Changes to font info, masters, instances, or
@@ -156,7 +156,7 @@ disagree:
 - a third-party report that Glyphs 4 writes `:true` / `:false` for some
   booleans, which contradicts the spec;
 - whether new Glyphs 4 files default to format 4 (the handbook and the forum
-  disagree).
+  disagree). Existing format 3 files stay format 3 when Glyphs 4 saves them.
 
 ## Phase 1: passthrough and a minimal exporter
 
@@ -169,14 +169,19 @@ disagree:
   and the exported text matches the original wherever nothing was modelled
   lossily.
 - Normalise across versions on import and choose the output version on export.
-  Known v3 → v4 differences:
-  - top-level `familyName` moves into `properties`;
-  - anchor and component `userData` move into `attr`;
+  Differences the v4 specification marks as starting in version 4:
+  - the default family name moves from `familyName` into `properties`
+    (`familyNames`);
+  - anchor `userData` moves into `attr`;
   - colors go from 0–255 to normalised 0–1;
   - `strokePos` changes range (v3 outside 0 … inside 1; v4 inside −1 …
     outside 1);
-  - radial gradient type `circle` becomes `radial`;
-  - instances gain a required `id`.
+  - cap hints may omit `target`;
+  - Smart Glyph layers add glyph-local axis values to `coordinates`;
+  - the `Color Palettes` parameter has a new structure.
+
+  New keys: `kerningContext`, an optional instance `id`, and radial gradient
+  `angle`, `startRadius`, and `endRadius`.
 
 Until phase 2 lands, export must refuse or loudly warn when a flattened
 composite would overwrite a component layer.
