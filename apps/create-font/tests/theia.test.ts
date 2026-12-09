@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vite-plus/test"
 
-import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises"
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, relative, sep } from "node:path"
 
@@ -39,6 +39,28 @@ async function projectFiles(root: string): Promise<Map<string, string>> {
 	await walk(root)
 	files.delete(`README.md`)
 	return files
+}
+
+function verticalMetrics(font: Buffer) {
+	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+	const tables = new Map<string, number>()
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		tables.set(
+			font.toString(`latin1`, record, record + 4),
+			view.getUint32(record + 8),
+		)
+	}
+	const head = tables.get(`head`) ?? 0
+	const hhea = tables.get(`hhea`) ?? 0
+	const os2 = tables.get(`OS/2`) ?? 0
+	return {
+		unitsPerEm: view.getUint16(head + 18),
+		hhea: [0, 2, 4].map((offset) => view.getInt16(hhea + 4 + offset)),
+		typo: [0, 2, 4].map((offset) => view.getInt16(os2 + 68 + offset)),
+		win: [0, 2].map((offset) => view.getUint16(os2 + 74 + offset)),
+		useTypoMetrics: (view.getUint16(os2 + 62) & 0x80) !== 0,
+	}
 }
 
 const temporaryRoots: string[] = []
@@ -94,8 +116,17 @@ describe(`Theia`, () => {
 				build.io,
 			),
 		).toBe(0)
-		expect(
-			(await stat(join(workspace, `artifacts/theia/Theia03-500.ttf`))).size,
-		).toBeGreaterThan(0)
+		// Browsers agree on line placement when hhea and the OS/2 typographic
+		// metrics match (jeremybanka/create-font#1041).
+		const font = await readFile(
+			join(workspace, `artifacts/theia/Theia03-500.ttf`),
+		)
+		expect(verticalMetrics(font)).toEqual({
+			unitsPerEm: 1728,
+			hhea: [1626, -448, 474],
+			typo: [1626, -448, 474],
+			win: [1869, 498],
+			useTypoMetrics: true,
+		})
 	}, 120_000)
 })

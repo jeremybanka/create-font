@@ -115,6 +115,13 @@ function identifier(value: string): string {
 	return value.normalize("NFC").replaceAll("/", "_")
 }
 
+function sameLineMetrics(
+	left: Readonly<Record<string, number | undefined>>,
+	right: Readonly<Record<string, number | undefined>> | undefined,
+): boolean {
+	return Object.keys(left).every((key) => left[key] === right?.[key])
+}
+
 function customParameters(root: PlistDictionary): Map<string, PlistValue> {
 	return new Map(
 		dictionaries(root.customParameters).flatMap((parameter) => {
@@ -1460,6 +1467,47 @@ export function lowerGlyphsSource(
 			message:
 				"Per-master vertical metrics are not represented by create-font; the default master's metrics were preserved.",
 		})
+	// OpenType line metrics are master custom parameters in Glyphs. create-font
+	// writes one set to both hhea and OS/2, so differences are reported.
+	const lineMetricsByMaster = rawMasters.map((master) => {
+		const masterParameters = customParameters(master)
+		const value = (name: string) => number(masterParameters.get(name))
+		return {
+			typoAscender: value("typoAscender"),
+			typoDescender: value("typoDescender"),
+			typoLineGap: value("typoLineGap"),
+			hheaAscender: value("hheaAscender"),
+			hheaDescender: value("hheaDescender"),
+			hheaLineGap: value("hheaLineGap"),
+		}
+	})
+	const defaultLineMetrics = lineMetricsByMaster[defaultMasterIndex]
+	if (
+		lineMetricsByMaster.some(
+			(lineMetrics) => !sameLineMetrics(lineMetrics, defaultLineMetrics),
+		)
+	)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.fontMaster",
+			message:
+				"Per-master typographic and hhea metrics are not represented by create-font; the default master's values were used.",
+		})
+	if (
+		defaultLineMetrics !== undefined &&
+		(["Ascender", "Descender", "LineGap"] as const).some((suffix) => {
+			const hhea = defaultLineMetrics[`hhea${suffix}`]
+			return hhea !== undefined && hhea !== defaultLineMetrics[`typo${suffix}`]
+		})
+	)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: `$.fontMaster[${defaultMasterIndex}].customParameters`,
+			message:
+				"hhea metrics that differ from the typographic metrics are not represented by create-font; builds write the typographic values to both tables, and Glyphs export keeps the hhea parameters.",
+		})
 	const parameters = customParameters(root)
 	const defaultMetrics = metricsByMaster[defaultMasterIndex]
 	const subfamily =
@@ -1618,7 +1666,13 @@ export function lowerGlyphsSource(
 		metrics: {
 			ascender,
 			descender,
-			lineGap: 0,
+			lineGap: defaultLineMetrics?.typoLineGap ?? 0,
+			...(defaultLineMetrics?.typoAscender === undefined
+				? {}
+				: { typoAscender: defaultLineMetrics.typoAscender }),
+			...(defaultLineMetrics?.typoDescender === undefined
+				? {}
+				: { typoDescender: defaultLineMetrics.typoDescender }),
 			winAscent,
 			winDescent,
 			xHeight,

@@ -130,16 +130,27 @@ function withList(
 	])
 }
 
-/** Sets a root custom parameter's value, adding the parameter if needed. */
+/**
+ * Sets a custom parameter's value on a font or master, adding the parameter
+ * if needed; `undefined` removes it.
+ */
 function withCustomParameter(
 	root: GlyphsPlistDictionary,
 	name: string,
-	value: GlyphsPlistNode,
+	value: GlyphsPlistNode | undefined,
 ): GlyphsPlistDictionary {
 	const parameters = dictionaries(entry(root, "customParameters"))
 	const index = parameters.findIndex(
 		(parameter) => text(entry(parameter, "name")) === name,
 	)
+	if (value === undefined)
+		return index < 0
+			? root
+			: withList(
+					root,
+					"customParameters",
+					parameters.filter((_, parameterIndex) => parameterIndex !== index),
+				)
 	const next =
 		index < 0
 			? [
@@ -263,8 +274,38 @@ export function writeBackFontInfo(
 			sign: OVERSHOOT_SIGN[key],
 		})
 	}
-	for (const key of ["lineGap", "winAscent", "winDescent"] as const)
+	for (const key of ["winAscent", "winDescent"] as const)
 		if (metrics[key] !== imported.metrics[key]) unwritten.push(`metrics.${key}`)
+
+	// OpenType line metrics are master parameters in Glyphs. create-font has
+	// one set for the font, written to both tables, so every master gets the
+	// same typo and hhea values.
+	const lineParameters = (
+		[
+			["typoAscender", "Ascender"],
+			["typoDescender", "Descender"],
+			["lineGap", "LineGap"],
+		] as const
+	).filter(([key]) => metrics[key] !== imported.metrics[key])
+	if (lineParameters.length > 0) {
+		const masterKey =
+			entry(root, "fontMaster") === undefined ? "masters" : "fontMaster"
+		root = withList(
+			root,
+			masterKey,
+			dictionaries(entry(root, masterKey)).map((raw) =>
+				lineParameters.reduce((master, [key, suffix]) => {
+					const value = metrics[key]
+					const node = value === undefined ? undefined : plistNumber(value)
+					return withCustomParameter(
+						withCustomParameter(master, `typo${suffix}`, node),
+						`hhea${suffix}`,
+						node,
+					)
+				}, raw),
+			),
+		)
+	}
 	for (const key of ["winAscent", "winDescent", "underlinePosition"] as const)
 		if (metrics.overshoots[key] !== imported.metrics.overshoots[key])
 			unwritten.push(`metrics.overshoots.${key}`)

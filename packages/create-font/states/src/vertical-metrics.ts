@@ -99,8 +99,8 @@ export function resolveVerticalMetricGuides(
 		band(
 			"lineGap",
 			"Line gap",
-			metrics.ascender,
-			metrics.ascender + metrics.lineGap,
+			metrics.typoAscender ?? metrics.ascender,
+			(metrics.typoAscender ?? metrics.ascender) + metrics.lineGap,
 		),
 		band(
 			"underlineThickness",

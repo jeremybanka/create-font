@@ -2,7 +2,7 @@
 	"ascender": 1152,
 	"capHeight": 1044,
 	"descender": -448,
-	"lineGap": 0,
+	"lineGap": 474,
 	"overshoots": {
 		"ascender": 30,
 		"baseline": 0,
@@ -13,6 +13,8 @@
 		"winDescent": 0,
 		"xHeight": 30
 	},
+	"typoAscender": 1626,
+	"typoDescender": -448,
 	"underlinePosition": -100,
 	"underlineThickness": 50,
 	"winAscent": 1869,

@@ -576,6 +576,8 @@ function parseMetrics(
 			"capHeight",
 			"underlinePosition",
 			"underlineThickness",
+			"typoAscender",
+			"typoDescender",
 			...(editorVersion === LEGACY_EDITOR_VERSION ? [] : ["overshoots"]),
 		],
 		path,
@@ -654,7 +656,21 @@ function parseMetrics(
 			context,
 		),
 		overshoots,
+		...optionalMetric(record, "typoAscender", path, context),
+		...optionalMetric(record, "typoDescender", path, context),
 	}
+}
+
+function optionalMetric<Key extends "typoAscender" | "typoDescender">(
+	record: SafeRecord,
+	key: Key,
+	path: string,
+	context: ValidationContext,
+): Partial<Record<Key, number>> {
+	if (record[key] === undefined) return {}
+	return { [key]: requiredNumber(record, key, path, context) } as Partial<
+		Record<Key, number>
+	>
 }
 
 function parseStyle(

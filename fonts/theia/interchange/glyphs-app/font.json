@@ -766,7 +766,13 @@
 							{ "horizontal": 1, "name": "hStem:0", "width": 135 },
 							{ "horizontal": 1, "name": "vStem:1", "width": 140 }
 						]
-					}
+					},
+					{ "name": "typoAscender", "value": 1626 },
+					{ "name": "hheaAscender", "value": 1626 },
+					{ "name": "typoDescender", "value": -448 },
+					{ "name": "hheaDescender", "value": -448 },
+					{ "name": "typoLineGap", "value": 474 },
+					{ "name": "hheaLineGap", "value": 474 }
 				],
 				"id": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
 				"metricValues": [
@@ -806,7 +812,13 @@
 							{ "horizontal": 1, "name": "hStem:0", "width": 27 },
 							{ "horizontal": 1, "name": "vStem:1", "width": 30 }
 						]
-					}
+					},
+					{ "name": "typoAscender", "value": 1626 },
+					{ "name": "hheaAscender", "value": 1626 },
+					{ "name": "typoDescender", "value": -448 },
+					{ "name": "hheaDescender", "value": -448 },
+					{ "name": "typoLineGap", "value": 474 },
+					{ "name": "hheaLineGap", "value": 474 }
 				],
 				"id": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC",
 				"metricValues": [
@@ -1973,7 +1985,7 @@
 			"ascender": 1152,
 			"capHeight": 1044,
 			"descender": -448,
-			"lineGap": 0,
+			"lineGap": 474,
 			"overshoots": {
 				"ascender": 30,
 				"baseline": 0,
@@ -1984,6 +1996,8 @@
 				"winDescent": 0,
 				"xHeight": 30
 			},
+			"typoAscender": 1626,
+			"typoDescender": -448,
 			"underlinePosition": -100,
 			"underlineThickness": 50,
 			"winAscent": 1869,

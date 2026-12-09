@@ -126,6 +126,13 @@ export type EditorOvershootSource = Readonly<
 export interface EditorFontMetricsSource extends FontMetricsSource {
 	/** Editor-only alignment zones; omitted from the unhinted target v1 IR. */
 	readonly overshoots: EditorOvershootSource
+	/**
+	 * OpenType line metrics, when they differ from the design ascender and
+	 * descender. Builds write them to `hhea` and the `OS/2` typographic
+	 * fields; `ascender` and `descender` stay the editor's design lines.
+	 */
+	readonly typoAscender?: number
+	readonly typoDescender?: number
 }
 
 /** A handle endpoint expressed as a vector relative to its owning node. */

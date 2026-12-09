@@ -224,7 +224,11 @@ export function FontInfo({ workspace }: FontInfoProps) {
 					<section-heading>
 						<heading-copy>
 							<h2>Vertical metrics</h2>
-							<p>Shared layout and platform metric values.</p>
+							<p>
+								Shared layout and platform metric values. The typographic
+								ascender and descender go into the font's line metrics and
+								follow the design values until set.
+							</p>
 						</heading-copy>
 					</section-heading>
 					<field-grid>
@@ -248,6 +252,16 @@ export function FontInfo({ workspace }: FontInfoProps) {
 								onInput={(value) => setMetrics(key, value)}
 							/>
 						))}
+						<NumberField
+							label="Typo ascender"
+							value={metrics.typoAscender ?? metrics.ascender}
+							onInput={(value) => setMetrics("typoAscender", value)}
+						/>
+						<NumberField
+							label="Typo descender"
+							value={metrics.typoDescender ?? metrics.descender}
+							onInput={(value) => setMetrics("typoDescender", value)}
+						/>
 					</field-grid>
 					<section-heading>
 						<heading-copy>

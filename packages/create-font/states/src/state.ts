@@ -4494,12 +4494,25 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					)
 				}
 			}
+			// Builds write the OpenType line metrics; the design ascender and
+			// descender stand in when no typographic values are set.
+			const lineMetrics = {
+				...metrics,
+				ascender: metrics.typoAscender ?? metrics.ascender,
+				descender: metrics.typoDescender ?? metrics.descender,
+			}
 			for (const field of signedFields) {
 				const result = projectRoundedInteger(
-					metrics[field],
+					lineMetrics[field],
 					MIN_INT16,
 					MAX_INT16,
-					`$.metrics.${field}`,
+					`$.metrics.${
+						field === "ascender" && metrics.typoAscender !== undefined
+							? "typoAscender"
+							: field === "descender" && metrics.typoDescender !== undefined
+								? "typoDescender"
+								: field
+					}`,
 				)
 				warnings.push(...result.warnings)
 				if (result.ok) projected[field] = result.value
