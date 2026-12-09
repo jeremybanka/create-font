@@ -1,14 +1,17 @@
+import { execFile } from "node:child_process"
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
+import { promisify } from "node:util"
 
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { buildProject } from "../src/build.ts"
 import { runCreateFontCli } from "../src/create-font-cli.ts"
 import { createFileSystemSourceService } from "../src/source-service.ts"
 import { discoverFontProjects } from "../src/workspace.ts"
 
+const execFileAsync = promisify(execFile)
 const temporaryRoots: string[] = []
 
 async function copyWorkbenchSans(): Promise<string> {
@@ -173,7 +176,7 @@ describe(`buildProject`, () => {
 		])
 	})
 
-	it(`dates head from SOURCE_DATE_EPOCH`, async () => {
+	it(`dates head from the font directory's git history`, async () => {
 		const root = await copyWorkbenchSans()
 		const headDates = async () => {
 			const result = await buildProject(root)
@@ -184,15 +187,38 @@ describe(`buildProject`, () => {
 			const offset = view.getUint32(12 + index * 16 + 8)
 			return [view.getBigUint64(offset + 20), view.getBigUint64(offset + 28)]
 		}
-		vi.stubEnv(`SOURCE_DATE_EPOCH`, undefined)
-		expect(await headDates()).toEqual([0n, 0n])
-		// 2026-01-01T00:00:00Z, in seconds since 1904.
-		vi.stubEnv(`SOURCE_DATE_EPOCH`, `1767225600`)
-		try {
-			expect(await headDates()).toEqual([3_850_070_400n, 3_850_070_400n])
-		} finally {
-			vi.unstubAllEnvs()
-		}
+		// Seconds since 1904 for a Unix time.
+		const opentype = (unix: number) => BigInt(unix) + 2_082_844_800n
+		// Outside git history, both dates are the Unix epoch.
+		expect(await headDates()).toEqual([opentype(0), opentype(0)])
+
+		const workspace = resolve(root, `..`, `..`)
+		const git = (date: number, ...args: string[]) =>
+			execFileAsync(
+				`git`,
+				[`-c`, `user.name=Test`, `-c`, `user.email=test@example.com`, ...args],
+				{
+					cwd: workspace,
+					env: {
+						...process.env,
+						GIT_AUTHOR_DATE: `@${date} +0000`,
+						GIT_COMMITTER_DATE: `@${date} +0000`,
+					},
+				},
+			)
+		// 2026-01-01, 2026-01-02 and 2026-01-03.
+		await git(0, `init`, `-q`)
+		await git(1_767_225_600, `add`, `fonts`)
+		await git(1_767_225_600, `commit`, `-qm`, `Add the font`)
+		await writeFile(resolve(root, `README.md`), `Edited.\n`)
+		await git(1_767_312_000, `commit`, `-qam`, `Edit the font`)
+		await writeFile(resolve(workspace, `other.txt`), `Elsewhere.\n`)
+		await git(1_767_398_400, `add`, `other.txt`)
+		await git(1_767_398_400, `commit`, `-qm`, `Edit something else`)
+		expect(await headDates()).toEqual([
+			opentype(1_767_225_600),
+			opentype(1_767_312_000),
+		])
 	})
 
 	it(`preserves the last successful artifact when source validation fails`, async () => {

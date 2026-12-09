@@ -197,13 +197,20 @@ describe(`target-v1 SFNT serialization`, () => {
 			]
 		}
 		expect(read(serializeVariableFont(font))).toEqual([0n, 0n])
-		// 2026-01-01T00:00:00Z in the OpenType epoch.
-		const dated = withFontTimestamps(font, 1_767_225_600n + 2_082_844_800n)
+		const dated = withFontTimestamps(font, {
+			createdAt: 3_850_070_400n,
+			modifiedAt: 3_850_156_800n,
+		})
 		expect(read(serializeVariableFont(dated))).toEqual([
 			3_850_070_400n,
-			3_850_070_400n,
+			3_850_156_800n,
 		])
-		expect(() => withFontTimestamps(font, -1n)).toThrow(RangeError)
+		expect(() =>
+			withFontTimestamps(font, { createdAt: -1n, modifiedAt: 0n }),
+		).toThrow(RangeError)
+		expect(() =>
+			withFontTimestamps(font, { createdAt: 2n, modifiedAt: 1n }),
+		).toThrow(RangeError)
 	})
 
 	it(`is independently readable across outline, variation, cmap, and naming tables`, () => {

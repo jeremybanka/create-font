@@ -60,9 +60,11 @@ cmap/
   and `"versionInFamilyName": true` adds the version to the family, so Theia
   0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
   the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
-- `head.created` and `head.modified` are not source. Builds set them from
-  `SOURCE_DATE_EPOCH` when it is set, and otherwise write 0, so a build is a
-  function of its source.
+- `head.created` and `head.modified` are not source. Builds take them from
+  the first and last commits that touched the font's directory, so every
+  build of a commit gets the same dates; outside git history both are the
+  Unix epoch. A shallow clone sees only its own commit, so release builds
+  need full history.
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.

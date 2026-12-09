@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises"
 import { basename, dirname, resolve } from "node:path"
+import { promisify } from "node:util"
 
 import {
 	SourceValidationError,
@@ -22,6 +24,8 @@ import {
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
 import { glyphsAutomaticFeatureOverrides } from "./glyphs-features.ts"
 import { analyzeFontProjectFeatures } from "./fea-project.ts"
+
+const execFileAsync = promisify(execFile)
 
 export type { BuildResult } from "@create-font/server"
 
@@ -169,7 +173,10 @@ export async function buildProject(
 				? analysis.layout
 				: withGeneratedLayout(analysis.layout, generated)
 		bytes = serializeVariableFont(
-			withBuildTimestamps(withVariableFontLayout(compilation.font, layout)),
+			await withBuildTimestamps(
+				withVariableFontLayout(compilation.font, layout),
+				root,
+			),
 		)
 	} catch (error) {
 		return failure(root, [
@@ -210,18 +217,25 @@ export async function buildProject(
 const OPENTYPE_EPOCH_OFFSET = 2_082_844_800n
 
 /**
- * `head.created` and `head.modified` come from SOURCE_DATE_EPOCH when it is
- * set, so reproducible builds can date the font. Otherwise they stay 0, and
- * builds of the same source are byte-identical.
+ * `head.created` and `head.modified` are the times of the first and last
+ * commits that touched the font's directory, so every build of a commit gets
+ * the same dates. Outside git history, both are the Unix epoch.
  */
-function withBuildTimestamps(
+async function withBuildTimestamps(
 	font: VariableFont,
-	sourceDateEpoch = process.env.SOURCE_DATE_EPOCH,
-): VariableFont {
-	if (sourceDateEpoch === undefined || !/^\d+$/u.test(sourceDateEpoch))
-		return font
-	return withFontTimestamps(
-		font,
-		BigInt(sourceDateEpoch) + OPENTYPE_EPOCH_OFFSET,
+	root: string,
+): Promise<VariableFont> {
+	const times = await execFileAsync(`git`, [`log`, `--format=%ct`, `--`, `.`], {
+		cwd: root,
+		maxBuffer: 64 * 1024 * 1024,
+	}).then(
+		({ stdout }) => stdout.split(`\n`).filter((line) => /^\d+$/u.test(line)),
+		() => [],
 	)
+	const modified = BigInt(times[0] ?? 0)
+	const created = BigInt(times.at(-1) ?? 0)
+	return withFontTimestamps(font, {
+		createdAt: created + OPENTYPE_EPOCH_OFFSET,
+		modifiedAt: modified + OPENTYPE_EPOCH_OFFSET,
+	})
 }
