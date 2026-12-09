@@ -8,6 +8,7 @@
  * reported, and the document keeps Glyphs' values for them.
  */
 
+import { glyphsDateOf } from "./glyphs-date.ts"
 import {
 	designToUser,
 	fontRevisionOf,
@@ -43,6 +44,7 @@ export type ImportedFontInfo = Pick<
 	| "defaultMasterId"
 	| "instances"
 	| "version"
+	| "createdAt"
 >
 
 /**
@@ -54,6 +56,7 @@ export const CREATE_FONT_USER_DATA_KEY = "create-font"
 export function importedFontInfo(source: EditorFontSource): ImportedFontInfo {
 	return {
 		version: source.version,
+		createdAt: source.createdAt,
 		names: source.names,
 		metrics: source.metrics,
 		style: source.style,
@@ -331,6 +334,10 @@ export function writeBackFontInfo(
 				],
 			]),
 		)
+	if (source.createdAt !== imported.createdAt)
+		root = setEntries(root, [
+			["date", plistString(glyphsDateOf(source.createdAt))],
+		])
 	if (names.vendorId !== imported.names.vendorId)
 		root = withCustomParameter(root, "vendorID", plistString(names.vendorId))
 	for (const key of Object.keys(names) as (keyof typeof names)[]) {

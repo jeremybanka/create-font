@@ -386,6 +386,13 @@ export interface EditorFontSource {
 	 * string, and the unique ID from it.
 	 */
 	readonly version: string
+	/**
+	 * When the font was created, an ISO 8601 UTC time to the second such as
+	 * `2020-04-20T16:01:04Z`. It is written once, when the project is created
+	 * or imported, and becomes `head.created`; builds take `head.modified`
+	 * from git.
+	 */
+	readonly createdAt: string
 	readonly names: EditorFontNamesSource
 	readonly metrics: EditorFontMetricsSource
 	readonly style: FontStyleSource

@@ -30,6 +30,7 @@ import {
 import {
 	CREATE_FONT_EDITOR_FORMAT,
 	CREATE_FONT_EDITOR_VERSION,
+	createdAtOf,
 } from "@create-font/states"
 
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
@@ -122,6 +123,8 @@ function initialFontFiles(name: string): FontSourceDirectoryFiles {
 			sourceVersion: CREATE_FONT_SOURCE_VERSION,
 			editorFormat: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
+			// Written once: the font's birth date, which becomes head.created.
+			createdAt: createdAtOf(new Date()),
 		},
 		"package.json": fontPackageFile(name, "0.1.0"),
 		"names.json": {

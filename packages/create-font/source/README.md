@@ -48,7 +48,10 @@ cmap/
 ```
 
 - `create-font.json` has its own `create-font.source` format/version and separately
-  declares the editor snapshot format/version it assembles.
+  declares the editor snapshot format/version it assembles. Its `createdAt`
+  (an ISO 8601 UTC time such as `2020-04-20T16:01:04Z`) is the font's birth
+  date: written once when the project is created or imported, it becomes
+  `head.created`.
 - `package.json` makes the font an npm package, so changesets and other
   release tools can version it. Its `version` is the font's semantic version.
   create-font keeps the file's other fields and only writes `version`, which
@@ -60,11 +63,9 @@ cmap/
   and `"versionInFamilyName": true` adds the version to the family, so Theia
   0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
   the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
-- `head.created` and `head.modified` are not source. Builds take them from
-  the first and last commits that touched the font's directory, so every
-  build of a commit gets the same dates; outside git history both are the
-  Unix epoch. A shallow clone sees only its own commit, so release builds
-  need full history.
+- `head.modified` is not source. Builds take it from the commit they build
+  (HEAD), which every clone has, even a shallow one, so every build of a
+  commit gets the same date. Outside git it is `createdAt`.
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.
@@ -84,10 +85,13 @@ Version 1 projects had a `metadata.json` and kept the version in
    is `1.0.5`.
 2. Move `unitsPerEm` and `lowestPpem` from `metadata.json` to `metrics.json`,
    and `vendorId` to `names.json`.
-3. Delete `metadata.json`, the dates in it, and `uniqueId` and `version` from
+3. Move `createdAt` from `metadata.json` to `create-font.json` as an ISO 8601
+   UTC time: the old value is seconds since 1904, so subtract 2082844800 for
+   Unix seconds. Without one, use the date the font was first committed.
+4. Delete `metadata.json`, its `modifiedAt`, and `uniqueId` and `version` from
    `names.json`.
-4. Set `"sourceVersion": 2` in `create-font.json`.
-5. In a pnpm workspace, add the font's directory to `pnpm-workspace.yaml` if
+5. Set `"sourceVersion": 2` in `create-font.json`.
+6. In a pnpm workspace, add the font's directory to `pnpm-workspace.yaml` if
    it isn't covered, and run `pnpm install`.
 
 The explicit indexes mean IDs and code points remain application identities

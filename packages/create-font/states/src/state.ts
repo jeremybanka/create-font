@@ -50,6 +50,7 @@ import {
 	parseFontVersion,
 } from "./font-version.ts"
 import { projectFontNames } from "./version-projection.ts"
+import { parseCreatedAt } from "./created-at.ts"
 import {
 	axisUserMapIssues,
 	userAxisSource,
@@ -1447,6 +1448,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		key: "fontVersion",
 		default: null,
 	})
+	const createdAtAtom = silo.atom<string | null>({
+		key: "createdAt",
+		default: null,
+	})
 	const metricsAtom = silo.atom<EditorFontSource["metrics"] | null>({
 		key: "metrics",
 		default: null,
@@ -1767,6 +1772,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 	const coreOwnedAtomTokens = new Set<RegularAtomToken<unknown>>([
 		namesAtom,
 		fontVersionAtom,
+		createdAtAtom,
 		metricsAtom,
 		styleAtom,
 		documentRevisionAtom,
@@ -4486,6 +4492,14 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				"$.metrics.unitsPerEm",
 			)
 			const revision = projectFixed(fontRevisionOf(version.value), "$.version")
+			const createdAtText = get(createdAtAtom)
+			const createdAt =
+				createdAtText === null
+					? ({
+							ok: false,
+							message: "The font's creation time is missing.",
+						} as const)
+					: parseCreatedAt(createdAtText)
 			const lowestPpem = projectRoundedInteger(
 				metrics.lowestPpem,
 				0,
@@ -4501,7 +4515,11 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			if (!unitsPerEm.ok) errors.push(...unitsPerEm.errors)
 			if (!revision.ok) errors.push(...revision.errors)
 			if (!lowestPpem.ok) errors.push(...lowestPpem.errors)
-			if (!unitsPerEm.ok || !revision.ok || !lowestPpem.ok) {
+			if (!createdAt.ok)
+				errors.push(
+					projectionError("font.created_at", "$.createdAt", createdAt.message),
+				)
+			if (!unitsPerEm.ok || !revision.ok || !lowestPpem.ok || !createdAt.ok) {
 				return projectionFailure(errors, warnings)
 			}
 			return projectionSuccess(
@@ -4510,6 +4528,9 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					fontRevision: revision.value,
 					vendorId: names.vendorId,
 					lowestPpem: lowestPpem.value,
+					// The build replaces modifiedAt with the time of the commit.
+					createdAt: createdAt.value,
+					modifiedAt: createdAt.value,
 				},
 				warnings,
 			)
@@ -5229,11 +5250,13 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			if (!silo.getState(editorStructureSelector).ok) return null
 			const names = silo.getState(namesAtom)
 			const version = silo.getState(fontVersionAtom)
+			const createdAt = silo.getState(createdAtAtom)
 			const metrics = silo.getState(metricsAtom)
 			const style = silo.getState(styleAtom)
 			const defaultMasterId = silo.getState(defaultMasterIdAtom)
 			if (
 				version === null ||
+				createdAt === null ||
 				names === null ||
 				metrics === null ||
 				style === null ||
@@ -5263,6 +5286,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				format: CREATE_FONT_EDITOR_FORMAT,
 				editorVersion: CREATE_FONT_EDITOR_VERSION,
 				version,
+				createdAt,
 				names,
 				metrics,
 				style,
@@ -5675,6 +5699,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 
 			set(namesAtom, deepFreeze({ ...source.names }))
 			set(fontVersionAtom, source.version)
+			set(createdAtAtom, source.createdAt)
 			set(metricsAtom, deepFreeze({ ...source.metrics }))
 			set(styleAtom, deepFreeze({ ...source.style }))
 			set(axisIdsAtom, deepFreeze(source.axes.map((axis) => axis.id)))
@@ -9728,6 +9753,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 			documentRevision: documentRevisionAtom,
 			names: namesAtom,
 			fontVersion: fontVersionAtom,
+			createdAt: createdAtAtom,
 			metrics: metricsAtom,
 			style: styleAtom,
 			axisIds: axisIdsAtom,

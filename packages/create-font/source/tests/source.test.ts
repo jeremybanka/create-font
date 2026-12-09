@@ -291,6 +291,7 @@ describe("@create-font/source", () => {
 			sourceVersion: 2,
 			editorFormat: "create-font.editor",
 			editorVersion: 6,
+			createdAt: source.createdAt,
 		})
 		expect(split.value["glyphs/glyph%3AO~e48dd026.json"]).toEqual(
 			source.glyphs[1],
@@ -377,6 +378,30 @@ describe("@create-font/source", () => {
 			ok: true,
 			value: source,
 		})
+	})
+
+	test("keeps createdAt in create-font.json and rejects other forms", () => {
+		const source = makeGeometricOEditorFont()
+		const split = splitEditorFontSource(source)
+		if (!split.ok) throw new Error("fixture did not split")
+		const assembled = assembleEditorFontSource(split.value)
+		expect(assembled.ok && assembled.value.createdAt).toBe(
+			"2026-01-01T00:00:00Z",
+		)
+		const invalid = validateSourceUnit(
+			"project",
+			{
+				...(split.value["create-font.json"] as object),
+				createdAt: "2026-01-01",
+			},
+			"create-font.json",
+		)
+		expect(invalid.ok).toBe(false)
+		const encoded = encodeEditorFontSource({
+			...source,
+			createdAt: "2026-02-30T00:00:00Z",
+		})
+		expect(!encoded.ok && encoded.errors[0]?.path).toBe("$.createdAt")
 	})
 
 	test("keeps the font's package.json and takes its version", () => {

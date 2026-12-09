@@ -135,6 +135,7 @@ export function makeGeometricOEditorFont(): EditorFontSource {
 		format: "create-font.editor",
 		editorVersion: 6,
 		version: "1.0.0",
+		createdAt: "2026-01-01T00:00:00Z",
 		names: {
 			family: "Create Font O Razor",
 			subfamily: "Regular",

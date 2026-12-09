@@ -1021,6 +1021,39 @@ A = 15;
 		)
 	})
 
+	it("reads Glyphs' date as createdAt and writes an edited one back", () => {
+		const dated = compiledFeatureFixture.replace(
+			`.formatVersion = 3;\n`,
+			`.formatVersion = 3;\ndate = "2020-04-20 18:01:04 +0200";\n`,
+		)
+		const project = throughProjectFiles(importOk(dated))
+		expect(project.source.createdAt).toBe("2020-04-20T16:01:04Z")
+		// Unchanged, the date is written as Glyphs had it.
+		expect(exportGlyphsSource(project).text).toContain(
+			`date = "2020-04-20 18:01:04 +0200";`,
+		)
+		const edited = exportGlyphsSource({
+			...project,
+			source: { ...project.source, createdAt: "2021-05-06T07:08:09Z" },
+		})
+		expect(edited.warnings).toEqual([])
+		expect(edited.text).toContain(`date = "2021-05-06 07:08:09 +0000";`)
+		expect(importOk(edited.text).source.createdAt).toBe("2021-05-06T07:08:09Z")
+
+		// Without a date, the font is dated at the Unix epoch, with a warning.
+		const undated = importGlyphsSource(compiledFeatureFixture)
+		if (!undated.ok) throw new Error("import failed")
+		expect(undated.value.source.createdAt).toBe("1970-01-01T00:00:00Z")
+		expect(JSON.stringify(undated.value.warnings)).toContain("$.date")
+		// An import that creates a project dates it instead.
+		const created = importGlyphsSource(compiledFeatureFixture, {
+			createdAt: "2026-12-09T00:00:00Z",
+		})
+		if (!created.ok) throw new Error("import failed")
+		expect(created.value.source.createdAt).toBe("2026-12-09T00:00:00Z")
+		expect(JSON.stringify(created.value.warnings)).not.toContain("$.date")
+	})
+
 	it("reports hhea metrics that differ from the typographic metrics", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const { metrics } = project.source

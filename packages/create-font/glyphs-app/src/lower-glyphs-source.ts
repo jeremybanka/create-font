@@ -2,6 +2,7 @@ import {
 	analyzeFeaProject,
 	validateEditorFontSource,
 } from "@create-font/source"
+import { createdAtOfGlyphsDate } from "./glyphs-date.ts"
 import {
 	componentTransform,
 	createFontEditorState,
@@ -67,7 +68,11 @@ import type {
 	GlyphsSourceDocument,
 	GlyphsSourceValue as PlistValue,
 } from "./glyphs-source-types.ts"
-import type { GlyphsImportDiagnostic, GlyphsImportResult } from "./types.ts"
+import type {
+	GlyphsImportDiagnostic,
+	GlyphsImportOptions,
+	GlyphsImportResult,
+} from "./types.ts"
 
 /** Project path of the feature file holding imported Glyphs features. */
 export const GLYPHS_FEATURE_PATH = "features/glyphs.fea"
@@ -778,6 +783,7 @@ interface GlyphDraft {
 /** Lower one parsed Glyphs source document into validated create-font data. */
 export function lowerGlyphsSource(
 	document: GlyphsSourceDocument,
+	options: GlyphsImportOptions = {},
 ): GlyphsImportResult {
 	const { formatVersion, root, tree } = document
 	const errors: GlyphsImportDiagnostic[] = []
@@ -1611,6 +1617,18 @@ export function lowerGlyphsSource(
 	const version =
 		userDataVersion?.text ??
 		(glyphsVersion.ok ? glyphsVersion.value.text : "1.0.0")
+	const glyphsDate = string(root.date)
+	const createdAt =
+		(glyphsDate === undefined
+			? undefined
+			: createdAtOfGlyphsDate(glyphsDate)) ?? options.createdAt
+	if (createdAt === undefined)
+		warnings.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.date",
+			message: `The font has no readable creation date${glyphsDate === undefined ? "" : ` ("${glyphsDate}")`}; it uses the Unix epoch.`,
+		})
 	const versionInFamilyName =
 		createFontData !== undefined &&
 		enabled(createFontData.versionInFamilyName, false)
@@ -1752,6 +1770,7 @@ export function lowerGlyphsSource(
 		format: "create-font.editor",
 		editorVersion: 6,
 		version,
+		createdAt: createdAt ?? "1970-01-01T00:00:00Z",
 		names: {
 			...legacyFontNames(family, subfamily),
 			...(versionInFamilyName ? { versionInFamilyName } : {}),

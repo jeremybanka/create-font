@@ -217,25 +217,29 @@ export async function buildProject(
 const OPENTYPE_EPOCH_OFFSET = 2_082_844_800n
 
 /**
- * `head.created` and `head.modified` are the times of the first and last
- * commits that touched the font's directory, so every build of a commit gets
- * the same dates. Outside git history, both are the Unix epoch.
+ * `head.created` is the font's `createdAt`, from create-font.json.
+ * `head.modified` is the time of the commit being built (HEAD), which every
+ * clone has, even a shallow one, so every build of a commit gets the same
+ * date. Outside git, and for a commit older than `createdAt`, it is
+ * `createdAt`.
  */
 async function withBuildTimestamps(
 	font: VariableFont,
 	root: string,
 ): Promise<VariableFont> {
-	const times = await execFileAsync(`git`, [`log`, `--format=%ct`, `--`, `.`], {
-		cwd: root,
-		maxBuffer: 64 * 1024 * 1024,
-	}).then(
-		({ stdout }) => stdout.split(`\n`).filter((line) => /^\d+$/u.test(line)),
-		() => [],
+	const { createdAt } = font.metadata
+	const committed = await execFileAsync(
+		`git`,
+		[`log`, `-1`, `--format=%ct`, `HEAD`],
+		{ cwd: root },
+	).then(
+		({ stdout }) =>
+			/^\d+$/u.test(stdout.trim())
+				? BigInt(stdout.trim()) + OPENTYPE_EPOCH_OFFSET
+				: undefined,
+		() => undefined,
 	)
-	const modified = BigInt(times[0] ?? 0)
-	const created = BigInt(times.at(-1) ?? 0)
-	return withFontTimestamps(font, {
-		createdAt: created + OPENTYPE_EPOCH_OFFSET,
-		modifiedAt: modified + OPENTYPE_EPOCH_OFFSET,
-	})
+	const modifiedAt =
+		committed === undefined || committed < createdAt ? createdAt : committed
+	return withFontTimestamps(font, { createdAt, modifiedAt })
 }

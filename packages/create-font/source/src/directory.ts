@@ -1,4 +1,4 @@
-import type { EditorFontSource } from "@create-font/states"
+import { parseCreatedAt, type EditorFontSource } from "@create-font/states"
 import {
 	formatSourceJson,
 	type SourceJsonValue,
@@ -57,6 +57,10 @@ export const projectFileSchema = z
 			z.literal(5),
 			z.literal(CREATE_FONT_EDITOR_VERSION),
 		]),
+		/** When the font was created; written once, it becomes head.created. */
+		createdAt: z.string().refine((text) => parseCreatedAt(text).ok, {
+			message: "Expected a UTC time such as 2020-04-20T16:01:04Z.",
+		}),
 	})
 	.strict()
 	.meta({ title: "create-font project manifest" })
@@ -918,6 +922,7 @@ export function splitEditorFontSource(
 			sourceVersion: CREATE_FONT_SOURCE_VERSION,
 			editorFormat: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
+			createdAt: file.createdAt,
 		},
 		[sourceUnitDescriptors.package.path]: {
 			...options.packageFile,
@@ -1382,6 +1387,7 @@ export function assembleEditorFontSource(
 		format: project.value.editorFormat,
 		editorVersion: project.value.editorVersion,
 		version: packageFile.value.version,
+		createdAt: project.value.createdAt,
 		names: names.value,
 		metrics: metrics.value,
 		style: style.value,

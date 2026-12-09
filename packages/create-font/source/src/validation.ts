@@ -1,3 +1,4 @@
+import { parseCreatedAt } from "@create-font/states"
 import type {
 	AnchorId,
 	AxisId,
@@ -1582,6 +1583,7 @@ function parseRoot(
 			format: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
 			version: "0.0.0",
+			createdAt: "1970-01-01T00:00:00Z",
 			names: {
 				family: "",
 				subfamily: "",
@@ -1637,6 +1639,7 @@ function parseRoot(
 			"format",
 			"editorVersion",
 			"version",
+			"createdAt",
 			"names",
 			"metrics",
 			"style",
@@ -1676,6 +1679,11 @@ function parseRoot(
 	}
 
 	const version = requiredString(record, "version", "$", context)
+	const createdAt = requiredString(record, "createdAt", "$", context)
+	if (typeof record.createdAt === "string") {
+		const parsed = parseCreatedAt(record.createdAt)
+		if (!parsed.ok) add(context, "source.schema", "$.createdAt", parsed.message)
+	}
 	const names = requiredField(record, "names", "$", context)
 	const metrics = requiredField(record, "metrics", "$", context)
 	const style = requiredField(record, "style", "$", context)
@@ -1698,6 +1706,7 @@ function parseRoot(
 		format: CREATE_FONT_EDITOR_FORMAT,
 		editorVersion: CREATE_FONT_EDITOR_VERSION,
 		version,
+		createdAt,
 		names: parseNames(names === ABSENT ? {} : names, "$.names", context),
 		metrics: parseMetrics(
 			metrics === ABSENT ? {} : metrics,

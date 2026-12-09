@@ -69,3 +69,12 @@ export function importDiagnosticFromSource(
 				}),
 	}
 }
+
+export interface GlyphsImportOptions {
+	/**
+	 * The creation time, an ISO 8601 UTC time, for a source without a readable
+	 * `date`, such as the time of the import that creates the project. Without
+	 * it such a source is dated at the Unix epoch, with a warning.
+	 */
+	readonly createdAt?: string
+}

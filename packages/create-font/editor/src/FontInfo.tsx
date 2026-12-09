@@ -26,6 +26,10 @@ export function FontInfo({ workspace }: FontInfoProps) {
 	// bump; builds derive the revision, version string, and unique ID from it.
 	const version =
 		useValue(workspace.font.atoms.fontVersion) ?? workspace.document.version
+	// Written once when the project is created; builds date head.modified
+	// from the commit they build.
+	const createdAt =
+		useValue(workspace.font.atoms.createdAt) ?? workspace.document.createdAt
 	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
 	const masters = useValue(workspace.font.selectors.editorMastersSource) ?? []
 	const instances =
@@ -124,6 +128,11 @@ export function FontInfo({ workspace }: FontInfoProps) {
 									? `${version}, added to the family name`
 									: version
 							}
+							readOnly
+						/>
+						<TextField
+							label="Created (create-font.json)"
+							value={createdAt}
 							readOnly
 						/>
 					</field-grid>

@@ -34,6 +34,7 @@ export {
 export type {
 	GlyphsImportDiagnostic,
 	GlyphsImportDiagnosticCode,
+	GlyphsImportOptions,
 	GlyphsImportResult,
 	ImportedGlyphsSource,
 } from "./types.ts"

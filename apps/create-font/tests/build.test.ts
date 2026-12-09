@@ -176,7 +176,7 @@ describe(`buildProject`, () => {
 		])
 	})
 
-	it(`dates head from the font directory's git history`, async () => {
+	it(`dates head.created from createdAt and head.modified from HEAD`, async () => {
 		const root = await copyWorkbenchSans()
 		const headDates = async () => {
 			const result = await buildProject(root)
@@ -189,8 +189,12 @@ describe(`buildProject`, () => {
 		}
 		// Seconds since 1904 for a Unix time.
 		const opentype = (unix: number) => BigInt(unix) + 2_082_844_800n
-		// Outside git history, both dates are the Unix epoch.
-		expect(await headDates()).toEqual([opentype(0), opentype(0)])
+		const manifest = JSON.parse(
+			await readFile(resolve(root, `create-font.json`), `utf8`),
+		) as { createdAt: string }
+		const created = opentype(Date.parse(manifest.createdAt) / 1000)
+		// Outside git, the font was last modified when it was created.
+		expect(await headDates()).toEqual([created, created])
 
 		const workspace = resolve(root, `..`, `..`)
 		const git = (date: number, ...args: string[]) =>
@@ -206,19 +210,15 @@ describe(`buildProject`, () => {
 					},
 				},
 			)
-		// 2026-01-01, 2026-01-02 and 2026-01-03.
+		// 2027-01-01, then a commit elsewhere on 2027-01-02.
 		await git(0, `init`, `-q`)
-		await git(1_767_225_600, `add`, `fonts`)
-		await git(1_767_225_600, `commit`, `-qm`, `Add the font`)
-		await writeFile(resolve(root, `README.md`), `Edited.\n`)
-		await git(1_767_312_000, `commit`, `-qam`, `Edit the font`)
+		await git(1_798_761_600, `add`, `fonts`)
+		await git(1_798_761_600, `commit`, `-qm`, `Add the font`)
+		expect(await headDates()).toEqual([created, opentype(1_798_761_600)])
 		await writeFile(resolve(workspace, `other.txt`), `Elsewhere.\n`)
-		await git(1_767_398_400, `add`, `other.txt`)
-		await git(1_767_398_400, `commit`, `-qm`, `Edit something else`)
-		expect(await headDates()).toEqual([
-			opentype(1_767_225_600),
-			opentype(1_767_312_000),
-		])
+		await git(1_798_848_000, `add`, `other.txt`)
+		await git(1_798_848_000, `commit`, `-qm`, `Edit something else`)
+		expect(await headDates()).toEqual([created, opentype(1_798_848_000)])
 	})
 
 	it(`preserves the last successful artifact when source validation fails`, async () => {

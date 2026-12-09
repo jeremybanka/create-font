@@ -15,6 +15,7 @@ import {
 import { z } from "zod/v4"
 
 import { importGlyphsSource } from "@create-font/glyphs-app"
+import { createdAtOf } from "@create-font/states"
 
 import { type CliIo, defaultIo, writeLine, writeWarnings } from "./cli-io.ts"
 import { createFontWorkspace, packageManagers } from "./create.ts"
@@ -137,7 +138,11 @@ export async function runCreateFontCli(
 		let imported: ReturnType<typeof importGlyphsSource> | undefined
 		if (importPath !== undefined) {
 			const sourcePath = resolve(cwd, importPath)
-			imported = importGlyphsSource(await readGlyphsSource(sourcePath))
+			// The import creates the project, so a source without a date is
+			// dated now.
+			imported = importGlyphsSource(await readGlyphsSource(sourcePath), {
+				createdAt: createdAtOf(new Date()),
+			})
 		}
 		if (imported !== undefined && !imported.ok) {
 			throw new Error(
