@@ -63,7 +63,8 @@ Not done:
   them. The editor previews regenerated code for the saved glyphs, so unsaved
   glyph edits show in the preview after they are saved.
 - **Automatic alignment and metrics keys** (phase 3). Anchors propagate for
-  layout, but the propagated anchors are not stored or editable.
+  layout, and the editor shows propagated anchors with a dashed outline, but
+  they are not stored or editable.
 - **Writing back other edits.** Changes to font info, masters, instances, or
   kerning are not written to Glyphs yet. Export warns when they exist.
 - **Editing special layers.** Brace, bracket, backup, and background layers are

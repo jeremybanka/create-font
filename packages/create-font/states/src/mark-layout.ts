@@ -80,10 +80,14 @@ function renameForTransform(name: string, transform: AffineTransform): string {
 	return result
 }
 
-/** Every glyph's anchors at one master, including anchors from components. */
+/**
+ * Every glyph's anchors at one master, including anchors from components.
+ * With `glyphIds`, only those glyphs and the components they use.
+ */
 export function propagateAnchors(
 	source: EditorFontSource,
 	masterId: MasterId,
+	glyphIds: Iterable<GlyphId> = source.glyphs.map((glyph) => glyph.id),
 ): ReadonlyMap<GlyphId, ReadonlyMap<string, Point>> {
 	const glyphs = new Map(source.glyphs.map((glyph) => [glyph.id, glyph]))
 	const done = new Map<GlyphId, AnchorMap>()
@@ -147,7 +151,7 @@ export function propagateAnchors(
 		done.set(glyphId, result)
 		return result
 	}
-	for (const glyph of source.glyphs) anchorsOf(glyph.id)
+	for (const glyphId of glyphIds) anchorsOf(glyphId)
 	return done
 }
 

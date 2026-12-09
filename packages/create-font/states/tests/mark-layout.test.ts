@@ -106,6 +106,15 @@ function font(): EditorFontSource {
 }
 
 describe("generated mark layout", () => {
+	it("propagates anchors for the requested glyphs only", () => {
+		const anchors = propagateAnchors(font(), razorMasterId as MasterId, [
+			Aacute.id,
+		])
+		expect([...anchors.keys()].sort()).toEqual(
+			[A.id, Aacute.id, acutecomb.id].sort(),
+		)
+	})
+
 	it("propagates anchors through components as Glyphs does", () => {
 		const anchors = propagateAnchors(font(), razorMasterId as MasterId)
 		// The base's anchors, then the accent's top, moved by its offset; the

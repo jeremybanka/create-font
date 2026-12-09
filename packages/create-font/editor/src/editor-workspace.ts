@@ -1,5 +1,6 @@
 import {
 	createFontEditorState,
+	propagateAnchors,
 	type AxisId,
 	type ContourId,
 	type EditorFontSource,
@@ -45,6 +46,17 @@ export interface EditorCanvasLayer {
 	readonly xMax: number
 	readonly outlineWidth: number
 	readonly rightSideBearing: number
+}
+
+/**
+ * An anchor shown on the canvas. `propagated` anchors come from components,
+ * as Glyphs propagates them on export, and are not stored in the layer.
+ */
+export interface EditorCanvasAnchor {
+	readonly name: string
+	readonly x: number
+	readonly y: number
+	readonly propagated: boolean
 }
 
 export interface EditorCanvasContour {
@@ -737,6 +749,34 @@ export function createEditorWorkspace(
 				value: EditorCanvasLayer
 		  }>
 		| undefined
+	const activeAnchorsSelector = font.silo.selector<
+		readonly EditorCanvasAnchor[]
+	>({
+		key: "activeAnchors",
+		get: ({ get }) => {
+			const glyphId = get(activeGlyphIdSelector)
+			if (glyphId === null) return []
+			const masterId = get(activeMasterIdAtom)
+			const source = get(font.selectors.editorSource)
+			if (source === null) return []
+			const own = new Map(
+				(
+					source.glyphs
+						.find((glyph) => glyph.id === glyphId)
+						?.layers.find((layer) => layer.masterId === masterId)?.anchors ?? []
+				).map((anchor) => [anchor.name, anchor]),
+			)
+			const anchors = propagateAnchors(source, masterId, [glyphId]).get(glyphId)
+			return [...(anchors ?? [])]
+				.map(([name, point]) => ({
+					name,
+					x: point.x,
+					y: point.y,
+					propagated: !own.has(name),
+				}))
+				.sort((left, right) => left.name.localeCompare(right.name))
+		},
+	})
 	const activeLayerSelector = font.silo.selector<EditorCanvasLayer | null>({
 		key: "activeLayer",
 		get: ({ get }) => {
@@ -1116,6 +1156,7 @@ export function createEditorWorkspace(
 			selectedGlyphId: selectedGlyphIdAtom,
 			activeGlyphId: activeGlyphIdSelector,
 			activeGlyphSource: activeGlyphSourceSelector,
+			activeAnchors: activeAnchorsSelector,
 			activeGlyphCompatibility: activeGlyphCompatibilitySelector,
 			activeMasterId: activeMasterIdAtom,
 			comparisonMasterId: comparisonMasterIdAtom,

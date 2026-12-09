@@ -215,6 +215,64 @@ function makeDisjointReplacementFont(): EditorFontSource {
 	}
 }
 
+describe("editor anchors", () => {
+	it("shows the active glyph's own and propagated anchors", () => {
+		const base = makeDemoFont()
+		const source = {
+			...base,
+			glyphs: base.glyphs.map((glyph) =>
+				glyph.id === oGlyphId
+					? {
+							...glyph,
+							layers: glyph.layers.map((layer) => ({
+								...layer,
+								anchors: [
+									{
+										id: `anchor:O:${layer.masterId}`,
+										name: "top",
+										x: 300,
+										y: 700,
+									},
+								],
+							})),
+						}
+					: glyph.id === aGlyphId
+						? {
+								...glyph,
+								layers: glyph.layers.map((layer) => ({
+									...layer,
+									components: [
+										{
+											id: `component:A:${layer.masterId}`,
+											glyphId: oGlyphId,
+											x: 20,
+											y: 0,
+										},
+									],
+									anchors: [
+										{
+											id: `anchor:A:${layer.masterId}`,
+											name: "bottom",
+											x: 250,
+											y: 0,
+										},
+									],
+								})),
+							}
+						: glyph,
+			),
+		} as typeof base
+		const workspace = createEditorWorkspace(source)
+		expect(workspace.font.silo.getState(workspace.ui.activeGlyphId)).toBe(
+			aGlyphId,
+		)
+		expect(workspace.font.silo.getState(workspace.ui.activeAnchors)).toEqual([
+			{ name: "bottom", x: 250, y: 0, propagated: false },
+			{ name: "top", x: 320, y: 700, propagated: true },
+		])
+	})
+})
+
 describe("editor workspace", () => {
 	it("commits coordinated UI transition facts to their final values", () => {
 		const workspace = createEditorWorkspace()
