@@ -44,6 +44,12 @@ import {
 } from "./curve-geometry.ts"
 import { expandKerning, isKerningGroupRef, kerningPairKey } from "./kerning.ts"
 import { fvarInstances } from "./fvar-instances.ts"
+import {
+	axisUserMapIssues,
+	userAxisSource,
+	userInstanceSource,
+	type DesignAxisSource,
+} from "./axis-user-map.ts"
 import { alignLayerComponents } from "./component-alignment.ts"
 import { buildGeneratedLayout, propagateAnchorsWith } from "./mark-layout.ts"
 import {
@@ -73,6 +79,7 @@ import {
 	type EditorAnchorSource,
 	type EditorComponentSource,
 	type EditorAxisMapEntrySource,
+	type EditorAxisUserMapEntry,
 	type EditorCmapEntrySource,
 	type EditorFontSource,
 	type EditorGlyphCategory,
@@ -430,6 +437,7 @@ interface AxisState {
 	readonly max: number
 	readonly hidden: boolean
 	readonly map: readonly EditorAxisMapEntrySource[] | null
+	readonly userMap: readonly EditorAxisUserMapEntry[] | null
 }
 
 interface MasterState {
@@ -2648,7 +2656,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 	)
 
 	const axisSourceSelectors = silo.selectorFamily<
-		ProjectionResult<VariationAxisSource>,
+		ProjectionResult<DesignAxisSource>,
 		AxisId
 	>({
 		key: "axisSource",
@@ -2701,6 +2709,21 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						if (from.ok && to.ok) map.push({ from: from.value, to: to.value })
 					}
 				}
+				if (state.userMap !== null)
+					for (const issue of axisUserMapIssues(
+						state.userMap,
+						state.map !== null,
+					))
+						errors.push(
+							projectionError(
+								"axis.user_map",
+								issue.index === null
+									? `${path}.userMap`
+									: `${path}.userMap[${issue.index}]`,
+								issue.message,
+								axisId,
+							),
+						)
 				if (errors.length > 0) return projectionFailure(errors, warnings)
 				if (!min.ok || !defaultValue.ok || !max.ok) {
 					throw new Error("Projection result bookkeeping failed.")
@@ -2714,6 +2737,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						max: max.value,
 						hidden: state.hidden,
 						...(state.map === null ? {} : { map }),
+						...(state.userMap === null ? {} : { userMap: state.userMap }),
 					},
 					warnings,
 				)
@@ -2721,7 +2745,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 	})
 
 	const axesSourceSelector = silo.selector<
-		ProjectionResult<readonly VariationAxisSource[]>
+		ProjectionResult<readonly DesignAxisSource[]>
 	>({
 		key: "axesSource",
 		get: ({ get }) => {
@@ -4800,8 +4824,21 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						names: names.value,
 						metrics: metrics.value,
 						style: style.value,
-						axes: axes.value,
-						instances: fvarInstances(names.value, axes.value, instances.value),
+						// Locations are design coordinates; fvar and its instances
+						// use the user values they map to.
+						...(() => {
+							const userAxes = axes.value.map(userAxisSource)
+							return {
+								axes: userAxes,
+								instances: fvarInstances(
+									names.value,
+									userAxes,
+									instances.value.map((instance) =>
+										userInstanceSource(axes.value, instance),
+									),
+								),
+							}
+						})(),
 						glyphs: glyphs.value,
 						cmap: cmap.value,
 						// The default master's kerning; builds add the other masters.
@@ -4916,6 +4953,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					max: axis.max,
 					...(axis.hidden ? { hidden: true } : {}),
 					...(axis.map === null ? {} : { map: axis.map }),
+					...(axis.userMap === null ? {} : { userMap: axis.userMap }),
 				})
 			},
 	})
@@ -5629,6 +5667,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 							axis.map === undefined
 								? null
 								: axis.map.map((entry) => ({ ...entry })),
+						userMap:
+							axis.userMap === undefined
+								? null
+								: axis.userMap.map((entry) => ({ ...entry })),
 					}),
 				)
 			}

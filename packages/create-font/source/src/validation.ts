@@ -8,6 +8,7 @@ import type {
 	EditorGlyphCategory,
 	EditorComponentSource,
 	EditorAxisMapEntrySource,
+	EditorAxisUserMapEntry,
 	EditorAxisSource,
 	EditorCmapEntrySource,
 	EditorContourSource,
@@ -737,7 +738,7 @@ function parseAxis(
 	}
 	checkShape(
 		record,
-		["id", "tag", "name", "min", "default", "max", "hidden", "map"],
+		["id", "tag", "name", "min", "default", "max", "hidden", "map", "userMap"],
 		path,
 		context,
 	)
@@ -750,6 +751,21 @@ function parseAxis(
 				parseAxisMapEntry(entry, `${path}.map[${index}]`, context),
 			) ?? []
 	}
+	let userMap: readonly EditorAxisUserMapEntry[] | undefined
+	if (Object.hasOwn(record, "userMap")) {
+		const items = arrayValue(record.userMap, `${path}.userMap`, context)
+		userMap =
+			items?.map((entry, index) => {
+				const entryPath = `${path}.userMap[${index}]`
+				const item = objectValue(entry, entryPath, context)
+				if (item === null) return { design: 0, user: 0 }
+				checkShape(item, ["design", "user"], entryPath, context)
+				return {
+					design: requiredNumber(item, "design", entryPath, context),
+					user: requiredNumber(item, "user", entryPath, context),
+				}
+			}) ?? []
+	}
 	return {
 		id: requiredId<AxisId>(record, "id", "axis:", path, context),
 		tag: requiredString(record, "tag", path, context),
@@ -759,6 +775,7 @@ function parseAxis(
 		max: requiredNumber(record, "max", path, context),
 		...(hidden === undefined ? {} : { hidden }),
 		...(map === undefined ? {} : { map }),
+		...(userMap === undefined ? {} : { userMap }),
 	}
 }
 
@@ -2187,6 +2204,7 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 			max: axis.max,
 			...(axis.hidden ? { hidden: true } : {}),
 			...(axis.map === undefined ? {} : { map: axis.map }),
+			...(axis.userMap === undefined ? {} : { userMap: axis.userMap }),
 		})),
 		instances: source.instances.map((instance) => ({
 			id: instance.id,

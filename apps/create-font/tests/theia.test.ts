@@ -98,6 +98,36 @@ function namedInstances(font: Buffer) {
 	})
 }
 
+function weightAxis(font: Buffer) {
+	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+	const tables = new Map<string, number>()
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		tables.set(
+			font.toString(`latin1`, record, record + 4),
+			view.getUint32(record + 8),
+		)
+	}
+	const fvar = tables.get(`fvar`) ?? 0
+	const axis = fvar + view.getUint16(fvar + 4)
+	const avar = tables.get(`avar`)
+	const avarMap =
+		avar === undefined
+			? null
+			: Array.from({ length: view.getUint16(avar + 8) }, (_, index) =>
+					[0, 2].map(
+						(offset) => view.getInt16(avar + 10 + index * 4 + offset) / 16_384,
+					),
+				)
+	return {
+		min: view.getInt32(axis + 4) / 0x10000,
+		default: view.getInt32(axis + 8) / 0x10000,
+		max: view.getInt32(axis + 12) / 0x10000,
+		avar: avarMap,
+		weightClass: view.getUint16((tables.get(`OS/2`) ?? 0) + 4),
+	}
+}
+
 function postVersion(font: Buffer) {
 	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
 	for (let index = 0; index < view.getUint16(4); index += 1) {
@@ -176,12 +206,28 @@ describe(`Theia`, () => {
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
 		expect(namedInstances(font)).toEqual([
-			{ name: `100`, wght: 30, postScriptName: `Theia03-100` },
-			{ name: `200`, wght: 70, postScriptName: `Theia03-200` },
-			{ name: `300`, wght: 100, postScriptName: `Theia03-300` },
-			{ name: `400`, wght: 120, postScriptName: `Theia03-400` },
-			{ name: `500`, wght: 140, postScriptName: `Theia03-500` },
+			{ name: `100`, wght: 100, postScriptName: `Theia03-100` },
+			{ name: `200`, wght: 200, postScriptName: `Theia03-200` },
+			{ name: `300`, wght: 300, postScriptName: `Theia03-300` },
+			{ name: `400`, wght: 400, postScriptName: `Theia03-400` },
+			{ name: `500`, wght: 500, postScriptName: `Theia03-500` },
 		])
 		expect(postVersion(font)).toBe(2)
+		// Masters sit at stem widths 30 and 140; users see weights 100–500, and
+		// avar takes those back to the stems.
+		expect(weightAxis(font)).toEqual({
+			min: 100,
+			default: 500,
+			max: 500,
+			avar: [
+				[-1, -1],
+				[-0.75, expect.closeTo(-70 / 110, 3)],
+				[-0.5, expect.closeTo(-40 / 110, 3)],
+				[-0.25, expect.closeTo(-20 / 110, 3)],
+				[0, 0],
+				[1, 1],
+			],
+			weightClass: 500,
+		})
 	}, 120_000)
 })

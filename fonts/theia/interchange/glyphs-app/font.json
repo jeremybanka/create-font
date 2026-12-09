@@ -772,7 +772,11 @@
 					{ "name": "typoDescender", "value": -448 },
 					{ "name": "hheaDescender", "value": -448 },
 					{ "name": "typoLineGap", "value": 474 },
-					{ "name": "hheaLineGap", "value": 474 }
+					{ "name": "hheaLineGap", "value": 474 },
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 500 }]
+					}
 				],
 				"id": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
 				"metricValues": [
@@ -818,7 +822,11 @@
 					{ "name": "typoDescender", "value": -448 },
 					{ "name": "hheaDescender", "value": -448 },
 					{ "name": "typoLineGap", "value": 474 },
-					{ "name": "hheaLineGap", "value": 474 }
+					{ "name": "hheaLineGap", "value": 474 },
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 100 }]
+					}
 				],
 				"id": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC",
 				"metricValues": [
@@ -846,11 +854,23 @@
 		"instances": [
 			{
 				"axesValues": [140],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 500 }]
+					}
+				],
 				"instanceInterpolations": { "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E": 1 },
 				"name": "500"
 			},
 			{
 				"axesValues": [120],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 400 }]
+					}
+				],
 				"instanceInterpolations": {
 					"75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC": 0.18182,
 					"7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E": 0.81818
@@ -859,6 +879,12 @@
 			},
 			{
 				"axesValues": [100],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 300 }]
+					}
+				],
 				"instanceInterpolations": {
 					"75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC": 0.36364,
 					"7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E": 0.63636
@@ -867,6 +893,12 @@
 			},
 			{
 				"axesValues": [70],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 200 }]
+					}
+				],
 				"instanceInterpolations": {
 					"75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC": 0.63636,
 					"7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E": 0.36364
@@ -875,6 +907,12 @@
 			},
 			{
 				"axesValues": [30],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 100 }]
+					}
+				],
 				"instanceInterpolations": { "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC": 1 },
 				"name": "100"
 			}
@@ -1930,7 +1968,14 @@
 				"max": 140,
 				"min": 30,
 				"name": "Weight",
-				"tag": "wght"
+				"tag": "wght",
+				"userMap": [
+					{ "design": 30, "user": 100 },
+					{ "design": 70, "user": 200 },
+					{ "design": 100, "user": 300 },
+					{ "design": 120, "user": 400 },
+					{ "design": 140, "user": 500 }
+				]
 			}
 		],
 		"defaultMasterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
@@ -2019,7 +2064,7 @@
 			"italic": false,
 			"italicAngle": 0,
 			"oblique": false,
-			"weightClass": 140,
+			"weightClass": 500,
 			"widthClass": 5
 		}
 	},

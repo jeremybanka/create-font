@@ -459,6 +459,7 @@ export function createEditorWorkspace(
 						max: axis.max,
 						...(axis.hidden ? { hidden: true } : {}),
 						...(axis.map === null ? {} : { map: axis.map }),
+						...(axis.userMap === null ? {} : { userMap: axis.userMap }),
 					},
 				]
 			})

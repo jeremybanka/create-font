@@ -132,6 +132,10 @@ const axisMapEntrySchema = z
 	.object({ from: finiteNumberSchema, to: finiteNumberSchema })
 	.strict()
 
+const axisUserMapEntrySchema = z
+	.object({ design: finiteNumberSchema, user: finiteNumberSchema })
+	.strict()
+
 export const axisFileSchema = z
 	.object({
 		id: axisIdSchema,
@@ -142,6 +146,7 @@ export const axisFileSchema = z
 		max: finiteNumberSchema,
 		hidden: z.boolean().optional(),
 		map: z.array(axisMapEntrySchema).optional(),
+		userMap: z.array(axisUserMapEntrySchema).optional(),
 	})
 	.strict()
 	.meta({ title: "create-font axis" })
