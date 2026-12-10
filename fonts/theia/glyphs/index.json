@@ -931,52 +931,52 @@
 		"path": "glyphs/glyph%3Aquotedbl.utqu~3325d544.json"
 	},
 	{
-		"id": "glyph:numeral-greek",
-		"path": "glyphs/glyph%3Anumeral-greek~690e5124.json"
+		"id": "glyph:numeralgreek",
+		"path": "glyphs/glyph%3Anumeralgreek~1a3d95e3.json"
 	},
 	{
-		"id": "glyph:lowernumeral-greek",
-		"path": "glyphs/glyph%3Alowernumeral-greek~d6578da5.json"
+		"id": "glyph:lowernumeralgreek",
+		"path": "glyphs/glyph%3Alowernumeralgreek~4a2201e4.json"
 	},
 	{
-		"id": "glyph:dots123-braille",
-		"path": "glyphs/glyph%3Adots123-braille~725b388f.json"
+		"id": "glyph:dots123braille",
+		"path": "glyphs/glyph%3Adots123braille~6cea4844.json"
 	},
 	{
-		"id": "glyph:dots1234-braille",
-		"path": "glyphs/glyph%3Adots1234-braille~2939bb41.json"
+		"id": "glyph:dots1234braille",
+		"path": "glyphs/glyph%3Adots1234braille~297a455a.json"
 	},
 	{
-		"id": "glyph:dots1236-braille",
-		"path": "glyphs/glyph%3Adots1236-braille~444002cb.json"
+		"id": "glyph:dots1236braille",
+		"path": "glyphs/glyph%3Adots1236braille~7c84b570.json"
 	},
 	{
-		"id": "glyph:dots124-braille",
-		"path": "glyphs/glyph%3Adots124-braille~67e3e81a.json"
+		"id": "glyph:dots124braille",
+		"path": "glyphs/glyph%3Adots124braille~6eb1725f.json"
 	},
 	{
-		"id": "glyph:dots145-braille",
-		"path": "glyphs/glyph%3Adots145-braille~0fc3da8b.json"
+		"id": "glyph:dots145braille",
+		"path": "glyphs/glyph%3Adots145braille~1e55d4b0.json"
 	},
 	{
-		"id": "glyph:dots1456-braille",
-		"path": "glyphs/glyph%3Adots1456-braille~45315277.json"
+		"id": "glyph:dots1456braille",
+		"path": "glyphs/glyph%3Adots1456braille~cad8abec.json"
 	},
 	{
-		"id": "glyph:dots236-braille",
-		"path": "glyphs/glyph%3Adots236-braille~2534d6f4.json"
+		"id": "glyph:dots236braille",
+		"path": "glyphs/glyph%3Adots236braille~a26ea955.json"
 	},
 	{
-		"id": "glyph:dots3456-braille",
-		"path": "glyphs/glyph%3Adots3456-braille~a270690d.json"
+		"id": "glyph:dots3456braille",
+		"path": "glyphs/glyph%3Adots3456braille~6f99eb66.json"
 	},
 	{
-		"id": "glyph:dots356-braille",
-		"path": "glyphs/glyph%3Adots356-braille~30a3507d.json"
+		"id": "glyph:dots356braille",
+		"path": "glyphs/glyph%3Adots356braille~4756f636.json"
 	},
 	{
-		"id": "glyph:dots456-braille",
-		"path": "glyphs/glyph%3Adots456-braille~ddd8da14.json"
+		"id": "glyph:dots456braille",
+		"path": "glyphs/glyph%3Adots456braille~c3022cf5.json"
 	},
 	{ "id": "glyph:lnSquare", "path": "glyphs/glyph%3AlnSquare~42a2f2f0.json" },
 	{
@@ -1018,12 +1018,12 @@
 	{ "id": "glyph:keyboard", "path": "glyphs/glyph%3Akeyboard~eaacd3cc.json" },
 	{ "id": "glyph:optionKey", "path": "glyphs/glyph%3AoptionKey~67f255cb.json" },
 	{
-		"id": "glyph:lineFeed-control",
-		"path": "glyphs/glyph%3AlineFeed-control~44ae1547.json"
+		"id": "glyph:lineFeedcontrol",
+		"path": "glyphs/glyph%3AlineFeedcontrol~2aa2dd1c.json"
 	},
 	{
-		"id": "glyph:newline-control",
-		"path": "glyphs/glyph%3Anewline-control~eec08f6f.json"
+		"id": "glyph:newlinecontrol",
+		"path": "glyphs/glyph%3Anewlinecontrol~09d1dfc4.json"
 	},
 	{ "id": "glyph:bar.ineq", "path": "glyphs/glyph%3Abar.ineq~a0ec09a1.json" },
 	{

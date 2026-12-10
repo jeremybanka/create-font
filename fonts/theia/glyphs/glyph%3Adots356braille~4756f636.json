@@ -1,25 +1,25 @@
 {
 	"export": true,
-	"id": "glyph:dots236-braille",
+	"id": "glyph:dots356braille",
 	"layers": [
 		{
 			"advanceWidth": 1000,
 			"components": [
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots236-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
-					"x": -250,
-					"y": 500
-				},
-				{
-					"glyphId": "glyph:period.logi",
-					"id": "component:dots236-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"id": "component:dots356-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
 					"x": -250,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots236-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2",
+					"id": "component:dots356-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 250,
+					"y": 500
+				},
+				{
+					"glyphId": "glyph:period.logi",
+					"id": "component:dots356-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2",
 					"x": 250,
 					"y": 0
 				}
@@ -33,19 +33,19 @@
 			"components": [
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots236-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
-					"x": -250,
-					"y": 500
-				},
-				{
-					"glyphId": "glyph:period.logi",
-					"id": "component:dots236-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"id": "component:dots356-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
 					"x": -250,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots236-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2",
+					"id": "component:dots356-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 250,
+					"y": 500
+				},
+				{
+					"glyphId": "glyph:period.logi",
+					"id": "component:dots356-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2",
 					"x": 250,
 					"y": 0
 				}
@@ -55,5 +55,5 @@
 			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
 		}
 	],
-	"name": "dots236-braille"
+	"name": "dots356braille"
 }

@@ -1,6 +1,6 @@
 {
 	"export": true,
-	"id": "glyph:dots3456-braille",
+	"id": "glyph:dots3456braille",
 	"layers": [
 		{
 			"advanceWidth": 1000,
@@ -67,5 +67,5 @@
 			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
 		}
 	],
-	"name": "dots3456-braille"
+	"name": "dots3456braille"
 }
