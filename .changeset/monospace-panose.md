@@ -14,6 +14,7 @@ glyphs whose width differs. Builds now print the font validator's warnings.
 Glyphs import and export map them to the `isFixedPitch` and `panose`
 parameters.
 
-Theia is marked monospaced, and its two double-width glyphs, `ij` and the
-Dutch `iacute_j.loclNLD` ligature, are removed: U+0133 falls back to another
-font, and í j no longer join in Dutch text.
+Theia is marked monospaced. Its two double-width glyphs are replaced: `ij`
+(U+0133) is removed and falls back to another font, and the Dutch íj
+ligature is now `iacute` followed by a one-cell `jacute.loclNLD`, swapped in
+by the same Dutch-only `locl` lookup.

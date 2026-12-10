@@ -225,6 +225,7 @@ languagesystem latn TRK;
 languagesystem latn ROM;
 languagesystem latn MOL;
 languagesystem latn PLK;
+languagesystem latn NLD;
 languagesystem latn CAT;
 
 # @glyphs feature aalt
@@ -295,6 +296,13 @@ feature locl {
   lookup locl_latn_2 {
     sub acutecomb by acutecomb.loclPLK;
   } locl_latn_2;
+
+  script latn;
+  language NLD;
+  lookup locl_latn_3 {
+    # Dutch íj takes an acute on both letters; j keeps its own cell.
+    sub iacute j' by jacute.loclNLD;
+  } locl_latn_3;
 
   script latn;
   language CAT;

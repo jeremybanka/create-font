@@ -720,7 +720,8 @@
 		{ "codePoints": [10292], "name": "dots356Braille" },
 		{ "codePoints": [10296], "name": "dots456Braille" },
 		{ "codePoints": [9226], "name": "lineFeedControl" },
-		{ "codePoints": [9252], "name": "newlineControl" }
+		{ "codePoints": [9252], "name": "newlineControl" },
+		{ "name": "jacute.loclNLD" }
 	],
 	"document": {
 		".appVersion": "4208",
@@ -1176,10 +1177,10 @@
 			"properties": { "automatic": 1, "name": "Uppercase" }
 		},
 		{
-			"importedCode": "languagesystem DFLT dflt;\n\nlanguagesystem latn dflt;\nlanguagesystem latn AZE;\nlanguagesystem latn CRT;\nlanguagesystem latn KAZ;\nlanguagesystem latn TAT;\nlanguagesystem latn TRK;\nlanguagesystem latn ROM;\nlanguagesystem latn MOL;\nlanguagesystem latn PLK;\nlanguagesystem latn CAT;\n",
+			"importedCode": "languagesystem DFLT dflt;\n\nlanguagesystem latn dflt;\nlanguagesystem latn AZE;\nlanguagesystem latn CRT;\nlanguagesystem latn KAZ;\nlanguagesystem latn TAT;\nlanguagesystem latn TRK;\nlanguagesystem latn ROM;\nlanguagesystem latn MOL;\nlanguagesystem latn PLK;\nlanguagesystem latn NLD;\nlanguagesystem latn CAT;",
 			"kind": "prefix",
 			"name": "Languagesystems",
-			"properties": { "automatic": 1, "name": "Languagesystems" }
+			"properties": { "name": "Languagesystems" }
 		},
 		{
 			"importedCode": "feature locl;\nfeature ordn;\nfeature calt;\nfeature case;\nfeature fwid;\nfeature hwid;\n",
@@ -1194,7 +1195,7 @@
 			"properties": { "automatic": 1, "tag": "ccmp" }
 		},
 		{
-			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  sub l' periodcentered' l by ldot;\n} locl_latn_4;",
+			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n  # Dutch íj takes an acute on both letters; j keeps its own cell.\n  sub iacute j' by jacute.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  sub l' periodcentered' l by ldot;\n} locl_latn_4;",
 			"kind": "feature",
 			"name": "locl",
 			"properties": { "tag": "locl" }
@@ -1958,7 +1959,8 @@
 		"glyph:dots356Braille",
 		"glyph:dots456Braille",
 		"glyph:lineFeedControl",
-		"glyph:newlineControl"
+		"glyph:newlineControl",
+		"glyph:jacute.loclNLD"
 	],
 	"glyphsFormatVersion": 3,
 	"importedFont": {

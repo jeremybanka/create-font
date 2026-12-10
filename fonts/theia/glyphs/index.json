@@ -1583,5 +1583,9 @@
 	{
 		"id": "glyph:newlineControl",
 		"path": "glyphs/glyph%3AnewlineControl~3a7abb64.json"
+	},
+	{
+		"id": "glyph:jacute.loclNLD",
+		"path": "glyphs/glyph%3Ajacute.loclNLD~ffcf80e9.json"
 	}
 ]
