@@ -5,6 +5,10 @@ masters, and 726 glyphs. Most of them are built from components and anchors.
 Its feature code has contextual alternates for programming ligatures, `ccmp`,
 `locl`, and stylistic sets.
 
+Its Greek is unfinished, so every Greek glyph but π is set not to export and
+those characters fall back to another font. The glyphs and their Unicode
+values stay in the source for when the lowercase is drawn.
+
 The project was imported from Glyphs with
 `create-font theia --from=Theia.glyphs`. It keeps the Glyphs-only data under
 `interchange/glyphs-app/`, so `pnpm font export theia --glyphs=Theia.glyphs`

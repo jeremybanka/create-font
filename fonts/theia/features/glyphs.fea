@@ -208,11 +208,8 @@ Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut
 Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute
 Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l
 N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w
-N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda
-Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos
-Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos
-Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex
-Scircumflex Jcircumflex];
+N.w O.w Q.w W.w Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex
+Jcircumflex];
 
 # @glyphs prefix Languagesystems
 languagesystem DFLT dflt;
@@ -249,20 +246,6 @@ feature ccmp {
     sub i' @CombiningTopAccents by idotless;
     sub j' @CombiningTopAccents by jdotless;
   } ccmp_DFLT_1;
-
-  lookup ccmp_Other_1 {
-    lookupflag 0;
-    @Markscomb = [tonos];
-    @MarkscombCase = [tonos.case];
-    sub @Markscomb @Markscomb' by @MarkscombCase;
-    sub @Uppercase @Markscomb' by @MarkscombCase;
-  } ccmp_Other_1;
-
-  lookup ccmp_Other_2 {
-    lookupflag 0;
-    sub @Markscomb' @MarkscombCase by @MarkscombCase;
-    sub @MarkscombCase @Markscomb' by @MarkscombCase;
-  } ccmp_Other_2;
 } ccmp;
 
 # @glyphs feature locl
@@ -499,7 +482,6 @@ feature calt {
 # @glyphs feature case
 feature case {
   sub period by period.case;
-  sub tonos by tonos.case;
 } case;
 
 # @glyphs feature dlig
