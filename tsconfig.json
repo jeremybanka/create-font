@@ -5,7 +5,7 @@
 		"declaration": true,
 		"erasableSyntaxOnly": true,
 		"exactOptionalPropertyTypes": true,
-		"lib": ["DOM", "DOM.Iterable", "ES2024"],
+		"lib": ["DOM", "DOM.Iterable", "ES2024", "ESNext.Temporal"],
 		"module": "NodeNext",
 		"moduleResolution": "NodeNext",
 		"noEmit": true,
