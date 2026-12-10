@@ -35,7 +35,7 @@ describe("createdAt", () => {
 	})
 
 	it("writes a date to the second", () => {
-		expect(createdAtOf(new Date(Date.UTC(2026, 11, 9, 10, 2, 30, 999)))).toBe(
+		expect(createdAtOf(Temporal.Instant.from("2026-12-09T10:02:30.999Z"))).toBe(
 			"2026-12-09T10:02:30Z",
 		)
 	})

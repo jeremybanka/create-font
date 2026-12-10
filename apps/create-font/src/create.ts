@@ -124,7 +124,7 @@ function initialFontFiles(name: string): FontSourceDirectoryFiles {
 			editorFormat: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
 			// Written once: the font's birth date, which becomes head.created.
-			createdAt: createdAtOf(new Date()),
+			createdAt: createdAtOf(Temporal.Now.instant()),
 		},
 		"package.json": fontPackageFile(name, "0.1.0"),
 		"names.json": {

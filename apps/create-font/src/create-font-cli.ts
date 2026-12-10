@@ -141,7 +141,7 @@ export async function runCreateFontCli(
 			// The import creates the project, so a source without a date is
 			// dated now.
 			imported = importGlyphsSource(await readGlyphsSource(sourcePath), {
-				createdAt: createdAtOf(new Date()),
+				createdAt: createdAtOf(Temporal.Now.instant()),
 			})
 		}
 		if (imported !== undefined && !imported.ok) {

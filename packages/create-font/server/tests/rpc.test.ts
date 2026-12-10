@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test"
 import { treaty } from "@elysiajs/eden"
 
+import { createFontRpcClient } from "../src/client.ts"
 import {
 	createFontRpc,
 	SourceUnitConflictError,
@@ -77,6 +78,42 @@ describe(`create-font workspace RPC`, () => {
 			paths: [`names.json`],
 		})
 	})
+	it(`keeps string source values as strings through the client`, async () => {
+		const value = {
+			createdAt: `2020-04-20T16:01:04Z`,
+			family: `1984`,
+			vendorId: `true`,
+		}
+		const unit = { path: `create-font.json`, revision: `project-1`, value }
+		const app = createFontRpc({
+			build: async () => ({
+				ok: true,
+				outputs: [],
+				warnings: [],
+				root: import.meta.dirname,
+			}),
+			root: import.meta.dirname,
+			source: {
+				readSnapshot: vi.fn(async () => ({
+					revision: `manifest-1`,
+					units: [unit],
+				})),
+			} as unknown as CreateFontSourceService,
+		})
+		const rpc = createFontRpcClient(`http://localhost`, {
+			fetcher: ((input: RequestInfo | URL, init?: RequestInit) =>
+				app.handle(new Request(input, init))) as typeof fetch,
+		})
+		const snapshot = await rpc.api.source.snapshot.get()
+		expect(snapshot.error).toBeNull()
+		expect(snapshot.data).toEqual({ revision: `manifest-1`, units: [unit] })
+
+		// A failed request still reports its error.
+		const missing = await rpc.api.source.unit.get({ query: { path: `` } })
+		expect(missing.data).toBeNull()
+		expect(missing.error).not.toBeNull()
+	})
+
 	it(`serves individual source units through the typed contract`, async () => {
 		const source: CreateFontSourceService = {
 			readSnapshot: vi.fn(async () => ({
