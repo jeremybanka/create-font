@@ -414,7 +414,6 @@
 		"id": "glyph:zdotaccent",
 		"path": "glyphs/glyph%3Azdotaccent~00a3fd0e.json"
 	},
-	{ "id": "glyph:i.li", "path": "glyphs/glyph%3Ai.li~999a17b5.json" },
 	{ "id": "glyph:w.inw", "path": "glyphs/glyph%3Aw.inw~88d5e8f8.json" },
 	{ "id": "glyph:w.mdw", "path": "glyphs/glyph%3Aw.mdw~3db3897a.json" },
 	{ "id": "glyph:w.utw", "path": "glyphs/glyph%3Aw.utw~947166a2.json" },
@@ -1095,14 +1094,9 @@
 		"path": "glyphs/glyph%3Aequal.mdtq~dbee2f39.json"
 	},
 	{
-		"id": "glyph:asciicircum.001",
-		"path": "glyphs/glyph%3Aasciicircum.001~f919de2c.json"
-	},
-	{
 		"id": "glyph:asciitilde.r",
 		"path": "glyphs/glyph%3Aasciitilde.r~939ed566.json"
 	},
-	{ "id": "glyph:less.slsh", "path": "glyphs/glyph%3Aless.slsh~cd9a89be.json" },
 	{
 		"id": "glyph:equal.uteq",
 		"path": "glyphs/glyph%3Aequal.uteq~28aa5d14.json"
