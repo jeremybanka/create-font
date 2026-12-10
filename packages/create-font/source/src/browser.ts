@@ -37,6 +37,8 @@ export type {
 } from "./fea-browser.ts"
 
 import { fromEditorFontFile, toEditorFontFile } from "./codec.ts"
+
+export { fromEditorFontFile, toEditorFontFile }
 import { failure, success } from "./result.ts"
 import {
 	CREATE_FONT_EDITOR_FORMAT,
@@ -53,7 +55,7 @@ export type ProjectFile = Readonly<{
 	format: typeof CREATE_FONT_SOURCE_FORMAT
 	sourceVersion: typeof CREATE_FONT_SOURCE_VERSION
 	editorFormat: typeof CREATE_FONT_EDITOR_FORMAT
-	editorVersion: 3 | 4 | 5 | typeof CREATE_FONT_EDITOR_VERSION
+	editorVersion: 3 | 4 | 5 | 6 | typeof CREATE_FONT_EDITOR_VERSION
 	createdAt: string
 }>
 export type NamesFile = EditorFontFile["names"]
@@ -429,6 +431,7 @@ export function assembleEditorFontSource(
 		(projectRecord.value.editorVersion !== 3 &&
 			projectRecord.value.editorVersion !== 4 &&
 			projectRecord.value.editorVersion !== 5 &&
+			projectRecord.value.editorVersion !== 6 &&
 			projectRecord.value.editorVersion !== CREATE_FONT_EDITOR_VERSION)
 	) {
 		return failure([

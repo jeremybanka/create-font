@@ -472,7 +472,7 @@ function glyph(source: EditorFontSource, name: string) {
 describe("Glyphs round trip", () => {
 	it("keeps components and anchors native", () => {
 		const { source, interchange } = importOk(fixture)
-		expect(source.editorVersion).toBe(6)
+		expect(source.editorVersion).toBe(7)
 		const regular = "master:m01" as MasterId
 		const layerOf = (name: string) =>
 			glyph(source, name).layers.find((layer) => layer.masterId === regular)!

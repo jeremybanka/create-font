@@ -9,7 +9,7 @@ import type {
 } from "@create-font/target"
 
 export const CREATE_FONT_EDITOR_FORMAT = "create-font.editor" as const
-export const CREATE_FONT_EDITOR_VERSION = 6 as const
+export const CREATE_FONT_EDITOR_VERSION = 7 as const
 
 /** Stable, serialization-safe identifiers scoped by editor entity kind. */
 export type AxisId = `axis:${string}`

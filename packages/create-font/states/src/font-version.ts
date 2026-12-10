@@ -97,6 +97,19 @@ function familyVersion(version: FontVersion): string {
 		: `${version.major}.${version.minor}.${version.patch}-${version.prerelease}`
 }
 
+/**
+ * The version in a PostScript name, which allows only letters and digits
+ * here. Minor and patch take three digits, as in `head.fontRevision`, after
+ * the major unless it is 0: 0.4.0 is `040`, 1.20.0 is `1200` and 12.0.0 is
+ * `12000`, so different versions never run together. A prerelease follows
+ * with its dots and hyphens dropped: 0.4.0-beta.1 is `040beta1`.
+ */
+function postScriptVersion(version: FontVersion): string {
+	const revision = String(version.minor * 10 + version.patch).padStart(3, "0")
+	const numeric = version.major === 0 ? revision : `${version.major}${revision}`
+	return `${numeric}${(version.prerelease ?? "").replaceAll(/[^A-Za-z0-9]/gu, "")}`
+}
+
 export interface VersionedNamesInput {
 	readonly family: string
 	readonly fullName: string
@@ -168,7 +181,7 @@ export function versionedFontNames(
 			message: `The full name ${JSON.stringify(names.fullName)} must start with the typographic family ${JSON.stringify(names.typographicFamily)} to add the version to it.`,
 		}
 	}
-	const compact = suffix.replaceAll(/[^A-Za-z0-9]/gu, "")
+	const compact = postScriptVersion(version)
 	const hyphen = names.postScriptName.indexOf("-")
 	const postScriptName =
 		hyphen === -1

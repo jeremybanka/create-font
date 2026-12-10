@@ -55,6 +55,7 @@ export const projectFileSchema = z
 			z.literal(3),
 			z.literal(4),
 			z.literal(5),
+			z.literal(6),
 			z.literal(CREATE_FONT_EDITOR_VERSION),
 		]),
 		/** When the font was created; written once, it becomes head.created. */

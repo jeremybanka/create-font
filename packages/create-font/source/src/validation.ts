@@ -47,6 +47,8 @@ const LEGACY_EDITOR_VERSION = 3 as const
 const SHARED_TOPOLOGY_EDITOR_VERSION = 4 as const
 /** Version 5 is version 6 without components or anchors. */
 const CONTOUR_ONLY_EDITOR_VERSION = 5 as const
+/** Version 6 is version 7 with a `metadata` object, which isn't read. */
+const METADATA_EDITOR_VERSION = 6 as const
 const COMPONENT_ALIGNMENTS: ReadonlySet<string> =
 	new Set<EditorComponentAlignment>(["disabled", "forced", "horizontal"])
 const GLYPH_CATEGORIES: ReadonlySet<string> = new Set<EditorGlyphCategory>([
@@ -1578,6 +1580,16 @@ function parseRoot(
 	context: ValidationContext,
 ): EditorFontSource {
 	const record = objectValue(value, "$", context)
+	if (record !== null && Object.hasOwn(record, "metadata")) {
+		// Documents before version 7 keep a metadata object. They aren't read;
+		// the source README describes how to migrate one.
+		add(
+			context,
+			"source.version",
+			"$.metadata",
+			"This editor document predates version 7, which replaced metadata with version, createdAt, names.vendorId, metrics.unitsPerEm and metrics.lowestPpem. Migrate it as described in the @create-font/source README.",
+		)
+	}
 	if (record === null) {
 		return {
 			format: CREATE_FONT_EDITOR_FORMAT,
@@ -1668,7 +1680,8 @@ function parseRoot(
 		mode === "file" &&
 		(editorVersion === LEGACY_EDITOR_VERSION ||
 			editorVersion === SHARED_TOPOLOGY_EDITOR_VERSION ||
-			editorVersion === CONTOUR_ONLY_EDITOR_VERSION)
+			editorVersion === CONTOUR_ONLY_EDITOR_VERSION ||
+			editorVersion === METADATA_EDITOR_VERSION)
 	if (editorVersion !== CREATE_FONT_EDITOR_VERSION && !migratesLegacy) {
 		add(
 			context,

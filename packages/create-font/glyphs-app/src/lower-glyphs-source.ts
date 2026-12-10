@@ -32,6 +32,7 @@ import {
 	type GlyphId,
 	type MasterId,
 	type PointId,
+	CREATE_FONT_EDITOR_VERSION,
 } from "@create-font/states"
 
 import { automaticFeatureGlyphs } from "./automatic-features.ts"
@@ -1772,7 +1773,7 @@ export function lowerGlyphsSource(
 	const legacy = legacyFontNames(family, subfamily)
 	const source: EditorFontSource = {
 		format: "create-font.editor",
-		editorVersion: 6,
+		editorVersion: CREATE_FONT_EDITOR_VERSION,
 		version,
 		createdAt: createdAt ?? "1970-01-01T00:00:00Z",
 		names: {

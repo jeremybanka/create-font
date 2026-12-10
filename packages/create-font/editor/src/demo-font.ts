@@ -245,7 +245,7 @@ function makeGeometricA(): EditorGlyphSource {
 export function makeDemoFont(): EditorFontSource {
 	return {
 		format: "create-font.editor",
-		editorVersion: 6,
+		editorVersion: 7,
 		version: "1.0.0",
 		createdAt: "2026-01-01T00:00:00Z",
 		names: {

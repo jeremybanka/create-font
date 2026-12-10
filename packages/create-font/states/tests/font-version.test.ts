@@ -93,6 +93,22 @@ describe("versionedFontNames", () => {
 		})
 	})
 
+	it("keeps versions apart in the PostScript name", () => {
+		const postScriptName = (text: string) => {
+			const result = versionedFontNames(theiaNames, version(text))
+			return result.ok ? result.value.postScriptName : result.message
+		}
+		expect(
+			["0.4.0", "1.20.0", "12.0.0", "1.2.3", "10.2.3"].map(postScriptName),
+		).toEqual([
+			"Theia040-Medium",
+			"Theia1200-Medium",
+			"Theia12000-Medium",
+			"Theia1023-Medium",
+			"Theia10023-Medium",
+		])
+	})
+
 	it("needs the legacy names to start with the typographic family", () => {
 		expect(
 			versionedFontNames(

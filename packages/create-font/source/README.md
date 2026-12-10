@@ -200,30 +200,33 @@ logical unit is next written.
 
 One JSON document can still represent one complete `EditorFontSource`
 snapshot: the JSON root is the state document itself, with
-`format: "create-font.editor"` and `editorVersion: 6` discriminants. Version 6
-adds per-layer components and anchors and an optional glyph `category`. Version
-3, 4, and 5 files and directory manifests are migrated on read; every new write
-emits version 6. Version 5 is version 6 without components or anchors. Version
-3 gains zero-depth alignment overshoots. Version 4 shared
-topology is joined to each layer by `pointId`: the default layer preserves IDs,
-other layers receive deterministic master-qualified IDs, and missing,
-duplicate, or unknown joins produce actionable diagnostics. There is no
-second envelope and no file-only identity layer. Decoding returns the public
-type that can be passed to `createFontEditorState().actions.load`.
+`format: "create-font.editor"` and `editorVersion: 7` discriminants. Version 7
+replaces version 6's `metadata` object with `version`, `createdAt`,
+`names.vendorId`, `metrics.unitsPerEm` and `metrics.lowestPpem`. Every new
+write emits version 7. Directory manifests at versions 3 to 6 are still
+migrated on read: version 6 adds per-layer components and anchors and an
+optional glyph `category`, version 5 is version 6 without them, version 3
+gains zero-depth alignment overshoots, and version 4 shared topology is
+joined to each layer by `pointId` (the default layer preserves IDs, other
+layers receive deterministic master-qualified IDs, and missing, duplicate,
+or unknown joins produce actionable diagnostics). There is no second
+envelope and no file-only identity layer. Decoding returns the public type
+that can be passed to `createFontEditorState().actions.load`.
 
-## The one JSON adaptation
+### Migrating a document from version 6 or earlier
 
-JavaScript `bigint` is not a JSON scalar. The optional
-`metadata.createdAt` and `metadata.modifiedAt` fields therefore have one
-specified wire mapping:
+A complete document with a `metadata` object isn't read. Migrate it by hand,
+as for a version 1 project:
 
-- in `EditorFontSource`: `bigint`;
-- in `EditorFontFile`: a canonical base-ten string, such as `"0"`, `"-1"`, or
-  `"18446744073709551615"`.
-
-Leading zeroes, a leading plus, and `"-0"` are rejected. This makes the mapping
-bijective: decode followed by encode always returns the same timestamp text.
-No other state field is transformed.
+1. Add a `version` read from `metadata.fontRevision` (1.023 is `1.2.3`).
+2. Add `createdAt` as an ISO 8601 UTC time: `metadata.createdAt` is seconds
+   since 1904, so subtract 2082844800 for Unix seconds.
+3. Move `vendorId` to `names`, and `unitsPerEm` and `lowestPpem` to
+   `metrics`.
+4. Delete `metadata`, and `uniqueId` and `version` from `names`.
+5. Set `"editorVersion": 7`. A version 3 to 5 document also needs the
+   geometry changes above, which loading it as a directory project applies.
+   No other state field is transformed.
 
 ## API
 

@@ -505,7 +505,7 @@ export function makeWorkbenchSans(): EditorFontSource {
 	]
 	return {
 		format: "create-font.editor",
-		editorVersion: 6,
+		editorVersion: 7,
 		version: "1.10.0",
 		createdAt: "2026-07-17T08:40:21Z",
 		names: {

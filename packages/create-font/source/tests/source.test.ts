@@ -149,6 +149,32 @@ describe("@create-font/source", () => {
 		).toBe(true)
 	})
 
+	test("points documents with a metadata object to the migration guide", () => {
+		const encoded = encodeEditorFontSource(makeGeometricOEditorFont())
+		if (!encoded.ok) throw new Error("encode failed")
+		const current = JSON.parse(encoded.value) as Record<string, unknown>
+		const old = JSON.stringify({
+			...current,
+			editorVersion: 6,
+			metadata: {
+				unitsPerEm: 1000,
+				fontRevision: 1.023,
+				vendorId: "NONE",
+				lowestPpem: 8,
+			},
+		})
+		const decoded = decodeEditorFontSource(old)
+		expect(decoded.ok).toBe(false)
+		if (decoded.ok) return
+		expect(decoded.errors).toContainEqual(
+			expect.objectContaining({
+				code: "source.version",
+				path: "$.metadata",
+				message: expect.stringContaining("README"),
+			}),
+		)
+	})
+
 	test("round trips glyph and layer metrics keys", () => {
 		const original = makeGeometricOEditorFont()
 		const source: EditorFontSource = {
@@ -290,7 +316,7 @@ describe("@create-font/source", () => {
 			format: "create-font.source",
 			sourceVersion: 2,
 			editorFormat: "create-font.editor",
-			editorVersion: 6,
+			editorVersion: 7,
 			createdAt: source.createdAt,
 		})
 		expect(split.value["glyphs/glyph%3AO~e48dd026.json"]).toEqual(
@@ -646,7 +672,7 @@ describe("@create-font/source", () => {
 		)
 	})
 
-	test("round-trips every state field and bigint timestamp losslessly", () => {
+	test("round-trips every state field losslessly", () => {
 		const source = geometricOWithEveryEditorField()
 		const encoded = encodeEditorFontSource(source)
 		expect(encoded.ok).toBe(true)
@@ -703,7 +729,7 @@ describe("@create-font/source", () => {
 		expect(file.ok).toBe(true)
 		if (!file.ok) return
 		expect(file.value.format).toBe("create-font.editor")
-		expect(file.value.editorVersion).toBe(6)
+		expect(file.value.editorVersion).toBe(7)
 		expect(file.value).not.toHaveProperty("document")
 		expect(file.value).not.toHaveProperty("sourceVersion")
 		expectTypeOf(file.value).toEqualTypeOf<EditorFontFile>()
@@ -1006,7 +1032,7 @@ describe("@create-font/source", () => {
 			"source.unknown_property",
 			"$.surprise",
 		)
-		const future = { ...file.value, editorVersion: 7 }
+		const future = { ...file.value, editorVersion: 8 }
 		expectFailure(
 			decodeEditorFontSource(JSON.stringify(future)),
 			"source.version",
@@ -1036,7 +1062,7 @@ describe("@create-font/source", () => {
 		const decoded = decodeEditorFontSource(JSON.stringify(legacy))
 		expect(decoded.ok).toBe(true)
 		if (!decoded.ok) return
-		expect(decoded.value.editorVersion).toBe(6)
+		expect(decoded.value.editorVersion).toBe(7)
 		expect(decoded.value.metrics.overshoots).toEqual({
 			baseline: 0,
 			ascender: 0,
@@ -1080,7 +1106,7 @@ describe("@create-font/source", () => {
 			const result = assemble(legacy)
 			expect(result.ok).toBe(true)
 			if (!result.ok) continue
-			expect(result.value.editorVersion).toBe(6)
+			expect(result.value.editorVersion).toBe(7)
 			expect(result.value.metrics.overshoots.xHeight).toBe(0)
 		}
 	})
