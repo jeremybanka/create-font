@@ -207,8 +207,8 @@ Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut
 Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute
 Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l
 N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w
-N.w O.w Q.w W.w Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex
-Jcircumflex];
+N.w O.w Q.w W.w Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex Jcircumflex
+Ccircumflex Hcircumflex Ubreve];
 
 # @glyphs prefix Languagesystems
 languagesystem DFLT dflt;
