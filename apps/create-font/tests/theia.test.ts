@@ -63,6 +63,51 @@ function verticalMetrics(font: Buffer) {
 	}
 }
 
+function namedInstances(font: Buffer) {
+	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+	const tables = new Map<string, number>()
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		tables.set(
+			font.toString(`latin1`, record, record + 4),
+			view.getUint32(record + 8),
+		)
+	}
+	const name = tables.get(`name`) ?? 0
+	const strings = new Map<number, string>()
+	const storage = name + view.getUint16(name + 4)
+	for (let index = 0; index < view.getUint16(name + 2); index += 1) {
+		const record = name + 6 + index * 12
+		const start = storage + view.getUint16(record + 10)
+		let value = ``
+		for (let byte = 0; byte < view.getUint16(record + 8); byte += 2)
+			value += String.fromCharCode(view.getUint16(start + byte))
+		strings.set(view.getUint16(record + 6), value)
+	}
+	const fvar = tables.get(`fvar`) ?? 0
+	const axisCount = view.getUint16(fvar + 8)
+	const instanceSize = view.getUint16(fvar + 14)
+	const first = fvar + view.getUint16(fvar + 4) + axisCount * 20
+	return Array.from({ length: view.getUint16(fvar + 12) }, (_, index) => {
+		const record = first + index * instanceSize
+		return {
+			name: strings.get(view.getUint16(record)),
+			wght: view.getInt32(record + 4) / 0x10000,
+			postScriptName: strings.get(view.getUint16(record + 4 + axisCount * 4)),
+		}
+	})
+}
+
+function postVersion(font: Buffer) {
+	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		if (font.toString(`latin1`, record, record + 4) === `post`)
+			return view.getUint32(view.getUint32(record + 8)) / 0x10000
+	}
+	return null
+}
+
 const temporaryRoots: string[] = []
 
 afterAll(async () => {
@@ -128,5 +173,15 @@ describe(`Theia`, () => {
 			win: [1869, 498],
 			useTypoMetrics: true,
 		})
+		// fvar lists instances in ascending order, each with a PostScript name,
+		// and post names every glyph.
+		expect(namedInstances(font)).toEqual([
+			{ name: `100`, wght: 30, postScriptName: `Theia03-100` },
+			{ name: `200`, wght: 70, postScriptName: `Theia03-200` },
+			{ name: `300`, wght: 100, postScriptName: `Theia03-300` },
+			{ name: `400`, wght: 120, postScriptName: `Theia03-400` },
+			{ name: `500`, wght: 140, postScriptName: `Theia03-500` },
+		])
+		expect(postVersion(font)).toBe(2)
 	}, 120_000)
 })

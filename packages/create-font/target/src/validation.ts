@@ -863,6 +863,7 @@ function parseInstances(
 		)
 	}
 	const locations = new Set<string>()
+	const postScriptNames = new Set<string>()
 	return source.map((instance, index): NamedInstance => {
 		const path = `$.instances[${index}]`
 		const record = asRecord(instance, path, context, "fvar") ?? {}
@@ -891,6 +892,26 @@ function parseInstances(
 			)
 		}
 		locations.add(locationKey)
+		const postScriptName = own(record, "postScriptName")
+			? asPostScriptName(
+					record.postScriptName,
+					`${path}.postScriptName`,
+					context,
+					"instance.postscript_name",
+				)
+			: null
+		if (postScriptName !== null) {
+			if (postScriptNames.has(postScriptName)) {
+				error(
+					context,
+					"instance.duplicate",
+					`${path}.postScriptName`,
+					"Named-instance PostScript names must be unique.",
+					"fvar",
+				)
+			}
+			postScriptNames.add(postScriptName)
+		}
 		return {
 			name: asNonEmptyString(
 				record.name,
@@ -900,14 +921,7 @@ function parseInstances(
 				"instance.name",
 			),
 			coordinates,
-			postScriptName: own(record, "postScriptName")
-				? asPostScriptName(
-						record.postScriptName,
-						`${path}.postScriptName`,
-						context,
-						"instance.postscript_name",
-					)
-				: null,
+			postScriptName,
 			elidable: own(record, "elidable")
 				? asBoolean(record.elidable, `${path}.elidable`, context, "STAT")
 				: false,

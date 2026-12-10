@@ -10,6 +10,7 @@ import type {
 	KerningPair,
 } from "./model.ts"
 import { getGposLength } from "./gpos.ts"
+import { postGlyphNames, postTableLength } from "./post.ts"
 
 /** Required v1 tables in bytewise SFNT-directory order. */
 export const REQUIRED_TABLE_TAGS = Object.freeze([
@@ -52,7 +53,7 @@ export interface CanonicalEncodingPlan {
 	readonly cmap: CmapEncodingPlan
 	readonly indexToLocFormat: 1
 	readonly os2Version: 4
-	readonly postFormat: 3
+	readonly postFormat: 2
 	readonly statAxisValueFormat: 1 | 4
 	readonly numberOfHMetrics: number
 	readonly nameRecordCount: number
@@ -249,7 +250,7 @@ export function createCanonicalEncodingPlan(
 		["loca", 4 * (glyphCount + 1)],
 		["maxp", 32],
 		["name", 6 + 12 * name.recordCount + name.storageBytes],
-		["post", 32],
+		["post", postTableLength(postGlyphNames(font.glyphs))],
 	])
 	if (hasAvar) {
 		lengths.set(
@@ -276,7 +277,7 @@ export function createCanonicalEncodingPlan(
 		cmap,
 		indexToLocFormat: 1,
 		os2Version: 4,
-		postFormat: 3,
+		postFormat: 2,
 		statAxisValueFormat,
 		numberOfHMetrics,
 		nameRecordCount: name.recordCount,

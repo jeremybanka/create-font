@@ -6,6 +6,7 @@ import {
 	serializeVariableFont,
 	type VariableFontSource,
 } from "../src/index.ts"
+import { postGlyphNames, postTableLength } from "../src/post.ts"
 import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
 
 interface TableRecord {
@@ -114,6 +115,32 @@ function cmapGlyph(
 	return null
 }
 
+function readPostGlyphNames(
+	bytes: Uint8Array,
+	record: TableRecord,
+): readonly string[] {
+	const table = tableBytes(bytes, record)
+	const view = new DataView(table.buffer, table.byteOffset, table.byteLength)
+	expect(view.getUint32(0)).toBe(0x0002_0000)
+	const glyphCount = view.getUint16(32)
+	const indices = Array.from({ length: glyphCount }, (_, index) =>
+		view.getUint16(34 + index * 2),
+	)
+	const custom: string[] = []
+	let offset = 34 + glyphCount * 2
+	while (offset < table.length) {
+		const length = view.getUint8(offset)
+		custom.push(
+			String.fromCharCode(...table.slice(offset + 1, offset + 1 + length)),
+		)
+		offset += 1 + length
+	}
+	const standard: Record<number, string> = { 0: `.notdef`, 50: `O` }
+	return indices.map((index) =>
+		index < 258 ? (standard[index] ?? `#${index}`) : custom[index - 258]!,
+	)
+}
+
 function compile(source: VariableFontSource) {
 	const result = ingestVariableFont(source)
 	if (!result.ok) throw new Error(JSON.stringify(result.errors))
@@ -189,6 +216,27 @@ describe(`target-v1 SFNT serialization`, () => {
 		expect(view.getUint16(gvar.offset + 12)).toBe(2)
 	})
 
+	it(`names glyphs in a format 2 post table`, () => {
+		const source = makeGeometricOFont()
+		const [notdef, o] = source.glyphs
+		const glyphs = [
+			notdef!,
+			o!,
+			{ ...o!, name: `O.ss01` },
+			{ ...o!, name: `O alt` },
+			{ ...o!, name: `glyph3` },
+		]
+		const bytes = serializeVariableFont(compile({ ...source, glyphs }))
+		const records = tableDirectory(bytes)
+		expect(readPostGlyphNames(bytes, records.get(`post`)!)).toEqual([
+			`.notdef`,
+			`O`,
+			`O.ss01`,
+			`glyph3_`,
+			`glyph3`,
+		])
+	})
+
 	it(`serializes optional avar, format-12 cmap, and mixed delta run widths`, () => {
 		const source = makeGeometricOFont()
 		const points = source.glyphs[0]?.variations[0]?.deltas.points ?? []
@@ -225,5 +273,21 @@ describe(`target-v1 SFNT serialization`, () => {
 		expect(records.has(`avar`)).toBe(true)
 		expect(cmapGlyph(bytes, records.get(`cmap`)!, 0x4f)).toBe(1)
 		expect(cmapGlyph(bytes, records.get(`cmap`)!, 0x1f600)).toBe(1)
+	})
+})
+
+describe(`post glyph names`, () => {
+	it(`falls back to format 3 when custom names outgrow the uint16 index`, () => {
+		const glyphs = (customCount: number) => [
+			{ name: `.notdef` },
+			...Array.from({ length: customCount }, (_, index) => ({
+				name: `n${index}`,
+			})),
+		]
+		// 258 standard names plus 65,278 custom ones end at index 65,535.
+		const fits = postGlyphNames(glyphs(65_278))
+		expect(fits?.indices.at(-1)).toBe(65_535)
+		expect(postGlyphNames(glyphs(65_279))).toBeNull()
+		expect(postTableLength(null)).toBe(32)
 	})
 })

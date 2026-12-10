@@ -50,7 +50,7 @@ describe("lowering facts", () => {
 			},
 			indexToLocFormat: 1,
 			os2Version: 4,
-			postFormat: 3,
+			postFormat: 2,
 			statAxisValueFormat: 1,
 			numberOfHMetrics: 1,
 			fvarHasPostScriptNameIds: true,
