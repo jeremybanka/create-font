@@ -5,7 +5,6 @@ import type { EditorVersionControl } from "./version-control.ts"
 
 export type EditorBrowserOptions = Readonly<{
 	featureLayout?: EditorFeatureLayout
-	featureSubstitutions?: readonly EditorFeatureSubstitution[]
 	onSourceChange?: (source: EditorFontSource) => Promise<void> | void
 	onSourceDirty?: (source: EditorFontSource) => void
 	source: EditorFontSource
@@ -24,20 +23,13 @@ export type EditorWorkspaceProject = Readonly<{
 }>
 
 /**
- * The font's compiled layout, which the canvas shapes its text with. Layout
- * glyph numbers are positions in `glyphIds`.
+ * The font's compiled layout, which the canvas shapes its text with and the
+ * live preview font carries. Layout glyph numbers are positions in
+ * `glyphIds`.
  */
 export interface EditorFeatureLayout {
 	readonly glyphIds: readonly string[]
 	readonly layout: OpenTypeLayout
-}
-
-/** Substitutions compiled into the live preview font. */
-export interface EditorFeatureSubstitution {
-	readonly feature: string
-	readonly from: readonly string[]
-	readonly to: string
-	readonly contextIndex?: number
 }
 
 export type MountedEditor = Readonly<{

@@ -1477,3 +1477,158 @@ export function serializeLayout(
 	if (gdef !== undefined) result.GDEF = gdef
 	return result
 }
+
+/**
+ * Renumbers a layout's glyphs, as when a source's glyph order becomes a
+ * compiled one that leaves glyphs out. References to a glyph `glyphOf` maps
+ * to `undefined` are dropped: from glyph sets and mappings, and whole
+ * ligatures, pairs and chain rules that need it.
+ */
+export function remapLayoutGlyphs(
+	layout: OpenTypeLayout,
+	glyphOf: (glyph: number) => number | undefined,
+): OpenTypeLayout {
+	const set = (glyphs: LayoutGlyphSet): number[] =>
+		glyphs.flatMap((glyph) => {
+			const mapped = glyphOf(glyph)
+			return mapped === undefined ? [] : [mapped]
+		})
+	const all = (glyphs: readonly number[]): number[] | undefined => {
+		const mapped = set(glyphs)
+		return mapped.length === glyphs.length ? mapped : undefined
+	}
+	const rules = (chainRules: readonly LayoutChainRule[]): LayoutChainRule[] =>
+		chainRules.flatMap((rule) => {
+			const backtrack = rule.backtrack.map(set)
+			const input = rule.input.map(set)
+			const lookahead = rule.lookahead.map(set)
+			return [...backtrack, ...input, ...lookahead].some(
+				(glyphs) => glyphs.length === 0,
+			)
+				? []
+				: [{ ...rule, backtrack, input, lookahead }]
+		})
+	const withGlyph = <Entry extends { readonly glyph: number }>(
+		entries: readonly Entry[],
+	): Entry[] =>
+		entries.flatMap((entry) => {
+			const glyph = glyphOf(entry.glyph)
+			return glyph === undefined ? [] : [{ ...entry, glyph }]
+		})
+	const pairs = <
+		Pair extends { readonly left: number; readonly right: number },
+	>(
+		entries: readonly Pair[],
+	): Pair[] =>
+		entries.flatMap((pair) => {
+			const left = glyphOf(pair.left)
+			const right = glyphOf(pair.right)
+			return left === undefined || right === undefined
+				? []
+				: [{ ...pair, left, right }]
+		})
+	const gsubLookup = (lookup: GsubLookup): GsubLookup => {
+		switch (lookup.type) {
+			case "single":
+				return {
+					...lookup,
+					mapping: lookup.mapping.flatMap(([from, to]) => {
+						const glyphs = all([from, to])
+						return glyphs === undefined
+							? []
+							: [[glyphs[0]!, glyphs[1]!] as const]
+					}),
+				}
+			case "multiple":
+				return {
+					...lookup,
+					mapping: lookup.mapping.flatMap(([from, to]) => {
+						const glyph = glyphOf(from)
+						const glyphs = all(to)
+						return glyph === undefined || glyphs === undefined
+							? []
+							: [[glyph, glyphs] as const]
+					}),
+				}
+			case "alternate":
+				return {
+					...lookup,
+					mapping: lookup.mapping.flatMap(([from, alternates]) => {
+						const glyph = glyphOf(from)
+						const glyphs = set(alternates)
+						return glyph === undefined || glyphs.length === 0
+							? []
+							: [[glyph, glyphs] as const]
+					}),
+				}
+			case "ligature":
+				return {
+					...lookup,
+					ligatures: lookup.ligatures.flatMap((ligature) => {
+						const glyph = glyphOf(ligature.glyph)
+						const components = all(ligature.components)
+						return glyph === undefined || components === undefined
+							? []
+							: [{ components, glyph }]
+					}),
+				}
+			case "chain":
+				return { ...lookup, rules: rules(lookup.rules) }
+		}
+	}
+	const marks = (attachment: LayoutMarkAttachment["marks"]) =>
+		withGlyph(attachment)
+	const gposLookup = (lookup: GposLookup): GposLookup => {
+		switch (lookup.type) {
+			case "single":
+				return { ...lookup, values: withGlyph(lookup.values) }
+			case "pair":
+				return { ...lookup, pairs: pairs(lookup.pairs) }
+			case "pairValues":
+				return { ...lookup, pairs: pairs(lookup.pairs) }
+			case "cursive":
+				return { ...lookup, entries: withGlyph(lookup.entries) }
+			case "markToBase":
+			case "markToMark":
+				return {
+					...lookup,
+					marks: marks(lookup.marks),
+					bases: withGlyph(lookup.bases),
+				}
+			case "markToLigature":
+				return {
+					...lookup,
+					marks: marks(lookup.marks),
+					ligatures: withGlyph(lookup.ligatures),
+				}
+			case "chain":
+				return { ...lookup, rules: rules(lookup.rules) }
+		}
+	}
+	return {
+		...layout,
+		...(layout.gsub === undefined
+			? {}
+			: {
+					gsub: {
+						...layout.gsub,
+						lookups: layout.gsub.lookups.map(gsubLookup),
+					},
+				}),
+		...(layout.gpos === undefined
+			? {}
+			: {
+					gpos: {
+						...layout.gpos,
+						lookups: layout.gpos.lookups.map(gposLookup),
+					},
+				}),
+		...(layout.glyphClasses === undefined
+			? {}
+			: { glyphClasses: withGlyph(layout.glyphClasses) }),
+		...(layout.markFilteringSets === undefined
+			? {}
+			: { markFilteringSets: layout.markFilteringSets.map(set) }),
+		...(layout.kerning === undefined ? {} : { kerning: pairs(layout.kerning) }),
+	}
+}

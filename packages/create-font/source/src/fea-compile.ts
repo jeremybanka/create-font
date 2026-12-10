@@ -27,7 +27,6 @@ import type {
 	FeaSyntaxNode,
 	FeaSyntaxRange,
 	FeaSyntaxToken,
-	FeatureSubstitutionIr,
 } from "./fea-core.ts"
 
 export interface FeaCompileDocument {
@@ -59,8 +58,6 @@ interface FeaCompileDiagnostic {
 
 export interface FeaLayoutCompilation {
 	readonly layout: OpenTypeLayout
-	/** Literal substitutions, for the editor's preview shaper. */
-	readonly ir: readonly FeatureSubstitutionIr[]
 	readonly diagnostics: readonly FeaCompileDiagnostic[]
 }
 
@@ -169,7 +166,6 @@ const flagKeywords = new Map([
 	["IgnoreLigaturesKw", 4],
 	["IgnoreMarksKw", 8],
 ])
-const MAX_PREVIEW_EXPANSION = 64
 
 function isNode(element: FeaSyntaxElement): element is FeaSyntaxNode {
 	return element.type === "node"
@@ -228,7 +224,6 @@ function samePair(left: LayoutValuePair, right: LayoutValuePair): boolean {
 
 class FeaCompiler {
 	readonly diagnostics: FeaCompileDiagnostic[] = []
-	readonly ir: FeatureSubstitutionIr[] = []
 	readonly #input: FeaCompileInput
 	readonly #classes = new Map<string, number[]>()
 	readonly #declaredSystems: LayoutLanguageSystem[] = []
@@ -993,10 +988,6 @@ class FeaCompiler {
 				)
 			lookup.mapping.set(from, to)
 		}
-		this.#preview(
-			node,
-			mapping.map(([from, to]) => ({ from: [from], to })),
-		)
 	}
 
 	#multiple(
@@ -1081,10 +1072,6 @@ class FeaCompiler {
 				)
 			lookup.ligatures.set(key, { components, glyph })
 		}
-		this.#preview(
-			node,
-			sequences.map((from) => ({ from, to: glyph })),
-		)
 	}
 
 	/** Splits a contextual rule into backtrack, marked input and lookahead operands. */
@@ -1160,7 +1147,6 @@ class FeaCompiler {
 				"A contextual substitution needs `by` or lookup references.",
 			)
 		let lookups: (readonly Builder[])[]
-		let preview: { from: number[]; to: number; contextIndex: number }[] = []
 		const chain = this.#getLookup("chain", node)
 		if (chain?.kind !== "chain") return
 		if (inline === undefined) {
@@ -1201,8 +1187,6 @@ class FeaCompiler {
 					this.#chainableSingle(chain, mapping) ?? this.#newBuilder("single")
 				if (sub.kind !== "single") return
 				for (const [from, to] of mapping) sub.mapping.set(from, to)
-				if (parts.input[0]!.length === 1 && replacement[0]!.glyphs.length === 1)
-					preview = this.#contextPreview(parts, replacement[0]!.glyphs[0]!)
 			} else if (parts.input.length === 1) {
 				const outputs = replacement.flatMap((operand) => operand.glyphs)
 				if (replacement.some((operand) => operand.isClass))
@@ -1240,7 +1224,6 @@ class FeaCompiler {
 			lookahead: parts.lookahead,
 			lookups,
 		})
-		this.#preview(node, preview)
 	}
 
 	/** The single marked operand of a contextual rule, in written order. */
@@ -1901,41 +1884,6 @@ class FeaCompiler {
 		return found
 	}
 
-	// -- Editor preview ----------------------------------------------------
-
-	#contextPreview(
-		parts: {
-			readonly backtrack: number[][]
-			readonly input: number[][]
-			readonly lookahead: number[][]
-		},
-		to: number,
-	): { from: number[]; to: number; contextIndex: number }[] {
-		const sets = [...parts.backtrack, ...parts.input, ...parts.lookahead]
-		const count = sets.reduce((total, set) => total * set.length, 1)
-		if (count === 0 || count > MAX_PREVIEW_EXPANSION) return []
-		return cartesian(sets).map((from) => ({
-			from,
-			to,
-			contextIndex: parts.backtrack.length,
-		}))
-	}
-
-	#preview(
-		node: FeaSyntaxNode,
-		rules: readonly {
-			readonly from: number[]
-			readonly to: number
-			readonly contextIndex?: number
-		}[],
-	): void {
-		if (this.#feature === undefined || this.#lookupName !== undefined) return
-		if (rules.length > MAX_PREVIEW_EXPANSION) return
-		const range = this.#sourceRange(node)
-		for (const rule of rules)
-			this.ir.push({ feature: this.#feature, ...rule, range })
-	}
-
 	// -- Output ------------------------------------------------------------
 
 	/**
@@ -2194,5 +2142,5 @@ class FeaCompiler {
 export function compileFeaLayout(input: FeaCompileInput): FeaLayoutCompilation {
 	const compiler = new FeaCompiler(input)
 	const layout = compiler.compile()
-	return { layout, ir: compiler.ir, diagnostics: compiler.diagnostics }
+	return { layout, diagnostics: compiler.diagnostics }
 }

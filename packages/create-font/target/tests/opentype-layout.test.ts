@@ -1,73 +1,122 @@
 import { describe, expect, test } from "vite-plus/test"
+import { withVariableFontLayout } from "../src/opentype-layout.ts"
 import {
-	applySubstitutions,
-	serializeGsub,
-	withVariableFontSubstitutions,
-} from "../src/opentype-layout.ts"
-import { addLayoutFeature } from "../src/layout.ts"
+	addLayoutFeature,
+	remapLayoutGlyphs,
+	type OpenTypeLayout,
+} from "../src/layout.ts"
 import { serializeVariableFont } from "../src/serialization.ts"
 import { ingestVariableFont } from "../src/validation.ts"
 import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
 
-describe("OpenType substitutions", () => {
-	test("serializes liga and calt lookups into a GSUB table", () => {
-		const bytes = serializeGsub([
-			{ feature: "liga", from: [1, 2], to: 3 },
-			{ feature: "calt", from: [4], to: 5 },
-		])
-		expect(new DataView(bytes.buffer).getUint32(0, false)).toBe(0x0001_0000)
-		expect(new TextDecoder().decode(bytes)).toContain("DFLT")
-		expect(new TextDecoder().decode(bytes)).toContain("liga")
-		expect(new TextDecoder().decode(bytes)).toContain("calt")
-	})
-
-	test("shapes an f_i ligature only while liga is enabled", () => {
-		const input = [
-			{ glyph: 1, textStart: 0, textEnd: 1 },
-			{ glyph: 2, textStart: 1, textEnd: 2 },
-		]
-		const rules = [{ feature: "liga", from: [1, 2], to: 3 }]
-		expect(applySubstitutions(input, rules, new Set())).toHaveLength(2)
-		expect(applySubstitutions(input, rules, new Set(["liga"]))).toEqual([
-			{ glyph: 3, textStart: 0, textEnd: 2 },
-		])
-	})
-
-	test("applies a contextual calt rule only with its lookahead", () => {
-		const rules = [
+const ligatureLayout = (from: number[], to: number): OpenTypeLayout => ({
+	gsub: {
+		lookups: [
 			{
-				feature: "calt",
-				from: [4, 1],
-				to: 5,
-				contextIndex: 0,
+				type: "ligature",
+				flags: 0,
+				ligatures: [{ components: from, glyph: to }],
 			},
-		]
-		const glyph = (value: number, index: number) => ({
-			glyph: value,
-			textStart: index,
-			textEnd: index + 1,
-		})
-		expect(
-			applySubstitutions([glyph(4, 0), glyph(2, 1)], rules, new Set(["calt"])),
-		).toEqual([glyph(4, 0), glyph(2, 1)])
-		expect(
-			applySubstitutions([glyph(4, 0), glyph(1, 1)], rules, new Set(["calt"])),
-		).toEqual([glyph(5, 0), glyph(1, 1)])
-		expect(() => serializeGsub(rules)).not.toThrow()
-	})
+		],
+		features: [{ tag: "liga", lookups: [0] }],
+		languageSystems: [{ script: "DFLT", language: "dflt", features: [0] }],
+	},
+})
 
-	test("default font serialization consumes compilation-owned substitutions", () => {
-		const ingested = ingestVariableFont(makeGeometricOFont())
+function tableTags(bytes: Uint8Array): string[] {
+	const count = new DataView(bytes.buffer).getUint16(4, false)
+	return Array.from({ length: count }, (_, index) =>
+		new TextDecoder().decode(bytes.slice(12 + index * 16, 16 + index * 16)),
+	)
+}
+
+describe("withVariableFontLayout", () => {
+	test("writes the layout's GSUB and keeps the font's kerning", () => {
+		const ingested = ingestVariableFont({
+			...makeGeometricOFont(),
+			kerning: [{ left: 1, right: 1, value: -20 }],
+		})
 		if (!ingested.ok) throw new Error("fixture failed ingestion")
-		const font = withVariableFontSubstitutions(ingested.value, [
-			{ feature: "liga", from: [1, 2], to: 3 },
-		])
-		const bytes = serializeVariableFont(font)
-		const count = new DataView(bytes.buffer).getUint16(4, false)
-		const tags = Array.from({ length: count }, (_, index) =>
-			new TextDecoder().decode(bytes.slice(12 + index * 16, 16 + index * 16)),
+		const bytes = serializeVariableFont(
+			withVariableFontLayout(ingested.value, ligatureLayout([1, 1], 1)),
 		)
-		expect(tags).toContain("GSUB")
+		expect(tableTags(bytes)).toEqual(expect.arrayContaining(["GSUB", "GPOS"]))
+	})
+})
+
+describe("remapLayoutGlyphs", () => {
+	test("renumbers glyphs and drops what refers to a missing glyph", () => {
+		// Source glyphs 0..4 compile to 0..3 without glyph 2.
+		const glyphOf = (glyph: number) =>
+			glyph === 2 ? undefined : glyph > 2 ? glyph - 1 : glyph
+		const layout: OpenTypeLayout = {
+			gsub: {
+				lookups: [
+					{
+						type: "single",
+						flags: 0,
+						mapping: [
+							[1, 3],
+							[2, 4],
+						],
+					},
+					{
+						type: "ligature",
+						flags: 0,
+						ligatures: [
+							{ components: [3, 4], glyph: 1 },
+							{ components: [2, 4], glyph: 1 },
+						],
+					},
+					{
+						type: "chain",
+						flags: 0,
+						rules: [
+							{
+								backtrack: [[2, 3]],
+								input: [[1]],
+								lookahead: [],
+								lookups: [{ sequenceIndex: 0, lookupIndex: 0 }],
+							},
+							{
+								backtrack: [[2]],
+								input: [[1]],
+								lookahead: [],
+								lookups: [{ sequenceIndex: 0, lookupIndex: 0 }],
+							},
+						],
+					},
+				],
+				features: [{ tag: "calt", lookups: [0, 1, 2] }],
+				languageSystems: [{ script: "DFLT", language: "dflt", features: [0] }],
+			},
+			glyphClasses: [
+				{ glyph: 2, glyphClass: 3 },
+				{ glyph: 4, glyphClass: 3 },
+			],
+		}
+		const remapped = remapLayoutGlyphs(layout, glyphOf)
+		expect(remapped.gsub?.lookups).toEqual([
+			{ type: "single", flags: 0, mapping: [[1, 2]] },
+			{
+				type: "ligature",
+				flags: 0,
+				ligatures: [{ components: [2, 3], glyph: 1 }],
+			},
+			{
+				type: "chain",
+				flags: 0,
+				rules: [
+					{
+						backtrack: [[2]],
+						input: [[1]],
+						lookahead: [],
+						lookups: [{ sequenceIndex: 0, lookupIndex: 0 }],
+					},
+				],
+			},
+		])
+		expect(remapped.glyphClasses).toEqual([{ glyph: 3, glyphClass: 3 }])
 	})
 })
 

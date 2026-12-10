@@ -12,7 +12,6 @@ import type {
 } from "./model.ts"
 import { serializeLayout } from "./layout.ts"
 import { postGlyphNames } from "./post.ts"
-import { serializeGsub, type FeatureSubstitution } from "./opentype-layout.ts"
 
 function serializeGpos(font: VariableFont): Uint8Array {
 	const grouped = new Map<number, { right: number; value: number }[]>()
@@ -936,14 +935,7 @@ function setTag(bytes: Uint8Array, offset: number, tag: string): void {
 }
 
 /** Serializes one validated target-v1 font to deterministic TrueType SFNT bytes. */
-export interface SerializeVariableFontOptions {
-	readonly substitutions?: readonly FeatureSubstitution[]
-}
-
-export function serializeVariableFont(
-	font: VariableFont,
-	options: SerializeVariableFontOptions = {},
-): Uint8Array {
+export function serializeVariableFont(font: VariableFont): Uint8Array {
 	const plan = createLoweringPlan(font)
 	const names = createNamePlan(font)
 	const glyf = serializeGlyf(font, plan)
@@ -970,10 +962,6 @@ export function serializeVariableFont(
 	}
 	if (font.layout === undefined) {
 		if (font.kerning.length > 0) tables.set("GPOS", serializeGpos(font))
-		const substitutions = options.substitutions ?? font.substitutions ?? []
-		if (substitutions.length > 0) {
-			tables.set("GSUB", serializeGsub(substitutions))
-		}
 	} else {
 		const layout = serializeLayout(font.layout, {
 			glyphCount: font.glyphs.length,

@@ -23,10 +23,7 @@ import {
 import type { RegularAtomToken } from "atom.io"
 
 import { makeDemoFont } from "./demo-font.ts"
-import type {
-	EditorFeatureLayout,
-	EditorFeatureSubstitution,
-} from "./browser-api.ts"
+import type { EditorFeatureLayout } from "./browser-api.ts"
 import type { CanvasView } from "./canvas-view.ts"
 import type { CurvatureSide } from "./curvature-comb.ts"
 import { createFontFaviconPreview } from "./document-metadata.ts"
@@ -165,7 +162,6 @@ function validationStatus(
 export function createEditorWorkspace(
 	source: EditorFontSource = makeDemoFont(),
 	initialValidation?: EditorValidationStatus,
-	initialFeatureSubstitutions: readonly EditorFeatureSubstitution[] = [],
 	initialFeatureLayout?: EditorFeatureLayout,
 ) {
 	const font = createFontEditorState({ key: "create-font/editor/font" })
@@ -202,23 +198,26 @@ export function createEditorWorkspace(
 		key: "previewText",
 		default: "AHO\nnon",
 	})
-	const featureLayoutAtom = font.silo.atom<PreparedFeatureLayout | null>({
-		key: "featureLayout",
-		default:
-			initialFeatureLayout === undefined
-				? null
-				: prepareFeatureLayout(initialFeatureLayout),
-	})
+	const previewFeatureLayoutAtom = font.silo.atom<PreparedFeatureLayout | null>(
+		{
+			key: "previewFeatureLayout",
+			default:
+				initialFeatureLayout === undefined
+					? null
+					: prepareFeatureLayout(initialFeatureLayout),
+		},
+	)
 	const fontFeaturesEnabledAtom = font.silo.atom<boolean>({
 		key: "fontFeaturesEnabled",
 		default: true,
 	})
-	font.actions.setFeatureSubstitutions(
-		initialFeatureSubstitutions.map((rule) => ({
-			...rule,
-			from: rule.from as readonly GlyphId[],
-			to: rule.to as GlyphId,
-		})),
+	font.actions.setFeatureLayout(
+		initialFeatureLayout === undefined
+			? null
+			: {
+					glyphIds: initialFeatureLayout.glyphIds as readonly GlyphId[],
+					layout: initialFeatureLayout.layout,
+				},
 	)
 	const caretIndexAtom = font.silo.atom<number>({
 		key: "caretIndex",
@@ -538,7 +537,9 @@ export function createEditorWorkspace(
 				ReturnType<typeof readEditorGlyph>
 			>()
 			// Shape each line, as a text field would, before reading glyphs.
-			const featureLayout = fontFeaturesEnabled ? get(featureLayoutAtom) : null
+			const featureLayout = fontFeaturesEnabled
+				? get(previewFeatureLayoutAtom)
+				: null
 			const lines: (readonly PreviewCluster[])[] = []
 			const lineBreaks: { textStart: number; textEnd: number }[] = []
 			let line: PreviewCluster[] = []
@@ -653,7 +654,7 @@ export function createEditorWorkspace(
 				if (glyph?.name === ".notdef") break
 			}
 			get(fontFeaturesEnabledAtom)
-			get(featureLayoutAtom)
+			get(previewFeatureLayoutAtom)
 			const previewRun = font.silo.getState(previewRunSelector)
 			const containingGlyph = previewRun.find(
 				(item): item is PreviewRunGlyph =>
@@ -1235,24 +1236,21 @@ export function createEditorWorkspace(
 			},
 			setFeatureLayout(featureLayout: EditorFeatureLayout | undefined): void {
 				font.silo.setState(
-					featureLayoutAtom,
+					previewFeatureLayoutAtom,
 					featureLayout === undefined
 						? null
 						: prepareFeatureLayout(featureLayout),
 				)
-			},
-			/** Substitutions compiled into the live preview font. */
-			setFeatureSubstitutions(
-				substitutions: readonly EditorFeatureSubstitution[],
-			): void {
-				font.actions.setFeatureSubstitutions(
-					substitutions.map((rule) => ({
-						...rule,
-						from: rule.from as readonly GlyphId[],
-						to: rule.to as GlyphId,
-					})),
+				font.actions.setFeatureLayout(
+					featureLayout === undefined
+						? null
+						: {
+								glyphIds: featureLayout.glyphIds as readonly GlyphId[],
+								layout: featureLayout.layout,
+							},
 				)
 			},
+
 			toggleFontFeatures(): void {
 				font.silo.setState(fontFeaturesEnabledAtom, (enabled) => !enabled)
 			},

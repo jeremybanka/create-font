@@ -17,11 +17,13 @@ import {
 } from "atom.io"
 import {
 	ingestVariableFont,
-	withVariableFontSubstitutions,
+	remapLayoutGlyphs,
+	withVariableFontLayout,
 	CREATE_FONT_FORMAT,
 	CREATE_FONT_IR_VERSION,
 	type CharacterMapEntrySource,
 	type GeneratedLayout,
+	type OpenTypeLayout,
 	type GlyphVariationSource,
 	type NamedInstanceSource,
 	type PointSource,
@@ -1529,16 +1531,13 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		key: "glyphIds",
 		default: Object.freeze([]),
 	})
-	const featureSubstitutionsAtom = silo.atom<
-		readonly {
-			readonly feature: string
-			readonly from: readonly GlyphId[]
-			readonly to: GlyphId
-			readonly contextIndex?: number
-		}[]
-	>({
-		key: "featureSubstitutions",
-		default: Object.freeze([]),
+	/** Compiled feature layout whose glyph numbers index `glyphIds`. */
+	const featureLayoutAtom = silo.atom<{
+		readonly glyphIds: readonly GlyphId[]
+		readonly layout: OpenTypeLayout
+	} | null>({
+		key: "featureLayout",
+		default: null,
 	})
 	const cmapCodePointsAtom = silo.atom<readonly number[]>({
 		key: "cmapCodePoints",
@@ -1781,7 +1780,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		defaultMasterIdAtom,
 		instanceIdsAtom,
 		glyphIdsAtom,
-		featureSubstitutionsAtom,
+		featureLayoutAtom,
 		cmapCodePointsAtom,
 		kerningAtom,
 	])
@@ -4965,31 +4964,29 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						ingestionWarnings: ingested.warnings,
 					} as const)
 				}
-				const glyphIndices = new Map(
-					get(glyphIdsAtom).map((glyphId, index) => [glyphId, index]),
-				)
-				const substitutions = get(featureSubstitutionsAtom).flatMap((rule) => {
-					const from = rule.from.map((glyphId) => glyphIndices.get(glyphId))
-					const to = glyphIndices.get(rule.to)
-					return from.some((glyphId) => glyphId === undefined) ||
-						to === undefined
-						? []
-						: [
-								{
-									feature: rule.feature,
-									from: from as number[],
-									to,
-									...(rule.contextIndex === undefined
-										? {}
-										: { contextIndex: rule.contextIndex }),
-								},
-							]
-				})
+				const featureLayout = get(featureLayoutAtom)
+				const exported = get(exportedGlyphIdsSelector)
+				let font = ingested.value
+				if (featureLayout !== null && exported.ok) {
+					// Compiled glyphs are the exported ones, in order.
+					const compiledIndex = new Map(
+						exported.value.map((glyphId, index) => [glyphId, index]),
+					)
+					font = withVariableFontLayout(
+						font,
+						remapLayoutGlyphs(featureLayout.layout, (glyph) => {
+							const glyphId = featureLayout.glyphIds[glyph]
+							return glyphId === undefined
+								? undefined
+								: compiledIndex.get(glyphId)
+						}),
+					)
+				}
 				return deepFreeze({
 					ok: true,
 					stage: "compiled",
 					source: projected.value,
-					font: withVariableFontSubstitutions(ingested.value, substitutions),
+					font,
 					projectionWarnings: projected.warnings,
 					ingestionWarnings: ingested.warnings,
 				} as const)
@@ -9881,15 +9878,17 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				)
 				markDocumentChanged()
 			},
-			setFeatureSubstitutions(
-				substitutions: readonly {
-					readonly feature: string
-					readonly from: readonly GlyphId[]
-					readonly to: GlyphId
-					readonly contextIndex?: number
-				}[],
+			/**
+			 * Sets the compiled feature layout the live font carries; its glyph
+			 * numbers index `glyphIds`.
+			 */
+			setFeatureLayout(
+				featureLayout: {
+					readonly glyphIds: readonly GlyphId[]
+					readonly layout: OpenTypeLayout
+				} | null,
 			): void {
-				silo.setState(featureSubstitutionsAtom, deepFreeze([...substitutions]))
+				silo.setState(featureLayoutAtom, featureLayout)
 			},
 			markDocumentChanged,
 			load<const CoWrites extends readonly FontLoadCoWriteCandidate[]>(
