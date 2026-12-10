@@ -141,8 +141,14 @@ function withCustomParameter(
 	value: GlyphsPlistNode | undefined,
 ): GlyphsPlistDictionary {
 	const parameters = dictionaries(entry(root, "customParameters"))
+	// Glyphs ignores disabled parameters, so edits go to the enabled one and a
+	// disabled one is kept as it is.
 	const index = parameters.findIndex(
-		(parameter) => text(entry(parameter, "name")) === name,
+		(parameter) =>
+			text(entry(parameter, "name")) === name &&
+			!["1", "true"].includes(
+				text(entry(parameter, "disabled"))?.toLowerCase() ?? "",
+			),
 	)
 	if (value === undefined)
 		return index < 0

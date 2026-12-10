@@ -42,4 +42,27 @@ describe("fvarInstances", () => {
 			},
 		])
 	})
+
+	it("gives instances that would share a PostScript name distinct ones", () => {
+		const long = "X".repeat(70)
+		expect(
+			fvarInstances(names, axes, [
+				{ name: "Semi Bold", coordinates: { wght: 60 } },
+				{ name: "Semi-Bold", coordinates: { wght: 65 } },
+				{
+					name: "Kept",
+					coordinates: { wght: 70 },
+					postScriptName: "Theia03-SemiBold3",
+				},
+				{ name: `${long}A`, coordinates: { wght: 80 } },
+				{ name: `${long}B`, coordinates: { wght: 90 } },
+			]).map(({ postScriptName }) => postScriptName),
+		).toEqual([
+			"Theia03-SemiBold",
+			"Theia03-SemiBold2",
+			"Theia03-SemiBold3",
+			`Theia03-${long}`.slice(0, 63),
+			`${`Theia03-${long}`.slice(0, 62)}2`,
+		])
+	})
 })

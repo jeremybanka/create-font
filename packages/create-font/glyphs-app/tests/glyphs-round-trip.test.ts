@@ -703,6 +703,53 @@ describe("Glyphs round trip", () => {
 		)
 	})
 
+	it("removes Glyphs kerning when the last pair is deleted, and renames pairs with their glyphs", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const kerned = exportGlyphsSource({
+			...base,
+			source: {
+				...base.source,
+				kerning: [
+					{
+						left: "glyph:Aacute" as GlyphId,
+						right: "glyph:A" as GlyphId,
+						value: -40,
+					},
+				],
+			},
+		})
+		expect(kerned.text).toContain("kerningLTR = {")
+		const project = throughProjectFiles(importOk(kerned.text))
+		expect(project.source.kerning).toHaveLength(1)
+
+		// Deleting the only pair removes the table, so it doesn't come back.
+		const deleted = exportGlyphsSource({
+			...project,
+			source: { ...project.source, kerning: [] },
+		})
+		expect(deleted.text).not.toContain("kerningLTR")
+		expect(importOk(deleted.text).source.kerning ?? []).toEqual([])
+
+		// Renaming a kerned glyph, even keeping its id, renames it in the pair.
+		const renamed = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				glyphs: project.source.glyphs.map((item) =>
+					item.name === "A" ? { ...item, name: "Anew" } : item,
+				),
+			},
+		})
+		expect(renamed.warnings).toEqual([])
+		expect(importOk(renamed.text).source.kerning).toEqual([
+			{
+				left: "glyph:Aacute",
+				right: "glyph:Anew",
+				values: { "master:m01": -40, "master:m02": -40 },
+			},
+		])
+	})
+
 	it("writes kerning edits back to Glyphs", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const source: EditorFontSource = {
@@ -944,6 +991,47 @@ A = 15;
 			},
 		})
 		expect(cleared.text).not.toContain("Axis Location")
+	})
+
+	it("ignores disabled line-metric parameters and keeps them on export", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const { metrics } = project.source
+		const override = metrics.ascender + 200
+		const enabled = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				metrics: { ...metrics, typoAscender: override },
+			},
+		}).text
+		const disabled = ["typoAscender", "hheaAscender"].reduce(
+			(text, name) =>
+				text.replaceAll(
+					`name = ${name};\nvalue = ${override};`,
+					`disabled = 1;\nname = ${name};\nvalue = ${override};`,
+				),
+			enabled,
+		)
+		expect(disabled).not.toBe(enabled)
+
+		// Glyphs ignores them, so the import does too.
+		const imported = throughProjectFiles(importOk(disabled))
+		expect(imported.source.metrics.typoAscender).toBeUndefined()
+		expect(exportGlyphsSource(imported).text).toBe(disabled)
+
+		// An edit adds enabled parameters and leaves the disabled ones alone.
+		const edited = exportGlyphsSource({
+			...imported,
+			source: {
+				...imported.source,
+				metrics: { ...imported.source.metrics, typoAscender: override + 1 },
+			},
+		}).text
+		const masterCount = project.source.masters.length
+		expect(edited.split(`disabled = 1;\nname = typoAscender;`).length - 1).toBe(
+			masterCount,
+		)
+		expect(importOk(edited).source.metrics.typoAscender).toBe(override + 1)
 	})
 
 	it("reports hhea metrics that differ from the typographic metrics", () => {

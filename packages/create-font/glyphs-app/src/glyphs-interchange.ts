@@ -200,9 +200,24 @@ export function glyphFingerprint(
 	)
 }
 
-/** Fingerprint of native kerning, which export writes back when it changes. */
+/**
+ * Fingerprint of native kerning, which export writes back when it changes.
+ * Glyphs keys pairs by glyph name, so it covers the names of the glyphs a
+ * pair names directly as well as their ids.
+ */
 export function kerningFingerprint(source: EditorFontSource): string {
-	return fingerprint(canonicalJson(source.kerning ?? []))
+	const names = new Map(source.glyphs.map((glyph) => [glyph.id, glyph.name]))
+	const name = (side: EditorKerningSide) =>
+		isKerningGroupRef(side) ? {} : { name: names.get(side) ?? null }
+	return fingerprint(
+		canonicalJson(
+			(source.kerning ?? []).map((pair) => ({
+				...pair,
+				leftGlyph: name(pair.left),
+				rightGlyph: name(pair.right),
+			})),
+		),
+	)
 }
 
 /**
@@ -275,13 +290,17 @@ function decodeDictionary(
 	return node
 }
 
-/** Merge entries into a dictionary, replacing same-named keys, in sorted order. */
+/**
+ * Merge entries into a dictionary, replacing same-named keys, in sorted order.
+ * An undefined value removes the key.
+ */
 function withEntries(
 	dictionary: GlyphsPlistDictionary,
 	entries: Iterable<readonly [string, GlyphsPlistNode | undefined]>,
 ): GlyphsPlistDictionary {
-	const replacements = plistDictionary(entries)
-	const replaced = new Set(replacements.entries.map((entry) => entry.key))
+	const list = [...entries]
+	const replacements = plistDictionary(list)
+	const replaced = new Set(list.map(([key]) => key))
 	const merged: GlyphsPlistEntry[] = [
 		...dictionary.entries.filter((entry) => !replaced.has(entry.key)),
 		...replacements.entries,

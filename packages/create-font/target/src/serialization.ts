@@ -767,8 +767,9 @@ function serializeOs2(font: VariableFont): Uint8Array {
 }
 
 function serializePost(font: VariableFont): Uint8Array {
+	const names = postGlyphNames(font.glyphs)
 	const writer = new BinaryWriter()
-	writer.fixed(2)
+	writer.fixed(names === null ? 3 : 2)
 	writer.fixed(Number(font.style.italicAngle))
 	writer.i16(Number(font.metrics.underlinePosition))
 	writer.i16(Number(font.metrics.underlineThickness))
@@ -777,7 +778,7 @@ function serializePost(font: VariableFont): Uint8Array {
 	writer.u32(0)
 	writer.u32(0)
 	writer.u32(0)
-	const names = postGlyphNames(font.glyphs)
+	if (names === null) return writer.toUint8Array()
 	writer.u16(names.indices.length)
 	for (const index of names.indices) writer.u16(index)
 	for (const name of names.customNames) {
