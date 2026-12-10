@@ -19,13 +19,13 @@ describe(`glyph preview`, () => {
 			glyph,
 			razorMasterId,
 			source.metrics,
-			source.metadata.unitsPerEm,
+			source.metrics.unitsPerEm,
 		)
 		const black = createGlyphPreview(
 			glyph,
 			blackMasterId,
 			source.metrics,
-			source.metadata.unitsPerEm,
+			source.metrics.unitsPerEm,
 		)
 
 		expect(razor?.path).toContain(`M 500 752`)
@@ -54,7 +54,7 @@ describe(`glyph preview`, () => {
 			blank,
 			razorMasterId,
 			source.metrics,
-			source.metadata.unitsPerEm,
+			source.metrics.unitsPerEm,
 		)
 		const viewBox = preview?.viewBox.split(` `).map(Number)
 
@@ -83,7 +83,7 @@ describe(`glyph preview`, () => {
 			openGlyph,
 			razorMasterId,
 			source.metrics,
-			source.metadata.unitsPerEm,
+			source.metrics.unitsPerEm,
 		)
 
 		expect(preview?.path).not.toContain("M 500 820")

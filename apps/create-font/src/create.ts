@@ -30,6 +30,7 @@ import {
 import {
 	CREATE_FONT_EDITOR_FORMAT,
 	CREATE_FONT_EDITOR_VERSION,
+	createdAtOf,
 } from "@create-font/states"
 
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
@@ -104,6 +105,14 @@ function displayName(name: string): string {
 		.join(" ")
 }
 
+/**
+ * Each font is an npm package, so release tools such as changesets can bump
+ * its version.
+ */
+function fontPackageFile(name: string, version: string) {
+	return { name: `${name}-font`, version, private: true }
+}
+
 function initialFontFiles(name: string): FontSourceDirectoryFiles {
 	const family = displayName(name)
 	const compactFamily = family.replace(/[^A-Za-z0-9]/gu, "")
@@ -114,24 +123,22 @@ function initialFontFiles(name: string): FontSourceDirectoryFiles {
 			sourceVersion: CREATE_FONT_SOURCE_VERSION,
 			editorFormat: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
+			// Written once: the font's birth date, which becomes head.created.
+			createdAt: createdAtOf(new Date()),
 		},
-		"metadata.json": {
-			unitsPerEm: 1000,
-			fontRevision: 1,
-			vendorId: "NONE",
-			lowestPpem: 8,
-		},
+		"package.json": fontPackageFile(name, "0.1.0"),
 		"names.json": {
 			family,
 			subfamily: "Regular",
-			uniqueId: `${family}:Regular:1.000`,
 			fullName: `${family} Regular`,
-			version: "Version 1.000",
+			vendorId: "NONE",
 			postScriptName: `${compactFamily}-Regular`,
 			typographicFamily: family,
 			typographicSubfamily: "Regular",
 		},
 		"metrics.json": {
+			unitsPerEm: 1000,
+			lowestPpem: 8,
 			ascender: 800,
 			descender: -200,
 			lineGap: 0,
@@ -232,6 +239,8 @@ async function createFontFiles(
 							)
 						return { ...result.value }
 					})()
+		if (imported !== undefined)
+			files["package.json"] = fontPackageFile(name, imported.source.version)
 		if (imported !== undefined)
 			files["features/index.json"] =
 				imported.featureFile === undefined

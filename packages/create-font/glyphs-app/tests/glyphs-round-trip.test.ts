@@ -472,7 +472,7 @@ function glyph(source: EditorFontSource, name: string) {
 describe("Glyphs round trip", () => {
 	it("keeps components and anchors native", () => {
 		const { source, interchange } = importOk(fixture)
-		expect(source.editorVersion).toBe(6)
+		expect(source.editorVersion).toBe(7)
 		const regular = "master:m01" as MasterId
 		const layerOf = (name: string) =>
 			glyph(source, name).layers.find((layer) => layer.masterId === regular)!
@@ -817,7 +817,7 @@ A = 15;
 				family: "Round Trip Pro",
 				typographicFamily: "Round Trip Pro",
 			},
-			metadata: { ...base.metadata, fontRevision: 1.002 },
+			version: "1.0.2",
 			metrics: {
 				...base.metrics,
 				ascender: 810,
@@ -1055,6 +1055,81 @@ A = 15;
 			},
 		})
 		expect(cleared.text).not.toContain("Axis Location")
+	})
+
+	it("reads Glyphs' version as semver and keeps the rest in userData", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		// versionMinor holds minor × 10 + patch.
+		expect(project.source.version).toBe("1.0.0")
+		const plain = exportGlyphsSource({
+			...project,
+			source: { ...project.source, version: "0.4.1" },
+		})
+		expect(plain.warnings).toEqual([])
+		expect(plain.text).toContain(`versionMajor = 0;\nversionMinor = 41;`)
+		expect(plain.text).not.toContain(`"create-font"`)
+		expect(importOk(plain.text).source.version).toBe("0.4.1")
+
+		// A prerelease and versionInFamilyName have no Glyphs field.
+		const source: EditorFontSource = {
+			...project.source,
+			version: "0.4.1-beta.2",
+			names: { ...project.source.names, versionInFamilyName: true },
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.warnings).toEqual([])
+		expect(exported.text).toContain(`versionMajor = 0;\nversionMinor = 41;`)
+		expect(exported.text).toContain(
+			`"create-font" = {\nversion = "0.4.1-beta.2";\nversionInFamilyName = 1;\n};`,
+		)
+		const reimported = importOk(exported.text)
+		expect(reimported.source.version).toBe("0.4.1-beta.2")
+		expect(reimported.source.names.versionInFamilyName).toBe(true)
+		const roundTripped = throughProjectFiles(reimported)
+		expect(exportGlyphsSource(roundTripped).text).toBe(exported.text)
+
+		// Glyphs' own version, edited apart from the create-font one, is reported.
+		const edited = importGlyphsSource(
+			exported.text.replace(`versionMinor = 41;`, `versionMinor = 50;`),
+		)
+		if (!edited.ok) throw new Error("import failed")
+		expect(edited.value.source.version).toBe("0.4.1-beta.2")
+		expect(JSON.stringify(edited.value.warnings)).toContain(
+			"differs from the create-font version",
+		)
+	})
+
+	it("reads Glyphs' date as createdAt and writes an edited one back", () => {
+		const dated = compiledFeatureFixture.replace(
+			`.formatVersion = 3;\n`,
+			`.formatVersion = 3;\ndate = "2020-04-20 18:01:04 +0200";\n`,
+		)
+		const project = throughProjectFiles(importOk(dated))
+		expect(project.source.createdAt).toBe("2020-04-20T16:01:04Z")
+		// Unchanged, the date is written as Glyphs had it.
+		expect(exportGlyphsSource(project).text).toContain(
+			`date = "2020-04-20 18:01:04 +0200";`,
+		)
+		const edited = exportGlyphsSource({
+			...project,
+			source: { ...project.source, createdAt: "2021-05-06T07:08:09Z" },
+		})
+		expect(edited.warnings).toEqual([])
+		expect(edited.text).toContain(`date = "2021-05-06 07:08:09 +0000";`)
+		expect(importOk(edited.text).source.createdAt).toBe("2021-05-06T07:08:09Z")
+
+		// Without a date, the font is dated at the Unix epoch, with a warning.
+		const undated = importGlyphsSource(compiledFeatureFixture)
+		if (!undated.ok) throw new Error("import failed")
+		expect(undated.value.source.createdAt).toBe("1970-01-01T00:00:00Z")
+		expect(JSON.stringify(undated.value.warnings)).toContain("$.date")
+		// An import that creates a project dates it instead.
+		const created = importGlyphsSource(compiledFeatureFixture, {
+			createdAt: "2026-12-09T00:00:00Z",
+		})
+		if (!created.ok) throw new Error("import failed")
+		expect(created.value.source.createdAt).toBe("2026-12-09T00:00:00Z")
+		expect(JSON.stringify(created.value.warnings)).not.toContain("$.date")
 	})
 
 	it("rewrites Axis Location when a mapped axis is renamed or a record moves", () => {

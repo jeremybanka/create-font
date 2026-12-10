@@ -193,8 +193,12 @@ describe(`font favicon`, () => {
 		])
 		const modified = {
 			...source,
-			metadata: { ...source.metadata, unitsPerEm: 16_384 },
-			metrics: { ...source.metrics, ascender: 20_000, descender: -10_000 },
+			metrics: {
+				...source.metrics,
+				unitsPerEm: 16_384,
+				ascender: 20_000,
+				descender: -10_000,
+			},
 			glyphs: source.glyphs.map((glyph) =>
 				glyph.id === oGlyphId
 					? {

@@ -8,9 +8,12 @@
  * reported, and the document keeps Glyphs' values for them.
  */
 
+import { glyphsDateOf } from "./glyphs-date.ts"
 import {
 	designToUser,
+	fontRevisionOf,
 	legacyFontNames,
+	parseFontVersion,
 	type EditorAxisSource,
 	type EditorFontSource,
 	type EditorInstanceSource,
@@ -28,11 +31,11 @@ import {
 	type GlyphsPlistEntry,
 	type GlyphsPlistNode,
 } from "./glyphs-plist.ts"
+import { postScriptFamilyName } from "./postscript-names.ts"
 
 /** Native font-level data as imported, compared field by field on export. */
 export type ImportedFontInfo = Pick<
 	EditorFontSource,
-	| "metadata"
 	| "names"
 	| "metrics"
 	| "style"
@@ -40,11 +43,20 @@ export type ImportedFontInfo = Pick<
 	| "masters"
 	| "defaultMasterId"
 	| "instances"
+	| "version"
+	| "createdAt"
 >
+
+/**
+ * The root userData key holding create-font settings that Glyphs has no field
+ * for: the font's semantic version and whether it goes in the family name.
+ */
+export const CREATE_FONT_USER_DATA_KEY = "create-font"
 
 export function importedFontInfo(source: EditorFontSource): ImportedFontInfo {
 	return {
-		metadata: source.metadata,
+		version: source.version,
+		createdAt: source.createdAt,
 		names: source.names,
 		metrics: source.metrics,
 		style: source.style,
@@ -70,6 +82,29 @@ function entry(
 	key: string,
 ): GlyphsPlistNode | undefined {
 	return dictionary.entries.find((item) => item.key === key)?.value
+}
+
+/**
+ * Sets the create-font entry in the font's userData, keeping any other
+ * entries; an empty entry removes it, and an empty userData goes with it.
+ */
+function withCreateFontUserData(
+	root: GlyphsPlistDictionary,
+	value: GlyphsPlistDictionary,
+): GlyphsPlistDictionary {
+	const current = entry(root, "userData")
+	const userData = setEntries(
+		current?.kind === "dictionary" ? current : plistDictionary([]),
+		[
+			[
+				CREATE_FONT_USER_DATA_KEY,
+				value.entries.length === 0 ? undefined : value,
+			],
+		],
+	)
+	return setEntries(root, [
+		["userData", userData.entries.length === 0 ? undefined : userData],
+	])
 }
 
 /** Sets or removes keys, keeping Glyphs' sorted key order. */
@@ -263,41 +298,78 @@ export function writeBackFontInfo(
 		root = setEntries(root, [
 			["familyName", plistString(names.typographicFamily)],
 		])
-	const legacy = legacyFontNames(
-		names.typographicFamily,
-		names.typographicSubfamily,
+	// Glyphs derives these from the family name and the default style, so a
+	// value that matches what it would derive is written by familyName.
+	const derived: Partial<Record<keyof typeof names, string>> = {
+		...legacyFontNames(names.typographicFamily, names.typographicSubfamily),
+		fullName: `${names.typographicFamily} ${names.typographicSubfamily}`,
+		postScriptName: `${postScriptFamilyName(names.typographicFamily)}-${postScriptFamilyName(names.typographicSubfamily)}`,
+	}
+	// Glyphs stores the revision the build derives from the version. The
+	// version itself goes in the font's userData when the revision can't say
+	// all of it (a prerelease or build), as does versionInFamilyName.
+	const version = parseFontVersion(source.version)
+	const versionInFamilyName = names.versionInFamilyName === true
+	if (!version.ok) unwritten.push("version")
+	else if (source.version !== imported.version) {
+		const revision = fontRevisionOf(version.value)
+		const major = Math.floor(revision)
+		root = setEntries(root, [
+			["versionMajor", plistNumber(major)],
+			["versionMinor", plistNumber(Math.round((revision - major) * 1000))],
+		])
+	}
+	const versionInRevision =
+		version.ok &&
+		version.value.prerelease === undefined &&
+		version.value.build === undefined
+	if (
+		source.version !== imported.version ||
+		versionInFamilyName !== (imported.names.versionInFamilyName === true)
 	)
+		root = withCreateFontUserData(
+			root,
+			plistDictionary([
+				[
+					"version",
+					versionInRevision ? undefined : plistString(source.version),
+				],
+				[
+					"versionInFamilyName",
+					versionInFamilyName ? plistNumber(1) : undefined,
+				],
+			]),
+		)
+	if (source.createdAt !== imported.createdAt)
+		root = setEntries(root, [
+			["date", plistString(glyphsDateOf(source.createdAt))],
+		])
+	if (names.vendorId !== imported.names.vendorId)
+		root = withCustomParameter(root, "vendorID", plistString(names.vendorId))
 	for (const key of Object.keys(names) as (keyof typeof names)[]) {
-		if (key === "typographicFamily" || names[key] === imported.names[key])
+		if (
+			key === "typographicFamily" ||
+			key === "versionInFamilyName" ||
+			key === "vendorId" ||
+			names[key] === imported.names[key]
+		)
 			continue
-		if ((key === "family" || key === "subfamily") && names[key] === legacy[key])
-			continue
+		if (derived[key] !== undefined && names[key] === derived[key]) continue
 		unwritten.push(`names.${key}`)
 	}
 
-	// Metadata.
-	const { metadata } = source
-	if (metadata.unitsPerEm !== imported.metadata.unitsPerEm)
-		root = setEntries(root, [["unitsPerEm", plistNumber(metadata.unitsPerEm)]])
-	if (metadata.fontRevision !== imported.metadata.fontRevision) {
-		const major = Math.floor(metadata.fontRevision)
-		const minor = Math.round((metadata.fontRevision - major) * 1000)
-		root = setEntries(root, [
-			["versionMajor", plistNumber(major)],
-			["versionMinor", plistNumber(minor)],
-		])
-	}
-	if (metadata.vendorId !== imported.metadata.vendorId)
-		root = withCustomParameter(root, "vendorID", plistString(metadata.vendorId))
-	if (metadata.lowestPpem !== imported.metadata.lowestPpem)
+	// The em and the smallest recommended size.
+	const { metrics } = source
+	if (metrics.unitsPerEm !== imported.metrics.unitsPerEm)
+		root = setEntries(root, [["unitsPerEm", plistNumber(metrics.unitsPerEm)]])
+	if (metrics.lowestPpem !== imported.metrics.lowestPpem)
 		root = withCustomParameter(
 			root,
 			"lowestRecPPEM",
-			plistNumber(metadata.lowestPpem),
+			plistNumber(metrics.lowestPpem),
 		)
 
 	// Vertical metrics belong to the default master in Glyphs.
-	const { metrics } = source
 	const metricTypes = dictionaries(entry(root, "metrics")).map((metric) =>
 		text(entry(metric, "type"))?.trim().toLowerCase(),
 	)

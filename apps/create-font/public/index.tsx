@@ -14,7 +14,9 @@ import type {
 import {
 	analyzeFeaProject,
 	assembleEditorFontSource,
+	fromEditorFontFile,
 	initializeFeaParser,
+	toEditorFontFile,
 } from "@create-font/source/browser"
 import { createRoot, type Root } from "react-dom/client"
 
@@ -242,7 +244,10 @@ function writeRecoveryDraft(source: EditorFontSource): void {
 	const key = recoveryStorageKey()
 	if (key === undefined) return
 	try {
-		localStorage.setItem(key, JSON.stringify(source))
+		// Stored as a versioned editor document, so a later release can read
+		// or migrate it.
+		const file = toEditorFontFile(source)
+		if (file.ok) localStorage.setItem(key, JSON.stringify(file.value))
 	} catch {
 		// Recovery is best-effort in restricted browsing contexts.
 	}
@@ -253,7 +258,12 @@ function readRecoveryDraft(): EditorFontSource | undefined {
 	if (key === undefined) return undefined
 	try {
 		const value = localStorage.getItem(key)
-		return value === null ? undefined : (JSON.parse(value) as EditorFontSource)
+		if (value === null) return undefined
+		// Older drafts are migrated; one that doesn't validate is dropped.
+		const draft = fromEditorFontFile(JSON.parse(value))
+		if (draft.ok) return draft.value
+		localStorage.removeItem(key)
+		return undefined
 	} catch {
 		return undefined
 	}

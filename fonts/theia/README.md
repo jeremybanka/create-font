@@ -1,4 +1,4 @@
-# Theia 0.3
+# Theia
 
 Theia is a monospaced coding family by Jeremy Banka with a weight axis, two
 masters, and 717 glyphs. Most of them are built from components and anchors.
@@ -13,7 +13,14 @@ repository's real-world round-trip and layout fixture.
 
 From the repository root, build the variable TrueType font with
 `pnpm font build theia`. The output is written to
-`artifacts/theia/Theia03-Medium.ttf`.
+`artifacts/theia/Theia040-Medium.ttf`.
+
+Theia's version is the `version` in `package.json`, so changesets bumps it
+like any package in the workspace: add a changeset for `@create-font/theia`,
+then run `pnpm release:version`. The build derives the font revision, the
+version string, and the unique ID from it. While Theia is in beta,
+`versionInFamilyName` in `names.json` adds the version to the family, so
+0.4.0 installs as "Theia 0.4.0" beside earlier releases.
 
 Theia is licensed under the Mozilla Public License, version 2.0; see
 `fonts/theia.MPL.txt`.

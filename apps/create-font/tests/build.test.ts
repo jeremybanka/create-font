@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process"
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
+import { promisify } from "node:util"
 
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
@@ -9,6 +11,7 @@ import { runCreateFontCli } from "../src/create-font-cli.ts"
 import { createFileSystemSourceService } from "../src/source-service.ts"
 import { discoverFontProjects } from "../src/workspace.ts"
 
+const execFileAsync = promisify(execFile)
 const temporaryRoots: string[] = []
 
 async function copyWorkbenchSans(): Promise<string> {
@@ -171,6 +174,84 @@ describe(`buildProject`, () => {
 			`name`,
 			`post`,
 		])
+	})
+
+	it(`dates head.modified from the last commit to the font's directory`, async () => {
+		const root = await copyWorkbenchSans()
+		const headDates = async (fontRoot = root) => {
+			const result = await buildProject(fontRoot)
+			if (!result.ok) throw new Error(`build failed`)
+			const bytes = new Uint8Array(await readFile(result.outputs[0]!))
+			const view = new DataView(bytes.buffer, bytes.byteOffset)
+			const index = tableTags(bytes).indexOf(`head`)
+			const offset = view.getUint32(12 + index * 16 + 8)
+			return {
+				created: view.getBigUint64(offset + 20),
+				modified: view.getBigUint64(offset + 28),
+				warnings: result.warnings.map(({ code }) => code),
+			}
+		}
+		// Seconds since 1904 for a Unix time.
+		const opentype = (unix: number) => BigInt(unix) + 2_082_844_800n
+		const manifest = JSON.parse(
+			await readFile(resolve(root, `create-font.json`), `utf8`),
+		) as { createdAt: string }
+		const created = opentype(Date.parse(manifest.createdAt) / 1000)
+		const unknown = {
+			created,
+			modified: created,
+			warnings: [`build.modified_date_unknown`],
+		}
+		// Outside git, the build warns and uses createdAt.
+		expect(await headDates()).toEqual(unknown)
+
+		const workspace = resolve(root, `..`, `..`)
+		const git = (date: number, ...args: string[]) =>
+			execFileAsync(
+				`git`,
+				[`-c`, `user.name=Test`, `-c`, `user.email=test@example.com`, ...args],
+				{
+					cwd: workspace,
+					env: {
+						...process.env,
+						GIT_AUTHOR_DATE: `@${date} +0000`,
+						GIT_COMMITTER_DATE: `@${date} +0000`,
+					},
+				},
+			)
+		const committed = (unix: number) => ({
+			created,
+			modified: opentype(unix),
+			warnings: [],
+		})
+		// So does a repository with no commit to the font yet.
+		await git(0, `init`, `-q`)
+		expect(await headDates()).toEqual(unknown)
+		// 2027-01-01: the font is committed.
+		await git(1_798_761_600, `add`, `fonts`)
+		await git(1_798_761_600, `commit`, `-qm`, `Add the font`)
+		expect(await headDates()).toEqual(committed(1_798_761_600))
+		// 2027-01-02: a commit elsewhere leaves the date alone.
+		await writeFile(resolve(workspace, `other.txt`), `Elsewhere.\n`)
+		await git(1_798_848_000, `add`, `other.txt`)
+		await git(1_798_848_000, `commit`, `-qm`, `Edit something else`)
+		expect(await headDates()).toEqual(committed(1_798_761_600))
+		// 2027-01-03: a commit to the font moves it.
+		await writeFile(resolve(root, `README.md`), `Workbench Sans.\n`)
+		await git(1_798_934_400, `add`, `fonts`)
+		await git(1_798_934_400, `commit`, `-qm`, `Edit the font`)
+		expect(await headDates()).toEqual(committed(1_798_934_400))
+
+		// A shallow clone can't tell, so the build warns and uses createdAt.
+		const shallow = resolve(
+			await mkdtemp(resolve(tmpdir(), `create-font-shallow-`)),
+			`repo`,
+		)
+		temporaryRoots.push(resolve(shallow, `..`))
+		await git(0, `clone`, `-q`, `--depth=1`, `file://${workspace}`, shallow)
+		expect(
+			await headDates(resolve(shallow, root.slice(workspace.length + 1))),
+		).toEqual(unknown)
 	})
 
 	it(`preserves the last successful artifact when source validation fails`, async () => {

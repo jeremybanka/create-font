@@ -14,17 +14,22 @@ export interface FontInfoProps {
 }
 
 type Names = EditorFontSource["names"]
-type Metadata = EditorFontSource["metadata"]
 type Metrics = EditorFontSource["metrics"]
 type Style = EditorFontSource["style"]
 
 export function FontInfo({ workspace }: FontInfoProps) {
 	const names = useValue(workspace.font.atoms.names) ?? workspace.document.names
-	const metadata =
-		useValue(workspace.font.atoms.metadata) ?? workspace.document.metadata
 	const metrics =
 		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
 	const style = useValue(workspace.font.atoms.style) ?? workspace.document.style
+	// The version is the font's package.json version, which release tools
+	// bump; builds derive the revision, version string, and unique ID from it.
+	const version =
+		useValue(workspace.font.atoms.fontVersion) ?? workspace.document.version
+	// Written once when the project is created; builds date head.modified
+	// from the commit they build.
+	const createdAt =
+		useValue(workspace.font.atoms.createdAt) ?? workspace.document.createdAt
 	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
 	const masters = useValue(workspace.font.selectors.editorMastersSource) ?? []
 	const instances =
@@ -33,16 +38,6 @@ export function FontInfo({ workspace }: FontInfoProps) {
 		workspace.font.silo.setState(
 			workspace.font.atoms.names,
 			Object.freeze({ ...names, [key]: value }),
-		)
-		workspace.font.actions.markDocumentChanged()
-	}
-	const setMetadata = <Key extends keyof Metadata>(
-		key: Key,
-		value: Metadata[Key],
-	) => {
-		workspace.font.silo.setState(
-			workspace.font.atoms.metadata,
-			Object.freeze({ ...metadata, [key]: value }),
 		)
 		workspace.font.actions.markDocumentChanged()
 	}
@@ -136,14 +131,18 @@ export function FontInfo({ workspace }: FontInfoProps) {
 							onInput={(value) => setNames("postScriptName", value)}
 						/>
 						<TextField
-							label="Unique ID"
-							value={names.uniqueId}
-							onInput={(value) => setNames("uniqueId", value)}
+							label="Version (package.json)"
+							value={
+								names.versionInFamilyName === true
+									? `${version}, added to the family name`
+									: version
+							}
+							readOnly
 						/>
 						<TextField
-							label="Version string"
-							value={names.version}
-							onInput={(value) => setNames("version", value)}
+							label="Created (create-font.json)"
+							value={createdAt}
+							readOnly
 						/>
 					</field-grid>
 				</info-section>
@@ -158,24 +157,18 @@ export function FontInfo({ workspace }: FontInfoProps) {
 					<field-grid>
 						<NumberField
 							label="Units per em"
-							value={metadata.unitsPerEm}
-							onInput={(value) => setMetadata("unitsPerEm", value)}
-						/>
-						<NumberField
-							label="Font revision"
-							step={0.001}
-							value={metadata.fontRevision}
-							onInput={(value) => setMetadata("fontRevision", value)}
+							value={metrics.unitsPerEm}
+							onInput={(value) => setMetrics("unitsPerEm", value)}
 						/>
 						<TextField
 							label="Vendor ID"
-							value={metadata.vendorId}
-							onInput={(value) => setMetadata("vendorId", value)}
+							value={names.vendorId}
+							onInput={(value) => setNames("vendorId", value)}
 						/>
 						<NumberField
 							label="Lowest PPEM"
-							value={metadata.lowestPpem}
-							onInput={(value) => setMetadata("lowestPpem", value)}
+							value={metrics.lowestPpem}
+							onInput={(value) => setMetrics("lowestPpem", value)}
 						/>
 						<NumberField
 							label="Weight class"
@@ -364,10 +357,12 @@ export function FontInfo({ workspace }: FontInfoProps) {
 function TextField({
 	label,
 	onInput,
+	readOnly = false,
 	value,
 }: {
 	readonly label: string
-	readonly onInput: (value: string) => void
+	readonly onInput?: (value: string) => void
+	readonly readOnly?: boolean
 	readonly value: string
 }) {
 	return (
@@ -377,7 +372,8 @@ function TextField({
 				<input
 					type="text"
 					value={value}
-					onInput={(event) => onInput(event.currentTarget.value)}
+					readOnly={readOnly}
+					onInput={(event) => onInput?.(event.currentTarget.value)}
 				/>
 			</label>
 		</text-field>

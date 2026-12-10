@@ -3,6 +3,7 @@
 	"capHeight": 700,
 	"descender": -220,
 	"lineGap": 80,
+	"lowestPpem": 8,
 	"overshoots": {
 		"ascender": 0,
 		"baseline": 12,
@@ -15,6 +16,7 @@
 	},
 	"underlinePosition": -120,
 	"underlineThickness": 60,
+	"unitsPerEm": 1000,
 	"winAscent": 850,
 	"winDescent": 300,
 	"xHeight": 500

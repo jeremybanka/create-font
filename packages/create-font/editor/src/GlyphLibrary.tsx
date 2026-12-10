@@ -194,12 +194,10 @@ function GlyphLibraryItem({
 	const glyph = useValue(workspace.font.selectors.editorGlyphSource, glyphId)
 	const metrics =
 		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const metadata =
-		useValue(workspace.font.atoms.metadata) ?? workspace.document.metadata
 	const preview =
 		glyph === null
 			? null
-			: createGlyphPreview(glyph, activeMasterId, metrics, metadata.unitsPerEm)
+			: createGlyphPreview(glyph, activeMasterId, metrics, metrics.unitsPerEm)
 	return (
 		<glyph-library-item>
 			{glyph === null ? null : (

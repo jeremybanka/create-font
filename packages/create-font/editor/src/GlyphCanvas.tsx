@@ -448,8 +448,6 @@ export function GlyphCanvas({
 	const master = useValue(workspace.font.atoms.master, activeMasterId)
 	const metrics =
 		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const metadata =
-		useValue(workspace.font.atoms.metadata) ?? workspace.document.metadata
 	const masterIds = useValue(workspace.font.atoms.masterIds)
 	const layer = useValue(workspace.ui.activeLayer)
 	const selection = useValue(workspace.ui.selection)
@@ -627,10 +625,10 @@ export function GlyphCanvas({
 	])
 	const layout = useMemo(
 		() =>
-			layoutTextRun(run, metrics, metadata.unitsPerEm, {
+			layoutTextRun(run, metrics, metrics.unitsPerEm, {
 				maxColumns: PREVIEW_TEXT_WRAP_COLUMNS,
 			}),
-		[run, metadata.unitsPerEm, metrics],
+		[run, metrics.unitsPerEm, metrics],
 	)
 	const editingPosition = layout.glyphs.find(
 		(position) => position.item.textStart === editingTextIndex,
@@ -865,13 +863,13 @@ export function GlyphCanvas({
 						gain: curvatureGain,
 						normalDirection:
 							curvatureSide === "outside" ? "right" : "curvature",
-						referenceUnits: metadata.unitsPerEm,
+						referenceUnits: metrics.unitsPerEm,
 					})
 				: [],
 		[
 			curvatureGain,
 			curvatureSide,
-			metadata.unitsPerEm,
+			metrics.unitsPerEm,
 			showCurvature,
 			visibleContours,
 		],

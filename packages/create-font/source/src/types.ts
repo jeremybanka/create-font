@@ -3,28 +3,10 @@ import type { EditorFontSource } from "@create-font/states"
 /** The file is the editor document itself; no additional envelope is added. */
 export const CREATE_FONT_EDITOR_FORMAT: EditorFontSource["format"] =
 	"create-font.editor"
-export const CREATE_FONT_EDITOR_VERSION: EditorFontSource["editorVersion"] = 6
+export const CREATE_FONT_EDITOR_VERSION: EditorFontSource["editorVersion"] = 7
 
-/**
- * JSON has no bigint scalar. OpenType timestamps therefore use canonical,
- * base-ten strings at the file boundary and map bijectively to bigint in
- * `EditorFontSource`.
- */
-export type EditorFontFileMetadata = Omit<
-	EditorFontSource["metadata"],
-	"createdAt" | "modifiedAt"
-> & {
-	readonly createdAt?: string
-	readonly modifiedAt?: string
-}
-
-/**
- * Version 5's on-disk shape. It is exactly `EditorFontSource`, apart from the
- * documented timestamp representation above.
- */
-export type EditorFontFile = Omit<EditorFontSource, "metadata"> & {
-	readonly metadata: EditorFontFileMetadata
-}
+/** The on-disk shape of a single-file editor document. */
+export type EditorFontFile = EditorFontSource
 
 export type SourceDiagnosticCode =
 	| "directory.cmap_code_point"

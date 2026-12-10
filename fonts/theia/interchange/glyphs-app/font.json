@@ -481,18 +481,6 @@
 		{ "codePoints": [39], "name": "quotesingle" },
 		{ "name": "quotedbl.inqu" },
 		{ "name": "quotedbl.utqu" },
-		{ "codePoints": [884], "name": "numeral-greek" },
-		{ "codePoints": [885], "name": "lowernumeral-greek" },
-		{ "codePoints": [10247], "name": "dots123-braille" },
-		{ "codePoints": [10255], "name": "dots1234-braille" },
-		{ "codePoints": [10279], "name": "dots1236-braille" },
-		{ "codePoints": [10251], "name": "dots124-braille" },
-		{ "codePoints": [10265], "name": "dots145-braille" },
-		{ "codePoints": [10297], "name": "dots1456-braille" },
-		{ "codePoints": [10278], "name": "dots236-braille" },
-		{ "codePoints": [10300], "name": "dots3456-braille" },
-		{ "codePoints": [10292], "name": "dots356-braille" },
-		{ "codePoints": [10296], "name": "dots456-braille" },
 		{ "codePoints": [13265], "name": "lnSquare" },
 		{ "codePoints": [9776], "name": "heavenTrigram" },
 		{ "codePoints": [9778], "name": "fireTrigram" },
@@ -517,8 +505,6 @@
 		{ "codePoints": [128274], "name": "lock" },
 		{ "codePoints": [9000], "name": "keyboard" },
 		{ "codePoints": [8997], "name": "optionKey" },
-		{ "codePoints": [9226], "name": "lineFeed-control" },
-		{ "codePoints": [9252], "name": "newline-control" },
 		{ "name": "bar.ineq" },
 		{ "name": "brokenbar.ineq" },
 		{ "name": "bar.inhy" },
@@ -722,7 +708,21 @@
 		{ "codePoints": [57523], "name": "uniE0B3" },
 		{ "name": "uniE0A0", "unexported": true },
 		{ "name": "kcircumflex" },
-		{ "name": "shiftkeysymbol", "unexported": true }
+		{ "name": "shiftkeysymbol", "unexported": true },
+		{ "codePoints": [884], "name": "numeralGreek" },
+		{ "codePoints": [885], "name": "lowerNumeralGreek" },
+		{ "codePoints": [10247], "name": "dots123Braille" },
+		{ "codePoints": [10255], "name": "dots1234Braille" },
+		{ "codePoints": [10279], "name": "dots1236Braille" },
+		{ "codePoints": [10251], "name": "dots124Braille" },
+		{ "codePoints": [10265], "name": "dots145Braille" },
+		{ "codePoints": [10297], "name": "dots1456Braille" },
+		{ "codePoints": [10278], "name": "dots236Braille" },
+		{ "codePoints": [10300], "name": "dots3456Braille" },
+		{ "codePoints": [10292], "name": "dots356Braille" },
+		{ "codePoints": [10296], "name": "dots456Braille" },
+		{ "codePoints": [9226], "name": "lineFeedControl" },
+		{ "codePoints": [9252], "name": "newlineControl" }
 	],
 	"document": {
 		".appVersion": "4208",
@@ -748,7 +748,7 @@
 		],
 		"axes": [{ "name": "Weight", "tag": "wght" }],
 		"date": "2020-04-20 16:01:04 +0000",
-		"familyName": "Theia 0.3",
+		"familyName": "Theia",
 		"fontMaster": [
 			{
 				"axesValues": [140],
@@ -985,10 +985,11 @@
 					"oV": 147,
 					"tH": 90
 				}
-			}
+			},
+			"create-font": { "version": "0.4.0", "versionInFamilyName": 1 }
 		},
-		"versionMajor": 1,
-		"versionMinor": 0
+		"versionMajor": 0,
+		"versionMinor": 40
 	},
 	"featurePath": "features/glyphs.fea",
 	"features": [
@@ -1722,18 +1723,6 @@
 		"glyph:quotesingle",
 		"glyph:quotedbl.inqu",
 		"glyph:quotedbl.utqu",
-		"glyph:numeral-greek",
-		"glyph:lowernumeral-greek",
-		"glyph:dots123-braille",
-		"glyph:dots1234-braille",
-		"glyph:dots1236-braille",
-		"glyph:dots124-braille",
-		"glyph:dots145-braille",
-		"glyph:dots1456-braille",
-		"glyph:dots236-braille",
-		"glyph:dots3456-braille",
-		"glyph:dots356-braille",
-		"glyph:dots456-braille",
 		"glyph:lnSquare",
 		"glyph:heavenTrigram",
 		"glyph:fireTrigram",
@@ -1758,8 +1747,6 @@
 		"glyph:lock",
 		"glyph:keyboard",
 		"glyph:optionKey",
-		"glyph:lineFeed-control",
-		"glyph:newline-control",
 		"glyph:bar.ineq",
 		"glyph:brokenbar.ineq",
 		"glyph:bar.inhy",
@@ -1957,7 +1944,21 @@
 		"glyph:uniE0B3",
 		"glyph:uniE0A0",
 		"glyph:kcircumflex",
-		"glyph:shiftkeysymbol"
+		"glyph:shiftkeysymbol",
+		"glyph:numeralGreek",
+		"glyph:lowerNumeralGreek",
+		"glyph:dots123Braille",
+		"glyph:dots1234Braille",
+		"glyph:dots1236Braille",
+		"glyph:dots124Braille",
+		"glyph:dots145Braille",
+		"glyph:dots1456Braille",
+		"glyph:dots236Braille",
+		"glyph:dots3456Braille",
+		"glyph:dots356Braille",
+		"glyph:dots456Braille",
+		"glyph:lineFeedControl",
+		"glyph:newlineControl"
 	],
 	"glyphsFormatVersion": 3,
 	"importedFont": {
@@ -1978,6 +1979,7 @@
 				]
 			}
 		],
+		"createdAt": "2020-04-20T16:01:04Z",
 		"defaultMasterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E",
 		"instances": [
 			{
@@ -2020,17 +2022,12 @@
 				"support": { "kind": "non-intermediate" }
 			}
 		],
-		"metadata": {
-			"fontRevision": 1,
-			"lowestPpem": 8,
-			"unitsPerEm": 1728,
-			"vendorId": "NONE"
-		},
 		"metrics": {
 			"ascender": 1152,
 			"capHeight": 1044,
 			"descender": -448,
 			"lineGap": 474,
+			"lowestPpem": 8,
 			"overshoots": {
 				"ascender": 30,
 				"baseline": 0,
@@ -2045,19 +2042,20 @@
 			"typoDescender": -448,
 			"underlinePosition": -100,
 			"underlineThickness": 50,
+			"unitsPerEm": 1728,
 			"winAscent": 1869,
 			"winDescent": 498,
 			"xHeight": 864
 		},
 		"names": {
-			"family": "Theia 0.3 Medium",
-			"fullName": "Theia 0.3 Medium",
-			"postScriptName": "Theia03-Medium",
+			"family": "Theia Medium",
+			"fullName": "Theia Medium",
+			"postScriptName": "Theia-Medium",
 			"subfamily": "Regular",
-			"typographicFamily": "Theia 0.3",
+			"typographicFamily": "Theia",
 			"typographicSubfamily": "Medium",
-			"uniqueId": "Theia 0.3:Medium:1.000",
-			"version": "Version 1.000"
+			"vendorId": "NONE",
+			"versionInFamilyName": true
 		},
 		"style": {
 			"bold": false,
@@ -2066,7 +2064,8 @@
 			"oblique": false,
 			"weightClass": 500,
 			"widthClass": 5
-		}
+		},
+		"version": "0.4.0"
 	},
 	"kerningFingerprint": "15202279b28c9e",
 	"masters": {

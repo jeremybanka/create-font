@@ -1,6 +1,5 @@
 import type {
 	Diagnostic,
-	FontMetadataSource,
 	FontMetricsSource,
 	FontNamesSource,
 	FontStyleSource,
@@ -10,7 +9,7 @@ import type {
 } from "@create-font/target"
 
 export const CREATE_FONT_EDITOR_FORMAT = "create-font.editor" as const
-export const CREATE_FONT_EDITOR_VERSION = 6 as const
+export const CREATE_FONT_EDITOR_VERSION = 7 as const
 
 /** Stable, serialization-safe identifiers scoped by editor entity kind. */
 export type AxisId = `axis:${string}`
@@ -139,6 +138,10 @@ export type EditorOvershootSource = Readonly<
 >
 
 export interface EditorFontMetricsSource extends FontMetricsSource {
+	/** The em, in font units; every other metric is measured in it. */
+	readonly unitsPerEm: number
+	/** The smallest recommended size, in pixels per em (`head.lowestRecPPEM`). */
+	readonly lowestPpem: number
 	/** Editor-only alignment zones; omitted from the unhinted target v1 IR. */
 	readonly overshoots: EditorOvershootSource
 	/**
@@ -358,11 +361,39 @@ export type EditorKerningPairSource = Readonly<{
  * Entity arrays preserve author order while stable IDs allow atom families to
  * address individual entities independently of that order.
  */
+/**
+ * Font names as authored. The build derives the unique ID (name ID 3) and the
+ * version string (name ID 5) from the font's version. `vendorId` is the
+ * OS/2 vendor tag that identifies the foundry. With `versionInFamilyName`,
+ * the build adds the version to the family names, so "Theia" ships as
+ * "Theia 0.4.0".
+ */
+export type EditorFontNamesSource = Omit<
+	FontNamesSource,
+	"uniqueId" | "version"
+> & {
+	readonly vendorId: string
+	readonly versionInFamilyName?: boolean
+}
+
 export interface EditorFontSource {
 	readonly format: typeof CREATE_FONT_EDITOR_FORMAT
 	readonly editorVersion: typeof CREATE_FONT_EDITOR_VERSION
-	readonly metadata: FontMetadataSource
-	readonly names: FontNamesSource
+	/**
+	 * The font's semantic version, such as `0.4.0`. In a source directory it
+	 * is the `version` in the font's package.json, so release tools such as
+	 * changesets can bump it. Builds derive `head.fontRevision`, the version
+	 * string, and the unique ID from it.
+	 */
+	readonly version: string
+	/**
+	 * When the font was created, an ISO 8601 UTC time to the second such as
+	 * `2020-04-20T16:01:04Z`. It is written once, when the project is created
+	 * or imported, and becomes `head.created`; builds take `head.modified`
+	 * from git.
+	 */
+	readonly createdAt: string
+	readonly names: EditorFontNamesSource
 	readonly metrics: EditorFontMetricsSource
 	readonly style: FontStyleSource
 	readonly axes: readonly EditorAxisSource[]

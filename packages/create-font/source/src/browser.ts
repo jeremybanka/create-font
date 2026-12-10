@@ -37,6 +37,8 @@ export type {
 } from "./fea-browser.ts"
 
 import { fromEditorFontFile, toEditorFontFile } from "./codec.ts"
+
+export { fromEditorFontFile, toEditorFontFile }
 import { failure, success } from "./result.ts"
 import {
 	CREATE_FONT_EDITOR_FORMAT,
@@ -47,15 +49,15 @@ import {
 } from "./types.ts"
 
 export const CREATE_FONT_SOURCE_FORMAT = "create-font.source" as const
-export const CREATE_FONT_SOURCE_VERSION = 1 as const
+export const CREATE_FONT_SOURCE_VERSION = 2 as const
 
 export type ProjectFile = Readonly<{
 	format: typeof CREATE_FONT_SOURCE_FORMAT
 	sourceVersion: typeof CREATE_FONT_SOURCE_VERSION
 	editorFormat: typeof CREATE_FONT_EDITOR_FORMAT
-	editorVersion: 3 | 4 | 5 | typeof CREATE_FONT_EDITOR_VERSION
+	editorVersion: 3 | 4 | 5 | 6 | typeof CREATE_FONT_EDITOR_VERSION
+	createdAt: string
 }>
-export type MetadataFile = EditorFontFile["metadata"]
 export type NamesFile = EditorFontFile["names"]
 export type MetricsFile = EditorFontFile["metrics"]
 export type StyleFile = EditorFontFile["style"]
@@ -91,7 +93,6 @@ export type FontSourceDirectoryFiles = Readonly<Record<string, unknown>>
 
 const paths = {
 	project: "create-font.json",
-	metadata: "metadata.json",
 	names: "names.json",
 	metrics: "metrics.json",
 	style: "style.json",
@@ -102,6 +103,7 @@ const paths = {
 	cmapIndex: "cmap/index.json",
 	featureIndex: "features/index.json",
 	kerning: "kerning.json",
+	package: "package.json",
 } as const
 
 function encodePathSegment(value: string): string {
@@ -143,6 +145,8 @@ export interface SplitFontSourceOptions {
 	readonly instancePath?: (instance: InstanceFile, index: number) => string
 	readonly glyphPath?: (glyph: GlyphFile, index: number) => string
 	readonly cmapPath?: (entry: CmapEntryFile, index: number) => string
+	/** The font's current package.json, whose other fields are kept. */
+	readonly packageFile?: Readonly<Record<string, unknown>>
 }
 
 function isSafeCollectionUnitPath(path: string, directory: string): boolean {
@@ -216,8 +220,9 @@ export function splitEditorFontSource(
 			sourceVersion: CREATE_FONT_SOURCE_VERSION,
 			editorFormat: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
+			createdAt: file.createdAt,
 		},
-		[paths.metadata]: file.metadata,
+		[paths.package]: { ...options.packageFile, version: file.version },
 		[paths.names]: file.names,
 		[paths.metrics]: file.metrics,
 		[paths.style]: file.style,
@@ -426,6 +431,7 @@ export function assembleEditorFontSource(
 		(projectRecord.value.editorVersion !== 3 &&
 			projectRecord.value.editorVersion !== 4 &&
 			projectRecord.value.editorVersion !== 5 &&
+			projectRecord.value.editorVersion !== 6 &&
 			projectRecord.value.editorVersion !== CREATE_FONT_EDITOR_VERSION)
 	) {
 		return failure([
@@ -438,8 +444,10 @@ export function assembleEditorFontSource(
 		])
 	}
 
-	const metadata = requiredDirectoryFile<MetadataFile>(files, paths.metadata)
-	if (!metadata.ok) return failure(metadata.errors)
+	const packageFile = requiredDirectoryFile<unknown>(files, paths.package)
+	if (!packageFile.ok) return failure(packageFile.errors)
+	const packageRecord = recordValue(packageFile.value, paths.package)
+	if (!packageRecord.ok) return failure(packageRecord.errors)
 	const names = requiredDirectoryFile<NamesFile>(files, paths.names)
 	if (!names.ok) return failure(names.errors)
 	const metrics = requiredDirectoryFile<MetricsFile>(files, paths.metrics)
@@ -708,7 +716,8 @@ export function assembleEditorFontSource(
 	const assembled = {
 		format: CREATE_FONT_EDITOR_FORMAT,
 		editorVersion: projectRecord.value.editorVersion,
-		metadata: metadata.value,
+		version: packageRecord.value.version,
+		createdAt: projectRecord.value.createdAt,
 		names: names.value,
 		metrics: metrics.value,
 		style: style.value,

@@ -88,7 +88,7 @@ loadables:
 fonts/
   workbench-sans/
     create-font.json
-    metadata.json
+    package.json
     names.json
     metrics.json
     style.json

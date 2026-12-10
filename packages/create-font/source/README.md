@@ -26,7 +26,7 @@ loadable identities:
 
 ```text
 create-font.json
-metadata.json
+package.json
 names.json
 metrics.json
 style.json
@@ -48,9 +48,28 @@ cmap/
 ```
 
 - `create-font.json` has its own `create-font.source` format/version and separately
-  declares the editor snapshot format/version it assembles.
-- `metadata.json`, `names.json`, `metrics.json`, and `style.json` correspond
-  directly to the state graph's compact singleton atoms.
+  declares the editor snapshot format/version it assembles. Its `createdAt`
+  (an ISO 8601 UTC time such as `2020-04-20T16:01:04Z`) is the font's birth
+  date: written once when the project is created or imported, it becomes
+  `head.created`.
+- `package.json` makes the font an npm package, so changesets and other
+  release tools can version it. Its `version` is the font's semantic version.
+  create-font keeps the file's other fields and only writes `version`, which
+  the editor shows but never changes. Builds derive `head.fontRevision`
+  (minor × 10 + patch in three decimals, so 0.4.0 is 0.040), the version
+  string (`Version 0.040; 0.4.0`), and the unique ID from it.
+- `names.json`, `metrics.json`, and `style.json` correspond directly to the
+  state graph's compact singleton atoms. `names.json` holds the vendor ID,
+  and `"versionInFamilyName": true` adds the version to the family, so Theia
+  0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
+  the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
+- `head.modified` is not source. Builds take it from the last commit that
+  touched the font's directory, so commits elsewhere don't change the font.
+  That needs the history: a shallow clone can't tell, and neither can a font
+  outside git or not yet committed, so the build warns and uses `createdAt`.
+  A blobless clone (`git clone --filter=blob:none`, or `actions/checkout`
+  with `fetch-depth: 0` and `filter: blob:none`) has the history without
+  downloading old file contents.
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.
@@ -58,6 +77,26 @@ cmap/
   atom-family identity.
 - each indexed glyph file is one complete glyph timeline unit: glyph facts,
   complete independently authored outlines for all master layers.
+
+### Migrating from source version 1
+
+Version 1 projects had a `metadata.json` and kept the version in
+`names.json`. create-font no longer reads them; migrate a project by hand:
+
+1. Add a `package.json` with a `name`, `"private": true`, and a `version`
+   read from `fontRevision`: the integer part is the major version, and the
+   three decimals are minor × 10 + patch, so 1.1 (1.100) is `1.10.0` and 1.005
+   is `1.0.5`.
+2. Move `unitsPerEm` and `lowestPpem` from `metadata.json` to `metrics.json`,
+   and `vendorId` to `names.json`.
+3. Move `createdAt` from `metadata.json` to `create-font.json` as an ISO 8601
+   UTC time: the old value is seconds since 1904, so subtract 2082844800 for
+   Unix seconds. Without one, use the date the font was first committed.
+4. Delete `metadata.json`, its `modifiedAt`, and `uniqueId` and `version` from
+   `names.json`.
+5. Set `"sourceVersion": 2` in `create-font.json`.
+6. In a pnpm workspace, add the font's directory to `pnpm-workspace.yaml` if
+   it isn't covered, and run `pnpm install`.
 
 The explicit indexes mean IDs and code points remain application identities
 rather than being treated as raw filenames. Existing repositories can retain
@@ -161,30 +200,33 @@ logical unit is next written.
 
 One JSON document can still represent one complete `EditorFontSource`
 snapshot: the JSON root is the state document itself, with
-`format: "create-font.editor"` and `editorVersion: 6` discriminants. Version 6
-adds per-layer components and anchors and an optional glyph `category`. Version
-3, 4, and 5 files and directory manifests are migrated on read; every new write
-emits version 6. Version 5 is version 6 without components or anchors. Version
-3 gains zero-depth alignment overshoots. Version 4 shared
-topology is joined to each layer by `pointId`: the default layer preserves IDs,
-other layers receive deterministic master-qualified IDs, and missing,
-duplicate, or unknown joins produce actionable diagnostics. There is no
-second envelope and no file-only identity layer. Decoding returns the public
-type that can be passed to `createFontEditorState().actions.load`.
+`format: "create-font.editor"` and `editorVersion: 7` discriminants. Version 7
+replaces version 6's `metadata` object with `version`, `createdAt`,
+`names.vendorId`, `metrics.unitsPerEm` and `metrics.lowestPpem`. Every new
+write emits version 7. Directory manifests at versions 3 to 6 are still
+migrated on read: version 6 adds per-layer components and anchors and an
+optional glyph `category`, version 5 is version 6 without them, version 3
+gains zero-depth alignment overshoots, and version 4 shared topology is
+joined to each layer by `pointId` (the default layer preserves IDs, other
+layers receive deterministic master-qualified IDs, and missing, duplicate,
+or unknown joins produce actionable diagnostics). There is no second
+envelope and no file-only identity layer. Decoding returns the public type
+that can be passed to `createFontEditorState().actions.load`.
 
-## The one JSON adaptation
+### Migrating a document from version 6 or earlier
 
-JavaScript `bigint` is not a JSON scalar. The optional
-`metadata.createdAt` and `metadata.modifiedAt` fields therefore have one
-specified wire mapping:
+A complete document with a `metadata` object isn't read. Migrate it by hand,
+as for a version 1 project:
 
-- in `EditorFontSource`: `bigint`;
-- in `EditorFontFile`: a canonical base-ten string, such as `"0"`, `"-1"`, or
-  `"18446744073709551615"`.
-
-Leading zeroes, a leading plus, and `"-0"` are rejected. This makes the mapping
-bijective: decode followed by encode always returns the same timestamp text.
-No other state field is transformed.
+1. Add a `version` read from `metadata.fontRevision` (1.023 is `1.2.3`).
+2. Add `createdAt` as an ISO 8601 UTC time: `metadata.createdAt` is seconds
+   since 1904, so subtract 2082844800 for Unix seconds.
+3. Move `vendorId` to `names`, and `unitsPerEm` and `lowestPpem` to
+   `metrics`.
+4. Delete `metadata`, and `uniqueId` and `version` from `names`.
+5. Set `"editorVersion": 7`. A version 3 to 5 document also needs the
+   geometry changes above, which loading it as a directory project applies.
+   No other state field is transformed.
 
 ## API
 

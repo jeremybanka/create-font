@@ -1,0 +1,7 @@
+{
+	"name": "@create-font/theia",
+	"version": "0.4.0",
+	"private": true,
+	"description": "Theia, a monospaced coding font",
+	"license": "MPL-2.0"
+}

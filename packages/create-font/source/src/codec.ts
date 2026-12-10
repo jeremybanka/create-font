@@ -23,22 +23,10 @@ export function validateEditorFontSource(
 export function toEditorFontFile(
 	source: EditorFontSource,
 ): SourceResult<EditorFontFile> {
-	const validated = validateEditorFontSource(source)
-	if (!validated.ok) return failure(validated.errors)
-	const { createdAt, modifiedAt, ...numericMetadata } = validated.value.metadata
-	return success({
-		...validated.value,
-		metadata: {
-			...numericMetadata,
-			...(createdAt === undefined ? {} : { createdAt: createdAt.toString(10) }),
-			...(modifiedAt === undefined
-				? {}
-				: { modifiedAt: modifiedAt.toString(10) }),
-		},
-	})
+	return validateEditorFontSource(source)
 }
 
-/** Validate a parsed file value and restore timestamp strings to bigint. */
+/** Validate a parsed file value as an editor document. */
 export function fromEditorFontFile(
 	file: unknown,
 ): SourceResult<EditorFontSource> {

@@ -503,7 +503,7 @@ describe("editor workspace", () => {
 		const layout = layoutTextRun(
 			shaped,
 			source.metrics,
-			source.metadata.unitsPerEm,
+			source.metrics.unitsPerEm,
 		)
 		const interior = layout.carets.find((caret) => caret.textIndex === 1)
 		expect(interior).toBeDefined()
@@ -794,7 +794,7 @@ describe("editor workspace", () => {
 			layoutTextRun(
 				[item],
 				workspace.document.metrics,
-				workspace.document.metadata.unitsPerEm,
+				workspace.document.metrics.unitsPerEm,
 			).glyphs[0]?.advance,
 		).toBe(item.sourcePreview?.advanceWidth)
 	})
@@ -900,7 +900,7 @@ describe("editor workspace", () => {
 		const layout = layoutTextRun(
 			run,
 			workspace.document.metrics,
-			workspace.document.metadata.unitsPerEm,
+			workspace.document.metrics.unitsPerEm,
 		)
 
 		expect(run.map((item) => item.kind)).toEqual([
@@ -942,7 +942,7 @@ describe("editor workspace", () => {
 		const layout = layoutTextRun(
 			run,
 			workspace.document.metrics,
-			workspace.document.metadata.unitsPerEm,
+			workspace.document.metrics.unitsPerEm,
 		)
 		expect(run[1]).toMatchObject({ kind: "glyph", kerningBefore: -80 })
 		expect(layout.glyphs[1]?.x).toBe((layout.glyphs[0]?.advance ?? 0) - 80)

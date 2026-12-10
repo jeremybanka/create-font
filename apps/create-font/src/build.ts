@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto"
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises"
 import { basename, dirname, resolve } from "node:path"
 
+import { simpleGit } from "simple-git"
+
 import {
 	SourceValidationError,
 	type BuildDiagnostic,
@@ -10,11 +12,14 @@ import {
 import {
 	createFontEditorState,
 	type FontCompilation,
+	OPENTYPE_EPOCH_OFFSET,
 } from "@create-font/states"
 import {
 	serializeVariableFont,
 	withGeneratedLayout,
 	withVariableFontLayout,
+	withFontTimestamps,
+	type VariableFont,
 } from "@create-font/target"
 
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
@@ -133,6 +138,7 @@ export async function buildProject(
 	}
 
 	let bytes: Uint8Array
+	const warnings: BuildDiagnostic[] = []
 	try {
 		// Feature code addresses glyphs by name; resolve names to the compiled
 		// glyph order, which leaves out glyphs that do not export.
@@ -166,9 +172,12 @@ export async function buildProject(
 			generated === null
 				? analysis.layout
 				: withGeneratedLayout(analysis.layout, generated)
-		bytes = serializeVariableFont(
+		const timestamped = await withBuildTimestamps(
 			withVariableFontLayout(compilation.font, layout),
+			root,
 		)
+		warnings.push(...timestamped.warnings)
+		bytes = serializeVariableFont(timestamped.font)
 	} catch (error) {
 		return failure(root, [
 			{
@@ -201,5 +210,60 @@ export async function buildProject(
 		])
 	}
 
-	return { ok: true, root, outputs: [output] }
+	return { ok: true, root, outputs: [output], warnings }
+}
+
+/**
+ * `head.created` is the font's `createdAt`, from create-font.json.
+ * `head.modified` is the time of the last commit that touched the font's
+ * directory. When git can't say (no repository, a shallow clone, or no
+ * commit yet), the build warns and uses `createdAt`, as it does for a commit
+ * older than `createdAt`.
+ */
+async function withBuildTimestamps(
+	font: VariableFont,
+	root: string,
+): Promise<{ font: VariableFont; warnings: BuildDiagnostic[] }> {
+	const { createdAt } = font.metadata
+	const committed = await lastCommitTime(root)
+	const warnings: BuildDiagnostic[] =
+		typeof committed === `string`
+			? [
+					{
+						code: `build.modified_date_unknown`,
+						message: `${committed}, so head.modified is createdAt.`,
+						path: root,
+						severity: `warning`,
+					},
+				]
+			: []
+	const modifiedAt =
+		typeof committed === `string` || committed < createdAt
+			? createdAt
+			: committed
+	return {
+		font: withFontTimestamps(font, { createdAt, modifiedAt }),
+		warnings,
+	}
+}
+
+/**
+ * When the last commit that touched `root` was made, in OpenType seconds, or
+ * why git can't tell.
+ */
+async function lastCommitTime(root: string): Promise<bigint | string> {
+	try {
+		const git = simpleGit(root)
+		if (!(await git.checkIsRepo())) return `${root} is not in a git repository`
+		const shallow = await git.revparse([`--is-shallow-repository`])
+		if (shallow.trim() === `true`)
+			return `The git history is shallow, so the last commit to ${root} is unknown; fetch the history (a blobless clone is enough)`
+		const seconds = (
+			await git.raw([`log`, `-1`, `--format=%ct`, `--`, `.`])
+		).trim()
+		if (!/^\d+$/u.test(seconds)) return `No commit touches ${root} yet`
+		return BigInt(seconds) + OPENTYPE_EPOCH_OFFSET
+	} catch (error) {
+		return `git failed: ${error instanceof Error ? error.message : String(error)}`
+	}
 }

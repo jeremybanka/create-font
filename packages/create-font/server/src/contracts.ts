@@ -56,7 +56,7 @@ export type BuildDiagnostic = Readonly<{
 	entityId?: string
 	message: string
 	path: string
-	severity: `error`
+	severity: `error` | `warning`
 	table?: string
 	unitPath?: string
 }>
@@ -66,6 +66,7 @@ export type BuildResult =
 			ok: true
 			root: string
 			outputs: readonly string[]
+			warnings: readonly BuildDiagnostic[]
 	  }>
 	| Readonly<{
 			ok: false

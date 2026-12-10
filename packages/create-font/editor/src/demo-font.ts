@@ -245,24 +245,21 @@ function makeGeometricA(): EditorGlyphSource {
 export function makeDemoFont(): EditorFontSource {
 	return {
 		format: "create-font.editor",
-		editorVersion: 6,
-		metadata: {
-			unitsPerEm: 1_000,
-			fontRevision: 1,
-			vendorId: "CRFT",
-			lowestPpem: 8,
-		},
+		editorVersion: 7,
+		version: "1.0.0",
+		createdAt: "2026-01-01T00:00:00Z",
 		names: {
 			family: "Create Font Geometric",
 			subfamily: "Razor",
-			uniqueId: "CRFT:Create Font Geometric:1.000",
 			fullName: "Create Font Geometric Razor",
-			version: "Version 1.000",
+			vendorId: "CRFT",
 			postScriptName: "CreateFontGeometric-Razor",
 			typographicFamily: "Create Font Geometric",
 			typographicSubfamily: "Razor",
 		},
 		metrics: {
+			unitsPerEm: 1_000,
+			lowestPpem: 8,
 			ascender: 820,
 			descender: -200,
 			lineGap: 0,

@@ -287,6 +287,8 @@ export async function runFontCli(
 		if (inputs.case === `build` || inputs.case === `build/$font`) {
 			const result = await buildProject(project.root)
 			if (result.ok) {
+				for (const warning of result.warnings)
+					writeLine(io.stderr, `${warning.code}: ${warning.message}`)
 				for (const output of result.outputs) writeLine(io.stdout, output)
 				return 0
 			}

@@ -78,6 +78,8 @@ function pathOptions(files: FontSourceDirectoryFiles): SplitFontSourceOptions {
 			glyphPaths.get(glyph.id) ?? defaultGlyphUnitPath(glyph.id),
 		cmapPath: (entry) =>
 			cmapPaths.get(entry.codePoint) ?? defaultCmapUnitPath(entry.codePoint),
+		// Keep the package's other fields, so an unchanged version writes nothing.
+		packageFile: files["package.json"] as Readonly<Record<string, unknown>>,
 	}
 }
 
@@ -122,6 +124,17 @@ export function assembleSourceSyncState(
 	})
 }
 
+/** JSON with object keys sorted, so key order doesn't count as a change. */
+function canonicalJson(value: unknown): string {
+	return JSON.stringify(value, (_key, item: unknown) =>
+		item !== null && typeof item === `object` && !Array.isArray(item)
+			? Object.fromEntries(
+					Object.entries(item).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+				)
+			: item,
+	)
+}
+
 export function sourceUnitWrites(
 	state: SourceSyncState,
 	source: EditorFontSource,
@@ -134,7 +147,7 @@ export function sourceUnitWrites(
 		const current = state.units.get(path)
 		if (
 			current !== undefined &&
-			JSON.stringify(current.value) === JSON.stringify(value)
+			canonicalJson(current.value) === canonicalJson(value)
 		) {
 			continue
 		}

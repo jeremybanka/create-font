@@ -1,3 +1,4 @@
+import { parseCreatedAt } from "@create-font/states"
 import type {
 	AnchorId,
 	AxisId,
@@ -46,6 +47,8 @@ const LEGACY_EDITOR_VERSION = 3 as const
 const SHARED_TOPOLOGY_EDITOR_VERSION = 4 as const
 /** Version 5 is version 6 without components or anchors. */
 const CONTOUR_ONLY_EDITOR_VERSION = 5 as const
+/** Version 6 is version 7 with a `metadata` object, which isn't read. */
+const METADATA_EDITOR_VERSION = 6 as const
 const COMPONENT_ALIGNMENTS: ReadonlySet<string> =
 	new Set<EditorComponentAlignment>(["disabled", "forced", "horizontal"])
 const GLYPH_CATEGORIES: ReadonlySet<string> = new Set<EditorGlyphCategory>([
@@ -405,81 +408,6 @@ function requiredArray(
 		: arrayValue(value, propertyPath(path, key), context)
 }
 
-function optionalTimestamp(
-	record: SafeRecord,
-	key: "createdAt" | "modifiedAt",
-	path: string,
-	mode: TimestampMode,
-	context: ValidationContext,
-): bigint | undefined {
-	if (!Object.hasOwn(record, key)) return undefined
-	const keyPath = propertyPath(path, key)
-	const value = record[key]
-	if (mode === "state") {
-		if (typeof value !== "bigint") {
-			add(
-				context,
-				"source.timestamp",
-				keyPath,
-				"Expected an in-memory bigint timestamp.",
-			)
-			return 0n
-		}
-		return value
-	}
-	if (typeof value !== "string" || !/^(?:0|-?[1-9][0-9]*)$/u.test(value)) {
-		add(
-			context,
-			"source.timestamp",
-			keyPath,
-			"Expected a canonical base-ten bigint string.",
-		)
-		return 0n
-	}
-	return BigInt(value)
-}
-
-function parseMetadata(
-	value: unknown,
-	path: string,
-	mode: TimestampMode,
-	context: ValidationContext,
-): EditorFontSource["metadata"] {
-	const record = objectValue(value, path, context)
-	if (record === null) {
-		return { unitsPerEm: 0, fontRevision: 0, vendorId: "", lowestPpem: 0 }
-	}
-	checkShape(
-		record,
-		[
-			"unitsPerEm",
-			"fontRevision",
-			"vendorId",
-			"lowestPpem",
-			"createdAt",
-			"modifiedAt",
-		],
-		path,
-		context,
-	)
-	const createdAt = optionalTimestamp(record, "createdAt", path, mode, context)
-	const modifiedAt = optionalTimestamp(
-		record,
-		"modifiedAt",
-		path,
-		mode,
-		context,
-	)
-	return {
-		unitsPerEm: requiredNumber(record, "unitsPerEm", path, context),
-		fontRevision: requiredNumber(record, "fontRevision", path, context),
-		vendorId: requiredString(record, "vendorId", path, context),
-		lowestPpem: requiredNumber(record, "lowestPpem", path, context),
-		...(createdAt === undefined ? {} : { createdAt }),
-		...(modifiedAt === undefined ? {} : { modifiedAt }),
-	}
-}
-
 function parseNames(
 	value: unknown,
 	path: string,
@@ -490,9 +418,8 @@ function parseNames(
 		return {
 			family: "",
 			subfamily: "",
-			uniqueId: "",
 			fullName: "",
-			version: "",
+			vendorId: "",
 			postScriptName: "",
 			typographicFamily: "",
 			typographicSubfamily: "",
@@ -503,22 +430,28 @@ function parseNames(
 		[
 			"family",
 			"subfamily",
-			"uniqueId",
 			"fullName",
-			"version",
+			"vendorId",
 			"postScriptName",
 			"typographicFamily",
 			"typographicSubfamily",
+			"versionInFamilyName",
 		],
+		path,
+		context,
+	)
+	const versionInFamilyName = optionalBoolean(
+		record,
+		"versionInFamilyName",
 		path,
 		context,
 	)
 	return {
 		family: requiredString(record, "family", path, context),
 		subfamily: requiredString(record, "subfamily", path, context),
-		uniqueId: requiredString(record, "uniqueId", path, context),
 		fullName: requiredString(record, "fullName", path, context),
-		version: requiredString(record, "version", path, context),
+		vendorId: requiredString(record, "vendorId", path, context),
+		...(versionInFamilyName === undefined ? {} : { versionInFamilyName }),
 		postScriptName: requiredString(record, "postScriptName", path, context),
 		typographicFamily: requiredString(
 			record,
@@ -544,6 +477,8 @@ function parseMetrics(
 	const record = objectValue(value, path, context)
 	if (record === null) {
 		return {
+			unitsPerEm: 0,
+			lowestPpem: 0,
 			ascender: 0,
 			descender: 0,
 			lineGap: 0,
@@ -568,6 +503,8 @@ function parseMetrics(
 	checkShape(
 		record,
 		[
+			"unitsPerEm",
+			"lowestPpem",
 			"ascender",
 			"descender",
 			"lineGap",
@@ -637,6 +574,8 @@ function parseMetrics(
 		}
 	}
 	return {
+		unitsPerEm: requiredNumber(record, "unitsPerEm", path, context),
+		lowestPpem: requiredNumber(record, "lowestPpem", path, context),
 		ascender: requiredNumber(record, "ascender", path, context),
 		descender: requiredNumber(record, "descender", path, context),
 		lineGap: requiredNumber(record, "lineGap", path, context),
@@ -1641,27 +1580,34 @@ function parseRoot(
 	context: ValidationContext,
 ): EditorFontSource {
 	const record = objectValue(value, "$", context)
+	if (record !== null && Object.hasOwn(record, "metadata")) {
+		// Documents before version 7 keep a metadata object. They aren't read;
+		// the source README describes how to migrate one.
+		add(
+			context,
+			"source.version",
+			"$.metadata",
+			"This editor document predates version 7, which replaced metadata with version, createdAt, names.vendorId, metrics.unitsPerEm and metrics.lowestPpem. Migrate it as described in the @create-font/source README.",
+		)
+	}
 	if (record === null) {
 		return {
 			format: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
-			metadata: {
-				unitsPerEm: 0,
-				fontRevision: 0,
-				vendorId: "",
-				lowestPpem: 0,
-			},
+			version: "0.0.0",
+			createdAt: "1970-01-01T00:00:00Z",
 			names: {
 				family: "",
 				subfamily: "",
-				uniqueId: "",
 				fullName: "",
-				version: "",
+				vendorId: "",
 				postScriptName: "",
 				typographicFamily: "",
 				typographicSubfamily: "",
 			},
 			metrics: {
+				unitsPerEm: 0,
+				lowestPpem: 0,
 				ascender: 0,
 				descender: 0,
 				lineGap: 0,
@@ -1704,7 +1650,8 @@ function parseRoot(
 		[
 			"format",
 			"editorVersion",
-			"metadata",
+			"version",
+			"createdAt",
 			"names",
 			"metrics",
 			"style",
@@ -1733,7 +1680,8 @@ function parseRoot(
 		mode === "file" &&
 		(editorVersion === LEGACY_EDITOR_VERSION ||
 			editorVersion === SHARED_TOPOLOGY_EDITOR_VERSION ||
-			editorVersion === CONTOUR_ONLY_EDITOR_VERSION)
+			editorVersion === CONTOUR_ONLY_EDITOR_VERSION ||
+			editorVersion === METADATA_EDITOR_VERSION)
 	if (editorVersion !== CREATE_FONT_EDITOR_VERSION && !migratesLegacy) {
 		add(
 			context,
@@ -1743,7 +1691,12 @@ function parseRoot(
 		)
 	}
 
-	const metadata = requiredField(record, "metadata", "$", context)
+	const version = requiredString(record, "version", "$", context)
+	const createdAt = requiredString(record, "createdAt", "$", context)
+	if (typeof record.createdAt === "string") {
+		const parsed = parseCreatedAt(record.createdAt)
+		if (!parsed.ok) add(context, "source.schema", "$.createdAt", parsed.message)
+	}
 	const names = requiredField(record, "names", "$", context)
 	const metrics = requiredField(record, "metrics", "$", context)
 	const style = requiredField(record, "style", "$", context)
@@ -1765,12 +1718,8 @@ function parseRoot(
 	return {
 		format: CREATE_FONT_EDITOR_FORMAT,
 		editorVersion: CREATE_FONT_EDITOR_VERSION,
-		metadata: parseMetadata(
-			metadata === ABSENT ? {} : metadata,
-			"$.metadata",
-			mode,
-			context,
-		),
+		version,
+		createdAt,
 		names: parseNames(names === ABSENT ? {} : names, "$.names", context),
 		metrics: parseMetrics(
 			metrics === ABSENT ? {} : metrics,

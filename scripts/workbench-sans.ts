@@ -505,24 +505,21 @@ export function makeWorkbenchSans(): EditorFontSource {
 	]
 	return {
 		format: "create-font.editor",
-		editorVersion: 6,
-		metadata: {
-			unitsPerEm: 1_000,
-			fontRevision: 1.1,
-			vendorId: "CRFT",
-			lowestPpem: 8,
-		},
+		editorVersion: 7,
+		version: "1.10.0",
+		createdAt: "2026-07-17T08:40:21Z",
 		names: {
 			family: "Workbench Sans",
 			subfamily: "Text",
-			uniqueId: "CRFT:Workbench Sans:1.100",
 			fullName: "Workbench Sans Text",
-			version: "Version 1.100",
+			vendorId: "CRFT",
 			postScriptName: "WorkbenchSans-Text",
 			typographicFamily: "Workbench Sans",
 			typographicSubfamily: "Text",
 		},
 		metrics: {
+			unitsPerEm: 1_000,
+			lowestPpem: 8,
 			ascender: 780,
 			descender: -220,
 			lineGap: 80,
@@ -601,7 +598,13 @@ const projectRoot = resolve(
 	"fonts",
 	"workbench-sans",
 )
-const split = splitEditorFontSource(makeWorkbenchSans())
+const split = splitEditorFontSource(makeWorkbenchSans(), {
+	packageFile: {
+		name: "@create-font/workbench-sans",
+		private: true,
+		description: "Workbench Sans, create-font's live development family",
+	},
+})
 if (!split.ok) throw new Error(split.errors[0].message)
 
 await rm(projectRoot, { force: true, recursive: true })
@@ -629,5 +632,5 @@ await writeFile(
 )
 await writeFile(
 	resolve(projectRoot, "README.md"),
-	`# Workbench Sans\n\nWorkbench Sans is create-font's live development family: a geometric, monoline\ndisplay sans with Text and Heavy masters. It includes .notdef, every printable\nASCII character from U+0020 through U+007E, and an unencoded f_i ligature, with\ncompatible topology across weights and reviewable per-entity JSON source units.\nThe Adobe feature source enables the f_i glyph through the standard liga feature.\n\nRegenerate the checked-in source with \`node scripts/workbench-sans.ts\`.\n\nFrom the repository root, build the installable variable TrueType artifact with\n\`pnpm font build workbench-sans\`. The deterministic output is written to\n\`artifacts/workbench-sans/WorkbenchSans-Text.ttf\`.\n`,
+	`# Workbench Sans\n\nWorkbench Sans is create-font's live development family: a geometric, monoline\ndisplay sans with Text and Heavy masters. It includes .notdef, every printable\nASCII character from U+0020 through U+007E, and an unencoded f_i ligature, with\ncompatible topology across weights and reviewable per-entity JSON source units.\nThe Adobe feature source enables the f_i glyph through the standard liga feature.\n\nIts version is the \`version\` in package.json; builds derive the font revision,\nversion string, and unique ID from it.\n\nRegenerate the checked-in source with \`node scripts/workbench-sans.ts\`.\n\nFrom the repository root, build the installable variable TrueType artifact with\n\`pnpm font build workbench-sans\`. The deterministic output is written to\n\`artifacts/workbench-sans/WorkbenchSans-Text.ttf\`.\n`,
 )

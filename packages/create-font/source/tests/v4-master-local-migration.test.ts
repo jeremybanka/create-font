@@ -47,7 +47,7 @@ function legacyV4File() {
 }
 
 describe("v4 shared-topology migration", () => {
-	it("deterministically joins geometry and emits canonical v6", () => {
+	it("deterministically joins geometry and emits canonical v7", () => {
 		const legacy = legacyV4File()
 		const first = decodeEditorFontSource(JSON.stringify(legacy))
 		const second = decodeEditorFontSource(JSON.stringify(legacy))
@@ -55,7 +55,7 @@ describe("v4 shared-topology migration", () => {
 		expect(first.ok).toBe(true)
 		if (!first.ok) return
 
-		expect(first.value.editorVersion).toBe(6)
+		expect(first.value.editorVersion).toBe(7)
 		const glyph = first.value.glyphs[1]
 		const defaultLayer = glyph?.layers.find(
 			(layer) => layer.masterId === first.value.defaultMasterId,
@@ -75,7 +75,7 @@ describe("v4 shared-topology migration", () => {
 		const encoded = encodeEditorFontSource(first.value)
 		expect(encoded.ok).toBe(true)
 		if (encoded.ok) {
-			expect(encoded.value).toContain('"editorVersion": 6')
+			expect(encoded.value).toContain('"editorVersion": 7')
 			expect(encoded.value).not.toContain('"pointId"')
 		}
 	})

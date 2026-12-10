@@ -1,4 +1,4 @@
-import type { EditorFontSource } from "@create-font/states"
+import { parseCreatedAt, type EditorFontSource } from "@create-font/states"
 import {
 	formatSourceJson,
 	type SourceJsonValue,
@@ -17,7 +17,12 @@ import {
 } from "./types.ts"
 
 export const CREATE_FONT_SOURCE_FORMAT = "create-font.source" as const
-export const CREATE_FONT_SOURCE_VERSION = 1 as const
+/**
+ * Version 2 keeps the font's version in package.json and moved metadata.json's
+ * other fields to metrics.json and names.json; see the package README for how
+ * to migrate a version 1 project.
+ */
+export const CREATE_FONT_SOURCE_VERSION = 2 as const
 
 const finiteNumberSchema = z.number().finite()
 const unicodeScalarSchema = z
@@ -29,10 +34,6 @@ const unicodeScalarSchema = z
 		(value) => value < 0xd800 || value > 0xdfff,
 		"Expected a Unicode scalar value.",
 	)
-const canonicalBigintSchema = z
-	.string()
-	.regex(/^(?:0|-?[1-9][0-9]*)$/u, "Expected a canonical base-ten bigint.")
-
 export const axisIdSchema = z.templateLiteral(["axis:", z.string()])
 export const masterIdSchema = z.templateLiteral(["master:", z.string()])
 export const instanceIdSchema = z.templateLiteral(["instance:", z.string()])
@@ -54,40 +55,46 @@ export const projectFileSchema = z
 			z.literal(3),
 			z.literal(4),
 			z.literal(5),
+			z.literal(6),
 			z.literal(CREATE_FONT_EDITOR_VERSION),
 		]),
+		/** When the font was created; written once, it becomes head.created. */
+		createdAt: z.string().refine((text) => parseCreatedAt(text).ok, {
+			message: "Expected a UTC time such as 2020-04-20T16:01:04Z.",
+		}),
 	})
 	.strict()
 	.meta({ title: "create-font project manifest" })
-
-export const metadataFileSchema = z
-	.object({
-		unitsPerEm: finiteNumberSchema,
-		fontRevision: finiteNumberSchema,
-		vendorId: z.string(),
-		lowestPpem: finiteNumberSchema,
-		createdAt: canonicalBigintSchema.optional(),
-		modifiedAt: canonicalBigintSchema.optional(),
-	})
-	.strict()
-	.meta({ title: "create-font font metadata" })
 
 export const namesFileSchema = z
 	.object({
 		family: z.string(),
 		subfamily: z.string(),
-		uniqueId: z.string(),
 		fullName: z.string(),
-		version: z.string(),
+		vendorId: z.string(),
 		postScriptName: z.string(),
 		typographicFamily: z.string(),
 		typographicSubfamily: z.string(),
+		versionInFamilyName: z.boolean().optional(),
 	})
 	.strict()
 	.meta({ title: "create-font font names" })
 
+/**
+ * Each font directory is an npm package, so release tools such as changesets
+ * can version it. create-font reads its `version`, the font's semantic
+ * version, and keeps every other field as it is.
+ */
+const packageFileSchema = z
+	.looseObject({
+		version: z.string(),
+	})
+	.meta({ title: "create-font package manifest" })
+
 export const metricsFileSchema = z
 	.object({
+		unitsPerEm: finiteNumberSchema,
+		lowestPpem: finiteNumberSchema,
 		ascender: finiteNumberSchema,
 		descender: finiteNumberSchema,
 		lineGap: finiteNumberSchema,
@@ -515,9 +522,9 @@ export const featureIndexFileSchema = z
 	.meta({ title: "create-font feature source index" })
 
 export type ProjectFile = z.infer<typeof projectFileSchema>
-export type MetadataFile = z.infer<typeof metadataFileSchema>
 export type NamesFile = z.infer<typeof namesFileSchema>
 export type MetricsFile = z.infer<typeof metricsFileSchema>
+type PackageFile = z.infer<typeof packageFileSchema>
 export type StyleFile = z.infer<typeof styleFileSchema>
 export type AxisIndexFile = z.infer<typeof axisIndexFileSchema>
 export type AxisFile = z.infer<typeof axisFileSchema>
@@ -534,8 +541,8 @@ export type FeatureIndexFile = z.infer<typeof featureIndexFileSchema>
 
 export type SourceUnitKind =
 	| "project"
-	| "metadata"
 	| "names"
+	| "package"
 	| "metrics"
 	| "style"
 	| "axis-index"
@@ -579,17 +586,17 @@ export const sourceUnitDescriptors = {
 		path: "create-font.json",
 		schema: projectFileSchema,
 	},
-	metadata: {
-		cardinality: "singleton",
-		kind: "metadata",
-		path: "metadata.json",
-		schema: metadataFileSchema,
-	},
 	names: {
 		cardinality: "singleton",
 		kind: "names",
 		path: "names.json",
 		schema: namesFileSchema,
+	},
+	package: {
+		cardinality: "singleton",
+		kind: "package",
+		path: "package.json",
+		schema: packageFileSchema,
 	},
 	metrics: {
 		cardinality: "singleton",
@@ -688,8 +695,8 @@ export const sourceUnitDescriptors = {
 
 type SourceUnitValueByKind = {
 	readonly project: ProjectFile
-	readonly metadata: MetadataFile
 	readonly names: NamesFile
+	readonly package: PackageFile
 	readonly metrics: MetricsFile
 	readonly style: StyleFile
 	readonly "axis-index": AxisIndexFile
@@ -710,8 +717,8 @@ const descriptorByKind: {
 	readonly [Kind in SourceUnitKind]: { readonly schema: z.ZodType }
 } = {
 	project: sourceUnitDescriptors.project,
-	metadata: sourceUnitDescriptors.metadata,
 	names: sourceUnitDescriptors.names,
+	package: sourceUnitDescriptors.package,
 	metrics: sourceUnitDescriptors.metrics,
 	style: sourceUnitDescriptors.style,
 	"axis-index": sourceUnitDescriptors.axisIndex,
@@ -878,6 +885,11 @@ export interface SplitFontSourceOptions {
 		entry: EditorFontFile["cmap"][number],
 		index: number,
 	) => string
+	/**
+	 * The font's current package.json. Its other fields are kept, so a split
+	 * that leaves the version alone reproduces the file exactly.
+	 */
+	readonly packageFile?: Readonly<Record<string, unknown>>
 }
 
 function duplicatePathDiagnostic(
@@ -911,8 +923,12 @@ export function splitEditorFontSource(
 			sourceVersion: CREATE_FONT_SOURCE_VERSION,
 			editorFormat: CREATE_FONT_EDITOR_FORMAT,
 			editorVersion: CREATE_FONT_EDITOR_VERSION,
+			createdAt: file.createdAt,
 		},
-		[sourceUnitDescriptors.metadata.path]: file.metadata,
+		[sourceUnitDescriptors.package.path]: {
+			...options.packageFile,
+			version: file.version,
+		},
 		[sourceUnitDescriptors.names.path]: file.names,
 		[sourceUnitDescriptors.metrics.path]: file.metrics,
 		[sourceUnitDescriptors.style.path]: file.style,
@@ -1108,12 +1124,12 @@ export function assembleEditorFontSource(
 		"project",
 	)
 	if (!project.ok) return failure(project.errors)
-	const metadata = validateRequiredUnit(
+	const packageFile = validateRequiredUnit(
 		files,
-		sourceUnitDescriptors.metadata.path,
-		"metadata",
+		sourceUnitDescriptors.package.path,
+		"package",
 	)
-	if (!metadata.ok) return failure(metadata.errors)
+	if (!packageFile.ok) return failure(packageFile.errors)
 	const names = validateRequiredUnit(
 		files,
 		sourceUnitDescriptors.names.path,
@@ -1176,8 +1192,8 @@ export function assembleEditorFontSource(
 
 	const knownPaths = new Set<string>([
 		sourceUnitDescriptors.project.path,
-		sourceUnitDescriptors.metadata.path,
 		sourceUnitDescriptors.names.path,
+		sourceUnitDescriptors.package.path,
 		sourceUnitDescriptors.metrics.path,
 		sourceUnitDescriptors.style.path,
 		sourceUnitDescriptors.axisIndex.path,
@@ -1371,7 +1387,8 @@ export function assembleEditorFontSource(
 	const assembled = {
 		format: project.value.editorFormat,
 		editorVersion: project.value.editorVersion,
-		metadata: metadata.value,
+		version: packageFile.value.version,
+		createdAt: project.value.createdAt,
 		names: names.value,
 		metrics: metrics.value,
 		style: style.value,
