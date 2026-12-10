@@ -173,11 +173,14 @@ function axisUserMap(
 		.toSorted((left, right) => left.design - right.design)
 }
 
+/** Enabled custom parameters by name. Glyphs ignores `disabled = 1;` ones. */
 function customParameters(root: PlistDictionary): Map<string, PlistValue> {
 	return new Map(
 		dictionaries(root.customParameters).flatMap((parameter) => {
 			const name = string(parameter.name)
-			return name === undefined || parameter.value === undefined
+			return name === undefined ||
+				parameter.value === undefined ||
+				enabled(parameter.disabled, false)
 				? []
 				: [[name, parameter.value] as const]
 		}),
@@ -1766,13 +1769,14 @@ export function lowerGlyphsSource(
 			: italicDefault !== 0
 	const overshootDepth = (value: number | undefined): number =>
 		Math.min(16_383, Math.max(0, Math.round(Math.abs(value ?? 0))))
+	const legacy = legacyFontNames(family, subfamily)
 	const source: EditorFontSource = {
 		format: "create-font.editor",
 		editorVersion: 6,
 		version,
 		createdAt: createdAt ?? "1970-01-01T00:00:00Z",
 		names: {
-			...legacyFontNames(family, subfamily),
+			...legacy,
 			...(versionInFamilyName ? { versionInFamilyName } : {}),
 			fullName: `${family} ${subfamily}`,
 			vendorId: string(parameters.get("vendorID")) ?? "NONE",
@@ -1816,7 +1820,9 @@ export function lowerGlyphsSource(
 			widthClass:
 				widthDefault === undefined ? 5 : widthClassForWidth(widthDefault),
 			italic,
-			bold: defaultWeight >= 700,
+			// Style linking follows the legacy subfamily: a Black default is
+			// the Regular of "Family Black", so it isn't flagged bold.
+			bold: legacy.subfamily.startsWith("Bold"),
 			oblique: slantDefault !== undefined && slantDefault !== 0 && !italic,
 			italicAngle,
 		},

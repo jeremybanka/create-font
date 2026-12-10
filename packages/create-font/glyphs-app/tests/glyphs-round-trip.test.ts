@@ -703,6 +703,53 @@ describe("Glyphs round trip", () => {
 		)
 	})
 
+	it("removes Glyphs kerning when the last pair is deleted, and renames pairs with their glyphs", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const kerned = exportGlyphsSource({
+			...base,
+			source: {
+				...base.source,
+				kerning: [
+					{
+						left: "glyph:Aacute" as GlyphId,
+						right: "glyph:A" as GlyphId,
+						value: -40,
+					},
+				],
+			},
+		})
+		expect(kerned.text).toContain("kerningLTR = {")
+		const project = throughProjectFiles(importOk(kerned.text))
+		expect(project.source.kerning).toHaveLength(1)
+
+		// Deleting the only pair removes the table, so it doesn't come back.
+		const deleted = exportGlyphsSource({
+			...project,
+			source: { ...project.source, kerning: [] },
+		})
+		expect(deleted.text).not.toContain("kerningLTR")
+		expect(importOk(deleted.text).source.kerning ?? []).toEqual([])
+
+		// Renaming a kerned glyph, even keeping its id, renames it in the pair.
+		const renamed = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				glyphs: project.source.glyphs.map((item) =>
+					item.name === "A" ? { ...item, name: "Anew" } : item,
+				),
+			},
+		})
+		expect(renamed.warnings).toEqual([])
+		expect(importOk(renamed.text).source.kerning).toEqual([
+			{
+				left: "glyph:Aacute",
+				right: "glyph:Anew",
+				values: { "master:m01": -40, "master:m02": -40 },
+			},
+		])
+	})
+
 	it("writes kerning edits back to Glyphs", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const source: EditorFontSource = {
@@ -925,6 +972,37 @@ A = 15;
 		expect(JSON.stringify(edited.warnings)).toContain("names.family")
 	})
 
+	it("flags style linking from the legacy subfamily, not the weight", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = base.source.axes
+		// The default master shows as weight 900 and is named Black.
+		const black = exportGlyphsSource({
+			...base,
+			source: {
+				...base.source,
+				axes: [
+					{
+						...weight!,
+						userMap: [
+							{ design: 400, user: 900 },
+							{ design: 700, user: 950 },
+						],
+					},
+				],
+			},
+		}).text.replace(
+			"name = Regular;\n},\n{\naxesValues = (\n700",
+			"name = Black;\n},\n{\naxesValues = (\n700",
+		)
+		const { names, style } = importOk(black).source
+		expect(names).toMatchObject({
+			family: "Round Trip Black",
+			subfamily: "Regular",
+		})
+		// Weight class 900, but the family's Regular isn't flagged bold.
+		expect(style).toMatchObject({ weightClass: 900, bold: false })
+	})
+
 	it("writes axis user maps as Axis Location and reads them back", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const [weight] = project.source.axes
@@ -1052,6 +1130,108 @@ A = 15;
 		if (!created.ok) throw new Error("import failed")
 		expect(created.value.source.createdAt).toBe("2026-12-09T00:00:00Z")
 		expect(JSON.stringify(created.value.warnings)).not.toContain("$.date")
+	})
+
+	it("rewrites Axis Location when a mapped axis is renamed or a record moves", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = base.source.axes
+		const userMap = [
+			{ design: 400, user: 300 },
+			{ design: 550, user: 500 },
+			{ design: 700, user: 900 },
+		]
+		const project = throughProjectFiles(
+			importOk(
+				exportGlyphsSource({
+					...base,
+					source: { ...base.source, axes: [{ ...weight!, userMap }] },
+				}).text,
+			),
+		)
+		expect(project.source.axes[0]?.userMap).toEqual(userMap)
+
+		// Renaming the axis renames it in every Axis Location.
+		const renamed = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				axes: project.source.axes.map((axis) => ({ ...axis, name: "Mass" })),
+			},
+		})
+		expect(renamed.warnings).toEqual([])
+		expect(renamed.text).not.toContain("Axis = Weight;")
+		const afterRename = importOk(renamed.text).source
+		expect(afterRename.axes[0]).toMatchObject({ name: "Mass", userMap })
+		expect(afterRename.style.weightClass).toBe(300)
+
+		// Moving the instance off 550 strands that entry, which is reported,
+		// and gives the instance the user value the map has at its new place.
+		const [instance] = project.source.instances
+		const axisId = project.source.axes[0]!.id
+		const moved = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				instances: project.source.instances.map((item) =>
+					item === instance
+						? { ...item, coordinates: { ...item.coordinates, [axisId]: 600 } }
+						: item,
+				),
+			},
+		})
+		expect(JSON.stringify(moved.warnings)).toContain("userMap")
+		expect(moved.text).not.toContain("Location = 500;")
+		expect(moved.text).toMatch(/Location = 633\.3/)
+
+		// Disabled Axis Location parameters don't map the axis.
+		const disabled = exportGlyphsSource(project).text.replaceAll(
+			'name = "Axis Location";',
+			'disabled = 1;\nname = "Axis Location";',
+		)
+		const unmapped = importOk(disabled).source
+		expect(unmapped.axes[0]?.userMap).toBeUndefined()
+		expect(unmapped.style.weightClass).toBe(400)
+	})
+
+	it("ignores disabled line-metric parameters and keeps them on export", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const { metrics } = project.source
+		const override = metrics.ascender + 200
+		const enabled = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				metrics: { ...metrics, typoAscender: override },
+			},
+		}).text
+		const disabled = ["typoAscender", "hheaAscender"].reduce(
+			(text, name) =>
+				text.replaceAll(
+					`name = ${name};\nvalue = ${override};`,
+					`disabled = 1;\nname = ${name};\nvalue = ${override};`,
+				),
+			enabled,
+		)
+		expect(disabled).not.toBe(enabled)
+
+		// Glyphs ignores them, so the import does too.
+		const imported = throughProjectFiles(importOk(disabled))
+		expect(imported.source.metrics.typoAscender).toBeUndefined()
+		expect(exportGlyphsSource(imported).text).toBe(disabled)
+
+		// An edit adds enabled parameters and leaves the disabled ones alone.
+		const edited = exportGlyphsSource({
+			...imported,
+			source: {
+				...imported.source,
+				metrics: { ...imported.source.metrics, typoAscender: override + 1 },
+			},
+		}).text
+		const masterCount = project.source.masters.length
+		expect(edited.split(`disabled = 1;\nname = typoAscender;`).length - 1).toBe(
+			masterCount,
+		)
+		expect(importOk(edited).source.metrics.typoAscender).toBe(override + 1)
 	})
 
 	it("reports hhea metrics that differ from the typographic metrics", () => {

@@ -41,11 +41,12 @@ export interface PostGlyphNames {
  * Chooses each glyph's post table name. A glyph whose name is not a valid
  * PostScript glyph name (letters, digits, period and underscore, at most 63
  * characters, not starting with a digit or period) is named `glyph` plus its
- * index instead, so every stored name is valid and unique.
+ * index instead, so every stored name is valid and unique. Returns null when
+ * the names can't be indexed in format 2.
  */
 export function postGlyphNames(
 	glyphs: readonly { readonly name: string }[],
-): PostGlyphNames {
+): PostGlyphNames | null {
 	const valid = glyphs.map((glyph) => POST_GLYPH_NAME.test(glyph.name))
 	const used = new Set(
 		glyphs.filter((_, index) => valid[index]).map(({ name }) => name),
@@ -63,11 +64,18 @@ export function postGlyphNames(
 		customNames.push(name)
 		return STANDARD_MAC_GLYPH_NAMES.length + customNames.length - 1
 	})
+	// glyphNameIndex is a uint16, so more custom names than that can't be
+	// indexed, and the font goes without glyph names (post format 3).
+	if (indices.some((index) => index > 0xffff)) return null
 	return { indices, customNames }
 }
 
-/** Byte length of a post format 2 table for these glyph names. */
-export function postTableLength(names: PostGlyphNames): number {
+/**
+ * Byte length of a post table for these glyph names: format 2, or format 3's
+ * bare header without them.
+ */
+export function postTableLength(names: PostGlyphNames | null): number {
+	if (names === null) return 32
 	return (
 		32 +
 		2 +

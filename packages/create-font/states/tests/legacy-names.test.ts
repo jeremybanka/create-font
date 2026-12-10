@@ -12,6 +12,9 @@ describe("legacyFontNames", () => {
 		["Medium Italic", "Theia Medium", "Italic"],
 		["Condensed Bold", "Theia Condensed Bold", "Regular"],
 		["Regular Italic", "Theia", "Italic"],
+		["Oblique", "Theia", "Italic"],
+		["Bold Oblique", "Theia", "Bold Italic"],
+		["Medium Oblique", "Theia Medium", "Italic"],
 	])("names %s as %s / %s", (style, family, subfamily) => {
 		expect(legacyFontNames("Theia", style)).toEqual({ family, subfamily })
 	})
