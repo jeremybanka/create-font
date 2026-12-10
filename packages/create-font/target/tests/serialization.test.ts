@@ -6,6 +6,7 @@ import {
 	serializeVariableFont,
 	type VariableFontSource,
 } from "../src/index.ts"
+import { postGlyphNames, postTableLength } from "../src/post.ts"
 import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
 
 interface TableRecord {
@@ -272,5 +273,21 @@ describe(`target-v1 SFNT serialization`, () => {
 		expect(records.has(`avar`)).toBe(true)
 		expect(cmapGlyph(bytes, records.get(`cmap`)!, 0x4f)).toBe(1)
 		expect(cmapGlyph(bytes, records.get(`cmap`)!, 0x1f600)).toBe(1)
+	})
+})
+
+describe(`post glyph names`, () => {
+	it(`falls back to format 3 when custom names outgrow the uint16 index`, () => {
+		const glyphs = (customCount: number) => [
+			{ name: `.notdef` },
+			...Array.from({ length: customCount }, (_, index) => ({
+				name: `n${index}`,
+			})),
+		]
+		// 258 standard names plus 65,278 custom ones end at index 65,535.
+		const fits = postGlyphNames(glyphs(65_278))
+		expect(fits?.indices.at(-1)).toBe(65_535)
+		expect(postGlyphNames(glyphs(65_279))).toBeNull()
+		expect(postTableLength(null)).toBe(32)
 	})
 })
