@@ -206,6 +206,7 @@ let currentValidation: FontValidationStatus | null = null
 let currentFeatureSubstitutions: NonNullable<
 	EditorBrowserOptions["featureSubstitutions"]
 > = []
+let currentFeatureLayout: EditorBrowserOptions["featureLayout"]
 let versionControlState: Readonly<{
 	comparison?: NonNullable<EditorBrowserOptions["versionControl"]>["comparison"]
 	error?: string
@@ -487,6 +488,10 @@ async function showSource(
 			throw new Error(
 				analysis.diagnostics[0]?.message ?? `Feature analysis failed.`,
 			)
+		currentFeatureLayout = {
+			glyphIds: source.glyphs.map((glyph) => glyph.id),
+			layout: analysis.layout,
+		}
 		currentFeatureSubstitutions = analysis.ir.map((rule) => ({
 			feature: rule.feature,
 			from: rule.from.map((index) => source.glyphs[index]?.id ?? ""),
@@ -500,6 +505,7 @@ async function showSource(
 		? startupTimeline.startPhase(`editor-hydration-render`)
 		: undefined
 	const options: EditorBrowserOptions = {
+		featureLayout: currentFeatureLayout,
 		featureSubstitutions: currentFeatureSubstitutions,
 		onSourceChange: saveSource,
 		onSourceDirty: markSourceDirty,

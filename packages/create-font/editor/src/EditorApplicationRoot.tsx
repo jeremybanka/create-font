@@ -8,11 +8,15 @@ import css from "./EditorApplicationRoot.module.css"
 import { createEditorWorkspace } from "./editor-workspace.ts"
 import "./globals.css"
 import type { EditorVersionControl } from "./version-control.ts"
-import type { EditorFeatureSubstitution } from "./browser-api.ts"
-import type { EditorWorkspaceProject } from "./browser-api.ts"
+import type {
+	EditorFeatureLayout,
+	EditorFeatureSubstitution,
+	EditorWorkspaceProject,
+} from "./browser-api.ts"
 import { createSourcePersistenceScheduler } from "./source-persistence.ts"
 
 export type EditorApplicationRootProps = Readonly<{
+	featureLayout?: EditorFeatureLayout
 	featureSubstitutions?: readonly EditorFeatureSubstitution[]
 	onSourceChange?: (source: EditorFontSource) => Promise<void> | void
 	onSourceDirty?: (source: EditorFontSource) => void
@@ -23,6 +27,7 @@ export type EditorApplicationRootProps = Readonly<{
 }>
 
 export function EditorApplicationRoot({
+	featureLayout,
 	featureSubstitutions,
 	onSourceChange,
 	onSourceDirty,
@@ -32,8 +37,17 @@ export function EditorApplicationRoot({
 	workspaceProject,
 }: EditorApplicationRootProps) {
 	const [workspace] = useState(() =>
-		createEditorWorkspace(source, validation, featureSubstitutions),
+		createEditorWorkspace(
+			source,
+			validation,
+			featureSubstitutions,
+			featureLayout,
+		),
 	)
+
+	useEffect(() => {
+		workspace.actions.setFeatureLayout(featureLayout)
+	}, [featureLayout, workspace])
 
 	useEffect(() => {
 		workspace.actions.setFeatureSubstitutions(featureSubstitutions ?? [])

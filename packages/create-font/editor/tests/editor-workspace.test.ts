@@ -469,7 +469,7 @@ describe("editor workspace", () => {
 		)
 	})
 
-	it("applies feature substitutions to canvas clusters only while enabled", () => {
+	it("shapes canvas clusters with the feature layout only while enabled", () => {
 		const source = makeDemoFont()
 		const glyphFor = (character: string) => {
 			const codePoint = character.codePointAt(0)
@@ -480,13 +480,42 @@ describe("editor workspace", () => {
 				throw new Error(`Missing ${character} fixture glyph.`)
 			return id
 		}
-		const workspace = createEditorWorkspace(source, undefined, [
+		const glyphIds = source.glyphs.map((glyph) => glyph.id)
+		const number = (character: string) => glyphIds.indexOf(glyphFor(character))
+		const workspace = createEditorWorkspace(
+			source,
+			undefined,
+			[
+				{
+					feature: "liga",
+					from: [glyphFor("A"), glyphFor("O")],
+					to: glyphFor("O"),
+				},
+			],
 			{
-				feature: "liga",
-				from: [glyphFor("A"), glyphFor("O")],
-				to: glyphFor("O"),
+				glyphIds,
+				layout: {
+					gsub: {
+						lookups: [
+							{
+								type: "ligature",
+								flags: 0,
+								ligatures: [
+									{
+										components: [number("A"), number("O")],
+										glyph: number("O"),
+									},
+								],
+							},
+						],
+						features: [{ tag: "liga", lookups: [0] }],
+						languageSystems: [
+							{ script: "DFLT", language: "dflt", features: [0] },
+						],
+					},
+				},
 			},
-		])
+		)
 		workspace.font.silo.setState(workspace.ui.previewText, "AO")
 		const shaped = workspace.font.silo.getState(workspace.ui.previewRun)
 		expect(shaped).toHaveLength(1)
