@@ -122,11 +122,14 @@ function sameLineMetrics(
 	return Object.keys(left).every((key) => left[key] === right?.[key])
 }
 
+/** Enabled custom parameters by name. Glyphs ignores `disabled = 1;` ones. */
 function customParameters(root: PlistDictionary): Map<string, PlistValue> {
 	return new Map(
 		dictionaries(root.customParameters).flatMap((parameter) => {
 			const name = string(parameter.name)
-			return name === undefined || parameter.value === undefined
+			return name === undefined ||
+				parameter.value === undefined ||
+				enabled(parameter.disabled, false)
 				? []
 				: [[name, parameter.value] as const]
 		}),
