@@ -1503,10 +1503,6 @@
 	{ "id": "glyph:uniE0B3", "path": "glyphs/glyph%3AuniE0B3~3f9bb963.json" },
 	{ "id": "glyph:uniE0A0", "path": "glyphs/glyph%3AuniE0A0~da98dbcd.json" },
 	{
-		"id": "glyph:kcircumflex",
-		"path": "glyphs/glyph%3Akcircumflex~a91e2440.json"
-	},
-	{
 		"id": "glyph:shiftkeysymbol",
 		"path": "glyphs/glyph%3Ashiftkeysymbol~5c71d31e.json"
 	},
