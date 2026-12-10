@@ -1,31 +1,31 @@
 {
 	"export": true,
-	"id": "glyph:dots3456braille",
+	"id": "glyph:dots3456Braille",
 	"layers": [
 		{
 			"advanceWidth": 1000,
 			"components": [
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"id": "component:dots3456Braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
 					"x": -250,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"id": "component:dots3456Braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
 					"x": 250,
 					"y": 1000
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2",
+					"id": "component:dots3456Braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2",
 					"x": 250,
 					"y": 500
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:3",
+					"id": "component:dots3456Braille:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:3",
 					"x": 250,
 					"y": 0
 				}
@@ -39,25 +39,25 @@
 			"components": [
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"id": "component:dots3456Braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
 					"x": -250,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"id": "component:dots3456Braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
 					"x": 250,
 					"y": 1000
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2",
+					"id": "component:dots3456Braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2",
 					"x": 250,
 					"y": 500
 				},
 				{
 					"glyphId": "glyph:period.logi",
-					"id": "component:dots3456-braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:3",
+					"id": "component:dots3456Braille:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:3",
 					"x": 250,
 					"y": 0
 				}
@@ -67,5 +67,5 @@
 			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
 		}
 	],
-	"name": "dots3456braille"
+	"name": "dots3456Braille"
 }
