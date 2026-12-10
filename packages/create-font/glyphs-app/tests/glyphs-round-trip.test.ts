@@ -972,6 +972,37 @@ A = 15;
 		expect(JSON.stringify(edited.warnings)).toContain("names.family")
 	})
 
+	it("flags style linking from the legacy subfamily, not the weight", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = base.source.axes
+		// The default master shows as weight 900 and is named Black.
+		const black = exportGlyphsSource({
+			...base,
+			source: {
+				...base.source,
+				axes: [
+					{
+						...weight!,
+						userMap: [
+							{ design: 400, user: 900 },
+							{ design: 700, user: 950 },
+						],
+					},
+				],
+			},
+		}).text.replace(
+			"name = Regular;\n},\n{\naxesValues = (\n700",
+			"name = Black;\n},\n{\naxesValues = (\n700",
+		)
+		const { names, style } = importOk(black).source
+		expect(names).toMatchObject({
+			family: "Round Trip Black",
+			subfamily: "Regular",
+		})
+		// Weight class 900, but the family's Regular isn't flagged bold.
+		expect(style).toMatchObject({ weightClass: 900, bold: false })
+	})
+
 	it("writes axis user maps as Axis Location and reads them back", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const [weight] = project.source.axes
