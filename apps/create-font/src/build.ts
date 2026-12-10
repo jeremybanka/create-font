@@ -12,6 +12,7 @@ import {
 import {
 	createFontEditorState,
 	type FontCompilation,
+	OPENTYPE_EPOCH_OFFSET,
 } from "@create-font/states"
 import {
 	serializeVariableFont,
@@ -212,9 +213,6 @@ export async function buildProject(
 
 	return { ok: true, root, outputs: [output] }
 }
-
-/** Seconds from the OpenType epoch, 1904-01-01, to the Unix epoch. */
-const OPENTYPE_EPOCH_OFFSET = 2_082_844_800n
 
 /**
  * `head.created` is the font's `createdAt`, from create-font.json.

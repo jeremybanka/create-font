@@ -4437,7 +4437,9 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 		},
 	})
 
-	const fontVersionSelector = silo.selector<ProjectionResult<FontVersion>>({
+	const fontVersionSourceSelector = silo.selector<
+		ProjectionResult<FontVersion>
+	>({
 		key: "fontVersionSource",
 		get: ({ get }) => {
 			const text = get(fontVersionAtom)
@@ -4483,7 +4485,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					),
 				])
 			}
-			const version = get(fontVersionSelector)
+			const version = get(fontVersionSourceSelector)
 			if (!version.ok) return projectionFailure(version.errors)
 			const unitsPerEm = projectRoundedInteger(
 				metrics.unitsPerEm,
@@ -4705,7 +4707,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					),
 				])
 			}
-			const version = get(fontVersionSelector)
+			const version = get(fontVersionSourceSelector)
 			if (!version.ok) return projectionFailure(version.errors)
 			return projectFontNames(names, version.value)
 		},

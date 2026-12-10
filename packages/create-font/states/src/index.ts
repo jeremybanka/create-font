@@ -14,7 +14,11 @@ export {
 export * from "./component-alignment.ts"
 export * from "./curve-geometry.ts"
 export * from "./kerning.ts"
-export { createdAtOf, parseCreatedAt } from "./created-at.ts"
+export {
+	createdAtOf,
+	OPENTYPE_EPOCH_OFFSET,
+	parseCreatedAt,
+} from "./created-at.ts"
 export { legacyFontNames } from "./legacy-names.ts"
 export {
 	type FontVersion,
