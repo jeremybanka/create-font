@@ -1599,5 +1599,14 @@
 	{
 		"id": "glyph:Scircumflex",
 		"path": "glyphs/glyph%3AScircumflex~c9a3be08.json"
+	},
+	{
+		"id": "glyph:Jcircumflex",
+		"path": "glyphs/glyph%3AJcircumflex~415197eb.json"
+	},
+	{ "id": "glyph:estroke", "path": "glyphs/glyph%3Aestroke~b9bce6f4.json" },
+	{
+		"id": "glyph:sobliquestroke",
+		"path": "glyphs/glyph%3Asobliquestroke~3cc7c27d.json"
 	}
 ]

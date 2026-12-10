@@ -212,7 +212,7 @@ N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda
 Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos
 Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos
 Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex
-Scircumflex];
+Scircumflex Jcircumflex];
 
 # @glyphs prefix Languagesystems
 languagesystem DFLT dflt;

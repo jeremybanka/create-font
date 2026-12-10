@@ -727,7 +727,10 @@
 		{ "codePoints": [465], "name": "Ocaron" },
 		{ "codePoints": [467], "name": "Ucaron" },
 		{ "codePoints": [284], "name": "Gcircumflex" },
-		{ "codePoints": [348], "name": "Scircumflex" }
+		{ "codePoints": [348], "name": "Scircumflex" },
+		{ "codePoints": [308], "name": "Jcircumflex" },
+		{ "codePoints": [583], "name": "estroke" },
+		{ "codePoints": [42921], "name": "sobliquestroke" }
 	],
 	"document": {
 		".appVersion": "4208",
@@ -1177,7 +1180,7 @@
 			"properties": { "name": "hyplut" }
 		},
 		{
-			"importedCode": "A Aacute Abreve Acircumflex Adieresis Agrave Amacron Aogonek Aring Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Lslash M N Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex",
+			"importedCode": "A Aacute Abreve Acircumflex Adieresis Agrave Amacron Aogonek Aring Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Lslash M N Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex Jcircumflex",
 			"kind": "class",
 			"name": "Uppercase",
 			"properties": { "automatic": 1, "name": "Uppercase" }
@@ -1972,7 +1975,10 @@
 		"glyph:Ocaron",
 		"glyph:Ucaron",
 		"glyph:Gcircumflex",
-		"glyph:Scircumflex"
+		"glyph:Scircumflex",
+		"glyph:Jcircumflex",
+		"glyph:estroke",
+		"glyph:sobliquestroke"
 	],
 	"glyphsFormatVersion": 3,
 	"importedFont": {
