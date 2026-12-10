@@ -162,11 +162,14 @@ function axisUserMap(
 		.toSorted((left, right) => left.design - right.design)
 }
 
+/** Enabled custom parameters by name. Glyphs ignores `disabled = 1;` ones. */
 function customParameters(root: PlistDictionary): Map<string, PlistValue> {
 	return new Map(
 		dictionaries(root.customParameters).flatMap((parameter) => {
 			const name = string(parameter.name)
-			return name === undefined || parameter.value === undefined
+			return name === undefined ||
+				parameter.value === undefined ||
+				enabled(parameter.disabled, false)
 				? []
 				: [[name, parameter.value] as const]
 		}),

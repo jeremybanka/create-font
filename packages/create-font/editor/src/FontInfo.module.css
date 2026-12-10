@@ -99,6 +99,21 @@ font-info.class {
 					}
 				}
 
+				> number-field > button {
+					margin-top: 5px;
+					padding: 0;
+					border: 0;
+					background: none;
+					font: 600 9px/1.4 var(--ui-font);
+					color: var(--ink-muted);
+					text-decoration: underline;
+					cursor: pointer;
+
+					&:hover {
+						color: var(--ink);
+					}
+				}
+
 				> text-field > label > input {
 					box-sizing: border-box;
 					min-width: 0;

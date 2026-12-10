@@ -95,6 +95,25 @@ describe("ingestVariableFont", () => {
 		)
 	})
 
+	it("rejects named instances that share a PostScript name", () => {
+		const source = makeGeometricOFont()
+		const result = ingestVariableFont({
+			...source,
+			instances: source.instances.map((instance) => ({
+				...instance,
+				postScriptName: "Same-Name",
+			})),
+		})
+		expect(result.ok).toBe(false)
+		if (result.ok) return
+		expect(result.errors).toContainEqual(
+			expect.objectContaining({
+				code: "instance.duplicate",
+				path: "$.instances[1].postScriptName",
+			}),
+		)
+	})
+
 	it("accumulates deterministic path-based diagnostics", () => {
 		const source = makeGeometricOFont()
 		const invalid = {
