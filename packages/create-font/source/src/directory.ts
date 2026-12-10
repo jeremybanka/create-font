@@ -97,6 +97,8 @@ export const metricsFileSchema = z
 		capHeight: finiteNumberSchema,
 		underlinePosition: finiteNumberSchema,
 		underlineThickness: finiteNumberSchema,
+		typoAscender: finiteNumberSchema.optional(),
+		typoDescender: finiteNumberSchema.optional(),
 		overshoots: z
 			.object({
 				baseline: finiteNumberSchema.int().min(0).max(16_383),

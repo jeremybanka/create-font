@@ -56,6 +56,15 @@ export function FontInfo({ workspace }: FontInfoProps) {
 		)
 		workspace.font.actions.markDocumentChanged()
 	}
+	/** Drops an optional metric, so it follows its design value again. */
+	const clearMetric = (key: "typoAscender" | "typoDescender") => {
+		const { [key]: _removed, ...rest } = metrics
+		workspace.font.silo.setState(
+			workspace.font.atoms.metrics,
+			Object.freeze(rest),
+		)
+		workspace.font.actions.markDocumentChanged()
+	}
 	const setStyle = <Key extends keyof Style>(key: Key, value: Style[Key]) => {
 		workspace.font.silo.setState(
 			workspace.font.atoms.style,
@@ -224,7 +233,11 @@ export function FontInfo({ workspace }: FontInfoProps) {
 					<section-heading>
 						<heading-copy>
 							<h2>Vertical metrics</h2>
-							<p>Shared layout and platform metric values.</p>
+							<p>
+								Shared layout and platform metric values. The typographic
+								ascender and descender go into the font's line metrics and
+								follow the design values until set.
+							</p>
 						</heading-copy>
 					</section-heading>
 					<field-grid>
@@ -248,6 +261,22 @@ export function FontInfo({ workspace }: FontInfoProps) {
 								onInput={(value) => setMetrics(key, value)}
 							/>
 						))}
+						<NumberField
+							label="Typo ascender"
+							value={metrics.typoAscender ?? metrics.ascender}
+							onInput={(value) => setMetrics("typoAscender", value)}
+							{...(metrics.typoAscender === undefined
+								? {}
+								: { onReset: () => clearMetric("typoAscender") })}
+						/>
+						<NumberField
+							label="Typo descender"
+							value={metrics.typoDescender ?? metrics.descender}
+							onInput={(value) => setMetrics("typoDescender", value)}
+							{...(metrics.typoDescender === undefined
+								? {}
+								: { onReset: () => clearMetric("typoDescender") })}
+						/>
 					</field-grid>
 					<section-heading>
 						<heading-copy>
@@ -360,6 +389,7 @@ function NumberField({
 	max,
 	min,
 	onInput,
+	onReset,
 	step = 1,
 	value,
 }: {
@@ -367,6 +397,8 @@ function NumberField({
 	readonly max?: number
 	readonly min?: number
 	readonly onInput: (value: number) => void
+	/** Shows a button that returns the field to its design value. */
+	readonly onReset?: () => void
 	readonly step?: number | "any"
 	readonly value: number
 }) {
@@ -385,6 +417,11 @@ function NumberField({
 					onCommit={onInput}
 				/>
 			</label>
+			{onReset === undefined ? null : (
+				<button type="button" onClick={onReset}>
+					Use design value
+				</button>
+			)}
 		</number-field>
 	)
 }

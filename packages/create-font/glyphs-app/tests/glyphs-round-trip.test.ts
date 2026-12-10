@@ -873,7 +873,7 @@ A = 15;
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const source: EditorFontSource = {
 			...project.source,
-			metrics: { ...project.source.metrics, lineGap: 90 },
+			metrics: { ...project.source.metrics, winAscent: 1234 },
 			names: { ...project.source.names, postScriptName: "Custom-Name" },
 		}
 		const exported = exportGlyphsSource({ ...project, source })
@@ -882,10 +882,128 @@ A = 15;
 			expect.objectContaining({
 				code: "glyphs.export_unmapped",
 				message: expect.stringContaining(
-					"names.postScriptName, metrics.lineGap",
+					"names.postScriptName, metrics.winAscent",
 				),
 			}),
 		])
+	})
+
+	it("writes OpenType line metrics to every master and reads them back", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const { metrics } = project.source
+		expect(metrics.typoAscender).toBeUndefined()
+		const source: EditorFontSource = {
+			...project.source,
+			metrics: {
+				...metrics,
+				typoAscender: metrics.ascender + 200,
+				typoDescender: metrics.descender - 50,
+				lineGap: 120,
+			},
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.warnings).toEqual([])
+		const masterCount = project.source.masters.length
+		for (const [name, value] of [
+			["typoAscender", metrics.ascender + 200],
+			["hheaAscender", metrics.ascender + 200],
+			["typoDescender", metrics.descender - 50],
+			["hheaDescender", metrics.descender - 50],
+			["typoLineGap", 120],
+			["hheaLineGap", 120],
+		] as const)
+			expect(
+				exported.text.split(`name = ${name};\nvalue = ${value};`).length - 1,
+			).toBe(masterCount)
+
+		const reimported = importOk(exported.text)
+		expect(reimported.source.metrics).toMatchObject({
+			ascender: metrics.ascender,
+			descender: metrics.descender,
+			typoAscender: metrics.ascender + 200,
+			typoDescender: metrics.descender - 50,
+			lineGap: 120,
+		})
+		const roundTripped = throughProjectFiles(reimported)
+		expect(exportGlyphsSource(roundTripped).text).toBe(exported.text)
+
+		// Removing the typographic ascender removes its parameters.
+		const { typoAscender: _typoAscender, ...withoutTypoAscender } =
+			roundTripped.source.metrics
+		const cleared = exportGlyphsSource({
+			...roundTripped,
+			source: { ...roundTripped.source, metrics: withoutTypoAscender },
+		})
+		expect(cleared.text).not.toContain("typoAscender")
+		expect(cleared.text).not.toContain("hheaAscender")
+		expect(cleared.text).toContain("typoDescender")
+	})
+
+	it("ignores disabled line-metric parameters and keeps them on export", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const { metrics } = project.source
+		const override = metrics.ascender + 200
+		const enabled = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				metrics: { ...metrics, typoAscender: override },
+			},
+		}).text
+		const disabled = ["typoAscender", "hheaAscender"].reduce(
+			(text, name) =>
+				text.replaceAll(
+					`name = ${name};\nvalue = ${override};`,
+					`disabled = 1;\nname = ${name};\nvalue = ${override};`,
+				),
+			enabled,
+		)
+		expect(disabled).not.toBe(enabled)
+
+		// Glyphs ignores them, so the import does too.
+		const imported = throughProjectFiles(importOk(disabled))
+		expect(imported.source.metrics.typoAscender).toBeUndefined()
+		expect(exportGlyphsSource(imported).text).toBe(disabled)
+
+		// An edit adds enabled parameters and leaves the disabled ones alone.
+		const edited = exportGlyphsSource({
+			...imported,
+			source: {
+				...imported.source,
+				metrics: { ...imported.source.metrics, typoAscender: override + 1 },
+			},
+		}).text
+		const masterCount = project.source.masters.length
+		expect(edited.split(`disabled = 1;\nname = typoAscender;`).length - 1).toBe(
+			masterCount,
+		)
+		expect(importOk(edited).source.metrics.typoAscender).toBe(override + 1)
+	})
+
+	it("reports hhea metrics that differ from the typographic metrics", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const { metrics } = project.source
+		const exported = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				metrics: { ...metrics, typoAscender: metrics.ascender + 200 },
+			},
+		})
+		const text = exported.text.replaceAll(
+			`name = hheaAscender;\nvalue = ${metrics.ascender + 200};`,
+			`name = hheaAscender;\nvalue = ${metrics.ascender + 300};`,
+		)
+		const result = importGlyphsSource(text)
+		if (!result.ok) throw new Error("import failed")
+		expect(result.value.source.metrics.typoAscender).toBe(
+			metrics.ascender + 200,
+		)
+		expect(result.value.warnings).toContainEqual(
+			expect.objectContaining({
+				message: expect.stringContaining("hhea metrics that differ"),
+			}),
+		)
 	})
 
 	it("keeps Glyphs feature code when the feature file is reformatted", () => {
