@@ -837,10 +837,6 @@
 		"path": "glyphs/glyph%3ArightDoubleParen~e2ddad74.json"
 	},
 	{
-		"id": "glyph:parenright.bcpr",
-		"path": "glyphs/glyph%3Aparenright.bcpr~2598f2fe.json"
-	},
-	{
 		"id": "glyph:bracketleft.blbr",
 		"path": "glyphs/glyph%3Abracketleft.blbr~115d75ce.json"
 	},
@@ -855,10 +851,6 @@
 	{
 		"id": "glyph:parenright.full",
 		"path": "glyphs/glyph%3Aparenright.full~e5c0be16.json"
-	},
-	{
-		"id": "glyph:parenleft.plbc",
-		"path": "glyphs/glyph%3Aparenleft.plbc~4f0a9037.json"
 	},
 	{
 		"id": "glyph:parenleft.plpr",
@@ -1088,11 +1080,6 @@
 		"id": "glyph:equal.mdeq",
 		"path": "glyphs/glyph%3Aequal.mdeq~e019168c.json"
 	},
-	{
-		"id": "glyph:greater.mdeq",
-		"path": "glyphs/glyph%3Agreater.mdeq~f47b7e4e.json"
-	},
-	{ "id": "glyph:less.mdeq", "path": "glyphs/glyph%3Aless.mdeq~03a5f239.json" },
 	{
 		"id": "glyph:greater.mdgr",
 		"path": "glyphs/glyph%3Agreater.mdgr~e37fe0b9.json"
