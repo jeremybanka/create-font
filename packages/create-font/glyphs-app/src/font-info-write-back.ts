@@ -409,12 +409,40 @@ export function writeBackFontInfo(
 
 	// User maps: Glyphs keeps them as Axis Location parameters on every master
 	// and instance, so an entry away from those locations can't be written.
+	// Axis Location names its axis and gives the user value at that record's
+	// location, so it is rewritten when a map changes, a mapped axis is
+	// renamed, or a record moves on a mapped axis.
 	const userMapsChanged =
 		sameAxes &&
 		source.axes.some(
-			(axis, index) => !same(axis.userMap, imported.axes[index]?.userMap),
+			(axis, index) =>
+				!same(axis.userMap, imported.axes[index]?.userMap) ||
+				(axis.userMap !== undefined &&
+					axis.name !== imported.axes[index]?.name),
 		)
-	if (userMapsChanged)
+	const mapped = sameAxes && source.axes.some((axis) => axis.userMap)
+	const masterMoved = (master: EditorMasterSource) => {
+		const before = imported.masters.find(({ id }) => id === master.id)
+		return (
+			before !== undefined &&
+			!same(axesValues(source.axes, master), axesValues(imported.axes, before))
+		)
+	}
+	const instanceMoved = (instance: EditorInstanceSource) => {
+		const before = imported.instances.find(({ id }) => id === instance.id)
+		return (
+			before === undefined ||
+			source.axes.some(
+				(axis) =>
+					(instance.coordinates[axis.id] ?? axis.default) !==
+					(before.coordinates[axis.id] ?? axis.default),
+			)
+		)
+	}
+	const recordsMoved =
+		mapped &&
+		(source.masters.some(masterMoved) || source.instances.some(instanceMoved))
+	if (userMapsChanged || recordsMoved)
 		for (const [axisIndex, axis] of source.axes.entries()) {
 			const designs = new Set(
 				[...source.masters, ...source.instances].map(
@@ -471,7 +499,7 @@ export function writeBackFontInfo(
 					)
 				)
 					changes.push(["axesValues", axesValues(source.axes, master)])
-				if (sameMasters && userMapsChanged)
+				if (sameMasters && (userMapsChanged || (mapped && masterMoved(master))))
 					changes.push([
 						"customParameters",
 						entry(
@@ -567,7 +595,7 @@ export function writeBackFontInfo(
 				if (instance.elidable !== before.elidable)
 					unwritten.push(`instances.${instance.id}.elidable`)
 				return setEntries(
-					userMapsChanged
+					userMapsChanged || (mapped && instanceMoved(instance))
 						? withCustomParameter(raw, "Axis Location", axisLocation)
 						: raw,
 					[

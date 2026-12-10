@@ -993,6 +993,67 @@ A = 15;
 		expect(cleared.text).not.toContain("Axis Location")
 	})
 
+	it("rewrites Axis Location when a mapped axis is renamed or a record moves", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = base.source.axes
+		const userMap = [
+			{ design: 400, user: 300 },
+			{ design: 550, user: 500 },
+			{ design: 700, user: 900 },
+		]
+		const project = throughProjectFiles(
+			importOk(
+				exportGlyphsSource({
+					...base,
+					source: { ...base.source, axes: [{ ...weight!, userMap }] },
+				}).text,
+			),
+		)
+		expect(project.source.axes[0]?.userMap).toEqual(userMap)
+
+		// Renaming the axis renames it in every Axis Location.
+		const renamed = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				axes: project.source.axes.map((axis) => ({ ...axis, name: "Mass" })),
+			},
+		})
+		expect(renamed.warnings).toEqual([])
+		expect(renamed.text).not.toContain("Axis = Weight;")
+		const afterRename = importOk(renamed.text).source
+		expect(afterRename.axes[0]).toMatchObject({ name: "Mass", userMap })
+		expect(afterRename.style.weightClass).toBe(300)
+
+		// Moving the instance off 550 strands that entry, which is reported,
+		// and gives the instance the user value the map has at its new place.
+		const [instance] = project.source.instances
+		const axisId = project.source.axes[0]!.id
+		const moved = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				instances: project.source.instances.map((item) =>
+					item === instance
+						? { ...item, coordinates: { ...item.coordinates, [axisId]: 600 } }
+						: item,
+				),
+			},
+		})
+		expect(JSON.stringify(moved.warnings)).toContain("userMap")
+		expect(moved.text).not.toContain("Location = 500;")
+		expect(moved.text).toMatch(/Location = 633\.3/)
+
+		// Disabled Axis Location parameters don't map the axis.
+		const disabled = exportGlyphsSource(project).text.replaceAll(
+			'name = "Axis Location";',
+			'disabled = 1;\nname = "Axis Location";',
+		)
+		const unmapped = importOk(disabled).source
+		expect(unmapped.axes[0]?.userMap).toBeUndefined()
+		expect(unmapped.style.weightClass).toBe(400)
+	})
+
 	it("ignores disabled line-metric parameters and keeps them on export", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const { metrics } = project.source
