@@ -225,7 +225,6 @@ languagesystem latn TRK;
 languagesystem latn ROM;
 languagesystem latn MOL;
 languagesystem latn PLK;
-languagesystem latn NLD;
 languagesystem latn CAT;
 
 # @glyphs feature aalt
@@ -296,12 +295,6 @@ feature locl {
   lookup locl_latn_2 {
     sub acutecomb by acutecomb.loclPLK;
   } locl_latn_2;
-
-  script latn;
-  language NLD;
-  lookup locl_latn_3 {
-    sub iacute j by iacute_j.loclNLD;
-  } locl_latn_3;
 
   script latn;
   language CAT;

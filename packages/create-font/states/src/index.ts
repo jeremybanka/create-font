@@ -63,4 +63,13 @@ export type {
 	LayoutValuePair,
 	LayoutValueRecord,
 	OpenTypeLayout,
+	Panose,
+	PanoseFamilyKind,
+} from "@create-font/target"
+export {
+	PANOSE_DIGITS,
+	PANOSE_FAMILY_KINDS,
+	panoseBytes,
+	panoseDigits,
+	panoseFromBytes,
 } from "@create-font/target"

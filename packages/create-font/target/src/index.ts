@@ -1,4 +1,5 @@
 export * from "./model.ts"
+export * from "./panose.ts"
 export * from "./opentype-layout.ts"
 export * from "./layout.ts"
 export * from "./lowering.ts"

@@ -24,6 +24,7 @@ export type SourceDiagnosticCode =
 	| "source.cmap_code_point"
 	| "source.default_master"
 	| "source.duplicate"
+	| "source.enum"
 	| "source.format"
 	| "source.handle"
 	| "source.id"

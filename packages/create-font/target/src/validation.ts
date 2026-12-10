@@ -39,6 +39,13 @@ import {
 	type VariationDelta,
 } from "./model.ts"
 import { createCmapEncodingPlan } from "./cmap.ts"
+import {
+	PANOSE_FAMILY_KINDS,
+	panoseDigits,
+	panoseIsMonospaced,
+	type Panose,
+	type PanoseFamilyKind,
+} from "./panose.ts"
 import { createCanonicalEncodingPlan, packedDeltaSize } from "./encoding.ts"
 import { markVariableFontValidated } from "./proof.ts"
 
@@ -1205,11 +1212,37 @@ function parseStyle(value: unknown, context: ValidationContext): FontStyle {
 	const record = asRecord(value, "$.style", context, "OS/2") ?? {}
 	exactKeys(
 		record,
-		["weightClass", "widthClass", "italic", "bold", "oblique", "italicAngle"],
+		[
+			"weightClass",
+			"widthClass",
+			"italic",
+			"bold",
+			"oblique",
+			"italicAngle",
+			"isFixedPitch",
+			"panose",
+		],
 		"$.style",
 		context,
 		"OS/2",
 	)
+	const isFixedPitch =
+		record.isFixedPitch === undefined
+			? false
+			: asBoolean(record.isFixedPitch, "$.style.isFixedPitch", context, "post")
+	const panose =
+		record.panose === undefined
+			? undefined
+			: parsePanose(record.panose, context)
+	if (panoseIsMonospaced(panose) && !isFixedPitch) {
+		error(
+			context,
+			"style.fixed_pitch",
+			"$.style.isFixedPitch",
+			"PANOSE classifies the font as monospaced, so isFixedPitch must be true.",
+			"post",
+		)
+	}
 	const italic = asBoolean(record.italic, "$.style.italic", context, "OS/2")
 	const oblique = asBoolean(record.oblique, "$.style.oblique", context, "OS/2")
 	if (italic && oblique) {
@@ -1250,7 +1283,79 @@ function parseStyle(value: unknown, context: ValidationContext): FontStyle {
 			"post",
 			"metadata.fixed",
 		),
+		isFixedPitch,
+		panose,
 	}
+}
+
+function parsePanose(value: unknown, context: ValidationContext): Panose {
+	const path = "$.style.panose"
+	const record = asRecord(value, path, context, "OS/2") ?? {}
+	const familyKind = record.familyKind
+	if (!PANOSE_FAMILY_KINDS.includes(familyKind as PanoseFamilyKind)) {
+		error(
+			context,
+			"style.panose",
+			`${path}.familyKind`,
+			`Expected one of ${PANOSE_FAMILY_KINDS.join(", ")}.`,
+			"OS/2",
+		)
+		return { familyKind: "any" }
+	}
+	const digits = panoseDigits(familyKind as PanoseFamilyKind)
+	exactKeys(
+		record,
+		["familyKind", ...Object.keys(digits)],
+		path,
+		context,
+		"OS/2",
+	)
+	for (const [digit, names] of Object.entries(digits)) {
+		const name = record[digit]
+		if (name !== undefined && !names.includes(name as string)) {
+			error(
+				context,
+				"style.panose",
+				`${path}.${digit}`,
+				`Expected one of ${names.join(", ")}.`,
+				"OS/2",
+			)
+		}
+	}
+	return { ...record } as Panose
+}
+
+/**
+ * A fixed-pitch font's glyphs share one width; marks and other zero-width
+ * glyphs don't count. Only the default instance's widths are compared.
+ */
+function validateFixedPitchWidths(
+	style: FontStyle,
+	glyphs: readonly SimpleGlyph[],
+	context: ValidationContext,
+): void {
+	if (!style.isFixedPitch) return
+	const counts = new Map<number, number>()
+	for (const glyph of glyphs) {
+		const width = Number(glyph.advanceWidth)
+		if (width !== 0) counts.set(width, (counts.get(width) ?? 0) + 1)
+	}
+	const [common] =
+		[...counts].sort((left, right) => right[1] - left[1])[0] ?? []
+	const outliers = glyphs.filter((glyph) => {
+		const width = Number(glyph.advanceWidth)
+		return width !== 0 && width !== common
+	})
+	if (outliers.length === 0) return
+	warning(
+		context,
+		"style.fixed_pitch_width",
+		"$.glyphs",
+		`The font is fixed pitch with width ${common}, but ${outliers
+			.map((glyph) => `${glyph.name} is ${glyph.advanceWidth}`)
+			.join(", ")}.`,
+		"hmtx",
+	)
 }
 
 function widthClassForWidth(width: number): number {
@@ -2421,6 +2526,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const cmap = parseCmap(source.cmap, glyphs.length, context)
 	const kerning = parseKerning(source.kerning, glyphs.length, context)
 	validateStyleAxes(style, axes, context)
+	validateFixedPitchWidths(style, glyphs, context)
 	validateDerivedMetrics(glyphs, metrics, axes.length, context)
 	validateDefaultInstanceNames(names, axes, instances, context)
 	validateCmapCapacity(cmap, context)

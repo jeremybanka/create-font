@@ -63,6 +63,14 @@ cmap/
   and `"versionInFamilyName": true` adds the version to the family, so Theia
   0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
   the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
+  `style.json` can say the font is fixed pitch (`"isFixedPitch": true`,
+  written to `post`) and classify it with PANOSE by name, for example
+  `"panose": { "familyKind": "latinText", "proportion": "monospaced" }`.
+  The family kind (`latinText`, `latinHandWritten`, `latinDecorative`,
+  `latinSymbol`, or `any`) decides which digits follow, each digit takes
+  the names in the PANOSE 2.0 specification, and an omitted digit is `any`.
+  A monospaced PANOSE requires `isFixedPitch`, and a fixed-pitch build warns
+  about any glyph whose width differs from the rest.
 - `head.modified` is not source. Builds take it from the last commit that
   touched the font's directory, so commits elsewhere don't change the font.
   That needs the history: a shallow clone can't tell, and neither can a font

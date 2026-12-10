@@ -1193,6 +1193,67 @@ A = 15;
 		expect(unmapped.style.weightClass).toBe(400)
 	})
 
+	it("reads and writes isFixedPitch and panose as font parameters", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		expect(project.source.style.isFixedPitch).toBeUndefined()
+		expect(project.source.style.panose).toBeUndefined()
+
+		const text = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				style: {
+					...project.source.style,
+					isFixedPitch: true,
+					panose: { familyKind: "latinText", proportion: "monospaced" },
+				},
+			},
+		}).text
+		expect(text).toContain("name = isFixedPitch;\nvalue = 1;")
+		expect(text).toContain(
+			"name = panose;\nvalue = (\n2,\n0,\n0,\n9,\n0,\n0,\n0,\n0,\n0,\n0\n);",
+		)
+		const imported = throughProjectFiles(importOk(text))
+		expect(imported.source.style).toMatchObject({
+			isFixedPitch: true,
+			panose: { familyKind: "latinText", proportion: "monospaced" },
+		})
+		expect(exportGlyphsSource(imported).text).toBe(text)
+
+		// Removing them removes the parameters.
+		const { isFixedPitch: _, panose: __, ...style } = imported.source.style
+		const cleared = exportGlyphsSource({
+			...imported,
+			source: { ...imported.source, style },
+		}).text
+		expect(cleared).not.toContain("isFixedPitch")
+		expect(cleared).not.toContain("name = panose;")
+	})
+
+	it("warns about a panose parameter that isn't PANOSE 2.0", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const valid = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				style: {
+					...project.source.style,
+					panose: { familyKind: "latinText", proportion: "monospaced" },
+				},
+			},
+		}).text
+		const invalid = valid.replace(
+			"name = panose;\nvalue = (\n2,\n0,\n0,\n9,",
+			"name = panose;\nvalue = (\n2,\n0,\n0,\n12,",
+		)
+		expect(invalid).not.toBe(valid)
+		const imported = importOk(invalid)
+		expect(imported.source.style.panose).toBeUndefined()
+		expect(imported.warnings).toContainEqual(
+			expect.objectContaining({ path: "$.customParameters.panose" }),
+		)
+	})
+
 	it("ignores disabled line-metric parameters and keeps them on export", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const { metrics } = project.source

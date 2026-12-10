@@ -13,6 +13,7 @@ import {
 	designToUser,
 	fontRevisionOf,
 	legacyFontNames,
+	panoseBytes,
 	parseFontVersion,
 	type EditorAxisSource,
 	type EditorFontSource,
@@ -452,7 +453,29 @@ export function writeBackFontInfo(
 			plistNumber(metrics.underlineThickness),
 		)
 
-	if (!same(source.style, imported.style)) unwritten.push("style")
+	const { isFixedPitch, panose, ...style } = source.style
+	const {
+		isFixedPitch: importedFixedPitch,
+		panose: importedPanose,
+		...importedStyle
+	} = imported.style
+	if (!same(style, importedStyle)) unwritten.push("style")
+	if (isFixedPitch !== importedFixedPitch)
+		root = withCustomParameter(
+			root,
+			"isFixedPitch",
+			isFixedPitch === undefined
+				? undefined
+				: plistNumber(isFixedPitch ? 1 : 0),
+		)
+	if (!same(panose, importedPanose))
+		root = withCustomParameter(
+			root,
+			"panose",
+			panose === undefined
+				? undefined
+				: plistList(panoseBytes(panose).map(plistNumber)),
+		)
 
 	// Axes: names, tags, and visibility of the axes Glyphs already has.
 	const axesChanged = !same(source.axes, imported.axes)

@@ -1,4 +1,10 @@
-import { parseCreatedAt } from "@create-font/states"
+import {
+	PANOSE_FAMILY_KINDS,
+	panoseDigits,
+	parseCreatedAt,
+	type Panose,
+	type PanoseFamilyKind,
+} from "@create-font/states"
 import type {
 	AnchorId,
 	AxisId,
@@ -631,10 +637,23 @@ function parseStyle(
 	}
 	checkShape(
 		record,
-		["weightClass", "widthClass", "italic", "bold", "oblique", "italicAngle"],
+		[
+			"weightClass",
+			"widthClass",
+			"italic",
+			"bold",
+			"oblique",
+			"italicAngle",
+			"isFixedPitch",
+			"panose",
+		],
 		path,
 		context,
 	)
+	const isFixedPitch = optionalBoolean(record, "isFixedPitch", path, context)
+	const panose = Object.hasOwn(record, "panose")
+		? parsePanose(record.panose, propertyPath(path, "panose"), context)
+		: undefined
 	return {
 		weightClass: requiredNumber(record, "weightClass", path, context),
 		widthClass: requiredNumber(record, "widthClass", path, context),
@@ -642,7 +661,42 @@ function parseStyle(
 		bold: requiredBoolean(record, "bold", path, context),
 		oblique: requiredBoolean(record, "oblique", path, context),
 		italicAngle: requiredNumber(record, "italicAngle", path, context),
+		...(isFixedPitch === undefined ? {} : { isFixedPitch }),
+		...(panose === undefined ? {} : { panose }),
 	}
+}
+
+function parsePanose(
+	value: unknown,
+	path: string,
+	context: ValidationContext,
+): Panose | undefined {
+	const record = objectValue(value, path, context)
+	if (record === null) return undefined
+	const familyKind = record.familyKind
+	if (!PANOSE_FAMILY_KINDS.includes(familyKind as PanoseFamilyKind)) {
+		add(
+			context,
+			"source.enum",
+			propertyPath(path, "familyKind"),
+			`Expected one of ${PANOSE_FAMILY_KINDS.join(", ")}.`,
+		)
+		return undefined
+	}
+	const digits = panoseDigits(familyKind as PanoseFamilyKind)
+	checkShape(record, ["familyKind", ...Object.keys(digits)], path, context)
+	for (const [digit, names] of Object.entries(digits)) {
+		const name = record[digit]
+		if (name !== undefined && !names.includes(name as string)) {
+			add(
+				context,
+				"source.enum",
+				propertyPath(path, digit),
+				`Expected one of ${names.join(", ")}.`,
+			)
+		}
+	}
+	return { ...record } as Panose
 }
 
 function parseAxisMapEntry(

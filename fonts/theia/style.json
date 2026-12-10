@@ -1,8 +1,10 @@
 {
 	"bold": false,
+	"isFixedPitch": true,
 	"italic": false,
 	"italicAngle": 0,
 	"oblique": false,
+	"panose": { "familyKind": "latinText", "proportion": "monospaced" },
 	"weightClass": 500,
 	"widthClass": 5
 }

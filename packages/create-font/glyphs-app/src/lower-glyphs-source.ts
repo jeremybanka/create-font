@@ -20,6 +20,7 @@ import {
 	type EditorAxisUserMapEntry,
 	type EditorComponentAlignment,
 	type EditorComponentSource,
+	panoseFromBytes,
 	type EditorFontSource,
 	type EditorGlyphLayerSource,
 	type EditorGlyphSource,
@@ -172,6 +173,33 @@ function axisUserMap(
 	return [...entries]
 		.map(([design, user]) => ({ design, user }))
 		.toSorted((left, right) => left.design - right.design)
+}
+
+/** The font's `isFixedPitch` and `panose` parameters, when it has them. */
+function fixedPitchAndPanose(
+	parameters: ReadonlyMap<string, PlistValue>,
+	diagnostics: GlyphsImportDiagnostic[],
+): Pick<EditorFontSource["style"], "isFixedPitch" | "panose"> {
+	const fixedPitch = parameters.get("isFixedPitch")
+	const bytes = parameters.get("panose")
+	const panose =
+		bytes === undefined
+			? undefined
+			: panoseFromBytes(array(bytes).map((byte) => number(byte) ?? -1))
+	if (bytes !== undefined && panose === undefined)
+		diagnostics.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.customParameters.panose",
+			message:
+				"The panose parameter isn't ten PANOSE 2.0 values, so it was not imported.",
+		})
+	return {
+		...(fixedPitch === undefined
+			? {}
+			: { isFixedPitch: enabled(fixedPitch, false) }),
+		...(panose === undefined ? {} : { panose }),
+	}
 }
 
 /** Enabled custom parameters by name. Glyphs ignores `disabled = 1;` ones. */
@@ -1826,6 +1854,7 @@ export function lowerGlyphsSource(
 			bold: legacy.subfamily.startsWith("Bold"),
 			oblique: slantDefault !== undefined && slantDefault !== 0 && !italic,
 			italicAngle,
+			...fixedPitchAndPanose(parameters, warnings),
 		},
 		axes,
 		masters,

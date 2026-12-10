@@ -1,0 +1,174 @@
+import { describe, expect, it } from "vite-plus/test"
+
+import {
+	PANOSE_DIGITS,
+	ingestVariableFont,
+	panoseBytes,
+	panoseFromBytes,
+	serializeVariableFont,
+	type Panose,
+	type VariableFontSource,
+} from "../src/index.ts"
+import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
+
+function withStyle(
+	style: Partial<VariableFontSource["style"]>,
+	source = makeGeometricOFont(),
+): VariableFontSource {
+	return { ...source, style: { ...source.style, ...style } }
+}
+
+function table(bytes: Uint8Array, tag: string): DataView {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		if (String.fromCharCode(...bytes.slice(record, record + 4)) === tag)
+			return new DataView(
+				bytes.buffer,
+				bytes.byteOffset + view.getUint32(record + 8),
+				view.getUint32(record + 12),
+			)
+	}
+	throw new Error(`No ${tag} table.`)
+}
+
+describe("PANOSE", () => {
+	it("numbers each digit by its position in the specification's list", () => {
+		expect(panoseBytes(undefined)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+		expect(
+			panoseBytes({ familyKind: "latinText", proportion: "monospaced" }),
+		).toEqual([2, 0, 0, 9, 0, 0, 0, 0, 0, 0])
+		expect(
+			panoseBytes({
+				familyKind: "latinText",
+				serifStyle: "rounded",
+				weight: "extraBlack",
+				proportion: "oldStyle",
+				contrast: "veryHigh",
+				strokeVariation: "instantHorizontal",
+				armStyle: "nonStraightDoubleSerif",
+				letterform: "obliqueSquare",
+				midline: "lowSerifed",
+				xHeight: "duckingLarge",
+			}),
+		).toEqual([2, 15, 11, 2, 9, 10, 11, 15, 13, 7])
+		expect(
+			panoseBytes({
+				familyKind: "latinHandWritten",
+				toolKind: "wildBrush",
+				spacing: "monospaced",
+			}),
+		).toEqual([3, 9, 0, 3, 0, 0, 0, 0, 0, 0])
+		expect(
+			panoseBytes({ familyKind: "latinDecorative", serifVariant: "script" }),
+		).toEqual([4, 0, 0, 0, 0, 16, 0, 0, 0, 0])
+	})
+
+	it("fixes the symbol digits the specification fixes", () => {
+		expect(panoseBytes({ familyKind: "latinSymbol", kind: "music" })).toEqual([
+			5, 6, 1, 0, 1, 0, 0, 0, 0, 0,
+		])
+	})
+
+	it("names every defined byte and rejects the rest", () => {
+		for (const [familyKind, digits] of Object.entries(PANOSE_DIGITS)) {
+			for (const [digit, names] of Object.entries(digits)) {
+				for (const name of names) {
+					const panose = { familyKind, [digit]: name } as Panose
+					const named = panoseFromBytes(panoseBytes(panose))
+					expect(panoseBytes(named)).toEqual(panoseBytes(panose))
+				}
+			}
+		}
+		expect(panoseFromBytes([2, 0, 0, 10, 0, 0, 0, 0, 0, 0])).toBeUndefined()
+		expect(panoseFromBytes([6, 0, 0, 0, 0, 0, 0, 0, 0, 0])).toBeUndefined()
+		expect(panoseFromBytes([2, 0, 0, 9])).toBeUndefined()
+		expect(panoseFromBytes([2, 0, 0, 9, 0, 0, 0, 0, 0, 0])).toEqual({
+			familyKind: "latinText",
+			proportion: "monospaced",
+		})
+	})
+
+	it("writes PANOSE to OS/2 and isFixedPitch to post", () => {
+		const result = ingestVariableFont(
+			withStyle({
+				isFixedPitch: true,
+				panose: { familyKind: "latinText", proportion: "monospaced" },
+			}),
+		)
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		expect(result.warnings.map((warning) => warning.code)).not.toContain(
+			"style.fixed_pitch_width",
+		)
+		const bytes = serializeVariableFont(result.value)
+		const os2 = table(bytes, "OS/2")
+		expect(
+			Array.from({ length: 10 }, (_, index) => os2.getUint8(32 + index)),
+		).toEqual([2, 0, 0, 9, 0, 0, 0, 0, 0, 0])
+		expect(table(bytes, "post").getUint32(12)).toBe(1)
+	})
+
+	it("leaves both unset by default", () => {
+		const result = ingestVariableFont(makeGeometricOFont())
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		const bytes = serializeVariableFont(result.value)
+		expect(table(bytes, "OS/2").getUint8(35)).toBe(0)
+		expect(table(bytes, "post").getUint32(12)).toBe(0)
+	})
+
+	it("rejects names outside the family kind's list", () => {
+		const result = ingestVariableFont(
+			withStyle({
+				panose: {
+					familyKind: "latinText",
+					proportion: "proportionalSpaced",
+				} as unknown as Panose,
+			}),
+		)
+		expect(result.ok).toBe(false)
+		if (result.ok) return
+		expect(result.errors).toContainEqual(
+			expect.objectContaining({
+				code: "style.panose",
+				path: "$.style.panose.proportion",
+			}),
+		)
+	})
+
+	it("requires isFixedPitch when PANOSE says monospaced", () => {
+		const result = ingestVariableFont(
+			withStyle({
+				panose: { familyKind: "latinText", proportion: "monospaced" },
+			}),
+		)
+		expect(result.ok).toBe(false)
+		if (result.ok) return
+		expect(result.errors).toContainEqual(
+			expect.objectContaining({
+				code: "style.fixed_pitch",
+				path: "$.style.isFixedPitch",
+			}),
+		)
+	})
+
+	it("warns when a fixed-pitch font has a glyph of another width", () => {
+		const source = makeGeometricOFont()
+		const [notdef, o] = source.glyphs
+		const result = ingestVariableFont(
+			withStyle(
+				{ isFixedPitch: true },
+				{
+					...source,
+					glyphs: [notdef!, { ...o!, name: "ij", advanceWidth: 2000 }],
+				},
+			),
+		)
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		expect(result.warnings).toContainEqual(
+			expect.objectContaining({
+				code: "style.fixed_pitch_width",
+				message: expect.stringContaining("ij is 2000"),
+			}),
+		)
+	})
+})

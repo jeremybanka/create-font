@@ -251,6 +251,36 @@ describe("@create-font/source", () => {
 		})
 	})
 
+	test("round trips fixed pitch and named PANOSE in the style unit", () => {
+		const source = makeGeometricOEditorFont()
+		const style = {
+			...source.style,
+			isFixedPitch: true,
+			panose: { familyKind: "latinText", proportion: "monospaced" },
+		} as const
+		const encoded = encodeEditorFontSource({ ...source, style })
+		expect(encoded.ok).toBe(true)
+		if (!encoded.ok) return
+		const decoded = decodeEditorFontSource(encoded.value)
+		expect(decoded.ok && decoded.value.style).toEqual(style)
+
+		expect(validateSourceUnit("style", style, "style.json").ok).toBe(true)
+		for (const panose of [
+			{ familyKind: "latinText", spacing: "monospaced" },
+			{ familyKind: "latinText", proportion: "proportionalSpaced" },
+			{ familyKind: "cyrillicText" },
+		]) {
+			expect(
+				validateSourceUnit("style", { ...style, panose }, "style.json").ok,
+			).toBe(false)
+			const file = JSON.parse(encoded.value) as Record<string, unknown>
+			const decodedBad = decodeEditorFontSource(
+				JSON.stringify({ ...file, style: { ...style, panose } }),
+			)
+			expect(decodedBad.ok).toBe(false)
+		}
+	})
+
 	test("round trips glyph-scoped measuring rules", () => {
 		const source = makeGeometricOEditorFont()
 		const withRules: EditorFontSource = {
