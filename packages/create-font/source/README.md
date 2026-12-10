@@ -63,9 +63,13 @@ cmap/
   and `"versionInFamilyName": true` adds the version to the family, so Theia
   0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
   the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
-- `head.modified` is not source. Builds take it from the commit they build
-  (HEAD), which every clone has, even a shallow one, so every build of a
-  commit gets the same date. Outside git it is `createdAt`.
+- `head.modified` is not source. Builds take it from the last commit that
+  touched the font's directory, so commits elsewhere don't change the font.
+  That needs the history: a shallow clone can't tell, and neither can a font
+  outside git or not yet committed, so the build warns and uses `createdAt`.
+  A blobless clone (`git clone --filter=blob:none`, or `actions/checkout`
+  with `fetch-depth: 0` and `filter: blob:none`) has the history without
+  downloading old file contents.
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.

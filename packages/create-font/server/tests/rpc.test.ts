@@ -109,6 +109,7 @@ describe(`create-font workspace RPC`, () => {
 			build: async () => ({
 				ok: true,
 				outputs: [],
+				warnings: [],
 				root: import.meta.dirname,
 			}),
 			root: import.meta.dirname,
@@ -352,6 +353,7 @@ describe(`create-font workspace RPC`, () => {
 			build: async () => ({
 				ok: true,
 				outputs: [],
+				warnings: [],
 				root: import.meta.dirname,
 			}),
 		})
