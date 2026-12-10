@@ -1,5 +1,12 @@
 export * from "./model.ts"
-export * from "./panose.ts"
+export {
+	PANOSE_DIGITS,
+	PANOSE_FAMILY_KINDS,
+	panoseBytes,
+	panoseFromBytes,
+	type Panose,
+	type PanoseFamilyKind,
+} from "./panose.ts"
 export * from "./opentype-layout.ts"
 export * from "./layout.ts"
 export * from "./lowering.ts"

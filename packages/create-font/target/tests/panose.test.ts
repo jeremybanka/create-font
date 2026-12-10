@@ -89,16 +89,30 @@ describe("PANOSE", () => {
 		})
 	})
 
-	it("writes PANOSE to OS/2 and isFixedPitch to post", () => {
-		const result = ingestVariableFont(
-			withStyle({
-				isFixedPitch: true,
-				panose: { familyKind: "latinText", proportion: "monospaced" },
-			}),
+	it("fills in the spacing digit of a monospaced font", () => {
+		const monospaced = { monospaced: true }
+		expect(panoseBytes(undefined, monospaced)).toEqual([
+			2, 0, 0, 9, 0, 0, 0, 0, 0, 0,
+		])
+		expect(
+			panoseBytes({ familyKind: "latinText", weight: "medium" }, monospaced),
+		).toEqual([2, 0, 6, 9, 0, 0, 0, 0, 0, 0])
+		expect(panoseBytes({ familyKind: "latinHandWritten" }, monospaced)).toEqual(
+			[3, 0, 0, 3, 0, 0, 0, 0, 0, 0],
 		)
+		expect(panoseBytes({ familyKind: "latinDecorative" }, monospaced)).toEqual([
+			4, 0, 0, 9, 0, 0, 0, 0, 0, 0,
+		])
+		expect(panoseBytes({ familyKind: "latinSymbol" }, monospaced)).toEqual([
+			5, 0, 1, 3, 1, 0, 0, 0, 0, 0,
+		])
+	})
+
+	it("writes monospaced to post.isFixedPitch and PANOSE to OS/2", () => {
+		const result = ingestVariableFont(withStyle({ monospaced: true }))
 		if (!result.ok) throw new Error(JSON.stringify(result.errors))
 		expect(result.warnings.map((warning) => warning.code)).not.toContain(
-			"style.fixed_pitch_width",
+			"style.monospaced_width",
 		)
 		const bytes = serializeVariableFont(result.value)
 		const os2 = table(bytes, "OS/2")
@@ -112,6 +126,7 @@ describe("PANOSE", () => {
 		const result = ingestVariableFont(makeGeometricOFont())
 		if (!result.ok) throw new Error(JSON.stringify(result.errors))
 		const bytes = serializeVariableFont(result.value)
+		expect(table(bytes, "OS/2").getUint8(32)).toBe(0)
 		expect(table(bytes, "OS/2").getUint8(35)).toBe(0)
 		expect(table(bytes, "post").getUint32(12)).toBe(0)
 	})
@@ -135,28 +150,41 @@ describe("PANOSE", () => {
 		)
 	})
 
-	it("requires isFixedPitch when PANOSE says monospaced", () => {
-		const result = ingestVariableFont(
-			withStyle({
+	it("keeps PANOSE's spacing in step with monospaced", () => {
+		const errorsOf = (style: Partial<VariableFontSource["style"]>) => {
+			const result = ingestVariableFont(withStyle(style))
+			return result.ok
+				? []
+				: result.errors.map(({ code, path }) => `${code} ${path}`)
+		}
+		expect(
+			errorsOf({
 				panose: { familyKind: "latinText", proportion: "monospaced" },
 			}),
-		)
-		expect(result.ok).toBe(false)
-		if (result.ok) return
-		expect(result.errors).toContainEqual(
-			expect.objectContaining({
-				code: "style.fixed_pitch",
-				path: "$.style.isFixedPitch",
+		).toEqual(["style.monospaced $.style.panose.proportion"])
+		expect(
+			errorsOf({
+				monospaced: true,
+				panose: { familyKind: "latinText", proportion: "modern" },
 			}),
-		)
+		).toEqual(["style.monospaced $.style.panose.proportion"])
+		expect(
+			errorsOf({ monospaced: true, panose: { familyKind: "any" } }),
+		).toEqual(["style.monospaced $.style.panose.familyKind"])
+		expect(
+			errorsOf({
+				monospaced: true,
+				panose: { familyKind: "latinText", proportion: "monospaced" },
+			}),
+		).toEqual([])
 	})
 
-	it("warns when a fixed-pitch font has a glyph of another width", () => {
+	it("warns when a monospaced font has a glyph of another width", () => {
 		const source = makeGeometricOFont()
 		const [notdef, o] = source.glyphs
 		const result = ingestVariableFont(
 			withStyle(
-				{ isFixedPitch: true },
+				{ monospaced: true },
 				{
 					...source,
 					glyphs: [notdef!, { ...o!, name: "ij", advanceWidth: 2000 }],
@@ -166,7 +194,7 @@ describe("PANOSE", () => {
 		if (!result.ok) throw new Error(JSON.stringify(result.errors))
 		expect(result.warnings).toContainEqual(
 			expect.objectContaining({
-				code: "style.fixed_pitch_width",
+				code: "style.monospaced_width",
 				message: expect.stringContaining("ij is 2000"),
 			}),
 		)

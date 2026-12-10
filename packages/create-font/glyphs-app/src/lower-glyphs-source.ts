@@ -175,18 +175,21 @@ function axisUserMap(
 		.toSorted((left, right) => left.design - right.design)
 }
 
-/** The font's `isFixedPitch` and `panose` parameters, when it has them. */
-function fixedPitchAndPanose(
+/**
+ * The style's `monospaced` and `panose` from the font's `isFixedPitch` and
+ * `panose` parameters. Either one saying monospaced makes the font
+ * monospaced, and `monospaced` then stands for PANOSE's spacing digit.
+ */
+function monospacedAndPanose(
 	parameters: ReadonlyMap<string, PlistValue>,
 	diagnostics: GlyphsImportDiagnostic[],
-): Pick<EditorFontSource["style"], "isFixedPitch" | "panose"> {
-	const fixedPitch = parameters.get("isFixedPitch")
+): Pick<EditorFontSource["style"], "monospaced" | "panose"> {
 	const bytes = parameters.get("panose")
-	const panose =
+	const classified =
 		bytes === undefined
 			? undefined
 			: panoseFromBytes(array(bytes).map((byte) => number(byte) ?? -1))
-	if (bytes !== undefined && panose === undefined)
+	if (bytes !== undefined && classified === undefined)
 		diagnostics.push({
 			severity: "warning",
 			code: "glyphs.unsupported_data",
@@ -194,11 +197,30 @@ function fixedPitchAndPanose(
 			message:
 				"The panose parameter isn't ten PANOSE 2.0 values, so it was not imported.",
 		})
+	const spacing = Object.entries(classified ?? {}).find(
+		([, name]) => name === "monospaced",
+	)
+	const monospaced =
+		enabled(parameters.get("isFixedPitch"), false) || spacing !== undefined
+	const panose =
+		monospaced && classified !== undefined
+			? Object.fromEntries(
+					Object.entries(classified).filter(
+						([, name]) => name !== "monospaced",
+					),
+				)
+			: classified
+	// Latin Text is what a monospaced font is written as without one.
+	const implied =
+		monospaced &&
+		panose !== undefined &&
+		Object.keys(panose).length === 1 &&
+		panose.familyKind === "latinText"
 	return {
-		...(fixedPitch === undefined
+		...(monospaced ? { monospaced } : {}),
+		...(panose === undefined || implied
 			? {}
-			: { isFixedPitch: enabled(fixedPitch, false) }),
-		...(panose === undefined ? {} : { panose }),
+			: { panose: panose as NonNullable<EditorFontSource["style"]["panose"]> }),
 	}
 }
 
@@ -1854,7 +1876,7 @@ export function lowerGlyphsSource(
 			bold: legacy.subfamily.startsWith("Bold"),
 			oblique: slantDefault !== undefined && slantDefault !== 0 && !italic,
 			italicAngle,
-			...fixedPitchAndPanose(parameters, warnings),
+			...monospacedAndPanose(parameters, warnings),
 		},
 		axes,
 		masters,

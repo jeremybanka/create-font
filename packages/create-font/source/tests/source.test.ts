@@ -251,12 +251,12 @@ describe("@create-font/source", () => {
 		})
 	})
 
-	test("round trips fixed pitch and named PANOSE in the style unit", () => {
+	test("round trips monospaced and named PANOSE in the style unit", () => {
 		const source = makeGeometricOEditorFont()
 		const style = {
 			...source.style,
-			isFixedPitch: true,
-			panose: { familyKind: "latinText", proportion: "monospaced" },
+			monospaced: true,
+			panose: { familyKind: "latinText", weight: "medium" },
 		} as const
 		const encoded = encodeEditorFontSource({ ...source, style })
 		expect(encoded.ok).toBe(true)

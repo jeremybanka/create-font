@@ -6,6 +6,13 @@
  * 2.0 specification (https://monotype.github.io/panose/), in byte order, and
  * each name's position in its list is the byte value. Every digit is
  * optional and defaults to "any" (0).
+ *
+ * Names are the specification's labels in camelCase, with slashes and
+ * hyphens dropped ("Straight Arms/Wedge" is `straightArmsWedge`). A few
+ * labels are shortened or corrected: "Ball (Round Cap)" is `ball`, "Wild
+ * Brush - Drips a lot" is `wildBrush`, "Deco (E,M,S) Waco midlines" is
+ * `decoWacoMidlines`, "Engraved (Multiple Lines)" is `engraved`, and
+ * "Boarders" is `borders`. "Litterals" is kept as written.
  */
 
 const ANY_FIT = ["any", "noFit"] as const
@@ -360,13 +367,50 @@ export function panoseDigits(
 		: PANOSE_DIGITS[familyKind]
 }
 
-/** The ten OS/2 bytes. An absent classification is all "any". */
-export function panoseBytes(panose: Panose | undefined): readonly number[] {
-	const bytes = Array.from({ length: 10 }, () => 0)
-	if (panose === undefined) return bytes
-	bytes[0] = PANOSE_FAMILY_KINDS.indexOf(panose.familyKind)
+/** The digit each family kind uses for spacing, which can be monospaced. */
+const SPACING_DIGIT = {
+	latinText: "proportion",
+	latinHandWritten: "spacing",
+	latinDecorative: "aspect",
+	latinSymbol: "spacing",
+} as const
+
+/**
+ * The spacing digit's name and value, or undefined for a family kind
+ * without one ("any" and "noFit").
+ */
+export function panoseSpacing(
+	panose: Panose,
+): { readonly digit: string; readonly value: string } | undefined {
+	if (panose.familyKind === "any" || panose.familyKind === "noFit")
+		return undefined
+	const digit = SPACING_DIGIT[panose.familyKind]
 	const values = panose as Readonly<Record<string, string | undefined>>
-	Object.entries(panoseDigits(panose.familyKind)).forEach(
+	return { digit, value: values[digit] ?? "any" }
+}
+
+/**
+ * The ten OS/2 bytes. An absent classification is all "any". A monospaced
+ * font's spacing digit says so, and without a classification it is Latin
+ * Text with monospaced proportion.
+ */
+export function panoseBytes(
+	panose: Panose | undefined,
+	{ monospaced = false }: { readonly monospaced?: boolean } = {},
+): readonly number[] {
+	const bytes = Array.from({ length: 10 }, () => 0)
+	const classified =
+		panose === undefined && monospaced
+			? ({ familyKind: "latinText" } as const)
+			: panose
+	if (classified === undefined) return bytes
+	const spacing = monospaced ? panoseSpacing(classified) : undefined
+	const values = {
+		...classified,
+		...(spacing === undefined ? {} : { [spacing.digit]: "monospaced" }),
+	} as Readonly<Record<string, string | undefined>>
+	bytes[0] = PANOSE_FAMILY_KINDS.indexOf(classified.familyKind)
+	Object.entries(panoseDigits(classified.familyKind)).forEach(
 		([digit, names], index) => {
 			// A single-name digit is fixed by the specification.
 			const value = values[digit] ?? (names.length === 1 ? names[0] : "any")
@@ -375,21 +419,6 @@ export function panoseBytes(panose: Panose | undefined): readonly number[] {
 		},
 	)
 	return bytes
-}
-
-/** True when the classification says every glyph has the same width. */
-export function panoseIsMonospaced(panose: Panose | undefined): boolean {
-	switch (panose?.familyKind) {
-		case "latinText":
-			return panose.proportion === "monospaced"
-		case "latinHandWritten":
-		case "latinSymbol":
-			return panose.spacing === "monospaced"
-		case "latinDecorative":
-			return panose.aspect === "monospaced"
-		default:
-			return false
-	}
 }
 
 /**

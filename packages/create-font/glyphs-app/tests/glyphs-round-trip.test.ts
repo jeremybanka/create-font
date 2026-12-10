@@ -1193,39 +1193,48 @@ A = 15;
 		expect(unmapped.style.weightClass).toBe(400)
 	})
 
-	it("reads and writes isFixedPitch and panose as font parameters", () => {
+	it("writes monospaced and PANOSE as the isFixedPitch and panose parameters", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
-		expect(project.source.style.isFixedPitch).toBeUndefined()
+		expect(project.source.style.monospaced).toBeUndefined()
 		expect(project.source.style.panose).toBeUndefined()
 
-		const text = exportGlyphsSource({
-			...project,
-			source: {
-				...project.source,
-				style: {
-					...project.source.style,
-					isFixedPitch: true,
-					panose: { familyKind: "latinText", proportion: "monospaced" },
-				},
-			},
-		}).text
+		const exportStyle = (style: EditorFontSource["style"]) =>
+			exportGlyphsSource({
+				...project,
+				source: { ...project.source, style },
+			}).text
+		const text = exportStyle({ ...project.source.style, monospaced: true })
 		expect(text).toContain("name = isFixedPitch;\nvalue = 1;")
 		expect(text).toContain(
 			"name = panose;\nvalue = (\n2,\n0,\n0,\n9,\n0,\n0,\n0,\n0,\n0,\n0\n);",
 		)
 		const imported = throughProjectFiles(importOk(text))
-		expect(imported.source.style).toMatchObject({
-			isFixedPitch: true,
-			panose: { familyKind: "latinText", proportion: "monospaced" },
-		})
+		expect(imported.source.style.monospaced).toBe(true)
+		expect(imported.source.style.panose).toBeUndefined()
 		expect(exportGlyphsSource(imported).text).toBe(text)
 
-		// Removing them removes the parameters.
-		const { isFixedPitch: _, panose: __, ...style } = imported.source.style
-		const cleared = exportGlyphsSource({
-			...imported,
-			source: { ...imported.source, style },
-		}).text
+		// Other digits are kept, and the spacing digit stays implied.
+		const medium = exportStyle({
+			...project.source.style,
+			monospaced: true,
+			panose: { familyKind: "latinText", weight: "medium" },
+		})
+		expect(medium).toContain("name = panose;\nvalue = (\n2,\n0,\n6,\n9,")
+		expect(throughProjectFiles(importOk(medium)).source.style).toMatchObject({
+			monospaced: true,
+			panose: { familyKind: "latinText", weight: "medium" },
+		})
+
+		// A panose parameter alone that says monospaced makes the font so.
+		const panoseOnly = text.replace(
+			"name = isFixedPitch;\nvalue = 1;",
+			"name = isFixedPitch;\nvalue = 0;",
+		)
+		expect(panoseOnly).not.toBe(text)
+		expect(importOk(panoseOnly).source.style.monospaced).toBe(true)
+
+		// Turning it off removes both parameters.
+		const cleared = exportStyle(project.source.style)
 		expect(cleared).not.toContain("isFixedPitch")
 		expect(cleared).not.toContain("name = panose;")
 	})

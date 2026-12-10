@@ -1,6 +1,6 @@
 import {
 	PANOSE_FAMILY_KINDS,
-	panoseDigits,
+	PANOSE_DIGITS,
 	parseCreatedAt,
 	type Panose,
 	type PanoseFamilyKind,
@@ -644,13 +644,13 @@ function parseStyle(
 			"bold",
 			"oblique",
 			"italicAngle",
-			"isFixedPitch",
+			"monospaced",
 			"panose",
 		],
 		path,
 		context,
 	)
-	const isFixedPitch = optionalBoolean(record, "isFixedPitch", path, context)
+	const monospaced = optionalBoolean(record, "monospaced", path, context)
 	const panose = Object.hasOwn(record, "panose")
 		? parsePanose(record.panose, propertyPath(path, "panose"), context)
 		: undefined
@@ -661,7 +661,7 @@ function parseStyle(
 		bold: requiredBoolean(record, "bold", path, context),
 		oblique: requiredBoolean(record, "oblique", path, context),
 		italicAngle: requiredNumber(record, "italicAngle", path, context),
-		...(isFixedPitch === undefined ? {} : { isFixedPitch }),
+		...(monospaced === undefined ? {} : { monospaced }),
 		...(panose === undefined ? {} : { panose }),
 	}
 }
@@ -683,7 +683,10 @@ function parsePanose(
 		)
 		return undefined
 	}
-	const digits = panoseDigits(familyKind as PanoseFamilyKind)
+	const digits: Readonly<Record<string, readonly string[]>> =
+		familyKind === "any" || familyKind === "noFit"
+			? {}
+			: PANOSE_DIGITS[familyKind as keyof typeof PANOSE_DIGITS]
 	checkShape(record, ["familyKind", ...Object.keys(digits)], path, context)
 	for (const [digit, names] of Object.entries(digits)) {
 		const name = record[digit]

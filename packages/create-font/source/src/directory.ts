@@ -157,7 +157,7 @@ export const styleFileSchema = z
 		bold: z.boolean(),
 		oblique: z.boolean(),
 		italicAngle: finiteNumberSchema,
-		isFixedPitch: z.boolean().optional(),
+		monospaced: z.boolean().optional(),
 		panose: panoseSchema.optional(),
 	})
 	.strict()

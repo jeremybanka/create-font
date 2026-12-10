@@ -42,7 +42,7 @@ import { createCmapEncodingPlan } from "./cmap.ts"
 import {
 	PANOSE_FAMILY_KINDS,
 	panoseDigits,
-	panoseIsMonospaced,
+	panoseSpacing,
 	type Panose,
 	type PanoseFamilyKind,
 } from "./panose.ts"
@@ -1219,30 +1219,22 @@ function parseStyle(value: unknown, context: ValidationContext): FontStyle {
 			"bold",
 			"oblique",
 			"italicAngle",
-			"isFixedPitch",
+			"monospaced",
 			"panose",
 		],
 		"$.style",
 		context,
 		"OS/2",
 	)
-	const isFixedPitch =
-		record.isFixedPitch === undefined
+	const monospaced =
+		record.monospaced === undefined
 			? false
-			: asBoolean(record.isFixedPitch, "$.style.isFixedPitch", context, "post")
+			: asBoolean(record.monospaced, "$.style.monospaced", context, "post")
 	const panose =
 		record.panose === undefined
 			? undefined
 			: parsePanose(record.panose, context)
-	if (panoseIsMonospaced(panose) && !isFixedPitch) {
-		error(
-			context,
-			"style.fixed_pitch",
-			"$.style.isFixedPitch",
-			"PANOSE classifies the font as monospaced, so isFixedPitch must be true.",
-			"post",
-		)
-	}
+	validateMonospacedPanose(monospaced, panose, context)
 	const italic = asBoolean(record.italic, "$.style.italic", context, "OS/2")
 	const oblique = asBoolean(record.oblique, "$.style.oblique", context, "OS/2")
 	if (italic && oblique) {
@@ -1283,8 +1275,45 @@ function parseStyle(value: unknown, context: ValidationContext): FontStyle {
 			"post",
 			"metadata.fixed",
 		),
-		isFixedPitch,
+		monospaced,
 		panose,
+	}
+}
+
+/**
+ * `monospaced` sets PANOSE's spacing digit, so the classification may leave
+ * it out or agree, and its family kind must have one.
+ */
+function validateMonospacedPanose(
+	monospaced: boolean,
+	panose: Panose | undefined,
+	context: ValidationContext,
+): void {
+	if (panose === undefined) return
+	const spacing = panoseSpacing(panose)
+	const path = "$.style.panose"
+	if (monospaced && spacing === undefined) {
+		error(
+			context,
+			"style.monospaced",
+			`${path}.familyKind`,
+			`A monospaced font's PANOSE family kind needs a spacing digit, which "${panose.familyKind}" lacks.`,
+			"OS/2",
+		)
+	} else if (
+		spacing !== undefined &&
+		spacing.value !== "any" &&
+		(spacing.value === "monospaced") !== monospaced
+	) {
+		error(
+			context,
+			"style.monospaced",
+			`${path}.${spacing.digit}`,
+			monospaced
+				? `The font is monospaced, so PANOSE ${spacing.digit} can't be "${spacing.value}"; leave it out.`
+				: `PANOSE ${spacing.digit} says monospaced; set "monospaced": true instead.`,
+			"OS/2",
+		)
 	}
 }
 
@@ -1326,15 +1355,15 @@ function parsePanose(value: unknown, context: ValidationContext): Panose {
 }
 
 /**
- * A fixed-pitch font's glyphs share one width; marks and other zero-width
+ * A monospaced font's glyphs share one width; marks and other zero-width
  * glyphs don't count. Only the default instance's widths are compared.
  */
-function validateFixedPitchWidths(
+function validateMonospacedWidths(
 	style: FontStyle,
 	glyphs: readonly SimpleGlyph[],
 	context: ValidationContext,
 ): void {
-	if (!style.isFixedPitch) return
+	if (!style.monospaced) return
 	const counts = new Map<number, number>()
 	for (const glyph of glyphs) {
 		const width = Number(glyph.advanceWidth)
@@ -1349,9 +1378,9 @@ function validateFixedPitchWidths(
 	if (outliers.length === 0) return
 	warning(
 		context,
-		"style.fixed_pitch_width",
+		"style.monospaced_width",
 		"$.glyphs",
-		`The font is fixed pitch with width ${common}, but ${outliers
+		`The font is monospaced with width ${common}, but ${outliers
 			.map((glyph) => `${glyph.name} is ${glyph.advanceWidth}`)
 			.join(", ")}.`,
 		"hmtx",
@@ -2526,7 +2555,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const cmap = parseCmap(source.cmap, glyphs.length, context)
 	const kerning = parseKerning(source.kerning, glyphs.length, context)
 	validateStyleAxes(style, axes, context)
-	validateFixedPitchWidths(style, glyphs, context)
+	validateMonospacedWidths(style, glyphs, context)
 	validateDerivedMetrics(glyphs, metrics, axes.length, context)
 	validateDefaultInstanceNames(names, axes, instances, context)
 	validateCmapCapacity(cmap, context)

@@ -70,6 +70,5 @@ export {
 	PANOSE_DIGITS,
 	PANOSE_FAMILY_KINDS,
 	panoseBytes,
-	panoseDigits,
 	panoseFromBytes,
 } from "@create-font/target"

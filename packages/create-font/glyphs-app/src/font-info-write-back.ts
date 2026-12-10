@@ -453,29 +453,29 @@ export function writeBackFontInfo(
 			plistNumber(metrics.underlineThickness),
 		)
 
-	const { isFixedPitch, panose, ...style } = source.style
+	const { monospaced = false, panose, ...style } = source.style
 	const {
-		isFixedPitch: importedFixedPitch,
+		monospaced: importedMonospaced = false,
 		panose: importedPanose,
 		...importedStyle
 	} = imported.style
 	if (!same(style, importedStyle)) unwritten.push("style")
-	if (isFixedPitch !== importedFixedPitch)
+	// Both parameters follow from the two settings, so they're written
+	// together and can't disagree.
+	if (monospaced !== importedMonospaced || !same(panose, importedPanose)) {
 		root = withCustomParameter(
 			root,
 			"isFixedPitch",
-			isFixedPitch === undefined
-				? undefined
-				: plistNumber(isFixedPitch ? 1 : 0),
+			monospaced ? plistNumber(1) : undefined,
 		)
-	if (!same(panose, importedPanose))
 		root = withCustomParameter(
 			root,
 			"panose",
-			panose === undefined
-				? undefined
-				: plistList(panoseBytes(panose).map(plistNumber)),
+			monospaced || panose !== undefined
+				? plistList(panoseBytes(panose, { monospaced }).map(plistNumber))
+				: undefined,
 		)
+	}
 
 	// Axes: names, tags, and visibility of the axes Glyphs already has.
 	const axesChanged = !same(source.axes, imported.axes)
