@@ -7,6 +7,7 @@ import {
 	createFontEditorState,
 	designToUser,
 	kerningGroupRef,
+	legacyFontNames,
 	kerningPairKey,
 	transformPoint,
 	type AnchorId,
@@ -1699,6 +1700,7 @@ export function lowerGlyphsSource(
 			: italicDefault !== 0
 	const overshootDepth = (value: number | undefined): number =>
 		Math.min(16_383, Math.max(0, Math.round(Math.abs(value ?? 0))))
+	const legacy = legacyFontNames(family, subfamily)
 	const source: EditorFontSource = {
 		format: "create-font.editor",
 		editorVersion: 6,
@@ -1709,8 +1711,7 @@ export function lowerGlyphsSource(
 			lowestPpem: number(parameters.get("lowestRecPPEM")) ?? 8,
 		},
 		names: {
-			family,
-			subfamily,
+			...legacy,
 			uniqueId: `${family}:${subfamily}:${revision.toFixed(3)}`,
 			fullName: `${family} ${subfamily}`,
 			version: `Version ${revision.toFixed(3)}`,
@@ -1752,7 +1753,9 @@ export function lowerGlyphsSource(
 			widthClass:
 				widthDefault === undefined ? 5 : widthClassForWidth(widthDefault),
 			italic,
-			bold: defaultWeight >= 700,
+			// Style linking follows the legacy subfamily: a Black default is
+			// the Regular of "Family Black", so it isn't flagged bold.
+			bold: legacy.subfamily.startsWith("Bold"),
 			oblique: slantDefault !== undefined && slantDefault !== 0 && !italic,
 			italicAngle,
 		},

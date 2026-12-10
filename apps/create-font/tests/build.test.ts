@@ -183,7 +183,7 @@ describe(`buildProject`, () => {
 		const names = await readFile(namesPath, `utf8`)
 		await writeFile(
 			namesPath,
-			names.replace(`"family": "Workbench Sans"`, `"family": ""`),
+			names.replace(`"family": "Workbench Sans Text"`, `"family": ""`),
 		)
 
 		const failed = await buildProject(root)

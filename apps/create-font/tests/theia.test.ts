@@ -63,6 +63,27 @@ function verticalMetrics(font: Buffer) {
 	}
 }
 
+function nameStrings(font: Buffer): ReadonlyMap<number, string> {
+	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+	let name = 0
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		if (font.toString(`latin1`, record, record + 4) === `name`)
+			name = view.getUint32(record + 8)
+	}
+	const strings = new Map<number, string>()
+	const storage = name + view.getUint16(name + 4)
+	for (let index = 0; index < view.getUint16(name + 2); index += 1) {
+		const record = name + 6 + index * 12
+		const start = storage + view.getUint16(record + 10)
+		let value = ``
+		for (let byte = 0; byte < view.getUint16(record + 8); byte += 2)
+			value += String.fromCharCode(view.getUint16(start + byte))
+		strings.set(view.getUint16(record + 6), value)
+	}
+	return strings
+}
+
 function namedInstances(font: Buffer) {
 	const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
 	const tables = new Map<string, number>()
@@ -194,7 +215,7 @@ describe(`Theia`, () => {
 		// Browsers agree on line placement when hhea and the OS/2 typographic
 		// metrics match (jeremybanka/create-font#1041).
 		const font = await readFile(
-			join(workspace, `artifacts/theia/Theia03-500.ttf`),
+			join(workspace, `artifacts/theia/Theia03-Medium.ttf`),
 		)
 		expect(verticalMetrics(font)).toEqual({
 			unitsPerEm: 1728,
@@ -206,13 +227,24 @@ describe(`Theia`, () => {
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
 		expect(namedInstances(font)).toEqual([
-			{ name: `100`, wght: 100, postScriptName: `Theia03-100` },
-			{ name: `200`, wght: 200, postScriptName: `Theia03-200` },
-			{ name: `300`, wght: 300, postScriptName: `Theia03-300` },
-			{ name: `400`, wght: 400, postScriptName: `Theia03-400` },
-			{ name: `500`, wght: 500, postScriptName: `Theia03-500` },
+			{ name: `Thin`, wght: 100, postScriptName: `Theia03-Thin` },
+			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia03-ExtraLight` },
+			{ name: `Light`, wght: 300, postScriptName: `Theia03-Light` },
+			{ name: `Regular`, wght: 400, postScriptName: `Theia03-Regular` },
+			{ name: `Medium`, wght: 500, postScriptName: `Theia03-Medium` },
 		])
 		expect(postVersion(font)).toBe(2)
+		// Legacy names link Regular/Italic/Bold/Bold Italic, so Medium moves into
+		// the legacy family; the typographic names keep the style.
+		const names = nameStrings(font)
+		expect([1, 2, 4, 6, 16, 17].map((id) => names.get(id))).toEqual([
+			`Theia 0.3 Medium`,
+			`Regular`,
+			`Theia 0.3 Medium`,
+			`Theia03-Medium`,
+			`Theia 0.3`,
+			`Medium`,
+		])
 		// Masters sit at stem widths 30 and 140; users see weights 100–500, and
 		// avar takes those back to the stems.
 		expect(weightAxis(font)).toEqual({

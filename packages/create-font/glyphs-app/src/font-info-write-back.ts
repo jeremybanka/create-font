@@ -10,6 +10,7 @@
 
 import {
 	designToUser,
+	legacyFontNames,
 	type EditorAxisSource,
 	type EditorFontSource,
 	type EditorInstanceSource,
@@ -254,13 +255,25 @@ export function writeBackFontInfo(
 	const unwritten: string[] = []
 	let root = document
 
-	// Names: the family is Glyphs' own; the rest derive from it and the
-	// default master's name.
-	if (source.names.family !== imported.names.family)
-		root = setEntries(root, [["familyName", plistString(source.names.family)]])
-	for (const key of Object.keys(source.names) as (keyof typeof source.names)[])
-		if (key !== "family" && source.names[key] !== imported.names[key])
-			unwritten.push(`names.${key}`)
+	// Names: Glyphs' family name is the typographic family. The legacy family
+	// and subfamily derive from it and the default master's name, and the
+	// rest from those.
+	const { names } = source
+	if (names.typographicFamily !== imported.names.typographicFamily)
+		root = setEntries(root, [
+			["familyName", plistString(names.typographicFamily)],
+		])
+	const legacy = legacyFontNames(
+		names.typographicFamily,
+		names.typographicSubfamily,
+	)
+	for (const key of Object.keys(names) as (keyof typeof names)[]) {
+		if (key === "typographicFamily" || names[key] === imported.names[key])
+			continue
+		if ((key === "family" || key === "subfamily") && names[key] === legacy[key])
+			continue
+		unwritten.push(`names.${key}`)
+	}
 
 	// Metadata.
 	const { metadata } = source

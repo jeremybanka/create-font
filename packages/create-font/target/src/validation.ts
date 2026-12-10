@@ -1099,6 +1099,18 @@ function parseNames(value: unknown, context: ValidationContext): FontNames {
 			"name",
 		)
 	}
+	if (
+		strings[1] !== undefined &&
+		!["Regular", "Italic", "Bold", "Bold Italic"].includes(strings[1])
+	) {
+		warning(
+			context,
+			"recommendation.legacy_subfamily",
+			"$.names.subfamily",
+			'Older applications link styles by a legacy subfamily of Regular, Italic, Bold, or Bold Italic; put other styles in the family name, as in family "Theia Medium" with subfamily "Regular", and keep the style in typographicSubfamily.',
+			"name",
+		)
+	}
 	return {
 		family: strings[0] ?? ("invalid" as NonEmptyString),
 		subfamily: strings[1] ?? ("invalid" as NonEmptyString),

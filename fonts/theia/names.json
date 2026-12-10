@@ -1,10 +1,10 @@
 {
-	"family": "Theia 0.3",
-	"fullName": "Theia 0.3 500",
-	"postScriptName": "Theia03-500",
-	"subfamily": "500",
+	"family": "Theia 0.3 Medium",
+	"fullName": "Theia 0.3 Medium",
+	"postScriptName": "Theia03-Medium",
+	"subfamily": "Regular",
 	"typographicFamily": "Theia 0.3",
-	"typographicSubfamily": "500",
-	"uniqueId": "Theia 0.3:500:1.000",
+	"typographicSubfamily": "Medium",
+	"uniqueId": "Theia 0.3:Medium:1.000",
 	"version": "Version 1.000"
 }

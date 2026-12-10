@@ -812,7 +812,11 @@ A = 15;
 		const base = project.source
 		const source: EditorFontSource = {
 			...base,
-			names: { ...base.names, family: "Round Trip Pro" },
+			names: {
+				...base.names,
+				family: "Round Trip Pro",
+				typographicFamily: "Round Trip Pro",
+			},
 			metadata: { ...base.metadata, fontRevision: 1.002 },
 			metrics: {
 				...base.metrics,
@@ -937,6 +941,66 @@ A = 15;
 		expect(cleared.text).not.toContain("typoAscender")
 		expect(cleared.text).not.toContain("hheaAscender")
 		expect(cleared.text).toContain("typoDescender")
+	})
+
+	it("moves a non-RIBBI default style into the legacy family", () => {
+		const medium = compiledFeatureFixture.replace(
+			"name = Regular;\n},\n{\naxesValues = (\n700",
+			"name = Medium;\n},\n{\naxesValues = (\n700",
+		)
+		expect(medium).not.toBe(compiledFeatureFixture)
+		const project = throughProjectFiles(importOk(medium))
+		expect(project.source.names).toMatchObject({
+			family: "Round Trip Medium",
+			subfamily: "Regular",
+			typographicFamily: "Round Trip",
+			typographicSubfamily: "Medium",
+			fullName: "Round Trip Medium",
+			postScriptName: "RoundTrip-Medium",
+		})
+		expect(exportGlyphsSource(project).warnings).toEqual([])
+
+		// A legacy family that no longer follows from the typographic names has
+		// no Glyphs field to go to.
+		const edited = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				names: { ...project.source.names, family: "Round Trip Legacy" },
+			},
+		})
+		expect(JSON.stringify(edited.warnings)).toContain("names.family")
+	})
+
+	it("flags style linking from the legacy subfamily, not the weight", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = base.source.axes
+		// The default master shows as weight 900 and is named Black.
+		const black = exportGlyphsSource({
+			...base,
+			source: {
+				...base.source,
+				axes: [
+					{
+						...weight!,
+						userMap: [
+							{ design: 400, user: 900 },
+							{ design: 700, user: 950 },
+						],
+					},
+				],
+			},
+		}).text.replace(
+			"name = Regular;\n},\n{\naxesValues = (\n700",
+			"name = Black;\n},\n{\naxesValues = (\n700",
+		)
+		const { names, style } = importOk(black).source
+		expect(names).toMatchObject({
+			family: "Round Trip Black",
+			subfamily: "Regular",
+		})
+		// Weight class 900, but the family's Regular isn't flagged bold.
+		expect(style).toMatchObject({ weightClass: 900, bold: false })
 	})
 
 	it("writes axis user maps as Axis Location and reads them back", () => {
@@ -1195,7 +1259,7 @@ A = 15;
 		expect(project.interchange.font.automaticFeatureGlyphs).toBeDefined()
 		const renamed: EditorFontSource = {
 			...project.source,
-			names: { ...project.source.names, family: "Renamed" },
+			names: { ...project.source.names, typographicFamily: "Renamed" },
 		}
 		const { text } = exportGlyphsSource({ ...project, source: renamed })
 		expect(text).toContain('code = "A\nAacute\n";\nname = Uppercase;')

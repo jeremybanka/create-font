@@ -13,7 +13,7 @@ repository's real-world round-trip and layout fixture.
 
 From the repository root, build the variable TrueType font with
 `pnpm font build theia`. The output is written to
-`artifacts/theia/Theia03-500.ttf`.
+`artifacts/theia/Theia03-Medium.ttf`.
 
 Theia is licensed under the Mozilla Public License, version 2.0; see
 `fonts/theia.MPL.txt`.

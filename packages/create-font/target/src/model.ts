@@ -391,6 +391,7 @@ export type DiagnosticCode =
 	| "name.version"
 	| "recommendation.axis_pair"
 	| "recommendation.default_instance_names"
+	| "recommendation.legacy_subfamily"
 	| "recommendation.notdef_outline"
 	| "recommendation.units_per_em_power_of_two"
 	| "region.axis_set"
