@@ -1,6 +1,12 @@
 import type {
+	AnchorId,
 	AxisId,
+	ComponentId,
 	ContourId,
+	EditorAnchorSource,
+	EditorComponentAlignment,
+	EditorGlyphCategory,
+	EditorComponentSource,
 	EditorAxisMapEntrySource,
 	EditorAxisSource,
 	EditorCmapEntrySource,
@@ -10,7 +16,10 @@ import type {
 	EditorGlyphSource,
 	EditorHandleVectorSource,
 	EditorInstanceSource,
+	EditorKerningGroups,
+	EditorMetricsKeys,
 	EditorKerningPairSource,
+	EditorKerningSide,
 	EditorLayerPointSource,
 	EditorLocationSource,
 	EditorMasterSource,
@@ -34,6 +43,17 @@ import {
 
 const LEGACY_EDITOR_VERSION = 3 as const
 const SHARED_TOPOLOGY_EDITOR_VERSION = 4 as const
+/** Version 5 is version 6 without components or anchors. */
+const CONTOUR_ONLY_EDITOR_VERSION = 5 as const
+const COMPONENT_ALIGNMENTS: ReadonlySet<string> =
+	new Set<EditorComponentAlignment>(["disabled", "forced", "horizontal"])
+const GLYPH_CATEGORIES: ReadonlySet<string> = new Set<EditorGlyphCategory>([
+	"base",
+	"ligature",
+	"mark",
+	"nonspacing-mark",
+	"component",
+])
 const MAX_OVERSHOOT_DEPTH = 16_383
 
 type TimestampMode = "file" | "state"
@@ -1076,9 +1096,93 @@ function localPointId(
 	return preserve ? id : `point:${masterId}:${id.slice("point:".length)}`
 }
 
+function optionalNumber(
+	record: SafeRecord,
+	key: string,
+	path: string,
+	context: ValidationContext,
+): number | undefined {
+	if (!Object.hasOwn(record, key)) return undefined
+	return numberValue(record[key], propertyPath(path, key), context)
+}
+
+function parseComponent(
+	value: unknown,
+	path: string,
+	context: ValidationContext,
+): EditorComponentSource {
+	const record = objectValue(value, path, context)
+	if (record === null)
+		return { id: "component:", glyphId: "glyph:", x: 0, y: 0 }
+	checkShape(
+		record,
+		[
+			"id",
+			"glyphId",
+			"x",
+			"y",
+			"scaleX",
+			"scaleY",
+			"angle",
+			"slantX",
+			"slantY",
+			"alignment",
+			"anchor",
+		],
+		path,
+		context,
+	)
+	const optional = {
+		scaleX: optionalNumber(record, "scaleX", path, context),
+		scaleY: optionalNumber(record, "scaleY", path, context),
+		angle: optionalNumber(record, "angle", path, context),
+		slantX: optionalNumber(record, "slantX", path, context),
+		slantY: optionalNumber(record, "slantY", path, context),
+	}
+	const alignment = optionalString(record, "alignment", path, context)
+	if (alignment !== undefined && !COMPONENT_ALIGNMENTS.has(alignment))
+		add(
+			context,
+			"source.schema",
+			`${path}.alignment`,
+			'Expected "disabled", "forced", or "horizontal".',
+		)
+	const anchor = optionalString(record, "anchor", path, context)
+	return {
+		id: requiredId<ComponentId>(record, "id", "component:", path, context),
+		glyphId: requiredId<GlyphId>(record, "glyphId", "glyph:", path, context),
+		x: requiredNumber(record, "x", path, context),
+		y: requiredNumber(record, "y", path, context),
+		...Object.fromEntries(
+			Object.entries(optional).filter(([, item]) => item !== undefined),
+		),
+		...(alignment === undefined
+			? {}
+			: { alignment: alignment as EditorComponentAlignment }),
+		...(anchor === undefined ? {} : { anchor }),
+	}
+}
+
+function parseAnchor(
+	value: unknown,
+	path: string,
+	context: ValidationContext,
+): EditorAnchorSource {
+	const record = objectValue(value, path, context)
+	if (record === null) return { id: "anchor:", name: "", x: 0, y: 0 }
+	checkShape(record, ["id", "name", "x", "y"], path, context)
+	return {
+		id: requiredId<AnchorId>(record, "id", "anchor:", path, context),
+		name: requiredString(record, "name", path, context),
+		x: requiredNumber(record, "x", path, context),
+		y: requiredNumber(record, "y", path, context),
+	}
+}
+
 function parseLayer(
 	value: unknown,
 	path: string,
+	editorVersion: number,
 	context: ValidationContext,
 ): EditorGlyphLayerSource {
 	const record = objectValue(value, path, context)
@@ -1092,11 +1196,26 @@ function parseLayer(
 	}
 	checkShape(
 		record,
-		["masterId", "advanceWidth", "leftSideBearing", "contours"],
+		[
+			"masterId",
+			"advanceWidth",
+			"leftSideBearing",
+			"contours",
+			...(editorVersion > CONTOUR_ONLY_EDITOR_VERSION
+				? ["components", "anchors", "metricsKeys"]
+				: []),
+		],
 		path,
 		context,
 	)
+	const metricsKeys = parseMetricsKeys(record, path, context)
 	const contours = requiredArray(record, "contours", path, context)
+	const components = Object.hasOwn(record, "components")
+		? requiredArray(record, "components", path, context)
+		: null
+	const anchors = Object.hasOwn(record, "anchors")
+		? requiredArray(record, "anchors", path, context)
+		: null
 	return {
 		masterId: requiredId<MasterId>(
 			record,
@@ -1111,7 +1230,51 @@ function parseLayer(
 			contours?.map((contour, index) =>
 				parseContour(contour, `${path}.contours[${index}]`, context),
 			) ?? [],
+		...(components === null || components.length === 0
+			? {}
+			: {
+					components: components.map((component, index) =>
+						parseComponent(component, `${path}.components[${index}]`, context),
+					),
+				}),
+		...(anchors === null || anchors.length === 0
+			? {}
+			: {
+					anchors: anchors.map((anchor, index) =>
+						parseAnchor(anchor, `${path}.anchors[${index}]`, context),
+					),
+				}),
+		...(metricsKeys === undefined || Object.keys(metricsKeys).length === 0
+			? {}
+			: { metricsKeys }),
 	}
+}
+
+/** Optional `metricsKeys`: nonempty text for `left`, `right`, and `width`. */
+function parseMetricsKeys(
+	record: Readonly<Record<string, unknown>>,
+	path: string,
+	context: ValidationContext,
+): EditorMetricsKeys | undefined {
+	if (!Object.hasOwn(record, "metricsKeys")) return undefined
+	const keysPath = propertyPath(path, "metricsKeys")
+	const keys = objectValue(record.metricsKeys, keysPath, context)
+	if (keys === null) return undefined
+	checkShape(keys, ["left", "right", "width"], keysPath, context)
+	const result: Record<string, string> = {}
+	for (const side of ["left", "right", "width"] as const) {
+		const key = optionalString(keys, side, keysPath, context)
+		if (key === undefined) continue
+		if (key.trim() === "")
+			add(
+				context,
+				"source.schema",
+				propertyPath(keysPath, side),
+				"Expected a nonempty metrics key.",
+			)
+		result[side] = key
+	}
+	return result
 }
 
 function parseLegacyLayer(
@@ -1180,6 +1343,9 @@ function parseGlyph(
 			"id",
 			"name",
 			"export",
+			"category",
+			"kerningGroups",
+			"metricsKeys",
 			"note",
 			"color",
 			"overlap",
@@ -1193,6 +1359,40 @@ function parseGlyph(
 	const note = optionalString(record, "note", path, context)
 	const color = optionalString(record, "color", path, context)
 	const overlap = optionalBoolean(record, "overlap", path, context)
+	const category = optionalString(record, "category", path, context)
+	const metricsKeys = parseMetricsKeys(record, path, context)
+	let kerningGroups: EditorKerningGroups | undefined
+	if (Object.hasOwn(record, "kerningGroups")) {
+		const groupsPath = propertyPath(path, "kerningGroups")
+		const groups = objectValue(record.kerningGroups, groupsPath, context)
+		if (groups !== null) {
+			checkShape(groups, ["left", "right"], groupsPath, context)
+			const left = optionalString(groups, "left", groupsPath, context)
+			const right = optionalString(groups, "right", groupsPath, context)
+			for (const [key, name] of [
+				["left", left],
+				["right", right],
+			] as const)
+				if (name === "")
+					add(
+						context,
+						"source.schema",
+						propertyPath(groupsPath, key),
+						"Expected a nonempty kerning group name.",
+					)
+			kerningGroups = {
+				...(left === undefined ? {} : { left }),
+				...(right === undefined ? {} : { right }),
+			}
+		}
+	}
+	if (category !== undefined && !GLYPH_CATEGORIES.has(category))
+		add(
+			context,
+			"source.schema",
+			`${path}.category`,
+			'Expected "base", "ligature", "mark", "nonspacing-mark", or "component".',
+		)
 	const rawRules = Object.hasOwn(record, "rules")
 		? requiredArray(record, "rules", path, context)
 		: undefined
@@ -1298,13 +1498,20 @@ function parseGlyph(
 	} else {
 		parsedLayers =
 			layers?.map((layer, index) =>
-				parseLayer(layer, `${path}.layers[${index}]`, context),
+				parseLayer(layer, `${path}.layers[${index}]`, editorVersion, context),
 			) ?? []
 	}
 	return {
 		id: requiredId<GlyphId>(record, "id", "glyph:", path, context),
 		name: requiredString(record, "name", path, context),
 		export: requiredBoolean(record, "export", path, context),
+		...(category === undefined
+			? {}
+			: { category: category as EditorGlyphCategory }),
+		...(kerningGroups === undefined ? {} : { kerningGroups }),
+		...(metricsKeys === undefined || Object.keys(metricsKeys).length === 0
+			? {}
+			: { metricsKeys }),
 		...(note === undefined ? {} : { note }),
 		...(color === undefined ? {} : { color }),
 		...(overlap === undefined ? {} : { overlap }),
@@ -1343,12 +1550,56 @@ function parseKerningPair(
 ): EditorKerningPairSource {
 	const record = objectValue(value, path, context)
 	if (record === null) return { left: "glyph:", right: "glyph:", value: 0 }
-	checkShape(record, ["left", "right", "value"], path, context)
-	return {
-		left: requiredId<GlyphId>(record, "left", "glyph:", path, context),
-		right: requiredId<GlyphId>(record, "right", "glyph:", path, context),
-		value: requiredNumber(record, "value", path, context),
+	checkShape(record, ["left", "right", "value", "values"], path, context)
+	const side = (key: string): EditorKerningSide => {
+		const value = requiredString(record, key, path, context)
+		if (
+			(value.startsWith("glyph:") || value.startsWith("@")) &&
+			value.length > (value.startsWith("@") ? 1 : 6)
+		)
+			return value as EditorKerningSide
+		add(
+			context,
+			"source.schema",
+			propertyPath(path, key),
+			'Expected a glyph ID or a kerning group such as "@O".',
+		)
+		return "glyph:"
 	}
+	const left = side("left")
+	const right = side("right")
+	if (!Object.hasOwn(record, "values"))
+		return {
+			left,
+			right,
+			value: requiredNumber(record, "value", path, context),
+		}
+	if (Object.hasOwn(record, "value"))
+		add(
+			context,
+			"source.schema",
+			path,
+			'A kerning pair has either "value" or "values", not both.',
+		)
+	const valuesPath = propertyPath(path, "values")
+	const valuesRecord = objectValue(record.values, valuesPath, context)
+	const values: Partial<Record<MasterId, number>> = {}
+	for (const masterId of Object.keys(valuesRecord ?? {})) {
+		if (!masterId.startsWith("master:"))
+			add(
+				context,
+				"source.schema",
+				propertyPath(valuesPath, masterId),
+				"Expected a master ID.",
+			)
+		values[masterId as MasterId] = requiredNumber(
+			valuesRecord!,
+			masterId,
+			valuesPath,
+			context,
+		)
+	}
+	return { left, right, values }
 }
 
 function parseRoot(
@@ -1448,7 +1699,8 @@ function parseRoot(
 	const migratesLegacy =
 		mode === "file" &&
 		(editorVersion === LEGACY_EDITOR_VERSION ||
-			editorVersion === SHARED_TOPOLOGY_EDITOR_VERSION)
+			editorVersion === SHARED_TOPOLOGY_EDITOR_VERSION ||
+			editorVersion === CONTOUR_ONLY_EDITOR_VERSION)
 	if (editorVersion !== CREATE_FONT_EDITOR_VERSION && !migratesLegacy) {
 		add(
 			context,
@@ -1736,6 +1988,32 @@ function diagnoseStructure(
 				"layer contour ID",
 				context,
 			)
+			diagnoseDuplicates(
+				(layer.components ?? []).map((component) => component.id),
+				(index) => `${layerPath}.components[${index}].id`,
+				"layer component ID",
+				context,
+			)
+			for (const [index, component] of (layer.components ?? []).entries())
+				if (!glyphIds.has(component.glyphId))
+					add(
+						context,
+						"source.reference",
+						`${layerPath}.components[${index}].glyphId`,
+						`Unknown glyph reference ${JSON.stringify(component.glyphId)}.`,
+					)
+			diagnoseDuplicates(
+				(layer.anchors ?? []).map((anchor) => anchor.id),
+				(index) => `${layerPath}.anchors[${index}].id`,
+				"layer anchor ID",
+				context,
+			)
+			diagnoseDuplicates(
+				(layer.anchors ?? []).map((anchor) => anchor.name),
+				(index) => `${layerPath}.anchors[${index}].name`,
+				"layer anchor name",
+				context,
+			)
 			const layerPointIds = new Set<PointId>()
 			for (
 				let contourIndex = 0;
@@ -1837,21 +2115,37 @@ function diagnoseStructure(
 		const pair = source.kerning?.[index]
 		if (pair === undefined) continue
 		for (const side of ["left", "right"] as const) {
-			if (!glyphIds.has(pair[side]))
+			const value = pair[side]
+			if (!value.startsWith("@") && !glyphIds.has(value as GlyphId))
 				add(
 					context,
 					"source.reference",
 					`$.kerning[${index}].${side}`,
-					`Unknown glyph reference ${JSON.stringify(pair[side])}.`,
+					`Unknown glyph reference ${JSON.stringify(value)}.`,
 				)
 		}
-		if (!Number.isInteger(pair.value))
-			add(
-				context,
-				"source.number",
-				`$.kerning[${index}].value`,
-				"Kerning values must be integer font units.",
-			)
+		const values =
+			pair.values === undefined
+				? [["value", pair.value] as const]
+				: Object.entries(pair.values).map(
+						([masterId, value]) => [`values.${masterId}`, value] as const,
+					)
+		for (const [key, value] of values)
+			if (!Number.isInteger(value))
+				add(
+					context,
+					"source.number",
+					`$.kerning[${index}].${key}`,
+					"Kerning values must be integer font units.",
+				)
+		for (const masterId of Object.keys(pair.values ?? {}))
+			if (!masterIds.has(masterId as MasterId))
+				add(
+					context,
+					"source.reference",
+					`$.kerning[${index}].values.${masterId}`,
+					`Unknown master reference ${JSON.stringify(masterId)}.`,
+				)
 		const key = `${pair.left}/${pair.right}`
 		if (pairKeys.has(key))
 			add(
@@ -1892,6 +2186,15 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 				id: glyph.id,
 				name: glyph.name,
 				export: glyph.export,
+				...(glyph.category === undefined ? {} : { category: glyph.category }),
+				...(glyph.kerningGroups === undefined ||
+				Object.keys(glyph.kerningGroups).length === 0
+					? {}
+					: { kerningGroups: glyph.kerningGroups }),
+				...(glyph.metricsKeys === undefined ||
+				Object.keys(glyph.metricsKeys).length === 0
+					? {}
+					: { metricsKeys: glyph.metricsKeys }),
 				...(glyph.note === undefined || glyph.note.length === 0
 					? {}
 					: { note: glyph.note }),
@@ -1921,6 +2224,51 @@ function normalizeStateSource(source: EditorFontSource): EditorFontSource {
 							...(point.corner === undefined ? {} : { corner: point.corner }),
 						})),
 					})),
+					...(layer.components === undefined || layer.components.length === 0
+						? {}
+						: {
+								components: layer.components.map((component) => ({
+									id: component.id,
+									glyphId: component.glyphId,
+									x: component.x,
+									y: component.y,
+									...(component.scaleX === undefined || component.scaleX === 1
+										? {}
+										: { scaleX: component.scaleX }),
+									...(component.scaleY === undefined || component.scaleY === 1
+										? {}
+										: { scaleY: component.scaleY }),
+									...(component.angle === undefined || component.angle === 0
+										? {}
+										: { angle: component.angle }),
+									...(component.slantX === undefined || component.slantX === 0
+										? {}
+										: { slantX: component.slantX }),
+									...(component.slantY === undefined || component.slantY === 0
+										? {}
+										: { slantY: component.slantY }),
+									...(component.alignment === undefined
+										? {}
+										: { alignment: component.alignment }),
+									...(component.anchor === undefined
+										? {}
+										: { anchor: component.anchor }),
+								})),
+							}),
+					...(layer.anchors === undefined || layer.anchors.length === 0
+						? {}
+						: {
+								anchors: layer.anchors.map((anchor) => ({
+									id: anchor.id,
+									name: anchor.name,
+									x: anchor.x,
+									y: anchor.y,
+								})),
+							}),
+					...(layer.metricsKeys === undefined ||
+					Object.keys(layer.metricsKeys).length === 0
+						? {}
+						: { metricsKeys: layer.metricsKeys }),
 				})),
 			}
 		}),

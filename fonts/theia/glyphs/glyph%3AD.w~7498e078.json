@@ -1,0 +1,181 @@
+{
+	"export": true,
+	"id": "glyph:D.w",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "soft",
+							"outgoing": { "x": 397, "y": 0 },
+							"x": 379,
+							"y": 0
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"incoming": { "x": 0, "y": -261 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 272 },
+							"x": 940,
+							"y": 523
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"incoming": { "x": 367, "y": 0 },
+							"mode": "soft",
+							"x": 398,
+							"y": 1044
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 100,
+							"y": 1044
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 100,
+							"y": 0
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"points": [
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:0",
+							"mode": "hard",
+							"x": 240,
+							"y": 909
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:1",
+							"mode": "soft",
+							"outgoing": { "x": 317, "y": 0 },
+							"x": 392,
+							"y": 909
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:2",
+							"incoming": { "x": 0, "y": 190 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -213 },
+							"x": 795,
+							"y": 522
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:3",
+							"incoming": { "x": 295, "y": 0 },
+							"mode": "soft",
+							"x": 398,
+							"y": 135
+						},
+						{
+							"id": "point:D.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:4",
+							"mode": "hard",
+							"x": 240,
+							"y": 135
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "soft",
+							"outgoing": { "x": 378, "y": 0 },
+							"x": 388,
+							"y": 0
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"incoming": { "x": 0, "y": -261 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 242 },
+							"x": 940,
+							"y": 523
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"incoming": { "x": 397, "y": 0 },
+							"mode": "soft",
+							"x": 388,
+							"y": 1044
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 100,
+							"y": 1044
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 100,
+							"y": 0
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"points": [
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:0",
+							"mode": "hard",
+							"x": 130,
+							"y": 1017
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:1",
+							"mode": "soft",
+							"outgoing": { "x": 381, "y": 0 },
+							"x": 388,
+							"y": 1017
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:2",
+							"incoming": { "x": 0, "y": 230 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -243 },
+							"x": 907,
+							"y": 523
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:3",
+							"incoming": { "x": 365, "y": 0 },
+							"mode": "soft",
+							"x": 388,
+							"y": 27
+						},
+						{
+							"id": "point:D.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:4",
+							"mode": "hard",
+							"x": 130,
+							"y": 27
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "D.w"
+}

@@ -1,0 +1,98 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:caroncomb.alt",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb.alt:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:_topright",
+					"name": "_topright",
+					"x": 1000,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb.alt:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:caroncomb.alt:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 933,
+							"y": 778
+						},
+						{
+							"id": "point:caroncomb.alt:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 1069,
+							"y": 778
+						},
+						{
+							"id": "point:caroncomb.alt:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 1073,
+							"y": 1254
+						},
+						{
+							"id": "point:caroncomb.alt:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 933,
+							"y": 1254
+						}
+					]
+				}
+			],
+			"leftSideBearing": 933,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb.alt:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:_topright",
+					"name": "_topright",
+					"x": 1000,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb.alt:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:caroncomb.alt:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 988,
+							"y": 778
+						},
+						{
+							"id": "point:caroncomb.alt:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 1017,
+							"y": 778
+						},
+						{
+							"id": "point:caroncomb.alt:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 1018,
+							"y": 1254
+						},
+						{
+							"id": "point:caroncomb.alt:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 988,
+							"y": 1254
+						}
+					]
+				}
+			],
+			"leftSideBearing": 988,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "caroncomb.alt"
+}

@@ -155,6 +155,15 @@ export function createFontRpc(options: CreateFontRpcOptions) {
 				return sourceErrorResponse(error)
 			}
 		})
+		.get(`/source/features/compiled`, async () => {
+			if (options.source?.readCompiledFeatures === undefined)
+				return status(501, sourceServiceUnavailable)
+			try {
+				return await options.source.readCompiledFeatures()
+			} catch (error) {
+				return sourceErrorResponse(error)
+			}
+		})
 		.get(`/source/snapshot`, async () => {
 			if (options.source === undefined)
 				return status(501, sourceServiceUnavailable)

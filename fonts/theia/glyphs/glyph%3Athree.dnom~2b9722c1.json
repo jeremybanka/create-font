@@ -1,0 +1,345 @@
+{
+	"export": false,
+	"id": "glyph:three.dnom",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 301,
+							"y": 524
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 349,
+							"y": 638
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 523,
+							"y": 638
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 718,
+							"y": 635
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 718,
+							"y": 526
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"x": 475,
+							"y": 429
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:6",
+							"mode": "hard",
+							"x": 397,
+							"y": 429
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:7",
+							"mode": "hard",
+							"x": 404,
+							"y": 306
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:8",
+							"mode": "hard",
+							"x": 475,
+							"y": 306
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:9",
+							"mode": "hard",
+							"x": 730,
+							"y": 251
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:10",
+							"mode": "hard",
+							"x": 730,
+							"y": 131
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:11",
+							"mode": "hard",
+							"x": 595,
+							"y": 118
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:12",
+							"mode": "hard",
+							"x": 306,
+							"y": 118
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:13",
+							"mode": "hard",
+							"x": 306,
+							"y": 218
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:14",
+							"mode": "hard",
+							"x": 175,
+							"y": 218
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:15",
+							"mode": "hard",
+							"x": 175,
+							"y": 0
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:16",
+							"mode": "hard",
+							"x": 668,
+							"y": 0
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:17",
+							"mode": "hard",
+							"x": 880,
+							"y": 22
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:18",
+							"mode": "hard",
+							"x": 880,
+							"y": 348
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:19",
+							"mode": "hard",
+							"x": 630,
+							"y": 376
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:20",
+							"mode": "hard",
+							"x": 630,
+							"y": 379
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:21",
+							"mode": "hard",
+							"x": 863,
+							"y": 456
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:22",
+							"mode": "hard",
+							"x": 862,
+							"y": 742
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:23",
+							"mode": "hard",
+							"x": 563,
+							"y": 756
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:24",
+							"mode": "hard",
+							"x": 250,
+							"y": 756
+						},
+						{
+							"id": "point:three.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:25",
+							"mode": "hard",
+							"x": 167,
+							"y": 524
+						}
+					]
+				}
+			],
+			"leftSideBearing": 167,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 301,
+							"y": 524
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 349,
+							"y": 638
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 523,
+							"y": 638
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 718,
+							"y": 635
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 718,
+							"y": 526
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"x": 475,
+							"y": 429
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:6",
+							"mode": "hard",
+							"x": 397,
+							"y": 429
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:7",
+							"mode": "hard",
+							"x": 404,
+							"y": 306
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:8",
+							"mode": "hard",
+							"x": 475,
+							"y": 306
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:9",
+							"mode": "hard",
+							"x": 730,
+							"y": 251
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:10",
+							"mode": "hard",
+							"x": 730,
+							"y": 131
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:11",
+							"mode": "hard",
+							"x": 595,
+							"y": 118
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:12",
+							"mode": "hard",
+							"x": 306,
+							"y": 118
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:13",
+							"mode": "hard",
+							"x": 306,
+							"y": 218
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:14",
+							"mode": "hard",
+							"x": 175,
+							"y": 218
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:15",
+							"mode": "hard",
+							"x": 175,
+							"y": 0
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:16",
+							"mode": "hard",
+							"x": 668,
+							"y": 0
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:17",
+							"mode": "hard",
+							"x": 880,
+							"y": 22
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:18",
+							"mode": "hard",
+							"x": 880,
+							"y": 348
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:19",
+							"mode": "hard",
+							"x": 630,
+							"y": 376
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:20",
+							"mode": "hard",
+							"x": 630,
+							"y": 379
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:21",
+							"mode": "hard",
+							"x": 863,
+							"y": 456
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:22",
+							"mode": "hard",
+							"x": 862,
+							"y": 742
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:23",
+							"mode": "hard",
+							"x": 563,
+							"y": 756
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:24",
+							"mode": "hard",
+							"x": 250,
+							"y": 756
+						},
+						{
+							"id": "point:three.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:25",
+							"mode": "hard",
+							"x": 167,
+							"y": 524
+						}
+					]
+				}
+			],
+			"leftSideBearing": 167,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "three.dnom"
+}

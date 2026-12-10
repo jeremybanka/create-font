@@ -10,7 +10,7 @@ import type {
 } from "@create-font/target"
 
 export const CREATE_FONT_EDITOR_FORMAT = "create-font.editor" as const
-export const CREATE_FONT_EDITOR_VERSION = 5 as const
+export const CREATE_FONT_EDITOR_VERSION = 6 as const
 
 /** Stable, serialization-safe identifiers scoped by editor entity kind. */
 export type AxisId = `axis:${string}`
@@ -19,6 +19,8 @@ export type InstanceId = `instance:${string}`
 export type GlyphId = `glyph:${string}`
 export type ContourId = `contour:${string}`
 export type PointId = `point:${string}`
+export type ComponentId = `component:${string}`
+export type AnchorId = `anchor:${string}`
 export type RuleId = `rule:${string}`
 
 export type EditorEntityId =
@@ -28,6 +30,8 @@ export type EditorEntityId =
 	| GlyphId
 	| ContourId
 	| PointId
+	| ComponentId
+	| AnchorId
 	| RuleId
 
 /**
@@ -162,6 +166,56 @@ export interface EditorLayerPointSource extends EditorPointSource {
 	readonly outgoing?: EditorHandleVectorSource
 }
 
+/**
+ * How a component is positioned relative to the components before it.
+ *
+ * Omitted means automatic: a component whose glyph has an attaching anchor
+ * (`_top`) is placed on the matching anchor (`top`) of the preceding
+ * components, and the layer takes its advance width from them.
+ */
+export type EditorComponentAlignment = "disabled" | "forced" | "horizontal"
+
+/**
+ * A reference to another glyph's same-master layer, placed by an affine
+ * transform. The referenced outline is resolved during projection, so edits
+ * to the base glyph flow into every glyph that uses it.
+ *
+ * The transform is applied as scale, then slant, then rotation, then
+ * translation by (`x`, `y`).
+ */
+export interface EditorComponentSource {
+	readonly id: ComponentId
+	readonly glyphId: GlyphId
+	readonly x: number
+	readonly y: number
+	/** Horizontal scale factor; omitted for 1. */
+	readonly scaleX?: number
+	/** Vertical scale factor; omitted for 1. */
+	readonly scaleY?: number
+	/** Counterclockwise rotation in degrees; omitted for 0. */
+	readonly angle?: number
+	/** Horizontal slant in degrees; omitted for 0. */
+	readonly slantX?: number
+	/** Vertical slant in degrees; omitted for 0. */
+	readonly slantY?: number
+	/** Omitted for automatic alignment. */
+	readonly alignment?: EditorComponentAlignment
+	/** Base anchor to attach to when the base offers several candidates. */
+	readonly anchor?: string
+}
+
+/**
+ * A named attachment point. Base glyphs carry anchors such as `top`; marks
+ * carry the matching attaching anchor `_top`. Anchors position components
+ * and generate mark-attachment positioning in builds.
+ */
+export interface EditorAnchorSource {
+	readonly id: AnchorId
+	readonly name: string
+	readonly x: number
+	readonly y: number
+}
+
 /** One independently authored, ordered glyph outline at one master. */
 export interface EditorGlyphLayerSource {
 	readonly masterId: MasterId
@@ -169,6 +223,16 @@ export interface EditorGlyphLayerSource {
 	readonly leftSideBearing: number
 	/** Authored order is the ordinal interpolation contract and export order. */
 	readonly contours: readonly EditorContourSource[]
+	/**
+	 * Ordered component references. Like contours, component _n_ in one master
+	 * corresponds to component _n_ in every other master and must reference
+	 * the same glyph.
+	 */
+	readonly components?: readonly EditorComponentSource[]
+	/** Named anchors; names are unique within a layer. */
+	readonly anchors?: readonly EditorAnchorSource[]
+	/** Metrics keys of this master only, per side, over the glyph's keys. */
+	readonly metricsKeys?: EditorMetricsKeys
 }
 
 /** A glyph-scoped, editor-only oriented measuring line. */
@@ -178,16 +242,38 @@ export interface EditorRuleSource {
 	readonly b: Readonly<{ x: number; y: number }>
 }
 
+/**
+ * OpenType glyph class (GDEF). `nonspacing-mark` is a mark that is drawn over
+ * or under another glyph and takes no horizontal space: compiled fonts give it
+ * a zero advance width in every master, whatever its authored width.
+ */
+export type EditorGlyphCategory =
+	| "base"
+	| "ligature"
+	| "mark"
+	| "nonspacing-mark"
+	| "component"
+
 export interface EditorGlyphSource {
 	readonly id: GlyphId
 	readonly name: string
 	/** Whether the glyph participates in projection and export. */
 	readonly export: boolean
+	/** Absent means unclassified. */
+	readonly category?: EditorGlyphCategory
 	/** Editor-only annotation; never projected into the low-level IR. */
 	readonly note?: string
 	/** Editor-only color label expressed as a CSS color string. */
 	readonly color?: string
 	readonly overlap?: boolean
+	/**
+	 * Kerning groups, as Glyphs' `kernLeft` and `kernRight`. `left` is the
+	 * group of the glyph's left side, which kerns against glyphs before it;
+	 * `right` kerns against glyphs after it.
+	 */
+	readonly kerningGroups?: EditorKerningGroups
+	/** Metrics keys shared by every master; a layer's own keys take precedence. */
+	readonly metricsKeys?: EditorMetricsKeys
 	/** Editor-only measuring guides, shared by every master of this glyph. */
 	readonly rules?: readonly EditorRuleSource[]
 	/** At most one independently authored layer per master. */
@@ -199,12 +285,51 @@ export interface EditorCmapEntrySource {
 	readonly glyphId: GlyphId
 }
 
-/** A stable glyph-ID pair and its horizontal advance adjustment. */
-export interface EditorKerningPairSource {
-	readonly left: GlyphId
-	readonly right: GlyphId
-	readonly value: number
+/**
+ * Glyphs metrics keys: formulas that set a side bearing or the advance width
+ * from another glyph, such as `H`, `=|n`, `=o+10`, or `=600`. They apply when
+ * metrics are updated, as in Glyphs, not on every edit.
+ */
+export interface EditorMetricsKeys {
+	readonly left?: string
+	readonly right?: string
+	readonly width?: string
 }
+
+export interface EditorKerningGroups {
+	readonly left?: string
+	readonly right?: string
+}
+
+/** A kerning group named in a pair: `@name`. */
+export type KerningGroupRef = `@${string}`
+
+/**
+ * One side of a kerning pair: a glyph, or a group. A group on the left side
+ * names glyphs' `kerningGroups.right`; on the right side, their
+ * `kerningGroups.left`.
+ */
+export type EditorKerningSide = GlyphId | KerningGroupRef
+
+/**
+ * A horizontal advance adjustment between two sides. `value` applies at every
+ * master; `values` gives the value per master, and a master without one does
+ * not have this pair, so a less specific pair applies there.
+ *
+ * Where several pairs match two glyphs, the most specific one wins: glyph and
+ * glyph, then glyph and group, then group and glyph, then group and group.
+ */
+export type EditorKerningPairSource = Readonly<{
+	left: EditorKerningSide
+	right: EditorKerningSide
+}> &
+	(
+		| Readonly<{ value: number; values?: never }>
+		| Readonly<{
+				value?: never
+				values: Readonly<Partial<Record<MasterId, number>>>
+		  }>
+	)
 
 /**
  * Serializable high-level source for one variable-font editor document.

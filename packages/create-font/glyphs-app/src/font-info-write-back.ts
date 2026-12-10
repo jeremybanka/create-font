@@ -1,0 +1,464 @@
+/**
+ * Writes font-level edits back into the Glyphs document an import kept.
+ *
+ * Import derives much of the native font info from Glyphs (Windows metrics,
+ * name records, style classes), so export compares each native field with
+ * its value at import and writes only fields that changed, through the
+ * Glyphs key they came from. Changed fields with no Glyphs counterpart are
+ * reported, and the document keeps Glyphs' values for them.
+ */
+
+import type {
+	EditorAxisSource,
+	EditorFontSource,
+	EditorInstanceSource,
+	EditorMasterSource,
+	MasterId,
+} from "@create-font/states"
+
+import { canonicalJson } from "./canonical-json.ts"
+import {
+	plistDictionary,
+	plistList,
+	plistNumber,
+	plistString,
+	type GlyphsPlistDictionary,
+	type GlyphsPlistEntry,
+	type GlyphsPlistNode,
+} from "./glyphs-plist.ts"
+
+/** Native font-level data as imported, compared field by field on export. */
+export type ImportedFontInfo = Pick<
+	EditorFontSource,
+	| "metadata"
+	| "names"
+	| "metrics"
+	| "style"
+	| "axes"
+	| "masters"
+	| "defaultMasterId"
+	| "instances"
+>
+
+export function importedFontInfo(source: EditorFontSource): ImportedFontInfo {
+	return {
+		metadata: source.metadata,
+		names: source.names,
+		metrics: source.metrics,
+		style: source.style,
+		axes: source.axes,
+		masters: source.masters,
+		defaultMasterId: source.defaultMasterId,
+		instances: source.instances,
+	}
+}
+
+export interface FontInfoWriteBack {
+	readonly document: GlyphsPlistDictionary
+	/** Paths of changed native fields that have no Glyphs counterpart. */
+	readonly unwritten: readonly string[]
+}
+
+/** Equal values, whatever their key order. */
+const same = (left: unknown, right: unknown): boolean =>
+	canonicalJson(left) === canonicalJson(right)
+
+function entry(
+	dictionary: GlyphsPlistDictionary,
+	key: string,
+): GlyphsPlistNode | undefined {
+	return dictionary.entries.find((item) => item.key === key)?.value
+}
+
+/** Sets or removes keys, keeping Glyphs' sorted key order. */
+function setEntries(
+	dictionary: GlyphsPlistDictionary,
+	changes: Iterable<readonly [string, GlyphsPlistNode | undefined]>,
+): GlyphsPlistDictionary {
+	const list = [...changes]
+	const replacements = plistDictionary(list)
+	const removed = new Set(list.map(([key]) => key))
+	const entries: GlyphsPlistEntry[] = [
+		...dictionary.entries.filter((item) => !removed.has(item.key)),
+		...replacements.entries,
+	]
+	const sorted = dictionary.entries.every(
+		(item, index, all) => index === 0 || all[index - 1]!.key < item.key,
+	)
+	if (sorted)
+		entries.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+	return { ...dictionary, entries }
+}
+
+function dictionaries(
+	node: GlyphsPlistNode | undefined,
+): GlyphsPlistDictionary[] {
+	return node?.kind === "array"
+		? node.items.filter(
+				(item): item is GlyphsPlistDictionary => item.kind === "dictionary",
+			)
+		: []
+}
+
+function text(node: GlyphsPlistNode | undefined): string | undefined {
+	return node?.kind === "string" ? node.value : undefined
+}
+
+function number(node: GlyphsPlistNode | undefined): number | undefined {
+	const value = text(node)
+	if (value === undefined) return undefined
+	const parsed = Number(value)
+	return Number.isFinite(parsed) ? parsed : undefined
+}
+
+/** Replaces the items of a list entry, keeping the list's layout. */
+function withList(
+	dictionary: GlyphsPlistDictionary,
+	key: string,
+	items: readonly GlyphsPlistNode[],
+): GlyphsPlistDictionary {
+	const current = entry(dictionary, key)
+	return setEntries(dictionary, [
+		[
+			key,
+			items.length === 0
+				? undefined
+				: current?.kind === "array"
+					? { ...current, items }
+					: plistList(items),
+		],
+	])
+}
+
+/** Sets a root custom parameter's value, adding the parameter if needed. */
+function withCustomParameter(
+	root: GlyphsPlistDictionary,
+	name: string,
+	value: GlyphsPlistNode,
+): GlyphsPlistDictionary {
+	const parameters = dictionaries(entry(root, "customParameters"))
+	const index = parameters.findIndex(
+		(parameter) => text(entry(parameter, "name")) === name,
+	)
+	const next =
+		index < 0
+			? [
+					...parameters,
+					plistDictionary([
+						["name", plistString(name)],
+						["value", value],
+					]),
+				]
+			: parameters.map((parameter, parameterIndex) =>
+					parameterIndex === index
+						? setEntries(parameter, [["value", value]])
+						: parameter,
+				)
+	return withList(root, "customParameters", next)
+}
+
+const METRIC_TYPES = {
+	ascender: "ascender",
+	capHeight: "cap height",
+	descender: "descender",
+	xHeight: "x-height",
+	baseline: "baseline",
+} as const
+
+/** Overshoots below the line are negative in Glyphs. */
+const OVERSHOOT_SIGN: Record<keyof typeof METRIC_TYPES, 1 | -1> = {
+	ascender: 1,
+	capHeight: 1,
+	descender: -1,
+	xHeight: 1,
+	baseline: -1,
+}
+
+function axesValues(
+	axes: readonly EditorAxisSource[],
+	master: EditorMasterSource,
+): GlyphsPlistNode {
+	return plistList(
+		axes.map((axis) =>
+			plistNumber(
+				master.kind === "default"
+					? axis.default
+					: (master.location[axis.id] ?? axis.default),
+			),
+		),
+	)
+}
+
+export function writeBackFontInfo(
+	document: GlyphsPlistDictionary,
+	imported: ImportedFontInfo,
+	source: EditorFontSource,
+	glyphsMasterIds: ReadonlyMap<MasterId, string>,
+): FontInfoWriteBack {
+	const unwritten: string[] = []
+	let root = document
+
+	// Names: the family is Glyphs' own; the rest derive from it and the
+	// default master's name.
+	if (source.names.family !== imported.names.family)
+		root = setEntries(root, [["familyName", plistString(source.names.family)]])
+	for (const key of Object.keys(source.names) as (keyof typeof source.names)[])
+		if (key !== "family" && source.names[key] !== imported.names[key])
+			unwritten.push(`names.${key}`)
+
+	// Metadata.
+	const { metadata } = source
+	if (metadata.unitsPerEm !== imported.metadata.unitsPerEm)
+		root = setEntries(root, [["unitsPerEm", plistNumber(metadata.unitsPerEm)]])
+	if (metadata.fontRevision !== imported.metadata.fontRevision) {
+		const major = Math.floor(metadata.fontRevision)
+		const minor = Math.round((metadata.fontRevision - major) * 1000)
+		root = setEntries(root, [
+			["versionMajor", plistNumber(major)],
+			["versionMinor", plistNumber(minor)],
+		])
+	}
+	if (metadata.vendorId !== imported.metadata.vendorId)
+		root = withCustomParameter(root, "vendorID", plistString(metadata.vendorId))
+	if (metadata.lowestPpem !== imported.metadata.lowestPpem)
+		root = withCustomParameter(
+			root,
+			"lowestRecPPEM",
+			plistNumber(metadata.lowestPpem),
+		)
+
+	// Vertical metrics belong to the default master in Glyphs.
+	const { metrics } = source
+	const metricTypes = dictionaries(entry(root, "metrics")).map((metric) =>
+		text(entry(metric, "type"))?.trim().toLowerCase(),
+	)
+	const metricChanges = new Map<
+		number,
+		{ pos?: number; over?: number; sign: 1 | -1 }
+	>()
+	for (const key of Object.keys(
+		METRIC_TYPES,
+	) as (keyof typeof METRIC_TYPES)[]) {
+		const position =
+			key === "baseline"
+				? undefined
+				: metrics[key as Exclude<typeof key, "baseline">]
+		const importedPosition =
+			key === "baseline"
+				? undefined
+				: imported.metrics[key as Exclude<typeof key, "baseline">]
+		const overshoot = metrics.overshoots[key]
+		const positionChanged = position !== importedPosition
+		const overshootChanged = overshoot !== imported.metrics.overshoots[key]
+		if (!positionChanged && !overshootChanged) continue
+		const index = metricTypes.indexOf(METRIC_TYPES[key])
+		if (index < 0) {
+			if (positionChanged) unwritten.push(`metrics.${key}`)
+			if (overshootChanged) unwritten.push(`metrics.overshoots.${key}`)
+			continue
+		}
+		metricChanges.set(index, {
+			...(positionChanged && position !== undefined ? { pos: position } : {}),
+			...(overshootChanged ? { over: overshoot } : {}),
+			sign: OVERSHOOT_SIGN[key],
+		})
+	}
+	for (const key of ["lineGap", "winAscent", "winDescent"] as const)
+		if (metrics[key] !== imported.metrics[key]) unwritten.push(`metrics.${key}`)
+	for (const key of ["winAscent", "winDescent", "underlinePosition"] as const)
+		if (metrics.overshoots[key] !== imported.metrics.overshoots[key])
+			unwritten.push(`metrics.overshoots.${key}`)
+	if (metrics.underlinePosition !== imported.metrics.underlinePosition)
+		root = withCustomParameter(
+			root,
+			"underlinePosition",
+			plistNumber(metrics.underlinePosition),
+		)
+	if (metrics.underlineThickness !== imported.metrics.underlineThickness)
+		root = withCustomParameter(
+			root,
+			"underlineThickness",
+			plistNumber(metrics.underlineThickness),
+		)
+
+	if (!same(source.style, imported.style)) unwritten.push("style")
+
+	// Axes: names, tags, and visibility of the axes Glyphs already has.
+	const axesChanged = !same(source.axes, imported.axes)
+	const sameAxes =
+		source.axes.length === imported.axes.length &&
+		source.axes.every((axis, index) => axis.id === imported.axes[index]?.id)
+	if (axesChanged && !sameAxes) unwritten.push("axes")
+	else if (axesChanged) {
+		const rawAxes = dictionaries(entry(root, "axes"))
+		root = withList(
+			root,
+			"axes",
+			rawAxes.map((raw, index) => {
+				const axis = source.axes[index]
+				const before = imported.axes[index]
+				if (axis === undefined || before === undefined) return raw
+				for (const key of ["min", "default", "max", "map"] as const)
+					if (!same(axis[key], before[key]))
+						unwritten.push(`axes.${axis.id}.${key}`)
+				return setEntries(raw, [
+					...(axis.name === before.name
+						? []
+						: [["name", plistString(axis.name)] as const]),
+					...(axis.tag === before.tag
+						? []
+						: [["tag", plistString(axis.tag)] as const]),
+					...(axis.hidden === before.hidden
+						? []
+						: [
+								[
+									"hidden",
+									axis.hidden === true ? plistNumber(1) : undefined,
+								] as const,
+							]),
+				])
+			}),
+		)
+	}
+
+	// Masters: names and locations of the masters Glyphs already has.
+	if (source.defaultMasterId !== imported.defaultMasterId)
+		unwritten.push("defaultMasterId")
+	const sameMasters =
+		source.masters.length === imported.masters.length &&
+		source.masters.every(
+			(master, index) => master.id === imported.masters[index]?.id,
+		)
+	if (!sameMasters) unwritten.push("masters")
+	const defaultMaster = source.masters.find(
+		(master) => master.id === source.defaultMasterId,
+	)
+	const glyphsDefaultMasterId =
+		defaultMaster === undefined
+			? undefined
+			: glyphsMasterIds.get(defaultMaster.id)
+	if (
+		(sameMasters && !same(source.masters, imported.masters)) ||
+		metricChanges.size > 0 ||
+		(sameMasters && axesChanged && sameAxes)
+	) {
+		const masterKey =
+			entry(root, "fontMaster") === undefined ? "masters" : "fontMaster"
+		root = withList(
+			root,
+			masterKey,
+			dictionaries(entry(root, masterKey)).map((raw) => {
+				const glyphsId = text(entry(raw, "id"))
+				const master = source.masters.find(
+					(candidate) => glyphsMasterIds.get(candidate.id) === glyphsId,
+				)
+				const before = imported.masters.find(
+					(candidate) => candidate.id === master?.id,
+				)
+				if (master === undefined || before === undefined) return raw
+				const changes: [string, GlyphsPlistNode | undefined][] = []
+				if (sameMasters && master.name !== before.name)
+					changes.push(["name", plistString(master.name)])
+				if (
+					sameMasters &&
+					!same(
+						axesValues(source.axes, master),
+						axesValues(imported.axes, before),
+					)
+				)
+					changes.push(["axesValues", axesValues(source.axes, master)])
+				if (glyphsId === glyphsDefaultMasterId && metricChanges.size > 0) {
+					const values = entry(raw, "metricValues")
+					const items = values?.kind === "array" ? [...values.items] : []
+					for (const [index, change] of metricChanges) {
+						while (items.length <= index) items.push(plistDictionary([]))
+						const current =
+							items[index]?.kind === "dictionary"
+								? (items[index] as GlyphsPlistDictionary)
+								: plistDictionary([])
+						const currentOver = number(entry(current, "over"))
+						const sign =
+							currentOver === undefined || currentOver === 0
+								? change.sign
+								: Math.sign(currentOver)
+						items[index] = setEntries(current, [
+							...(change.pos === undefined
+								? []
+								: [
+										[
+											"pos",
+											change.pos === 0 ? undefined : plistNumber(change.pos),
+										] as const,
+									]),
+							...(change.over === undefined
+								? []
+								: [
+										[
+											"over",
+											change.over === 0
+												? undefined
+												: plistNumber(sign * change.over),
+										] as const,
+									]),
+						])
+					}
+					changes.push([
+						"metricValues",
+						values?.kind === "array" ? { ...values, items } : plistList(items),
+					])
+				}
+				return changes.length === 0 ? raw : setEntries(raw, changes)
+			}),
+		)
+	}
+
+	// Instances: Glyphs' instance records, matched to native instances by
+	// import order; new instances get a minimal record.
+	if (!same(source.instances, imported.instances)) {
+		const rawInstances = dictionaries(entry(root, "instances"))
+		const importedIndex = new Map(
+			imported.instances.map((instance, index) => [instance.id, index]),
+		)
+		const coordinates = (
+			instance: EditorInstanceSource,
+			axes: readonly EditorAxisSource[],
+		) =>
+			plistList(
+				axes.map((axis) =>
+					plistNumber(instance.coordinates[axis.id] ?? axis.default),
+				),
+			)
+		root = withList(
+			root,
+			"instances",
+			source.instances.map((instance) => {
+				const index = importedIndex.get(instance.id)
+				const raw = index === undefined ? undefined : rawInstances[index]
+				const before =
+					index === undefined ? undefined : imported.instances[index]
+				if (raw === undefined || before === undefined)
+					return plistDictionary([
+						["axesValues", coordinates(instance, source.axes)],
+						["name", plistString(instance.name)],
+					])
+				if (instance.postScriptName !== before.postScriptName)
+					unwritten.push(`instances.${instance.id}.postScriptName`)
+				if (instance.elidable !== before.elidable)
+					unwritten.push(`instances.${instance.id}.elidable`)
+				return setEntries(raw, [
+					...(instance.name === before.name
+						? []
+						: [["name", plistString(instance.name)] as const]),
+					...(same(
+						coordinates(instance, source.axes),
+						coordinates(before, imported.axes),
+					)
+						? []
+						: [["axesValues", coordinates(instance, source.axes)] as const]),
+				])
+			}),
+		)
+	}
+
+	return { document: root, unwritten: [...new Set(unwritten)] }
+}

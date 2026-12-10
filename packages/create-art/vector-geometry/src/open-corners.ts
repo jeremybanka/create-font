@@ -246,6 +246,15 @@ export function lowerInferredCorners<
 >(
 	contours: readonly InferredCornerContour<ContourId, PointId>[],
 	overrides: Partial<GeometryTolerances> = {},
+	/**
+	 * Optional veto for recognized corners, e.g. to keep interpolating
+	 * masters compatible by collapsing only corners every master recognizes.
+	 */
+	accept?: (
+		contourId: ContourId,
+		firstPointId: PointId,
+		secondPointId: PointId,
+	) => boolean,
 ): LoweredInferredCorners<ContourId, PointId> {
 	const tolerances = resolveGeometryTolerances(overrides)
 	const corners: InferredCorner<ContourId, PointId>[] = []
@@ -262,13 +271,16 @@ export function lowerInferredCorners<
 				candidate.afterIndex,
 			])
 				neighborhoodCounts.set(index, (neighborhoodCounts.get(index) ?? 0) + 1)
-		const accepted = candidates.filter((candidate) =>
-			[
-				candidate.previousIndex,
-				candidate.firstIndex,
-				candidate.secondIndex,
-				candidate.afterIndex,
-			].every((index) => neighborhoodCounts.get(index) === 1),
+		const accepted = candidates.filter(
+			(candidate) =>
+				[
+					candidate.previousIndex,
+					candidate.firstIndex,
+					candidate.secondIndex,
+					candidate.afterIndex,
+				].every((index) => neighborhoodCounts.get(index) === 1) &&
+				(accept === undefined ||
+					accept(contour.id, candidate.firstPointId, candidate.secondPointId)),
 		)
 		const byFirstIndex = new Map(
 			accepted.map((candidate) => [candidate.firstIndex, candidate]),

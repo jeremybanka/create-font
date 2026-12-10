@@ -5,6 +5,9 @@ import { resolve } from "node:path"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { buildProject } from "../src/build.ts"
+import { runCreateFontCli } from "../src/create-font-cli.ts"
+import { createFileSystemSourceService } from "../src/source-service.ts"
+import { discoverFontProjects } from "../src/workspace.ts"
 
 const temporaryRoots: string[] = []
 
@@ -36,6 +39,25 @@ function tableTags(bytes: Uint8Array): readonly string[] {
 		const offset = 12 + index * 16
 		return String.fromCharCode(...bytes.slice(offset, offset + 4))
 	})
+}
+
+/** Distinct feature tags in a font's GSUB FeatureList. */
+function gsubFeatureTags(bytes: Uint8Array): readonly string[] {
+	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+	for (let index = 0; index < view.getUint16(4); index += 1) {
+		const record = 12 + index * 16
+		if (String.fromCharCode(...bytes.slice(record, record + 4)) !== `GSUB`)
+			continue
+		const table = view.getUint32(record + 8)
+		const list = table + view.getUint16(table + 6)
+		const tags = Array.from({ length: view.getUint16(list) }, (_, feature) =>
+			String.fromCharCode(
+				...bytes.slice(list + 2 + feature * 6, list + 6 + feature * 6),
+			),
+		)
+		return [...new Set(tags)]
+	}
+	return []
 }
 
 function checksum(bytes: Uint8Array): number {
@@ -81,6 +103,33 @@ describe(`buildProject`, () => {
 		expect(tableTags(bytes)).toContain(`GSUB`)
 		expect(checksum(bytes)).toBe(0xb1b0_afba)
 	})
+	it(`generates automatic features from glyph names in native projects`, async () => {
+		const root = await copyWorkbenchSans()
+		const indexPath = resolve(root, `glyphs`, `index.json`)
+		const index = JSON.parse(await readFile(indexPath, `utf8`)) as {
+			id: string
+			path: string
+		}[]
+		const a = index.find((entry) => entry.id === `glyph:a`)!
+		const glyph = JSON.parse(
+			await readFile(resolve(root, a.path), `utf8`),
+		) as Record<string, unknown>
+		const path = `glyphs/glyph%3Aa.ss01.json`
+		await writeFile(
+			resolve(root, path),
+			`${JSON.stringify({ ...glyph, id: `glyph:a.ss01`, name: `a.ss01` }, null, `\t`)}\n`,
+		)
+		index.push({ id: `glyph:a.ss01`, path })
+		await writeFile(indexPath, `${JSON.stringify(index, null, `\t`)}\n`)
+
+		const result = await buildProject(root)
+		expect(result.ok).toBe(true)
+		if (!result.ok) return
+		const bytes = new Uint8Array(await readFile(result.outputs[0]!))
+		// The project's own liga stays; ss01, salt and aalt are generated.
+		expect(gsubFeatureTags(bytes)).toEqual([`aalt`, `liga`, `salt`, `ss01`])
+	})
+
 	it(`builds Workbench Sans deterministically through the complete pipeline`, async () => {
 		const root = await copyWorkbenchSans()
 		const first = await buildProject(root)
@@ -104,7 +153,9 @@ describe(`buildProject`, () => {
 
 		expect(firstBytes).toEqual(secondBytes)
 		expect(checksum(firstBytes)).toBe(0xb1b0_afba)
+		// GDEF classes `f_i` as a ligature, from its name.
 		expect(tableTags(firstBytes)).toEqual([
+			`GDEF`,
 			`GSUB`,
 			`OS/2`,
 			`STAT`,
@@ -147,6 +198,79 @@ describe(`buildProject`, () => {
 			}),
 		)
 		expect(await readFile(built.outputs[0]!)).toEqual(before)
+	})
+
+	it(`regenerates Glyphs automatic features as glyphs stop exporting`, async () => {
+		const workspaceRoot = await mkdtemp(resolve(tmpdir(), `create-font-build-`))
+		temporaryRoots.push(workspaceRoot)
+		const layers = (width: number) =>
+			["m01", "m02"]
+				.map(
+					(master) =>
+						`{ layerId = ${master}; shapes = ({ closed = 1; nodes = ((0,0,l),(50,100,l),(100,0,l)); }); width = ${width}; }`,
+				)
+				.join(", ")
+		await writeFile(
+			resolve(workspaceRoot, `auto.glyphs`),
+			`{
+.formatVersion = 3;
+axes = ({ name = Weight; tag = wght; });
+familyName = Auto;
+features = ({ automatic = 1; code = "sub period by period.case;\n"; tag = case; });
+fontMaster = ({ axesValues = (400); id = m01; name = Regular; }, { axesValues = (700); id = m02; name = Bold; });
+glyphs = (
+{ glyphname = .notdef; layers = (${layers(500)}); },
+{ glyphname = period; layers = (${layers(120)}); unicode = 46; },
+{ glyphname = period.case; layers = (${layers(120)}); }
+);
+unitsPerEm = 1000;
+}`,
+		)
+		const exitCode = await runCreateFontCli(
+			[`node`, `create-font`, `--from`, `auto.glyphs`, `--no-install`],
+			{ stderr: { write: () => {} }, stdout: { write: () => {} } },
+			workspaceRoot,
+		)
+		expect(exitCode).toBe(0)
+		const [project] = await discoverFontProjects(resolve(workspaceRoot, `auto`))
+		const root = project!.root
+		const built = await buildProject(root)
+		expect(built.ok).toBe(true)
+		if (!built.ok) return
+		expect(
+			tableTags(new Uint8Array(await readFile(built.outputs[0]!))),
+		).toContain(`GSUB`)
+
+		// Glyphs would drop the rule from its automatic feature, so the
+		// project stays valid even though its feature file names the glyph.
+		const source = await createFileSystemSourceService(root)
+		const path = (await source.readManifest()).units.find((unit) =>
+			unit.path.includes(`period.case`),
+		)!.path
+		const unit = await source.readUnit(path)
+		// The file on disk is what Glyphs wrote, so nothing is regenerated yet.
+		expect((await source.readCompiledFeatures?.())?.sources).toEqual({})
+		await source.writeUnits({
+			idempotencyKey: `unexport-period-case`,
+			writes: [
+				{
+					expectedRevision: unit.revision,
+					path,
+					value: { ...(unit.value as object), export: false },
+				},
+			],
+		})
+		// The editor preview gets the feature file as the build compiles it.
+		const compiled = await source.readCompiledFeatures?.()
+		expect(compiled?.revision).toBe((await source.readManifest()).revision)
+		// `case` was the only feature, and nothing generates it now.
+		expect(compiled?.sources[`features/glyphs.fea`]).toBe(``)
+		const rebuilt = await buildProject(root)
+		expect(rebuilt.ok).toBe(true)
+		if (!rebuilt.ok) return
+		expect(
+			tableTags(new Uint8Array(await readFile(rebuilt.outputs[0]!))),
+		).not.toContain(`GSUB`)
 	})
 
 	it(`reports a missing project root without throwing`, async () => {

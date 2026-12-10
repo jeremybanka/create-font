@@ -35,9 +35,18 @@ import {
 	type FontSourceDirectoryFiles,
 	type SourceDiagnostic,
 } from "@create-font/source"
+import type { GlyphsInterchangeFont } from "@create-font/glyphs-app"
 import type { EditorFontSource } from "@create-font/states"
 
-import { analyzeFontSourceFeatures } from "./fea-project.ts"
+import {
+	glyphsAutomaticFeatureOverrides,
+	readGlyphsProjectFont,
+} from "./glyphs-features.ts"
+import {
+	AUTOMATIC_FEATURES_PATH,
+	analyzeFontSourceFeatures,
+	sourceAutomaticFeatures,
+} from "./fea-project.ts"
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
 import { createSourceVersionControl } from "./source-version-control.ts"
 
@@ -51,6 +60,7 @@ type LoadedProject = Readonly<{
 
 type SourceProjectLoadTrigger =
 	| `initialization`
+	| `read-compiled-features`
 	| `read-manifest`
 	| `read-snapshot`
 	| `read-unit`
@@ -130,8 +140,9 @@ function validationError(
 function validateFeatureReferences(
 	values: FontSourceDirectoryFiles,
 	source: EditorFontSource,
+	glyphsFont: GlyphsInterchangeFont | undefined,
 ): void {
-	const analysis = analyzeFontSourceFeatures(values, source)
+	const analysis = analyzeFontSourceFeatures(values, source, glyphsFont)
 	if (analysis.ok) return
 	throw validationError(
 		analysis.diagnostics
@@ -166,13 +177,23 @@ function normalizeUnitPath(path: string): string {
 	return segments.join(`/`)
 }
 
+/**
+ * Project directories that hold data for other tools rather than create-font
+ * source units, such as the Glyphs.app interchange written by `--from`.
+ */
+function isForeignDirectory(root: string, directory: string, name: string) {
+	return (
+		name === `.create-font` || (directory === root && name === `interchange`)
+	)
+}
+
 async function collectSourcePaths(
 	root: string,
 	directory = root,
 ): Promise<readonly string[]> {
 	const paths: string[] = []
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
-		if (entry.name === `.create-font`) continue
+		if (isForeignDirectory(root, directory, entry.name)) continue
 		const absolute = join(directory, entry.name)
 		if (entry.isSymbolicLink()) {
 			throw new Error(`Font source cannot contain symbolic links: ${absolute}`)
@@ -195,11 +216,15 @@ async function collectSourcePaths(
 
 async function collectDirectories(
 	directory: string,
+	root = directory,
 ): Promise<readonly string[]> {
 	const directories = [directory]
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
-		if (entry.name === `.create-font` || !entry.isDirectory()) continue
-		directories.push(...(await collectDirectories(join(directory, entry.name))))
+		if (isForeignDirectory(root, directory, entry.name) || !entry.isDirectory())
+			continue
+		directories.push(
+			...(await collectDirectories(join(directory, entry.name), root)),
+		)
 	}
 	return directories
 }
@@ -317,7 +342,11 @@ async function loadProjectDirectory(
 	if (!assembled.ok) throw validationError(assembled.errors)
 	const assembledAt =
 		onProjectLoad === undefined ? undefined : performance.now()
-	validateFeatureReferences(values, assembled.value)
+	validateFeatureReferences(
+		values,
+		assembled.value,
+		await readGlyphsProjectFont(projectRoot),
+	)
 	const units = paths.map((path) => ({
 		path,
 		revision: revisions.get(path) ?? revisionForText(``),
@@ -530,6 +559,7 @@ export async function createFileSystemSourceService(
 		validateFeatureReferences(
 			candidate as FontSourceDirectoryFiles,
 			assembled.value,
+			await readGlyphsProjectFont(projectRoot),
 		)
 
 		const transactionRoot = join(
@@ -645,6 +675,29 @@ export async function createFileSystemSourceService(
 				return result
 			}),
 		readComparison: (input) => comparisonVersionControl.readComparison(input),
+		readCompiledFeatures: () =>
+			withLock(async () => {
+				const project = await loadProject(`read-compiled-features`)
+				const overrides = await glyphsAutomaticFeatureOverrides(
+					projectRoot,
+					project.source,
+				)
+				const automatic =
+					(await readGlyphsProjectFont(projectRoot)) === undefined
+						? sourceAutomaticFeatures(project.values, project.source)
+						: undefined
+				return {
+					revision: project.manifest.revision,
+					sources: Object.fromEntries(
+						automatic === undefined
+							? overrides
+							: [...overrides, [AUTOMATIC_FEATURES_PATH, automatic]],
+					),
+					...(automatic === undefined
+						? {}
+						: { prelude: [AUTOMATIC_FEATURES_PATH] }),
+				}
+			}),
 		readManifest: () =>
 			withLock(async () => (await loadProject(`read-manifest`)).manifest),
 		readSnapshot: () =>

@@ -1,0 +1,193 @@
+{
+	"export": true,
+	"id": "glyph:question",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 570,
+							"y": 400
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 105 },
+							"x": 570,
+							"y": 506
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"incoming": { "x": 0, "y": -234 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 171 },
+							"x": 850,
+							"y": 877
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"incoming": { "x": 191, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -168, "y": 0 },
+							"x": 503,
+							"y": 1179
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"incoming": { "x": 34, "y": 187 },
+							"mode": "hard",
+							"x": 110,
+							"y": 892
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"outgoing": { "x": 28, "y": 119 },
+							"x": 253,
+							"y": 845
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:6",
+							"incoming": { "x": -123, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 106, "y": 0 },
+							"x": 500,
+							"y": 1042
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:7",
+							"incoming": { "x": 0, "y": 105 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -173 },
+							"x": 708,
+							"y": 877
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:8",
+							"incoming": { "x": 0, "y": 225 },
+							"mode": "soft",
+							"x": 430,
+							"y": 506
+						},
+						{
+							"id": "point:question:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:9",
+							"mode": "hard",
+							"x": 430,
+							"y": 400
+						}
+					]
+				}
+			],
+			"leftSideBearing": 110,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 515,
+							"y": 400
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 180 },
+							"x": 515,
+							"y": 476
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"incoming": { "x": 0, "y": -241 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 168 },
+							"x": 816,
+							"y": 904
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"incoming": { "x": 171, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -182, "y": 0 },
+							"x": 503,
+							"y": 1179
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"incoming": { "x": 34, "y": 187 },
+							"mode": "hard",
+							"x": 165,
+							"y": 874
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"outgoing": { "x": 28, "y": 180 },
+							"x": 193,
+							"y": 864
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:6",
+							"incoming": { "x": -157, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 149, "y": 0 },
+							"x": 503,
+							"y": 1152
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:7",
+							"incoming": { "x": 0, "y": 152 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -229 },
+							"x": 784,
+							"y": 903
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:8",
+							"incoming": { "x": 0, "y": 199 },
+							"mode": "soft",
+							"x": 485,
+							"y": 476
+						},
+						{
+							"id": "point:question:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:9",
+							"mode": "hard",
+							"x": 485,
+							"y": 400
+						}
+					]
+				}
+			],
+			"leftSideBearing": 165,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "question"
+}

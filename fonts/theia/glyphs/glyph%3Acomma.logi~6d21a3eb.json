@@ -1,0 +1,35 @@
+{
+	"export": true,
+	"id": "glyph:comma.logi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:comma",
+					"id": "component:comma.logi:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 242,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:comma",
+					"id": "component:comma.logi:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 242,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "comma.logi"
+}

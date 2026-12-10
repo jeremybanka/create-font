@@ -88,8 +88,56 @@ glyph-inspector.class {
 					font-size: 9px;
 					font-weight: 690;
 					color: var(--ink-muted);
+
+					> em {
+						font-style: normal;
+						color: var(--accent);
+					}
+				}
+
+				> input[type="text"] {
+					min-width: 0;
+					height: 26px;
+					padding: 0 7px;
+					border: 1px solid var(--line);
+					border-radius: 5px;
+					background: var(--paper);
+					color: var(--ink);
+					font: inherit;
+					font-size: 11px;
+
+					&:focus-visible {
+						outline: 2px solid var(--accent);
+						outline-offset: -1px;
+					}
 				}
 			}
+		}
+
+		> metrics-actions {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 7px;
+			margin-top: 9px;
+
+			> button {
+				min-height: 26px;
+				border: 1px solid var(--line);
+				border-radius: 5px;
+				background: var(--paper);
+				color: var(--ink);
+				font-size: 10px;
+				font-weight: 680;
+				cursor: pointer;
+
+				&:hover {
+					background: var(--selected);
+				}
+			}
+		}
+
+		> p[role="status"] {
+			margin-top: 9px;
 		}
 
 		> selection-details {

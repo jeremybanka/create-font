@@ -86,7 +86,20 @@ export type CommitSourceUnitsResult = Readonly<{
 	comparison: SourceComparison
 }>
 
+/**
+ * Feature files as builds compile them, where that differs from the files
+ * themselves: a Glyphs import's automatic code regenerated from the current
+ * glyphs, or a native project's generated automatic features. `revision` is the source manifest revision they were derived from.
+ */
+export type CompiledFeatureSources = Readonly<{
+	revision: string
+	sources: Readonly<Record<string, string>>
+	/** Paths among `sources` that compile before the feature entries, in order. */
+	prelude?: readonly string[]
+}>
+
 export interface CreateFontSourceService extends SourceService {
 	commitUnits?(input: CommitSourceUnitsInput): Promise<CommitSourceUnitsResult>
 	readComparison?(input: ReadSourceComparisonInput): Promise<SourceComparison>
+	readCompiledFeatures?(): Promise<CompiledFeatureSources>
 }

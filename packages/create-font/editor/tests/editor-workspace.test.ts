@@ -205,8 +205,10 @@ function makeDisjointReplacementFont(): EditorFontSource {
 			return { ...entry, glyphId }
 		}),
 		kerning: (source.kerning ?? []).map((pair) => {
-			const left = glyphIdByOld.get(pair.left)
-			const right = glyphIdByOld.get(pair.right)
+			const remap = (side: typeof pair.left) =>
+				side.startsWith("@") ? side : glyphIdByOld.get(side as GlyphId)
+			const left = remap(pair.left)
+			const right = remap(pair.right)
 			if (left === undefined || right === undefined) {
 				throw new Error("Fixture kerning mapping is missing.")
 			}
@@ -214,6 +216,64 @@ function makeDisjointReplacementFont(): EditorFontSource {
 		}),
 	}
 }
+
+describe("editor anchors", () => {
+	it("shows the active glyph's own and propagated anchors", () => {
+		const base = makeDemoFont()
+		const source = {
+			...base,
+			glyphs: base.glyphs.map((glyph) =>
+				glyph.id === oGlyphId
+					? {
+							...glyph,
+							layers: glyph.layers.map((layer) => ({
+								...layer,
+								anchors: [
+									{
+										id: `anchor:O:${layer.masterId}`,
+										name: "top",
+										x: 300,
+										y: 700,
+									},
+								],
+							})),
+						}
+					: glyph.id === aGlyphId
+						? {
+								...glyph,
+								layers: glyph.layers.map((layer) => ({
+									...layer,
+									components: [
+										{
+											id: `component:A:${layer.masterId}`,
+											glyphId: oGlyphId,
+											x: 20,
+											y: 0,
+										},
+									],
+									anchors: [
+										{
+											id: `anchor:A:${layer.masterId}`,
+											name: "bottom",
+											x: 250,
+											y: 0,
+										},
+									],
+								})),
+							}
+						: glyph,
+			),
+		} as typeof base
+		const workspace = createEditorWorkspace(source)
+		expect(workspace.font.silo.getState(workspace.ui.activeGlyphId)).toBe(
+			aGlyphId,
+		)
+		expect(workspace.font.silo.getState(workspace.ui.activeAnchors)).toEqual([
+			{ name: "bottom", x: 250, y: 0, propagated: false },
+			{ name: "top", x: 320, y: 700, propagated: true },
+		])
+	})
+})
 
 describe("editor workspace", () => {
 	it("commits coordinated UI transition facts to their final values", () => {
@@ -895,6 +955,49 @@ describe("editor workspace", () => {
 		expect(workspace.font.read.editorSource()?.kerning).toBeUndefined()
 		workspace.font.actions.undoKerning()
 		expect(workspace.font.read.editorSource()?.kerning?.[0]?.value).toBe(-80)
+	})
+
+	it("edits group kerning at the active master", () => {
+		const base = makeDemoFont()
+		const workspace = createEditorWorkspace({
+			...base,
+			glyphs: base.glyphs.map((glyph) =>
+				glyph.id === aGlyphId
+					? { ...glyph, kerningGroups: { right: "A" } }
+					: glyph.id === oGlyphId
+						? { ...glyph, kerningGroups: { left: "O" } }
+						: glyph,
+			),
+			kerning: [
+				{
+					left: "@A",
+					right: "@O",
+					values: { [razorMasterId]: -40, [blackMasterId]: -100 },
+				},
+			],
+		})
+		workspace.font.silo.setState(workspace.ui.previewText, "AO")
+		workspace.font.silo.setState(workspace.ui.caretIndex, 1)
+		expect(
+			workspace.font.silo.getState(workspace.ui.activeKerningPair),
+		).toMatchObject({ value: -40, sides: ["@A", "@O"], explicit: true })
+		expect(
+			workspace.font.silo.getState(workspace.ui.previewRun)[1],
+		).toMatchObject({ kerningBefore: -40 })
+
+		workspace.font.silo.setState(workspace.ui.activeMasterId, blackMasterId)
+		workspace.actions.setActiveKerning(-90)
+		expect(workspace.font.read.editorSource()?.kerning).toEqual([
+			{
+				left: "@A",
+				right: "@O",
+				values: { [razorMasterId]: -40, [blackMasterId]: -90 },
+			},
+		])
+		workspace.actions.setActiveKerning(null)
+		expect(workspace.font.read.editorSource()?.kerning).toEqual([
+			{ left: "@A", right: "@O", values: { [razorMasterId]: -40 } },
+		])
 	})
 
 	it("ignores the caret kerning pair while editing a glyph", () => {

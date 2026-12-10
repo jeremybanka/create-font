@@ -1,0 +1,48 @@
+{
+	"export": true,
+	"id": "glyph:dcaron",
+	"kerningGroups": { "left": "o" },
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:d",
+					"id": "component:dcaron:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:dcaron:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:d",
+					"id": "component:dcaron:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:dcaron:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "dcaron"
+}

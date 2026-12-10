@@ -1,0 +1,98 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:strokelongcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokelongcomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:_center",
+					"name": "_center",
+					"x": 539,
+					"y": 427
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokelongcomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:strokelongcomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 5,
+							"y": 368
+						},
+						{
+							"id": "point:strokelongcomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 1073,
+							"y": 368
+						},
+						{
+							"id": "point:strokelongcomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 1073,
+							"y": 503
+						},
+						{
+							"id": "point:strokelongcomb:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 5,
+							"y": 503
+						}
+					]
+				}
+			],
+			"leftSideBearing": 5,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokelongcomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:_center",
+					"name": "_center",
+					"x": 539,
+					"y": 427
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokelongcomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:strokelongcomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 5,
+							"y": 368
+						},
+						{
+							"id": "point:strokelongcomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 1073,
+							"y": 368
+						},
+						{
+							"id": "point:strokelongcomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 1073,
+							"y": 395
+						},
+						{
+							"id": "point:strokelongcomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 5,
+							"y": 395
+						}
+					]
+				}
+			],
+			"leftSideBearing": 5,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "strokelongcomb"
+}

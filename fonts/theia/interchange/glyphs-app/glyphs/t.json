@@ -1,0 +1,120 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:t",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[740, 0, "l"],
+							[854, 26, "l"],
+							[854, 146, "l"],
+							[706, 111, "l"],
+							[328, 98, "l"],
+							[328, 1075, "l"],
+							[194, 1075, "l"],
+							[194, 0, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[854, 670, "l"],
+							[854, 768, "l"],
+							[132, 768, "l"],
+							[132, 670, "l"],
+							[369, 650, "l"]
+						]
+					}
+				]
+			},
+			"hints": [
+				{
+					"horizontal": 1,
+					"origin": [0, 0],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				},
+				{
+					"horizontal": 1,
+					"origin": [0, 1],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				},
+				{
+					"horizontal": 1,
+					"origin": [0, 2],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				},
+				{
+					"horizontal": 1,
+					"origin": [0, 3],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				}
+			],
+			"layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[740, 0, "l"],
+							[854, 26, "l"],
+							[854, 146, "l"],
+							[706, 111, "l"],
+							[328, 98, "l"],
+							[328, 1075, "l"],
+							[194, 1075, "l"],
+							[194, 0, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[854, 670, "l"],
+							[854, 768, "l"],
+							[132, 768, "l"],
+							[132, 670, "l"],
+							[369, 650, "l"]
+						]
+					}
+				]
+			},
+			"hints": [
+				{
+					"horizontal": 1,
+					"origin": [0, 0],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				},
+				{
+					"horizontal": 1,
+					"origin": [0, 1],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				},
+				{
+					"horizontal": 1,
+					"origin": [0, 2],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				},
+				{
+					"horizontal": 1,
+					"origin": [0, 3],
+					"settings": { "deltaV": { "{100, 134, 0, 0, 0, 0}": { "16": -4 } } },
+					"type": "TTDelta"
+				}
+			],
+			"layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"properties": { "lastChange": "2020-04-18 08:27:21 +0000" },
+	"version": 1
+}

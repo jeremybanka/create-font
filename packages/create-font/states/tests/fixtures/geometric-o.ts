@@ -133,7 +133,7 @@ const makeO = (id: GlyphId, name: string): EditorGlyphSource => ({
 export function makeGeometricOEditorFont(): EditorFontSource {
 	return {
 		format: "create-font.editor",
-		editorVersion: 5,
+		editorVersion: 6,
 		metadata: {
 			unitsPerEm: 1_000,
 			fontRevision: 1,

@@ -17,6 +17,7 @@ import { CREATE_FONT_CLI_DEV_PORT } from "../../../scripts/dev-ports.ts"
 import { installServerShutdown } from "../../../scripts/server-shutdown.ts"
 import { buildProject } from "./build.ts"
 import { checkFontProject, formatStylishCheck } from "./check.ts"
+import { exportGlyphsProject } from "./export-glyphs.ts"
 import { type CliIo, defaultIo, writeLine, writeWarnings } from "./cli-io.ts"
 import { startCreateFontServer } from "./server.ts"
 import { createFileSystemSourceService } from "./source-service.ts"
@@ -76,6 +77,34 @@ const checkOptions = options(
 			example: `--format=json`,
 			flag: `f`,
 			required: false,
+		},
+		root: {
+			completion: { fileSystem: `directories`, repeatable: false },
+			description: `Font workspace root.`,
+			example: `--root=.`,
+			flag: `r`,
+			parse: parseStringOption,
+			required: false,
+		},
+	},
+)
+
+const exportOptions = options(
+	`Export a font project imported from Glyphs.app back to a .glyphs file.`,
+	z.object({
+		...helpSchema,
+		glyphs: z.string({ error: `Pass --glyphs=<file.glyphs>.` }),
+		root: z.string().optional(),
+	}),
+	{
+		...helpConfig,
+		glyphs: {
+			completion: { fileSystem: `files`, repeatable: false },
+			description: `Glyphs file to write; an existing file is replaced.`,
+			example: `--glyphs=MyFont.glyphs`,
+			flag: `g`,
+			parse: parseStringOption,
+			required: true,
 		},
 		root: {
 			completion: { fileSystem: `directories`, repeatable: false },
@@ -181,6 +210,7 @@ export const fontCli = cli({
 		build: optional({ $font: null }),
 		check: optional({ $font: null }),
 		dev: optional({ $font: null }),
+		export: optional({ $font: null }),
 		serve: optional({ $font: null }),
 		vsix: null,
 	}),
@@ -188,6 +218,7 @@ export const fontCli = cli({
 		"build/$font": { provide: completeFontProjects },
 		"check/$font": { provide: completeFontProjects },
 		"dev/$font": { provide: completeFontProjects },
+		"export/$font": { provide: completeFontProjects },
 		"serve/$font": { provide: completeFontProjects },
 	},
 	routeOptions: {
@@ -198,6 +229,8 @@ export const fontCli = cli({
 		"check/$font": checkOptions,
 		dev: devOptions,
 		"dev/$font": devOptions,
+		export: exportOptions,
+		"export/$font": exportOptions,
 		serve: devOptions,
 		"serve/$font": devOptions,
 		vsix: vsixOptions,
@@ -243,6 +276,13 @@ export async function runFontCli(
 					: await formatStylishCheck(result),
 			)
 			return result.ok ? 0 : 1
+		}
+		if (inputs.case === `export` || inputs.case === `export/$font`) {
+			const result = await exportGlyphsProject(project.root, inputs.opts.glyphs)
+			for (const warning of result.warnings)
+				writeLine(io.stderr, `${warning.code}: ${warning.message}`)
+			writeLine(io.stdout, result.path)
+			return 0
 		}
 		if (inputs.case === `build` || inputs.case === `build/$font`) {
 			const result = await buildProject(project.root)

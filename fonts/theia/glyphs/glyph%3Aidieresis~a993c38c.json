@@ -1,0 +1,47 @@
+{
+	"export": true,
+	"id": "glyph:idieresis",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:idieresis:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:idieresis:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 15,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:idieresis:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:idieresis:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 15,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "idieresis"
+}

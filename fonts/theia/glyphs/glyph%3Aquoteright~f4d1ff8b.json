@@ -1,0 +1,106 @@
+{
+	"export": true,
+	"id": "glyph:quoteright",
+	"kerningGroups": { "left": "qr", "right": "qr" },
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 210,
+							"y": 908
+						},
+						{
+							"id": "point:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 540,
+							"y": 908
+						},
+						{
+							"id": "point:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 540,
+							"y": 446
+						},
+						{
+							"id": "point:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 677,
+							"y": 446
+						},
+						{
+							"id": "point:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 680,
+							"y": 1046
+						},
+						{
+							"id": "point:quoteright:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"x": 210,
+							"y": 1043
+						}
+					]
+				}
+			],
+			"leftSideBearing": 210,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 210,
+							"y": 1016
+						},
+						{
+							"id": "point:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 647,
+							"y": 1016
+						},
+						{
+							"id": "point:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 647,
+							"y": 446
+						},
+						{
+							"id": "point:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 677,
+							"y": 446
+						},
+						{
+							"id": "point:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 680,
+							"y": 1046
+						},
+						{
+							"id": "point:quoteright:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"x": 210,
+							"y": 1043
+						}
+					]
+				}
+			],
+			"leftSideBearing": 210,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "quoteright"
+}

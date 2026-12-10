@@ -1,0 +1,233 @@
+{
+	"export": true,
+	"id": "glyph:asciitilde.intl",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"incoming": { "x": -39, "y": 62 },
+							"mode": "soft",
+							"x": 420,
+							"y": 532
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "soft",
+							"outgoing": { "x": 64, "y": -101 },
+							"x": 520,
+							"y": 375
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"incoming": { "x": -94, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 94, "y": 0 },
+							"x": 753,
+							"y": 212
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"incoming": { "x": -59, "y": -103 },
+							"mode": "soft",
+							"x": 997,
+							"y": 372
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 1089,
+							"y": 532
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"x": 990,
+							"y": 625
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:6",
+							"mode": "soft",
+							"outgoing": { "x": -37, "y": -62 },
+							"x": 896,
+							"y": 467
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:7",
+							"incoming": { "x": 61, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -61, "y": 0 },
+							"x": 763,
+							"y": 342
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:8",
+							"incoming": { "x": 39, "y": -62 },
+							"mode": "soft",
+							"x": 625,
+							"y": 467
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:9",
+							"mode": "soft",
+							"outgoing": { "x": -64, "y": 102 },
+							"x": 525,
+							"y": 627
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:10",
+							"incoming": { "x": 104, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -166, "y": 0 },
+							"x": 262,
+							"y": 787
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:11",
+							"incoming": { "x": 29, "y": 361 },
+							"mode": "hard",
+							"x": -51,
+							"y": 281
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:12",
+							"mode": "hard",
+							"outgoing": { "x": 22, "y": 247 },
+							"x": 94,
+							"y": 281
+						},
+						{
+							"id": "point:asciitilde.intl:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:13",
+							"incoming": { "x": -97, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 69, "y": 0 },
+							"x": 269,
+							"y": 657
+						}
+					]
+				}
+			],
+			"leftSideBearing": -51,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"incoming": { "x": -54, "y": 81 },
+							"mode": "soft",
+							"x": 422,
+							"y": 569
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "soft",
+							"outgoing": { "x": 75, "y": -114 },
+							"x": 530,
+							"y": 405
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"incoming": { "x": -92, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 81, "y": 0 },
+							"x": 763,
+							"y": 212
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"incoming": { "x": -60, "y": -103 },
+							"mode": "soft",
+							"x": 937,
+							"y": 372
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 1031,
+							"y": 532
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"x": 1050,
+							"y": 625
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:6",
+							"mode": "soft",
+							"outgoing": { "x": -88, "y": -151 },
+							"x": 957,
+							"y": 466
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:7",
+							"incoming": { "x": 63, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -72, "y": 0 },
+							"x": 763,
+							"y": 242
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:8",
+							"incoming": { "x": 66, "y": -104 },
+							"mode": "soft",
+							"x": 549,
+							"y": 437
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:9",
+							"mode": "soft",
+							"outgoing": { "x": -50, "y": 78 },
+							"x": 447,
+							"y": 597
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:10",
+							"incoming": { "x": 97, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -113, "y": 0 },
+							"x": 209,
+							"y": 787
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:11",
+							"incoming": { "x": 29, "y": 361 },
+							"mode": "hard",
+							"x": -51,
+							"y": 281
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:12",
+							"mode": "hard",
+							"outgoing": { "x": 24, "y": 325 },
+							"x": -21,
+							"y": 281
+						},
+						{
+							"id": "point:asciitilde.intl:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:13",
+							"incoming": { "x": -85, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 71, "y": 0 },
+							"x": 209,
+							"y": 757
+						}
+					]
+				}
+			],
+			"leftSideBearing": -51,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "asciitilde.intl"
+}

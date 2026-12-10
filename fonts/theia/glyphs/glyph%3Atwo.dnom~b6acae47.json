@@ -1,0 +1,285 @@
+{
+	"export": false,
+	"id": "glyph:two.dnom",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 308,
+							"y": 524
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 352,
+							"y": 643
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 633,
+							"y": 648
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 701,
+							"y": 559
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 465,
+							"y": 412
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"x": 142,
+							"y": 268
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:6",
+							"mode": "hard",
+							"x": 142,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:7",
+							"mode": "hard",
+							"x": 864,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:8",
+							"mode": "hard",
+							"x": 864,
+							"y": 112
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:9",
+							"mode": "hard",
+							"x": 267,
+							"y": 112
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:10",
+							"mode": "hard",
+							"x": 267,
+							"y": 176
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:11",
+							"mode": "hard",
+							"x": 544,
+							"y": 305
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:12",
+							"mode": "hard",
+							"x": 893,
+							"y": 523
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:13",
+							"mode": "hard",
+							"x": 753,
+							"y": 756
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:14",
+							"mode": "hard",
+							"x": 240,
+							"y": 756
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:15",
+							"mode": "hard",
+							"x": 174,
+							"y": 524
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"points": [
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:0",
+							"mode": "hard",
+							"x": 880,
+							"y": 238
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:1",
+							"mode": "hard",
+							"x": 758,
+							"y": 238
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:2",
+							"mode": "hard",
+							"x": 758,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:3",
+							"mode": "hard",
+							"x": 880,
+							"y": 0
+						}
+					]
+				}
+			],
+			"leftSideBearing": 142,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 308,
+							"y": 524
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 352,
+							"y": 643
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 633,
+							"y": 648
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 701,
+							"y": 559
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 465,
+							"y": 412
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"x": 142,
+							"y": 268
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:6",
+							"mode": "hard",
+							"x": 142,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:7",
+							"mode": "hard",
+							"x": 864,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:8",
+							"mode": "hard",
+							"x": 864,
+							"y": 112
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:9",
+							"mode": "hard",
+							"x": 267,
+							"y": 112
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:10",
+							"mode": "hard",
+							"x": 267,
+							"y": 176
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:11",
+							"mode": "hard",
+							"x": 544,
+							"y": 305
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:12",
+							"mode": "hard",
+							"x": 893,
+							"y": 523
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:13",
+							"mode": "hard",
+							"x": 753,
+							"y": 756
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:14",
+							"mode": "hard",
+							"x": 240,
+							"y": 756
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:15",
+							"mode": "hard",
+							"x": 174,
+							"y": 524
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"points": [
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:0",
+							"mode": "hard",
+							"x": 880,
+							"y": 238
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:1",
+							"mode": "hard",
+							"x": 758,
+							"y": 238
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:2",
+							"mode": "hard",
+							"x": 758,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:3",
+							"mode": "hard",
+							"x": 880,
+							"y": 0
+						}
+					]
+				}
+			],
+			"leftSideBearing": 142,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "two.dnom"
+}

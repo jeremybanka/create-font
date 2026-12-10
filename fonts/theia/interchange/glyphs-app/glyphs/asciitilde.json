@@ -1,0 +1,48 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:asciitilde",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[343, 603, "l"],
+							[619, 156, "l"],
+							[1035, 537, "l"],
+							[953, 657, "l"],
+							[657, 387, "l"],
+							[381, 834, "l"],
+							[-35, 453, "l"],
+							[47, 333, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[343, 603, "l"],
+							[619, 156, "l"],
+							[1035, 537, "l"],
+							[953, 657, "l"],
+							[657, 387, "l"],
+							[381, 834, "l"],
+							[-35, 453, "l"],
+							[47, 333, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"properties": { "lastChange": "2020-04-18 21:33:31 +0000" },
+	"version": 1
+}

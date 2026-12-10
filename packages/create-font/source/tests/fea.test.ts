@@ -149,7 +149,10 @@ describe("Adobe feature project analysis", () => {
 			sources: new Map([
 				["features/cycle.fea", "include(cycle.fea);"],
 				["features/escape.fea", "include(../../outside.fea);"],
-				["features/unsupported.fea", "feature kern { pos A 10; } kern;"],
+				[
+					"features/unsupported.fea",
+					"feature kern { pos A <0 0 10 0 <device 11 -1> <device NULL> <device NULL> <device NULL>>; } kern;",
+				],
 				["features/unexported.fea", "feature salt { sub A by A.alt; } salt;"],
 			]),
 		})

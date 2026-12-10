@@ -1,0 +1,51 @@
+{
+	"export": true,
+	"id": "glyph:periodcentered",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:periodcentered:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:_center",
+					"name": "_center",
+					"x": 125,
+					"y": 391
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:periodcentered:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"x": 0,
+					"y": 390
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 350,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:periodcentered:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:_center",
+					"name": "_center",
+					"x": 125,
+					"y": 391
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:periodcentered:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"x": 0,
+					"y": 390
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 350,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "periodcentered"
+}

@@ -71,7 +71,7 @@ describe("font editor state", () => {
 
 	it("serializes complete layer-local outlines as editor source v5", () => {
 		const source = loaded("state/serialize").read.editorSource()
-		expect(source?.editorVersion).toBe(5)
+		expect(source?.editorVersion).toBe(6)
 		expect(source?.glyphs[1]).not.toHaveProperty("contours")
 		expect(source?.glyphs[1]?.layers).toHaveLength(2)
 		expect(source?.glyphs[1]?.layers[0]?.contours[0]?.points[0]).toEqual(

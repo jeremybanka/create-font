@@ -10,6 +10,7 @@ import type {
 	VariableFont,
 	VariationAxis,
 } from "./model.ts"
+import { serializeLayout } from "./layout.ts"
 import { serializeGsub, type FeatureSubstitution } from "./opentype-layout.ts"
 
 function serializeGpos(font: VariableFont): Uint8Array {
@@ -956,12 +957,27 @@ export function serializeVariableFont(
 	if (font.axes.some((axis) => axis.map !== null)) {
 		tables.set("avar", serializeAvar(font.axes))
 	}
-	if (font.kerning.length > 0) tables.set("GPOS", serializeGpos(font))
-	const substitutions = options.substitutions ?? font.substitutions ?? []
-	if (substitutions.length > 0) {
-		tables.set("GSUB", serializeGsub(substitutions))
+	if (font.layout === undefined) {
+		if (font.kerning.length > 0) tables.set("GPOS", serializeGpos(font))
+		const substitutions = options.substitutions ?? font.substitutions ?? []
+		if (substitutions.length > 0) {
+			tables.set("GSUB", serializeGsub(substitutions))
+		}
+	} else {
+		const layout = serializeLayout(font.layout, {
+			glyphCount: font.glyphs.length,
+			axes: font.axes.map((axis) => ({ tag: String(axis.tag) })),
+			kerning: font.kerning.map((pair) => ({
+				left: Number(pair.left),
+				right: Number(pair.right),
+				value: Number(pair.value),
+			})),
+		})
+		for (const [tag, table] of Object.entries(layout)) tables.set(tag, table)
 	}
 	for (const tag of plan.tableTags) {
+		// Layout tables are sized by their encoder, not the v1 lowering plan.
+		if (font.layout !== undefined && tag === "GPOS") continue
 		const table = tables.get(tag)
 		const expected = expectedLengths.get(tag)
 		if (table === undefined || expected === undefined) {

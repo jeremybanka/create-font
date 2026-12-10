@@ -1,0 +1,36 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:o",
+	"layers": [
+		{
+			"hints": [
+				{ "origin": [1, 2], "target": [0, 2], "type": "Stem" },
+				{ "origin": [0, 8], "target": [1, 8], "type": "Stem" },
+				{
+					"horizontal": 1,
+					"origin": [0, 11],
+					"target": [1, 5],
+					"type": "Stem"
+				},
+				{ "horizontal": 1, "origin": [0, 5], "target": [1, 11], "type": "Stem" }
+			],
+			"layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"hints": [
+				{ "origin": [1, 2], "target": [0, 2], "type": "Stem" },
+				{ "origin": [0, 8], "target": [1, 8], "type": "Stem" },
+				{
+					"horizontal": 1,
+					"origin": [0, 11],
+					"target": [1, 5],
+					"type": "Stem"
+				},
+				{ "horizontal": 1, "origin": [0, 5], "target": [1, 11], "type": "Stem" }
+			],
+			"layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"properties": { "lastChange": "2020-04-18 04:22:21 +0000" },
+	"version": 1
+}

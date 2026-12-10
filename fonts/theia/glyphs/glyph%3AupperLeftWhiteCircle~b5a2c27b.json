@@ -1,0 +1,149 @@
+{
+	"export": true,
+	"id": "glyph:upperLeftWhiteCircle",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"incoming": { "x": 0, "y": -248 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 248 },
+							"x": 950,
+							"y": 500
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"incoming": { "x": 248, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -248, "y": 0 },
+							"x": 500,
+							"y": 950
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"incoming": { "x": 0, "y": 248 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -248 },
+							"x": 50,
+							"y": 500
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"incoming": { "x": -248, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 248, "y": 0 },
+							"x": 500,
+							"y": 50
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"points": [
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:0",
+							"mode": "hard",
+							"outgoing": { "x": 0, "y": 198 },
+							"x": 140,
+							"y": 500
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:1",
+							"incoming": { "x": -198, "y": 0 },
+							"mode": "hard",
+							"x": 500,
+							"y": 860
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:2",
+							"mode": "hard",
+							"x": 500,
+							"y": 500
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"incoming": { "x": 0, "y": -248 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 248 },
+							"x": 950,
+							"y": 500
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"incoming": { "x": 248, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -248, "y": 0 },
+							"x": 500,
+							"y": 950
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"incoming": { "x": 0, "y": 248 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -248 },
+							"x": 50,
+							"y": 500
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"incoming": { "x": -248, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 248, "y": 0 },
+							"x": 500,
+							"y": 50
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"points": [
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:0",
+							"mode": "hard",
+							"outgoing": { "x": 0, "y": 198 },
+							"x": 140,
+							"y": 500
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:1",
+							"incoming": { "x": -198, "y": 0 },
+							"mode": "hard",
+							"x": 500,
+							"y": 860
+						},
+						{
+							"id": "point:upperLeftWhiteCircle:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:2",
+							"mode": "hard",
+							"x": 500,
+							"y": 500
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "upperLeftWhiteCircle"
+}

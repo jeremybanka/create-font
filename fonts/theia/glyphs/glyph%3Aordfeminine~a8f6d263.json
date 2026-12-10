@@ -1,0 +1,99 @@
+{
+	"export": true,
+	"id": "glyph:ordfeminine",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:a",
+					"id": "component:ordfeminine:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 0,
+					"y": 280
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:ordfeminine:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:ordfeminine:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 150,
+							"y": 0
+						},
+						{
+							"id": "point:ordfeminine:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 850,
+							"y": 0
+						},
+						{
+							"id": "point:ordfeminine:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 850,
+							"y": 135
+						},
+						{
+							"id": "point:ordfeminine:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 150,
+							"y": 135
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:a",
+					"id": "component:ordfeminine:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 0,
+					"y": 280
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:ordfeminine:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:ordfeminine:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 150,
+							"y": 0
+						},
+						{
+							"id": "point:ordfeminine:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 850,
+							"y": 0
+						},
+						{
+							"id": "point:ordfeminine:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 850,
+							"y": 27
+						},
+						{
+							"id": "point:ordfeminine:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 150,
+							"y": 27
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "ordfeminine"
+}

@@ -1,0 +1,97 @@
+{
+	"export": true,
+	"id": "glyph:asciitilde.ineq",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:asciitilde",
+					"id": "component:asciitilde.ineq:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.ineq:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:asciitilde.ineq:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 813,
+							"y": 785
+						},
+						{
+							"id": "point:asciitilde.ineq:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 823,
+							"y": 650
+						},
+						{
+							"id": "point:asciitilde.ineq:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 650
+						},
+						{
+							"id": "point:asciitilde.ineq:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 785
+						}
+					]
+				}
+			],
+			"leftSideBearing": 40.27820464325469,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:asciitilde",
+					"id": "component:asciitilde.ineq:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"x": 0,
+					"y": 50
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.ineq:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:asciitilde.ineq:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 924,
+							"y": 785
+						},
+						{
+							"id": "point:asciitilde.ineq:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 927,
+							"y": 758
+						},
+						{
+							"id": "point:asciitilde.ineq:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 758
+						},
+						{
+							"id": "point:asciitilde.ineq:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 785
+						}
+					]
+				}
+			],
+			"leftSideBearing": 39.9996345448381,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "asciitilde.ineq"
+}

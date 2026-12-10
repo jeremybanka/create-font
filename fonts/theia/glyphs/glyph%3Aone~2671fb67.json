@@ -1,0 +1,185 @@
+{
+	"export": true,
+	"id": "glyph:one",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "soft",
+							"outgoing": { "x": 45, "y": 34 },
+							"x": 422,
+							"y": 861
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"incoming": { "x": 0, "y": 15 },
+							"mode": "soft",
+							"x": 464,
+							"y": 839
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 464,
+							"y": 135
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 126,
+							"y": 135
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:4",
+							"mode": "hard",
+							"x": 126,
+							"y": 0
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:5",
+							"mode": "hard",
+							"x": 906,
+							"y": 0
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:6",
+							"mode": "hard",
+							"x": 906,
+							"y": 135
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:7",
+							"mode": "hard",
+							"x": 604,
+							"y": 135
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:8",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 96 },
+							"x": 604,
+							"y": 989
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:9",
+							"incoming": { "x": 135, "y": 103 },
+							"mode": "soft",
+							"x": 407,
+							"y": 1006
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:10",
+							"mode": "hard",
+							"x": 122,
+							"y": 790
+						},
+						{
+							"id": "point:one:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:11",
+							"mode": "hard",
+							"x": 195,
+							"y": 690
+						}
+					]
+				}
+			],
+			"leftSideBearing": 122,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "soft",
+							"outgoing": { "x": 62, "y": 47 },
+							"x": 459,
+							"y": 1007
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"incoming": { "x": 0, "y": 49 },
+							"mode": "soft",
+							"x": 519,
+							"y": 989
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 519,
+							"y": 27
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 126,
+							"y": 27
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 126,
+							"y": 0
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "hard",
+							"x": 906,
+							"y": 0
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:6",
+							"mode": "hard",
+							"x": 906,
+							"y": 27
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:7",
+							"mode": "hard",
+							"x": 549,
+							"y": 27
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:8",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 83 },
+							"x": 549,
+							"y": 1008
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:9",
+							"incoming": { "x": 87, "y": 66 },
+							"mode": "soft",
+							"x": 440,
+							"y": 1031
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:10",
+							"mode": "hard",
+							"x": 122,
+							"y": 790
+						},
+						{
+							"id": "point:one:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:11",
+							"mode": "hard",
+							"x": 143,
+							"y": 769
+						}
+					]
+				}
+			],
+			"leftSideBearing": 122,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "one"
+}

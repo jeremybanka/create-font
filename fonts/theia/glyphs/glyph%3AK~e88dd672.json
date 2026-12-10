@@ -1,0 +1,201 @@
+{
+	"export": true,
+	"id": "glyph:K",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0",
+					"points": [
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+							"mode": "hard",
+							"x": 160,
+							"y": 0
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
+							"mode": "hard",
+							"x": 294,
+							"y": 0
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
+							"mode": "hard",
+							"x": 294,
+							"y": 1044
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 1044
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1",
+					"points": [
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:0",
+							"mode": "hard",
+							"x": 294,
+							"y": 405
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:1",
+							"mode": "hard",
+							"x": 945,
+							"y": 969
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:2",
+							"mode": "hard",
+							"x": 853,
+							"y": 1082
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:1:3",
+							"mode": "hard",
+							"x": 294,
+							"y": 579
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2",
+					"points": [
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2:0",
+							"mode": "hard",
+							"x": 200,
+							"y": 540
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2:1",
+							"mode": "hard",
+							"x": 760,
+							"y": 0
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2:2",
+							"mode": "hard",
+							"x": 960,
+							"y": 0
+						},
+						{
+							"id": "point:K:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:2:3",
+							"mode": "hard",
+							"x": 400,
+							"y": 541
+						}
+					]
+				}
+			],
+			"leftSideBearing": 160,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"mode": "hard",
+							"x": 160,
+							"y": 0
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"x": 190,
+							"y": 0
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"mode": "hard",
+							"x": 190,
+							"y": 1044
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 1044
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1",
+					"points": [
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:0",
+							"mode": "hard",
+							"x": 190,
+							"y": 445
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:1",
+							"mode": "hard",
+							"x": 875,
+							"y": 1061
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:2",
+							"mode": "hard",
+							"x": 853,
+							"y": 1082
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:1:3",
+							"mode": "hard",
+							"x": 190,
+							"y": 485
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2",
+					"points": [
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2:0",
+							"mode": "hard",
+							"x": 275,
+							"y": 560
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2:1",
+							"mode": "hard",
+							"x": 856,
+							"y": 0
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2:2",
+							"mode": "hard",
+							"x": 902,
+							"y": 0
+						},
+						{
+							"id": "point:K:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:2:3",
+							"mode": "hard",
+							"x": 321,
+							"y": 561
+						}
+					]
+				}
+			],
+			"leftSideBearing": 160,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "K"
+}

@@ -1,0 +1,66 @@
+{
+	"export": false,
+	"id": "glyph:eta",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0",
+					"points": [
+						{
+							"id": "point:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+							"incoming": { "x": -143, "y": 20 },
+							"mode": "hard",
+							"x": 945,
+							"y": -20
+						},
+						{
+							"id": "point:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
+							"mode": "hard",
+							"outgoing": { "x": -138, "y": 21 },
+							"x": 955,
+							"y": 7
+						},
+						{
+							"id": "point:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
+							"incoming": { "x": 0, "y": -166 },
+							"mode": "soft",
+							"x": 730,
+							"y": 269
+						},
+						{
+							"id": "point:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
+							"mode": "hard",
+							"x": 730,
+							"y": 864
+						},
+						{
+							"id": "point:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:4",
+							"mode": "hard",
+							"x": 700,
+							"y": 864
+						},
+						{
+							"id": "point:eta:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:5",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -192 },
+							"x": 700,
+							"y": 273
+						}
+					]
+				}
+			],
+			"leftSideBearing": 700,
+			"masterId": "master:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"name": "eta"
+}

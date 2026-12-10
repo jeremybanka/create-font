@@ -1,0 +1,22 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:hyphen",
+	"layers": [
+		{
+			"hints": [
+				{ "horizontal": 1, "origin": [0, 0], "target": [0, 1], "type": "Stem" },
+				{ "horizontal": 1, "origin": [0, 2], "target": [0, 3], "type": "Stem" }
+			],
+			"layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
+		},
+		{
+			"hints": [
+				{ "horizontal": 1, "origin": [0, 0], "target": [0, 1], "type": "Stem" },
+				{ "horizontal": 1, "origin": [0, 2], "target": [0, 3], "type": "Stem" }
+			],
+			"layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC"
+		}
+	],
+	"properties": { "lastChange": "2020-04-22 02:27:40 +0000" },
+	"version": 1
+}

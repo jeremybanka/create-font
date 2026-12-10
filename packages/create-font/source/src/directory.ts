@@ -40,6 +40,8 @@ export const glyphIdSchema = z.templateLiteral(["glyph:", z.string()])
 const contourIdSchema = z.templateLiteral(["contour:", z.string()])
 export const pointIdSchema = z.templateLiteral(["point:", z.string()])
 const ruleIdSchema = z.templateLiteral(["rule:", z.string()])
+const componentIdSchema = z.templateLiteral(["component:", z.string()])
+const anchorIdSchema = z.templateLiteral(["anchor:", z.string()])
 
 const locationSchema = z.record(axisIdSchema, finiteNumberSchema)
 
@@ -51,6 +53,7 @@ export const projectFileSchema = z
 		editorVersion: z.union([
 			z.literal(3),
 			z.literal(4),
+			z.literal(5),
 			z.literal(CREATE_FONT_EDITOR_VERSION),
 		]),
 	})
@@ -217,12 +220,48 @@ const contourSchema = z
 		points: z.array(layerPointSchema),
 	})
 	.strict()
+const componentSchema = z
+	.object({
+		id: componentIdSchema,
+		glyphId: glyphIdSchema,
+		x: finiteNumberSchema,
+		y: finiteNumberSchema,
+		scaleX: finiteNumberSchema.optional(),
+		scaleY: finiteNumberSchema.optional(),
+		angle: finiteNumberSchema.optional(),
+		slantX: finiteNumberSchema.optional(),
+		slantY: finiteNumberSchema.optional(),
+		alignment: z.enum(["disabled", "forced", "horizontal"]).optional(),
+		anchor: z.string().optional(),
+	})
+	.strict()
+	.meta({ title: "create-font component" })
+const anchorSchema = z
+	.object({
+		id: anchorIdSchema,
+		name: z.string(),
+		x: finiteNumberSchema,
+		y: finiteNumberSchema,
+	})
+	.strict()
+	.meta({ title: "create-font anchor" })
+const metricsKeysSchema = z
+	.object({
+		left: z.string().regex(/\S/u).optional(),
+		right: z.string().regex(/\S/u).optional(),
+		width: z.string().regex(/\S/u).optional(),
+	})
+	.strict()
+	.meta({ title: "create-font metrics keys" })
 const glyphLayerSchema = z
 	.object({
 		masterId: masterIdSchema,
 		advanceWidth: finiteNumberSchema,
 		leftSideBearing: finiteNumberSchema,
 		contours: z.array(contourSchema),
+		components: z.array(componentSchema).optional(),
+		anchors: z.array(anchorSchema).optional(),
+		metricsKeys: metricsKeysSchema.optional(),
 	})
 	.strict()
 const ruleSchema = z
@@ -238,9 +277,20 @@ const currentGlyphFileSchema = z
 		id: glyphIdSchema,
 		name: z.string(),
 		export: z.boolean(),
+		category: z
+			.enum(["base", "ligature", "mark", "nonspacing-mark", "component"])
+			.optional(),
 		note: z.string().optional(),
 		color: z.string().optional(),
 		overlap: z.boolean().optional(),
+		kerningGroups: z
+			.object({
+				left: z.string().min(1).optional(),
+				right: z.string().min(1).optional(),
+			})
+			.strict()
+			.optional(),
+		metricsKeys: metricsKeysSchema.optional(),
 		rules: z.array(ruleSchema).optional(),
 		layers: z.array(glyphLayerSchema),
 	})
@@ -336,15 +386,29 @@ export const cmapEntryFileSchema = z
 	.strict()
 	.meta({ title: "create-font character mapping" })
 
+const kerningValueSchema = finiteNumberSchema.int().min(-32_768).max(32_767)
+const kerningSideSchema = z.union([
+	glyphIdSchema,
+	z.templateLiteral(["@", z.string().min(1)]),
+])
 const kerningFileSchema = z
 	.array(
-		z
-			.object({
-				left: glyphIdSchema,
-				right: glyphIdSchema,
-				value: finiteNumberSchema.int().min(-32_768).max(32_767),
-			})
-			.strict(),
+		z.union([
+			z
+				.object({
+					left: kerningSideSchema,
+					right: kerningSideSchema,
+					value: kerningValueSchema,
+				})
+				.strict(),
+			z
+				.object({
+					left: kerningSideSchema,
+					right: kerningSideSchema,
+					values: z.record(masterIdSchema, kerningValueSchema),
+				})
+				.strict(),
+		]),
 	)
 	.meta({ title: "create-font kerning pairs" })
 

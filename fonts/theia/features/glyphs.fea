@@ -1,0 +1,518 @@
+# @glyphs class eqeq
+@eqeq = [equal equal.ineq equal.mdeq equal.uteq
+
+];
+
+# @glyphs class mdeq
+@mdeq = [equal.mdeq colon.mdeq exclam.mdeq less.mdeq greater.mdeq slash.mdeq
+backslash.mdeq];
+
+# @glyphs class ineq
+@ineq = [@mdeq
+
+equal.ineq exclam.ineq less.ineq greater.ineq question.ineq numbersign.ineq
+slash.ineq backslash.ineq bar.ineq brokenbar.ineq asciicircum.ineq
+asciitilde.ineq
+
+less.lseq greater.greq
+
+];
+
+# @glyphs class uteq
+@uteq = [@mdeq
+
+equal.uteq less.uteq greater.uteq slash.uteq backslash.uteq bar.uteq
+brokenbar.uteq asciitilde.uteq
+
+less.eqls greater.eqgr];
+
+# @glyphs class eqal
+@eqal = [equal colon exclam less greater question numbersign slash backslash bar
+brokenbar asciitilde asciicircum
+
+@ineq @mdeq @uteq
+
+greater.greq greater.eqgr
+
+less.lseq less.eqls];
+
+# @glyphs class hyhy
+@hyhy = [hyphen
+
+hyphen.inhy
+
+hyphen.mdhy
+
+hyphen.uthy
+
+plus
+
+plus.inhy
+
+plus.mdhy
+
+plus.uthy
+
+];
+
+# @glyphs class mdhy
+@mdhy = [hyphen.mdhy plus.mdhy];
+
+# @glyphs class inhy
+@inhy = [@mdhy
+
+hyphen.inhy plus.inhy asciitilde.inhy bar.inhy slash.inhy backslash.inhy
+braceleft.inhy greater.inhy less.inhy
+
+greater.grhy exclam.lshy less.lshy];
+
+# @glyphs class uthy
+@uthy = [@mdhy
+
+hyphen.uthy asciitilde.uthy bar.uthy slash.uthy backslash.uthy braceright.uthy
+greater.uthy less.uthy
+
+greater.hygr less.hyls
+
+];
+
+# @glyphs class hyal
+@hyal = [hyphen plus braceleft braceright less greater asciitilde bar slash
+backslash
+
+@inhy @mdhy @uthy
+
+greater.grhy exclam.lshy greater.hygr
+
+less.lshy less.hyls];
+
+# @glyphs class lsls
+@lsls = [less
+
+less.ineq less.uteq less.inhy less.uthy
+
+less.inls less.mdls less.utls
+
+less.lseq less.eqls
+
+less.lshy less.hyls
+
+less.lsgr];
+
+# @glyphs class grgr
+@grgr = [greater
+
+greater.ineq greater.uteq greater.inhy greater.uthy
+
+greater.ingr greater.mdgr greater.utgr
+
+greater.greq greater.eqgr
+
+greater.grhy greater.hygr
+
+greater.lsgr];
+
+# @glyphs class tltl
+@tltl = [asciitilde asciitilde.intl asciitilde.mdtl asciitilde.uttl];
+
+# @glyphs class tlal
+@tlal = [@tltl];
+
+# @glyphs class brbr
+@brbr = [bar brokenbar
+
+bar.inhy bar.uthy
+
+bar.ineq bar.uteq
+
+brokenbar.ineq brokenbar.uteq];
+
+# @glyphs class num
+@num = [one two three four five six seven eight nine
+
+];
+
+# @glyphs class logi
+@logi = [@eqal @hyal @lsls @grgr @tltl @brbr
+
+underscore
+
+plus asterisk dollar period at ampersand percent
+
+period exclam question colon semicolon
+
+period.logi comma.logi exclam.logi question.logi
+
+colon.logi semicolon.logi
+
+colon.num semicolon.num
+
+];
+
+# @glyphs class qual
+@qual = [quotedbl quotedbl.inqu quotedbl.utqu];
+
+# @glyphs class r
+@r = [A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r asciitilde.r];
+
+# @glyphs class l
+@l = [A.l C.l D.l G.l H.l M.l N.l O.l Q.l W.l asciitilde.l];
+
+# @glyphs class w
+@w = [A.w C.w D.w G.w H.w M.w N.w O.w Q.w W.w asciitilde.w];
+
+# @glyphs class m
+@m = [A C D G H M N O Q W asciitilde];
+
+# @glyphs class fr
+@fr = [E F J L I T Y Z
+
+space quotesingle bracketleft bracketright braceleft
+
+];
+
+# @glyphs class fl
+@fl = [E D I J T V Y Z
+
+quotesingle space bracketleft bracketright braceright
+
+];
+
+# @glyphs class lwdt
+@lwdt = [
+
+];
+
+# @glyphs class hypl
+@hypl = [hyphen plus];
+
+# @glyphs class hyplin
+@hyplin = [hyphen.inhy plus.inhy];
+
+# @glyphs class hyplmd
+@hyplmd = [hyphen.mdhy plus.mdhy];
+
+# @glyphs class hyplut
+@hyplut = [hyphen.uthy plus.uthy];
+
+# @glyphs class Uppercase
+@Uppercase = [A Aacute Abreve Acircumflex Adieresis Agrave Amacron Aogonek Aring
+Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute
+Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G
+Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent
+Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Lslash M N
+Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve
+Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S
+Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron
+Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut
+Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute
+Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l
+N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w
+N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda
+Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos
+Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos
+Iotadieresis Upsilondieresis KaiSymbol];
+
+# @glyphs prefix Languagesystems
+languagesystem DFLT dflt;
+
+languagesystem latn dflt;
+languagesystem latn AZE;
+languagesystem latn CRT;
+languagesystem latn KAZ;
+languagesystem latn TAT;
+languagesystem latn TRK;
+languagesystem latn ROM;
+languagesystem latn MOL;
+languagesystem latn PLK;
+languagesystem latn NLD;
+languagesystem latn CAT;
+
+# @glyphs feature aalt
+feature aalt {
+  feature locl;
+  feature ordn;
+  feature calt;
+  feature case;
+  feature fwid;
+  feature hwid;
+} aalt;
+
+# @glyphs feature ccmp
+feature ccmp {
+  lookup ccmp_DFLT_1 {
+    @CombiningTopAccents = [acutecomb brevecomb caroncomb circumflexcomb
+    commaturnedabovecomb dieresiscomb dotaccentcomb gravecomb hungarumlautcomb
+    macroncomb ringcomb tildecomb];
+    lookupflag UseMarkFilteringSet @CombiningTopAccents;
+    sub i' @CombiningTopAccents by idotless;
+    sub j' @CombiningTopAccents by jdotless;
+  } ccmp_DFLT_1;
+
+  lookup ccmp_Other_1 {
+    lookupflag 0;
+    @Markscomb = [tonos];
+    @MarkscombCase = [tonos.case];
+    sub @Markscomb @Markscomb' by @MarkscombCase;
+    sub @Uppercase @Markscomb' by @MarkscombCase;
+  } ccmp_Other_1;
+
+  lookup ccmp_Other_2 {
+    lookupflag 0;
+    sub @Markscomb' @MarkscombCase by @MarkscombCase;
+    sub @MarkscombCase @Markscomb' by @MarkscombCase;
+  } ccmp_Other_2;
+} ccmp;
+
+# @glyphs feature locl
+feature locl {
+  script latn;
+  language AZE;
+  lookup locl_latn_0 {
+    sub i by idotaccent;
+  } locl_latn_0;
+  language CRT;
+  lookup locl_latn_0;
+  language KAZ;
+  lookup locl_latn_0;
+  language TAT;
+  lookup locl_latn_0;
+  language TRK;
+  lookup locl_latn_0;
+
+  script latn;
+  language ROM;
+  lookup locl_latn_1 {
+    sub Scedilla by Scommaaccent;
+    sub scedilla by scommaaccent;
+    sub Tcedilla by Tcommaaccent;
+    sub tcedilla by tcommaaccent;
+  } locl_latn_1;
+  language MOL;
+  lookup locl_latn_1;
+
+  script latn;
+  language PLK;
+  lookup locl_latn_2 {
+    sub acutecomb by acutecomb.loclPLK;
+  } locl_latn_2;
+
+  script latn;
+  language NLD;
+  lookup locl_latn_3 {
+    sub iacute j by iacute_j.loclNLD;
+  } locl_latn_3;
+
+  script latn;
+  language CAT;
+  lookup locl_latn_4 {
+    sub l' periodcentered' l by ldot;
+  } locl_latn_4;
+} locl;
+
+# @glyphs feature ordn
+feature ordn {
+  sub [zero one two three four five six seven eight nine] [A a]' by ordfeminine;
+  sub [zero one two three four five six seven eight nine] [O o]' by
+  ordmasculine;
+} ordn;
+
+# @glyphs feature liga
+feature liga {
+} liga;
+
+# @glyphs feature calt
+feature calt {
+  # diamond
+  sub less' @grgr by less.lsgr;
+  sub @lsls greater' by greater.lsgr;
+  #square
+  sub bracketleft' bracketright by bracketleft.blbr;
+  sub bracketleft.blbr bracketright' by bracketright.blbr;
+  #circle
+  sub parenleft' parenright by parenleft.plpr;
+  sub parenleft.plpr parenright' by parenright.plpr;
+
+  #triangles
+  sub less' @brbr by less.lsbr;
+  sub @brbr greater' by greater.brgr;
+
+  # html comment
+  sub less' exclam hyphen by less.inls;
+  sub less.inls exclam' hyphen by exclam.lshy;
+  # html box
+  sub less slash' greater by slash.lsgr;
+  sub less slash' by slash.utls;
+  sub slash' greater by slash.ingr;
+
+  # less
+  sub @lsls less' @lsls by less.mdls;
+  sub @eqeq less' @lsls by less.eqls;
+  sub @lsls less' @eqeq by less.lseq;
+  sub @hyhy less' @lsls by less.hyls;
+  sub @lsls less' @hyhy by less.lshy;
+
+  sub less' @lsls @lsls @lsls by less.mdls;
+  sub less' @lsls [@ineq @inhy] by less.mdls;
+  sub less' @lsls by less.inls;
+
+  sub @lsls @lsls @lsls less' by less.mdls;
+  sub @lsls less' by less.utls;
+
+  # greater
+  # MIDGARD
+  sub @grgr greater' @grgr by greater.mdgr;
+  #EDGAR
+  sub @eqeq greater' @grgr by greater.eqgr;
+  #GREEK
+  sub @grgr greater' @eqeq by greater.greq;
+  #HEIDEGGER
+  sub @hyhy greater' @grgr by greater.hygr;
+  #GARY
+  sub @grgr greater' @hyhy by greater.grhy;
+
+  sub greater' @grgr @grgr @grgr by greater.mdgr;
+  sub greater' @grgr [@ineq @inhy] by greater.mdgr;
+  sub greater' @grgr by greater.ingr;
+
+  sub @grgr @grgr @grgr greater' by greater.mdgr;
+  sub @grgr greater' by greater.utgr;
+
+  # middle tilde
+  sub @tlal asciitilde' @tlal by asciitilde.mdtl;
+  # middle hyphen
+  sub @hyal @hypl' @hyal by @hyplmd;
+  # middle equal
+  sub @eqal equal' @eqal by equal.mdeq;
+  sub @eqeq colon' @eqeq by colon.mdeq;
+  sub @eqeq exclam' @eqeq by exclam.mdeq;
+  sub @eqeq slash' @eqeq by slash.mdeq;
+  sub @eqeq backslash' @eqeq by backslash.mdeq;
+
+  # fourqual+
+  sub equal' equal equal equal by equal.ineq;
+
+  # js threquel (placement BETWEEN the middle-equal and initial-equal triggers yields triples in mass)
+  sub [equal.intq exclam.intq] equal' by equal.mdtq;
+  sub equal.mdtq equal' by equal.uttq;
+  sub equal' equal equal by equal.intq;
+  sub exclam' equal equal by exclam.intq;
+
+  # initial tilde
+  sub asciitilde' @tlal by asciitilde.intl;
+  # initial hyphen
+  sub @hypl' @hyal by @hyplin;
+  sub asciitilde' @hyhy by asciitilde.inhy;
+  sub slash' @hyhy by slash.inhy;
+  sub backslash' @hyhy by backslash.inhy;
+  sub bar' @hyhy by bar.inhy;
+  sub braceleft' @hyhy by braceleft.inhy;
+  sub greater' @hyhy by greater.inhy;
+  sub less' @hyhy by less.inhy;
+  # initial equal
+  sub equal' @eqal by equal.ineq;
+  sub exclam' @eqeq by exclam.ineq;
+  sub less' @eqeq by less.ineq;
+  sub greater' @eqeq by greater.ineq;
+  sub question' @eqeq by question.ineq;
+  sub numbersign' @eqeq by numbersign.ineq;
+  sub slash' @eqeq by slash.ineq;
+  sub backslash' @eqeq by backslash.ineq;
+  sub bar' @eqeq by bar.ineq;
+  sub brokenbar' @eqeq by brokenbar.ineq;
+  sub asciicircum' @eqeq by asciicircum.ineq;
+  sub asciitilde' @eqeq by asciitilde.ineq;
+  # initial underscore
+  sub bar' underscore by bar.inun;
+  sub slash' underscore by slash.inun;
+  # initial macron
+  sub bar' macron by bar.inma;
+  sub backslash' macron by backslash.inma;
+
+  # out tilde
+  sub [asciitilde.intl asciitilde.mdtl] asciitilde' by asciitilde.uttl;
+  # out hyphen
+  sub @inhy @hypl' by @hyplut;
+  sub @inhy slash' by slash.uthy;
+  sub @inhy backslash' by backslash.uthy;
+  sub @inhy bar' by bar.uthy;
+  sub @inhy braceright' by braceright.uthy;
+  sub @inhy greater' by greater.uthy;
+  sub @inhy less' by less.uthy;
+  # out equal
+  sub @ineq equal' by equal.uteq;
+  sub @ineq less' by less.uteq;
+  sub @ineq greater' by greater.uteq;
+  sub @ineq slash' by slash.uteq;
+  sub @ineq backslash' by backslash.uteq;
+  sub @ineq bar' by bar.uteq;
+  sub @ineq brokenbar' by brokenbar.uteq;
+  sub @ineq asciicircum' by asciicircum.uteq;
+  sub @ineq asciitilde' by asciitilde.uteq;
+  # out underscore
+  sub underscore bar' by bar.utun;
+  sub underscore backslash' by backslash.utun;
+  # out macron
+  sub macron bar' by bar.utma;
+  sub macron slash' by slash.utma;
+
+  # triple double quote
+  sub quotedbl' quotedbl quotedbl by quotedbl.inqu;
+  sub quotedbl.inqu quotedbl quotedbl' by quotedbl.utqu;
+
+  # float colon
+  sub @logi colon' by colon.logi;
+  sub colon' @logi by colon.logi;
+  # float semicolon
+  sub @logi semicolon' by semicolon.logi;
+  sub semicolon' @logi by semicolon.logi;
+  # float period
+  sub @logi period' by period.logi;
+  sub period' @logi by period.logi;
+  # float comma
+  sub @logi comma' by comma.logi;
+  sub comma' @logi by comma.logi;
+  # float question
+  sub @logi question' by question.logi;
+  sub question' @logi by question.logi;
+  # float exclam
+  sub @logi exclam' by exclam.logi;
+  sub exclam' @logi by exclam.logi;
+
+  # number colon
+  sub @num colon' by colon.num;
+  sub colon' @num by colon.num;
+  # number semicolon
+  sub @num semicolon' by semicolon.num;
+  sub semicolon' @num by semicolon.num;
+
+  # psuedokern
+  sub @fr @m' @fl by @w;
+  sub [P V] A' by A.l;
+  sub @m' @fl by @r;
+  sub @fr @m' by @l;
+} calt;
+
+# @glyphs feature case
+feature case {
+  sub period by period.case;
+  sub tonos by tonos.case;
+} case;
+
+# @glyphs feature dlig
+feature dlig {
+  lookupflag IgnoreMarks;
+  sub upWhiteArrow optionKey by upWhiteArrow_optionKey;
+} dlig;
+
+# @glyphs feature fwid
+feature fwid {
+  sub parenright by parenright.full;
+} fwid;
+
+# @glyphs feature hwid
+feature hwid {
+  sub hyphen by hyphen.half;
+  sub underscore by underscore.half;
+  sub macron by macron.half;
+} hwid;

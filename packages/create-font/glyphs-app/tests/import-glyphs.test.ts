@@ -264,27 +264,23 @@ describe("Glyphs.app import", () => {
 			incoming: { x: -50, y: 100 },
 			mode: "soft",
 		})
-		expect(composed?.layers[0]?.contours[0]?.points[0]).toMatchObject({
-			x: 25,
-			y: 10,
-		})
+		expect(composed?.layers[0]?.contours).toEqual([])
+		expect(composed?.layers[0]?.components).toEqual([
+			expect.objectContaining({ glyphId: "glyph:base", x: 25, y: 10 }),
+		])
 		expect(source.kerning).toContainEqual({
-			left: "glyph:base",
-			right: "glyph:base",
-			value: -25,
+			left: "@base",
+			right: "@base",
+			values: { "master:regular": -25 },
 		})
-		expect(result.value.featureSource).toContain("feature salt {")
-		expect(result.value.warnings).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: "glyphs.unsupported_data",
-					message: expect.stringContaining("expanded to contours"),
-				}),
-				expect.objectContaining({
-					code: "glyphs.unsupported_kerning",
-					message: expect.stringContaining("Only default-master kerning"),
-				}),
-			]),
+		expect(result.value.featureFile?.text).toContain("feature salt {")
+		expect(result.value.warnings).not.toContainEqual(
+			expect.objectContaining({
+				message: expect.stringContaining("expanded to contours"),
+			}),
+		)
+		expect(result.value.warnings).not.toContainEqual(
+			expect.objectContaining({ code: "glyphs.unsupported_kerning" }),
 		)
 	})
 
@@ -315,7 +311,9 @@ describe("Glyphs.app import", () => {
 			ascender: 820,
 			descender: -210,
 			winAscent: 820,
-			winDescent: 336,
+			// Counterclockwise component rotation keeps every outline above
+			// the descender, so the descender sets winDescent.
+			winDescent: 210,
 			overshoots: {
 				baseline: 13,
 				ascender: 11,
@@ -332,10 +330,29 @@ describe("Glyphs.app import", () => {
 			x: 50,
 			y: 100,
 		})
-		expect(nested?.layers[0]?.contours[0]?.points[0]?.x).toBeCloseTo(43)
-		expect(nested?.layers[0]?.contours[0]?.points[0]?.y).toBeCloseTo(-6)
-		expect(nested?.layers[0]?.contours[0]?.points[1]?.x).toBeCloseTo(43)
-		expect(nested?.layers[0]?.contours[0]?.points[1]?.y).toBeCloseTo(-306)
+		expect(nested?.layers[0]?.components).toEqual([
+			expect.objectContaining({
+				glyphId: "glyph:composed",
+				x: 3,
+				y: 4,
+				scaleY: 2,
+				angle: 90,
+			}),
+		])
+		// composed: scale (2, 1) and a 45° slant place base's (0, 0) and
+		// (150, 0) at (10, 20) and (310, 20); nested then scales by (1, 2) and
+		// turns 90° counterclockwise: (x, y) → (3 - 2y, 4 + x).
+		const editor = createFontEditorState({ key: "glyphs/v3-nested" })
+		editor.actions.load(source)
+		const compiled = editor.read.glyphLayer("master:regular", "glyph:nested")
+		expect(compiled.ok).toBe(true)
+		if (!compiled.ok) return
+		expect(compiled.value.contours[0]).toEqual(
+			expect.arrayContaining([
+				{ x: -37, y: 14, onCurve: true },
+				{ x: -37, y: 314, onCurve: true },
+			]),
+		)
 		expect(source.cmap).toEqual(
 			expect.arrayContaining([
 				{ codePoint: 98, glyphId: "glyph:base" },
@@ -343,12 +360,27 @@ describe("Glyphs.app import", () => {
 				{ codePoint: 241, glyphId: "glyph:nested" },
 			]),
 		)
-		expect(source.kerning).toContainEqual({
-			left: "glyph:base",
-			right: "glyph:composed",
-			value: -30,
-		})
-		expect(result.value.featureSource).toContain("feature salt {")
+		// Groups stay groups, and each master keeps its own kerning.
+		expect(source.kerning).toEqual([
+			{
+				left: "glyph:base",
+				right: "glyph:composed",
+				values: { "master:bold": -30 },
+			},
+			{
+				left: "@base",
+				right: "glyph:composed",
+				values: { "master:bold": -20 },
+			},
+			{ left: "@base", right: "@base", values: { "master:bold": -10 } },
+		])
+		expect(
+			source.glyphs.find((glyph) => glyph.name === "base")?.kerningGroups,
+		).toEqual({ right: "base" })
+		expect(
+			source.glyphs.find((glyph) => glyph.name === "composed")?.kerningGroups,
+		).toEqual({ left: "base" })
+		expect(result.value.featureFile?.text).toContain("feature salt {")
 	})
 
 	it("derives registered-axis style defaults accepted by target ingestion", () => {
@@ -425,7 +457,7 @@ describe("Glyphs.app import", () => {
 
 		expect(result.ok).toBe(true)
 		if (!result.ok) return
-		expect(result.value.featureSource).toBeUndefined()
+		expect(result.value.featureFile).toBeUndefined()
 		expect(result.value.warnings).toContainEqual(
 			expect.objectContaining({ code: "glyphs.unsupported_feature" }),
 		)
@@ -502,7 +534,7 @@ describe("Glyphs.app import", () => {
 				}),
 			],
 		})
-		expect(importGlyphsSource("{ formatVersion = 4; }")).toEqual({
+		expect(importGlyphsSource("{ .formatVersion = 5; }")).toEqual({
 			ok: false,
 			errors: [expect.objectContaining({ code: "glyphs.unsupported_version" })],
 		})

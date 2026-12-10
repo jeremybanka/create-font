@@ -1,4 +1,6 @@
 import { useValue } from "@atom.io/react"
+import type { MetricsKeySide, UpdateMetricsResult } from "@create-font/states"
+import { useState } from "react"
 
 import type { EditorWorkspace } from "./editor-workspace.ts"
 import css from "./GlyphInspector.module.css"
@@ -19,6 +21,8 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 	const validation = useValue(workspace.ui.validation)
 	const location = useValue(workspace.ui.previewLocation)
 	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
+	// Alignment membership is not an atom; the revision re-reads it.
+	useValue(workspace.font.atoms.documentRevision)
 	const sourceLayer = glyph?.layers.find(
 		(candidate) => candidate.masterId === activeMasterId,
 	)
@@ -39,6 +43,35 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 					.find((point) => point.pointId === selectedPointId)
 			: undefined
 	const projectionIssueCount = validation.issueCount
+	const [metricsResult, setMetricsResult] = useState<
+		(UpdateMetricsResult & { scope: "glyph" | "font" }) | null
+	>(null)
+	const keyOf = (side: MetricsKeySide) => {
+		const own = sourceLayer?.metricsKeys?.[side]
+		return own === undefined
+			? { key: glyph?.metricsKeys?.[side] ?? "", master: false }
+			: { key: own, master: true }
+	}
+	// A side keyed by this master stays this master's; otherwise the key is
+	// the glyph's, shared by every master.
+	const setKey = (side: MetricsKeySide, key: string): void => {
+		if (activeGlyphId === null) return
+		workspace.font.actions.setMetricsKeys({
+			glyphId: activeGlyphId,
+			...(keyOf(side).master ? { masterId: activeMasterId } : {}),
+			keys: { [side]: key.trim() === "" ? null : key },
+		})
+		setMetricsResult(null)
+	}
+	const updateMetrics = (scope: "glyph" | "font"): void => {
+		if (activeGlyphId === null && scope === "glyph") return
+		const result = workspace.font.actions.updateMetrics(
+			scope === "glyph" && activeGlyphId !== null
+				? { glyphIds: [activeGlyphId] }
+				: {},
+		)
+		setMetricsResult({ ...result, scope })
+	}
 	const setWidth = (advanceWidth: number): void => {
 		if (layer === null || activeGlyphId === null) return
 		workspace.font.actions.setHorizontalMetrics({
@@ -82,6 +115,20 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 					<dd>{layer?.contours.length ?? sourceLayer?.contours.length ?? 0}</dd>
 					<dt>Points</dt>
 					<dd>{pointIds.length}</dd>
+					{activeGlyphId === null ||
+					(sourceLayer?.components ?? []).length === 0 ? null : (
+						<>
+							<dt>Components</dt>
+							<dd>
+								{componentAlignmentLabel(
+									workspace.font.read.componentAlignment(
+										activeMasterId,
+										activeGlyphId,
+									),
+								)}
+							</dd>
+						</>
+					)}
 				</dl>
 				{layer === null ? null : (
 					<metric-fields>
@@ -118,6 +165,60 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 					</metric-fields>
 				)}
 			</inspector-section>
+
+			{glyph === null ? null : (
+				<inspector-section>
+					<h2>Metrics keys</h2>
+					<metric-fields>
+						{(["left", "right", "width"] as const).map((side) => {
+							const { key, master } = keyOf(side)
+							const label =
+								side === "left" ? "Left" : side === "right" ? "Right" : "Width"
+							return (
+								<label
+									key={`${activeGlyphId}:${activeMasterId}:${side}:${key}`}
+								>
+									<span>
+										{label}
+										{master ? (
+											<em title="This master's own key"> · master</em>
+										) : null}
+									</span>
+									<input
+										type="text"
+										aria-label={`${label} metrics key`}
+										defaultValue={key}
+										placeholder="—"
+										spellCheck={false}
+										onBlur={(event) => {
+											if (event.currentTarget.value !== key)
+												setKey(side, event.currentTarget.value)
+										}}
+										onKeyDown={(event) => {
+											if (event.key === "Enter") event.currentTarget.blur()
+											if (event.key === "Escape") {
+												event.currentTarget.value = key
+												event.currentTarget.blur()
+											}
+										}}
+									/>
+								</label>
+							)
+						})}
+					</metric-fields>
+					<metrics-actions>
+						<button type="button" onClick={() => updateMetrics("glyph")}>
+							Update glyph
+						</button>
+						<button type="button" onClick={() => updateMetrics("font")}>
+							Update all
+						</button>
+					</metrics-actions>
+					{metricsResult === null ? null : (
+						<p role="status">{metricsSummary(metricsResult)}</p>
+					)}
+				</inspector-section>
+			)}
 
 			<inspector-section
 				data-accent={selectedPoint === undefined ? "false" : "true"}
@@ -214,4 +315,28 @@ export function GlyphInspector({ workspace }: GlyphInspectorProps) {
 			</inspector-section>
 		</glyph-inspector>
 	)
+}
+
+function metricsSummary(
+	result: UpdateMetricsResult & { scope: "glyph" | "font" },
+): string {
+	const changed =
+		result.changed.length === 0
+			? result.scope === "glyph"
+				? "Metrics already match their keys."
+				: "Every keyed glyph already matches its keys."
+			: `Updated ${result.changed.length} glyph${result.changed.length === 1 ? "" : "s"}.`
+	if (result.issues.length === 0) return changed
+	const unsupported = result.issues.filter(
+		(issue) => issue.reason === "unsupported",
+	).length
+	return `${changed} ${result.issues.length} key${result.issues.length === 1 ? "" : "s"} could not be applied${unsupported === 0 ? "" : `, ${unsupported} in syntax create-font does not evaluate`}.`
+}
+
+function componentAlignmentLabel(alignment: {
+	positions: boolean
+	width: boolean
+}): string {
+	if (!alignment.positions) return "Placed by hand"
+	return alignment.width ? "Aligned" : "Aligned, own width"
 }

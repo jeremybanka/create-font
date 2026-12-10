@@ -1,0 +1,21 @@
+{
+	"ascender": 1152,
+	"capHeight": 1044,
+	"descender": -448,
+	"lineGap": 0,
+	"overshoots": {
+		"ascender": 30,
+		"baseline": 0,
+		"capHeight": 30,
+		"descender": 0,
+		"underlinePosition": 0,
+		"winAscent": 0,
+		"winDescent": 0,
+		"xHeight": 30
+	},
+	"underlinePosition": -100,
+	"underlineThickness": 50,
+	"winAscent": 1869,
+	"winDescent": 498,
+	"xHeight": 864
+}

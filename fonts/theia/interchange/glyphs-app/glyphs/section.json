@@ -1,0 +1,16 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:section",
+	"layers": [
+		{ "layerId": "7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E" },
+		{ "layerId": "75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC" }
+	],
+	"properties": { "lastChange": "2020-04-22 04:42:23 +0000" },
+	"smoothNodes": [
+		"point:section:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
+		"point:section:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:10",
+		"point:section:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
+		"point:section:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:10"
+	],
+	"version": 1
+}

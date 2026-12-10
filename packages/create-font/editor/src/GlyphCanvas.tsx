@@ -443,6 +443,7 @@ export function GlyphCanvas({
 	const activeMasterId = useValue(workspace.ui.activeMasterId)
 	const comparisonMasterId = useValue(workspace.ui.comparisonMasterId)
 	const glyph = useValue(workspace.ui.activeGlyphSource)
+	const anchors = useValue(workspace.ui.activeAnchors)
 	const compatibility = useValue(workspace.ui.activeGlyphCompatibility)
 	const master = useValue(workspace.font.atoms.master, activeMasterId)
 	const metrics =
@@ -5529,6 +5530,54 @@ export function GlyphCanvas({
 											listening={false}
 										/>
 									)}
+									{showNodes
+										? anchors.map((anchor) => {
+												const size = 4.5 * inverseScale
+												const color = anchor.propagated
+													? palette.guideStrong
+													: palette.accent
+												return (
+													<Group
+														key={`anchor:${anchor.name}`}
+														name={`anchor ${anchor.propagated ? "propagated-anchor" : "own-anchor"}`}
+														listening={false}
+													>
+														<Line
+															points={[
+																anchor.x,
+																anchor.y - size,
+																anchor.x + size,
+																anchor.y,
+																anchor.x,
+																anchor.y + size,
+																anchor.x - size,
+																anchor.y,
+															]}
+															closed
+															fill={anchor.propagated ? palette.surface : color}
+															stroke={color}
+															strokeWidth={1.25 * inverseScale}
+															{...(anchor.propagated
+																? {
+																		dash: [
+																			2 * inverseScale,
+																			1.5 * inverseScale,
+																		],
+																	}
+																: {})}
+														/>
+														<Text
+															x={anchor.x + 7 * inverseScale}
+															y={anchor.y + 4 * inverseScale}
+															scaleY={-1}
+															text={anchor.name}
+															fontSize={9 * inverseScale}
+															fill={color}
+														/>
+													</Group>
+												)
+											})
+										: null}
 									{showNodes
 										? visibleContours.map((contour, contourIndex) => {
 												const direction = contourStartDirection(contour.nodes)
