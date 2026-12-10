@@ -4,6 +4,20 @@
 	"layers": [
 		{
 			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:J:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:J:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:top",
+					"name": "top",
+					"x": 600,
+					"y": 1052
+				}
+			],
 			"contours": [
 				{
 					"closed": true,
@@ -87,6 +101,20 @@
 		},
 		{
 			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:J:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:J:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:top",
+					"name": "top",
+					"x": 640,
+					"y": 1052
+				}
+			],
 			"contours": [
 				{
 					"closed": true,
