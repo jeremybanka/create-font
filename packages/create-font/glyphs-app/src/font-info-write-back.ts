@@ -8,12 +8,13 @@
  * reported, and the document keeps Glyphs' values for them.
  */
 
-import type {
-	EditorAxisSource,
-	EditorFontSource,
-	EditorInstanceSource,
-	EditorMasterSource,
-	MasterId,
+import {
+	designToUser,
+	type EditorAxisSource,
+	type EditorFontSource,
+	type EditorInstanceSource,
+	type EditorMasterSource,
+	type MasterId,
 } from "@create-font/states"
 
 import { canonicalJson } from "./canonical-json.ts"
@@ -189,6 +190,44 @@ const OVERSHOOT_SIGN: Record<keyof typeof METRIC_TYPES, 1 | -1> = {
 	descender: -1,
 	xHeight: 1,
 	baseline: -1,
+}
+
+function designLocation(
+	axes: readonly EditorAxisSource[],
+	location: EditorMasterSource | EditorInstanceSource,
+): readonly number[] {
+	return axes.map((axis) =>
+		"kind" in location && location.kind === "default"
+			? axis.default
+			: (("kind" in location
+					? location.location[axis.id]
+					: location.coordinates[axis.id]) ?? axis.default),
+	)
+}
+
+/**
+ * Glyphs' Axis Location parameter: the user value at a master or instance,
+ * for each axis with a user map. Undefined removes the parameter.
+ */
+function axisLocationParameter(
+	axes: readonly EditorAxisSource[],
+	location: EditorMasterSource | EditorInstanceSource,
+): GlyphsPlistNode | undefined {
+	const design = designLocation(axes, location)
+	const items = axes.flatMap((axis, index) =>
+		axis.userMap === undefined
+			? []
+			: [
+					plistDictionary([
+						["Axis", plistString(axis.name)],
+						[
+							"Location",
+							plistNumber(designToUser(axis.userMap, design[index] ?? 0)),
+						],
+					]),
+				],
+	)
+	return items.length === 0 ? undefined : plistList(items)
 }
 
 function axesValues(
@@ -368,6 +407,52 @@ export function writeBackFontInfo(
 		)
 	}
 
+	// User maps: Glyphs keeps them as Axis Location parameters on every master
+	// and instance, so an entry away from those locations can't be written.
+	// Axis Location names its axis and gives the user value at that record's
+	// location, so it is rewritten when a map changes, a mapped axis is
+	// renamed, or a record moves on a mapped axis.
+	const userMapsChanged =
+		sameAxes &&
+		source.axes.some(
+			(axis, index) =>
+				!same(axis.userMap, imported.axes[index]?.userMap) ||
+				(axis.userMap !== undefined &&
+					axis.name !== imported.axes[index]?.name),
+		)
+	const mapped = sameAxes && source.axes.some((axis) => axis.userMap)
+	const masterMoved = (master: EditorMasterSource) => {
+		const before = imported.masters.find(({ id }) => id === master.id)
+		return (
+			before !== undefined &&
+			!same(axesValues(source.axes, master), axesValues(imported.axes, before))
+		)
+	}
+	const instanceMoved = (instance: EditorInstanceSource) => {
+		const before = imported.instances.find(({ id }) => id === instance.id)
+		return (
+			before === undefined ||
+			source.axes.some(
+				(axis) =>
+					(instance.coordinates[axis.id] ?? axis.default) !==
+					(before.coordinates[axis.id] ?? axis.default),
+			)
+		)
+	}
+	const recordsMoved =
+		mapped &&
+		(source.masters.some(masterMoved) || source.instances.some(instanceMoved))
+	if (userMapsChanged || recordsMoved)
+		for (const [axisIndex, axis] of source.axes.entries()) {
+			const designs = new Set(
+				[...source.masters, ...source.instances].map(
+					(location) => designLocation(source.axes, location)[axisIndex],
+				),
+			)
+			if (axis.userMap?.some((entry) => !designs.has(entry.design)))
+				unwritten.push(`axes.${axis.id}.userMap`)
+		}
+
 	// Masters: names and locations of the masters Glyphs already has.
 	if (source.defaultMasterId !== imported.defaultMasterId)
 		unwritten.push("defaultMasterId")
@@ -414,6 +499,18 @@ export function writeBackFontInfo(
 					)
 				)
 					changes.push(["axesValues", axesValues(source.axes, master)])
+				if (sameMasters && (userMapsChanged || (mapped && masterMoved(master))))
+					changes.push([
+						"customParameters",
+						entry(
+							withCustomParameter(
+								raw,
+								"Axis Location",
+								axisLocationParameter(source.axes, master),
+							),
+							"customParameters",
+						),
+					])
 				if (glyphsId === glyphsDefaultMasterId && metricChanges.size > 0) {
 					const values = entry(raw, "metricValues")
 					const items = values?.kind === "array" ? [...values.items] : []
@@ -461,7 +558,7 @@ export function writeBackFontInfo(
 
 	// Instances: Glyphs' instance records, matched to native instances by
 	// import order; new instances get a minimal record.
-	if (!same(source.instances, imported.instances)) {
+	if (!same(source.instances, imported.instances) || userMapsChanged) {
 		const rawInstances = dictionaries(entry(root, "instances"))
 		const importedIndex = new Map(
 			imported.instances.map((instance, index) => [instance.id, index]),
@@ -483,26 +580,36 @@ export function writeBackFontInfo(
 				const raw = index === undefined ? undefined : rawInstances[index]
 				const before =
 					index === undefined ? undefined : imported.instances[index]
+				const axisLocation = axisLocationParameter(source.axes, instance)
 				if (raw === undefined || before === undefined)
-					return plistDictionary([
-						["axesValues", coordinates(instance, source.axes)],
-						["name", plistString(instance.name)],
-					])
+					return withCustomParameter(
+						plistDictionary([
+							["axesValues", coordinates(instance, source.axes)],
+							["name", plistString(instance.name)],
+						]),
+						"Axis Location",
+						axisLocation,
+					)
 				if (instance.postScriptName !== before.postScriptName)
 					unwritten.push(`instances.${instance.id}.postScriptName`)
 				if (instance.elidable !== before.elidable)
 					unwritten.push(`instances.${instance.id}.elidable`)
-				return setEntries(raw, [
-					...(instance.name === before.name
-						? []
-						: [["name", plistString(instance.name)] as const]),
-					...(same(
-						coordinates(instance, source.axes),
-						coordinates(before, imported.axes),
-					)
-						? []
-						: [["axesValues", coordinates(instance, source.axes)] as const]),
-				])
+				return setEntries(
+					userMapsChanged || (mapped && instanceMoved(instance))
+						? withCustomParameter(raw, "Axis Location", axisLocation)
+						: raw,
+					[
+						...(instance.name === before.name
+							? []
+							: [["name", plistString(instance.name)] as const]),
+						...(same(
+							coordinates(instance, source.axes),
+							coordinates(before, imported.axes),
+						)
+							? []
+							: [["axesValues", coordinates(instance, source.axes)] as const]),
+					],
+				)
 			}),
 		)
 	}

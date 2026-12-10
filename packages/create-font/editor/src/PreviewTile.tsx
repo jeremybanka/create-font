@@ -1,4 +1,4 @@
-import type { EditorAxisSource } from "@create-font/states"
+import { designToUser, type EditorAxisSource } from "@create-font/states"
 import { useValue } from "@atom.io/react"
 import { useEffect, useRef, useState } from "react"
 
@@ -107,7 +107,10 @@ export function PreviewTile({ workspace, tileId }: PreviewTileProps) {
 		if (next !== "custom" && next !== "noise") setText(PREVIEW_SAMPLES[next])
 	}
 	const fontVariationSettings = axes
-		.map((axis) => `"${axis.tag}" ${coordinates[axis.id] ?? axis.default}`)
+		.map(
+			(axis) =>
+				`"${axis.tag}" ${designToUser(axis.userMap, coordinates[axis.id] ?? axis.default)}`,
+		)
 		.join(", ")
 	const activeFamily =
 		activeFont.status === "ready" || activeFont.family !== null

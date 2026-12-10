@@ -46,6 +46,15 @@ export interface EditorAxisMapEntrySource {
 	readonly to: number
 }
 
+/**
+ * One point where a design coordinate appears to users: the value fvar,
+ * CSS font-weight, and font menus use.
+ */
+export interface EditorAxisUserMapEntry {
+	readonly design: number
+	readonly user: number
+}
+
 export interface EditorAxisSource {
 	readonly id: AxisId
 	readonly tag: string
@@ -55,6 +64,12 @@ export interface EditorAxisSource {
 	readonly max: number
 	readonly hidden?: boolean
 	readonly map?: readonly EditorAxisMapEntrySource[]
+	/**
+	 * Design-to-user mapping. With one, `min`, `default`, `max`, and every
+	 * master and instance location are design coordinates (such as stem
+	 * widths), and builds derive fvar user values and avar from these entries.
+	 */
+	readonly userMap?: readonly EditorAxisUserMapEntry[]
 }
 
 export interface EditorDefaultMasterSource {

@@ -4,5 +4,12 @@
 	"max": 140,
 	"min": 30,
 	"name": "Weight",
-	"tag": "wght"
+	"tag": "wght",
+	"userMap": [
+		{ "design": 30, "user": 100 },
+		{ "design": 70, "user": 200 },
+		{ "design": 100, "user": 300 },
+		{ "design": 120, "user": 400 },
+		{ "design": 140, "user": 500 }
+	]
 }

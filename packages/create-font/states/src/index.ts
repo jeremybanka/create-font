@@ -1,6 +1,12 @@
 export * from "./remote.ts"
 export * from "./components.ts"
 export {
+	axisUserMapIssues,
+	designToUser,
+	userAxisSource,
+	type DesignAxisSource,
+} from "./axis-user-map.ts"
+export {
 	buildGeneratedLayout,
 	propagateAnchors,
 	propagateAnchorsWith,

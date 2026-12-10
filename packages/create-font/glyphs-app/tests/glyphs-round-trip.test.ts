@@ -939,6 +939,121 @@ A = 15;
 		expect(cleared.text).toContain("typoDescender")
 	})
 
+	it("writes axis user maps as Axis Location and reads them back", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = project.source.axes
+		expect(weight?.userMap).toBeUndefined()
+		expect(project.source.style.weightClass).toBe(400)
+		// Masters at 400 and 700 and an instance at 550, shown non-linearly.
+		const userMap = [
+			{ design: 400, user: 300 },
+			{ design: 550, user: 500 },
+			{ design: 700, user: 900 },
+		]
+		const source: EditorFontSource = {
+			...project.source,
+			axes: [{ ...weight!, userMap }],
+		}
+		const exported = exportGlyphsSource({ ...project, source })
+		expect(exported.warnings).toEqual([])
+		for (const user of [300, 500, 900])
+			expect(exported.text).toContain(
+				`name = "Axis Location";\nvalue = (\n{\nAxis = Weight;\nLocation = ${user};\n}\n);`,
+			)
+
+		const reimported = importOk(exported.text)
+		expect(reimported.source.axes[0]?.userMap).toEqual(userMap)
+		// OS/2 classes use the user value of the default.
+		expect(reimported.source.style.weightClass).toBe(300)
+		const roundTripped = throughProjectFiles(reimported)
+		expect(exportGlyphsSource(roundTripped).text).toBe(exported.text)
+
+		// An entry away from every master and instance has nowhere to go.
+		const stranded = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				axes: [
+					{ ...weight!, userMap: [...userMap, { design: 800, user: 950 }] },
+				],
+			},
+		})
+		expect(JSON.stringify(stranded.warnings)).toContain("userMap")
+
+		// Removing the map removes the parameters.
+		const cleared = exportGlyphsSource({
+			...roundTripped,
+			source: {
+				...roundTripped.source,
+				axes: roundTripped.source.axes.map(
+					({ userMap: _userMap, ...axis }) => axis,
+				),
+			},
+		})
+		expect(cleared.text).not.toContain("Axis Location")
+	})
+
+	it("rewrites Axis Location when a mapped axis is renamed or a record moves", () => {
+		const base = throughProjectFiles(importOk(compiledFeatureFixture))
+		const [weight] = base.source.axes
+		const userMap = [
+			{ design: 400, user: 300 },
+			{ design: 550, user: 500 },
+			{ design: 700, user: 900 },
+		]
+		const project = throughProjectFiles(
+			importOk(
+				exportGlyphsSource({
+					...base,
+					source: { ...base.source, axes: [{ ...weight!, userMap }] },
+				}).text,
+			),
+		)
+		expect(project.source.axes[0]?.userMap).toEqual(userMap)
+
+		// Renaming the axis renames it in every Axis Location.
+		const renamed = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				axes: project.source.axes.map((axis) => ({ ...axis, name: "Mass" })),
+			},
+		})
+		expect(renamed.warnings).toEqual([])
+		expect(renamed.text).not.toContain("Axis = Weight;")
+		const afterRename = importOk(renamed.text).source
+		expect(afterRename.axes[0]).toMatchObject({ name: "Mass", userMap })
+		expect(afterRename.style.weightClass).toBe(300)
+
+		// Moving the instance off 550 strands that entry, which is reported,
+		// and gives the instance the user value the map has at its new place.
+		const [instance] = project.source.instances
+		const axisId = project.source.axes[0]!.id
+		const moved = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				instances: project.source.instances.map((item) =>
+					item === instance
+						? { ...item, coordinates: { ...item.coordinates, [axisId]: 600 } }
+						: item,
+				),
+			},
+		})
+		expect(JSON.stringify(moved.warnings)).toContain("userMap")
+		expect(moved.text).not.toContain("Location = 500;")
+		expect(moved.text).toMatch(/Location = 633\.3/)
+
+		// Disabled Axis Location parameters don't map the axis.
+		const disabled = exportGlyphsSource(project).text.replaceAll(
+			'name = "Axis Location";',
+			'disabled = 1;\nname = "Axis Location";',
+		)
+		const unmapped = importOk(disabled).source
+		expect(unmapped.axes[0]?.userMap).toBeUndefined()
+		expect(unmapped.style.weightClass).toBe(400)
+	})
+
 	it("ignores disabled line-metric parameters and keeps them on export", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const { metrics } = project.source

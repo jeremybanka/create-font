@@ -5,6 +5,7 @@ import {
 import {
 	componentTransform,
 	createFontEditorState,
+	designToUser,
 	kerningGroupRef,
 	kerningPairKey,
 	transformPoint,
@@ -12,6 +13,7 @@ import {
 	type ComponentId,
 	type EditorAnchorSource,
 	type EditorAxisSource,
+	type EditorAxisUserMapEntry,
 	type EditorComponentAlignment,
 	type EditorComponentSource,
 	type EditorFontSource,
@@ -120,6 +122,43 @@ function sameLineMetrics(
 	right: Readonly<Record<string, number | undefined>> | undefined,
 ): boolean {
 	return Object.keys(left).every((key) => left[key] === right?.[key])
+}
+
+/** Axis Location values by axis name, from a master or instance record. */
+function axisLocations(record: PlistDictionary): ReadonlyMap<string, number> {
+	return new Map(
+		dictionaries(customParameters(record).get("Axis Location")).flatMap(
+			(location) => {
+				const axis = string(location.Axis)
+				const value = number(location.Location)
+				return axis === undefined || value === undefined
+					? []
+					: [[axis, value] as const]
+			},
+		),
+	)
+}
+
+/**
+ * Design-to-user map entries for one axis, from the Axis Location parameters
+ * of masters and instances. Returns undefined when none are present.
+ */
+function axisUserMap(
+	axisName: string,
+	axisIndex: number,
+	records: readonly PlistDictionary[],
+	coordinates: readonly (readonly number[])[],
+): readonly EditorAxisUserMapEntry[] | undefined {
+	const entries = new Map<number, number>()
+	for (const [index, record] of records.entries()) {
+		const user = axisLocations(record).get(axisName)
+		const design = coordinates[index]?.[axisIndex]
+		if (user !== undefined && design !== undefined) entries.set(design, user)
+	}
+	if (entries.size === 0) return undefined
+	return [...entries]
+		.map(([design, user]) => ({ design, user }))
+		.toSorted((left, right) => left.design - right.design)
 }
 
 /** Enabled custom parameters by name. Glyphs ignores `disabled = 1;` ones. */
@@ -815,6 +854,12 @@ export function lowerGlyphsSource(
 		)
 		const defaultValue =
 			definition.defaultValue ?? values[defaultMasterIndex] ?? 0
+		const userMap = axisUserMap(
+			definition.name,
+			axisIndex,
+			[...rawMasters, ...rawInstances],
+			[...masterCoordinates, ...instanceCoordinates],
+		)
 		return {
 			id: `axis:${identifier(definition.tag)}`,
 			tag: definition.tag,
@@ -823,6 +868,7 @@ export function lowerGlyphsSource(
 			default: defaultValue,
 			max: Math.max(defaultValue, ...values),
 			...(definition.hidden === undefined ? {} : { hidden: definition.hidden }),
+			...(userMap === undefined ? {} : { userMap }),
 		}
 	})
 	const masters: EditorMasterSource[] = rawMasters.map((master, index) => {
@@ -1437,8 +1483,9 @@ export function lowerGlyphsSource(
 	)
 	const parameterizedInstanceIndex = rawInstances.findIndex(
 		(instance) =>
-			array(instance.customParameters).length > 0 ||
-			instance.instanceInterpolations !== undefined,
+			[...customParameters(instance).keys()].some(
+				(name) => name !== "Axis Location",
+			) || instance.instanceInterpolations !== undefined,
 	)
 	if (parameterizedInstanceIndex >= 0)
 		warnings.push({
@@ -1523,8 +1570,13 @@ export function lowerGlyphsSource(
 	const xHeight = defaultMetrics?.xHeight?.pos ?? Math.round(ascender * 0.625)
 	const capHeight =
 		defaultMetrics?.capHeight?.pos ?? Math.round(ascender * 0.875)
-	const axisDefault = (tag: string): number | undefined =>
-		axes.find((axis) => axis.tag === tag)?.default
+	// The user value: OS/2 classes and slant angles are in user coordinates.
+	const axisDefault = (tag: string): number | undefined => {
+		const axis = axes.find((candidate) => candidate.tag === tag)
+		return axis === undefined
+			? undefined
+			: designToUser(axis.userMap, axis.default)
+	}
 	const slantDefault = axisDefault("slnt")
 	const italicDefault = axisDefault("ital")
 	const italicAngle =
