@@ -337,7 +337,16 @@ describe(`font CLI`, () => {
 		)
 
 		expect(exitCode).toBe(0)
-		expect(captured.stderr).toEqual([])
+		// A shallow clone, as in CI, can't date head.modified and says so.
+		expect(
+			captured.stderr
+				.join(``)
+				.split(`\n`)
+				.filter(
+					(line) =>
+						line !== `` && !line.startsWith(`build.modified_date_unknown:`),
+				),
+		).toEqual([])
 		expect(captured.stdout.join(``)).toContain(
 			`artifacts/workbench-sans/WorkbenchSans-Text.ttf`,
 		)
