@@ -1,5 +1,5 @@
 ---
-
+"@create-font/theia": patch
 ---
 
 Theia adds the other case of letters it had only in one: the capitals Ǎ Ǐ Ǒ
