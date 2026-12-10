@@ -13,8 +13,3 @@ zero), fill in PANOSE's spacing digit for a monospaced font, and warn about
 glyphs whose width differs. Builds now print the font validator's warnings.
 Glyphs import and export map them to the `isFixedPitch` and `panose`
 parameters.
-
-Theia is marked monospaced. Its two double-width glyphs are replaced: `ij`
-(U+0133) is removed and falls back to another font, and the Dutch íj
-ligature is now `iacute` followed by a one-cell `jacute.loclNLD`, swapped in
-by the same Dutch-only `locl` lookup.
