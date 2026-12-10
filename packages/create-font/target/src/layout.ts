@@ -216,7 +216,12 @@ export interface GeneratedLayout {
 export const DEFAULT_LANGUAGE_SYSTEMS: readonly LayoutLanguageSystem[] =
 	Object.freeze([Object.freeze({ script: "DFLT", language: "dflt" })])
 
-/** Appends lookups as one feature registered under every given language system. */
+/**
+ * Appends lookups as one feature registered under every given language
+ * system. A language system that already has a feature with this tag gets one
+ * feature holding both sets of lookups instead, since shapers apply only one
+ * feature per tag in a language system.
+ */
 export function addLayoutFeature<Lookup>(
 	table: LayoutTable<Lookup> | undefined,
 	tag: string,
@@ -225,15 +230,50 @@ export function addLayoutFeature<Lookup>(
 ): LayoutTable<Lookup> {
 	const base = table ?? { lookups: [], features: [], languageSystems: [] }
 	if (lookups.length === 0) return base
-	const first = base.lookups.length
-	const featureIndex = base.features.length
+	const added = lookups.map((_, index) => base.lookups.length + index)
+	const features = [...base.features]
+	const targets =
+		languageSystems.length > 0 ? languageSystems : DEFAULT_LANGUAGE_SYSTEMS
+	// One feature for systems without this tag, and one merged feature for
+	// each existing same-tag feature that a target system already uses.
+	let plain: number | undefined
+	const merged = new Map<number, number>()
+	const featureFor = (existing: number | undefined) => {
+		if (existing === undefined) {
+			plain ??= features.push({ tag, lookups: added }) - 1
+			return plain
+		}
+		let index = merged.get(existing)
+		if (index === undefined) {
+			const combined = {
+				tag,
+				lookups: [...features[existing]!.lookups, ...added],
+			}
+			// Extend the feature itself when only target systems use it, so
+			// no unused copy is left behind.
+			if (
+				base.languageSystems.every(
+					(system) =>
+						!system.features.includes(existing) ||
+						targets.some(
+							(target) =>
+								target.script === system.script &&
+								target.language === system.language,
+						),
+				)
+			) {
+				features[existing] = combined
+				index = existing
+			} else index = features.push(combined) - 1
+			merged.set(existing, index)
+		}
+		return index
+	}
 	const systems = base.languageSystems.map((system) => ({
 		...system,
 		features: [...system.features],
 	}))
-	for (const { script, language } of languageSystems.length > 0
-		? languageSystems
-		: DEFAULT_LANGUAGE_SYSTEMS) {
+	for (const { script, language } of targets) {
 		let entry = systems.find(
 			(system) => system.script === script && system.language === language,
 		)
@@ -241,15 +281,17 @@ export function addLayoutFeature<Lookup>(
 			entry = { script, language, features: [] }
 			systems.push(entry)
 		}
-		if (!entry.features.includes(featureIndex))
-			entry.features.push(featureIndex)
+		const position = entry.features.findIndex(
+			(index) => base.features[index]?.tag === tag,
+		)
+		if (position === -1) {
+			const index = featureFor(undefined)
+			if (!entry.features.includes(index)) entry.features.push(index)
+		} else entry.features[position] = featureFor(entry.features[position])
 	}
 	return {
 		lookups: [...base.lookups, ...lookups],
-		features: [
-			...base.features,
-			{ tag, lookups: lookups.map((_, index) => first + index) },
-		],
+		features,
 		languageSystems: systems,
 	}
 }
