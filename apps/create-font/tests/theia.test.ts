@@ -261,8 +261,8 @@ describe(`Theia`, () => {
 		)
 		expect(verticalMetrics(font)).toEqual({
 			unitsPerEm: 1728,
-			hhea: [1626, -448, 474],
-			typo: [1626, -448, 474],
+			hhea: [1796, -752, 0],
+			typo: [1796, -752, 0],
 			win: [1772, 498],
 			useTypoMetrics: true,
 		})
