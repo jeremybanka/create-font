@@ -32,6 +32,8 @@ export function parseCreatedAt(text: string): CreatedAtResult {
 	} catch {
 		return invalid
 	}
+	// Temporal reads second 60 as second 59; only the time as written counts.
+	if (createdAtOf(instant) !== text) return invalid
 	const seconds =
 		instant.epochNanoseconds / 1_000_000_000n + OPENTYPE_EPOCH_OFFSET
 	if (seconds < 0n)
@@ -39,7 +41,14 @@ export function parseCreatedAt(text: string): CreatedAtResult {
 	return { ok: true, value: seconds }
 }
 
-/** The ISO 8601 UTC time of an instant, truncated to the second. */
-export function createdAtOf(instant: Temporal.Instant): ISO8601 {
+/**
+ * The ISO 8601 UTC time of an instant, truncated to the second. A `Date` is
+ * converted explicitly; an invalid one throws a RangeError.
+ */
+export function createdAtOf(time: Temporal.Instant | Date): ISO8601 {
+	const instant =
+		time instanceof Date
+			? Temporal.Instant.fromEpochMilliseconds(time.getTime())
+			: time
 	return instant.toString({ smallestUnit: "second" }) as ISO8601
 }
