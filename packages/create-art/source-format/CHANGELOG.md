@@ -1,5 +1,11 @@
 # @create-art/source-format
 
+## 0.2.21
+
+### Patch Changes
+
+- d4cec13: Update `SOURCE_FORMAT_DPRINT_VERSION` to report dprint 0.66.3 as the reference CLI.
+
 ## 0.2.20
 
 ### Patch Changes

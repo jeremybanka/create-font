@@ -1,5 +1,64 @@
 # @create-font/editor
 
+## 0.10.0
+
+### Minor Changes
+
+- ee36ab7: Axes can carry a `userMap` of design coordinates and the user values they appear as. With one, an axis's range and every master and instance location stay in design coordinates, such as stem widths. Builds write the user values to `fvar` and derive `avar` from the map, the editor's preview applies the same mapping, and Glyphs import and export read and write the map as Axis Location parameters on masters and instances. Theia's weight axis keeps its masters at stems 30 and 140 and now appears as weights 100–500, with a weight class of 500.
+- 8d95d93: Automatically aligned components follow their bases. A composite whose components sit where Glyphs' automatic alignment puts them stays aligned through edits: when a base is respaced or its width changes, its marks move to its anchors and the composite takes its width, at that master, with undo. Composites placed by hand, such as raised numerators, keep their positions, and a composite whose own width was set keeps it. Changing a left side bearing now moves a glyph's components and anchors with its outlines, and the glyph inspector shows whether a composite is aligned.
+- 8d95d93: The glyph canvas shows the active layer's anchors while nodes are visible: the layer's own anchors as solid diamonds, and anchors propagated from components, as builds compute them for mark positioning, with a dashed outline. `propagateAnchors` takes an optional list of glyphs to compute.
+- 88930ee: The editor's canvas and its live preview font use the font's compiled
+  layout, so their ligatures and contextual alternates match the built font.
+  Both had used a simplified list of rules that left out class-to-class
+  replacements and any rule matching more than 64 glyph sequences, so `->` and
+  most of Theia's operator ligatures never formed.
+
+  - `@create-font/target` adds `applyGsub`, which substitutes a glyph run with
+    a layout's GSUB as HarfBuzz does (script before language, `rvrn` in its own
+    stage, and mark classes from the run when GDEF has none), and `remapLayoutGlyphs`, which renumbers a
+    layout's glyphs. It removes `withVariableFontSubstitutions`,
+    `applySubstitutions`, `serializeGsub`, `FeatureSubstitution`, the
+    `substitutions` font field and `serializeVariableFont`'s options; use
+    `withVariableFontLayout`.
+  - `@create-font/source` removes `lowerFeaSubstitutions`,
+    `FeatureSubstitutionIr` and the analysis's `ir`; use its `layout`.
+  - `@create-font/states` replaces `setFeatureSubstitutions` with
+    `setFeatureLayout`, which takes the layout and the glyph ID for each of its
+    glyph numbers.
+  - `@create-font/editor` replaces the `featureSubstitutions` option with
+    `featureLayout`. The canvas resolves each run's Unicode script to its OpenType
+    tags, such as `kana` for Hiragana and Katakana.
+- 89ec9e6: A font's source is now an npm package: its version is the `version` in its `package.json`, so changesets and other npm release tools can bump it. `metadata.json` is gone (source version 2), and complete editor documents are version 7, without a `metadata` object; older documents are rejected with a pointer to the migration steps in the source README. The version is semver, such as `0.4.0`; builds derive `head.fontRevision` from it as minor × 10 + patch in three decimals (0.4.0 is 0.040, 1.12.3 is 1.123), the version string `Version 0.040; 0.4.0`, and the unique ID, so `names.json` no longer has `version` or `uniqueId`. `unitsPerEm` and `lowestPpem` moved to `metrics.json` and `vendorId` to `names.json`. `create-font.json` holds the font's `createdAt`, written once when the project is created or imported (from Glyphs' `date`), which becomes `head.created`. createdAt is read and written with `Temporal` from `@js-temporal/polyfill`, so it also works where there is no native `Temporal`, such as Bun; `createdAtOf` takes a `Temporal.Instant` or a `Date` and returns a branded `ISO8601` string, and `parseCreatedAt` accepts only a time written exactly, to the second. Builds take `head.modified` from the last commit to the font's directory, found with simple-git; when git can't tell (a shallow clone, no repository, or no commit yet), the build warns and uses `createdAt`. Successful build results carry these `warnings`; the target adds `withFontTimestamps` for this. `"versionInFamilyName": true` in `names.json` adds the version to the family names: Theia 0.4.0 builds as family "Theia 0.4.0" with PostScript name `Theia040-Medium`; minor and patch take three digits there after any nonzero major, so 1.20.0 (`1200`) and 12.0.0 (`12000`) stay apart.
+
+  Glyphs import reads Glyphs' version as semver (1.023 is 1.2.3) and keeps a prerelease version and `versionInFamilyName` in the font's `userData`. `create-font` writes a `package.json` for new and imported fonts, and Font Info shows the version read-only.
+
+  Version 1 projects no longer load; the `@create-font/source` README describes how to migrate one by hand.
+- 8d95d93: Kerning keeps groups and per-master values. Glyphs carry `kerningGroups` (`left`, `right`), a kerning pair's side may name a group as `@name`, and a pair has either one `value` or per-master `values`. Builds resolve the most specific pair at each master and compile variable `kern` values; the editor previews kerning at the preview location, and the kerning tile edits the pair that applies, at the active master when the pair is per master. Glyphs imports keep `kernLeft`/`kernRight` groups and every master's kerning instead of expanding the default master to glyph pairs.
+- 8d95d93: Glyphs metrics keys are native. Glyph and master-layer keys import from Glyphs (`metricLeft`, `metricRight`, `metricWidth`, and format 2's names), are stored in project files, are edited in the glyph inspector, and export back. "Update glyph" and "Update all" apply them as Glyphs does, references first, and report keys they cannot evaluate. Glyphs export also no longer mistakes reordered font info for an edit.
+- 31aba2d: Font metrics can set `typoAscender` and `typoDescender` apart from the design ascender and descender. Builds write them, with the line gap, to both `hhea` and the `OS/2` typographic fields; the editor's ascender and descender guides stay on the design values, and Font Info edits both. Glyphs import reads the `typoAscender`, `typoDescender`, and `typoLineGap` master parameters (reporting hhea or per-master values that differ), and export writes edited values to the `typo` and `hhea` parameters of every master.
+
+### Patch Changes
+
+- 8d95d93: Round-trip Glyphs.app sources. Glyphs imports keep components and anchors as native per-layer data in editor source v6, and keep everything create-font does not model in a Glyphs interchange under `interchange/glyphs-app/`. The new `font export --glyphs=<file>` command writes the project back to Glyphs; an unchanged format 3 import exports byte for byte. Glyphs feature entries live in one sectioned `features/glyphs.fea` file when they compile, and formatting that file does not change the exported Glyphs code. Glyph sources gain an optional `category`: nonspacing marks compile with zero advance width, as Glyphs exports them. Open corners collapse only where every master recognizes them, so masters stay compatible, and `lowerInferredCorners` accepts an optional `accept` predicate for that.
+- Updated dependencies [ee36ab7]
+- Updated dependencies [8d95d93]
+- Updated dependencies [8d95d93]
+- Updated dependencies [88930ee]
+- Updated dependencies [8d95d93]
+- Updated dependencies [89ec9e6]
+- Updated dependencies [0fef293]
+- Updated dependencies [8d95d93]
+- Updated dependencies [8d95d93]
+- Updated dependencies [55c8d79]
+- Updated dependencies [8d95d93]
+- Updated dependencies [1468f9a]
+- Updated dependencies [8d95d93]
+- Updated dependencies [31aba2d]
+  - @create-font/states@0.8.0
+  - @create-font/target@0.1.0
+  - @create-art/vector-geometry@0.0.6
+  - @create-art/editor@0.2.5
+
 ## 0.9.6
 
 ### Patch Changes

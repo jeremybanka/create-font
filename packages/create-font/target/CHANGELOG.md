@@ -1,5 +1,51 @@
 # @create-font/target
 
+## 0.1.0
+
+### Minor Changes
+
+- 88930ee: The editor's canvas and its live preview font use the font's compiled
+  layout, so their ligatures and contextual alternates match the built font.
+  Both had used a simplified list of rules that left out class-to-class
+  replacements and any rule matching more than 64 glyph sequences, so `->` and
+  most of Theia's operator ligatures never formed.
+
+  - `@create-font/target` adds `applyGsub`, which substitutes a glyph run with
+    a layout's GSUB as HarfBuzz does (script before language, `rvrn` in its own
+    stage, and mark classes from the run when GDEF has none), and `remapLayoutGlyphs`, which renumbers a
+    layout's glyphs. It removes `withVariableFontSubstitutions`,
+    `applySubstitutions`, `serializeGsub`, `FeatureSubstitution`, the
+    `substitutions` font field and `serializeVariableFont`'s options; use
+    `withVariableFontLayout`.
+  - `@create-font/source` removes `lowerFeaSubstitutions`,
+    `FeatureSubstitutionIr` and the analysis's `ir`; use its `layout`.
+  - `@create-font/states` replaces `setFeatureSubstitutions` with
+    `setFeatureLayout`, which takes the layout and the glyph ID for each of its
+    glyph numbers.
+  - `@create-font/editor` replaces the `featureSubstitutions` option with
+    `featureLayout`. The canvas resolves each run's Unicode script to its OpenType
+    tags, such as `kana` for Hiragana and Katakana.
+- 8d95d93: Feature code can position glyphs. `pos` rules compile to GPOS: single and pair adjustments (glyph, class, and `enum` pairs, with glyph pairs winning over class pairs), cursive attachment, mark-to-base, mark-to-ligature, and mark-to-mark through `markClass`, and contextual positioning with inline values or named lookups, including `ignore pos`. `anchorDef` and `valueRecordDef` work too. Device tables, variable values, and contour-point anchors are reported as unsupported. Glyphs files whose feature code positions glyphs, such as an automatic `cpsp`, now compile it instead of keeping it out of the build.
+- 89ec9e6: A font's source is now an npm package: its version is the `version` in its `package.json`, so changesets and other npm release tools can bump it. `metadata.json` is gone (source version 2), and complete editor documents are version 7, without a `metadata` object; older documents are rejected with a pointer to the migration steps in the source README. The version is semver, such as `0.4.0`; builds derive `head.fontRevision` from it as minor × 10 + patch in three decimals (0.4.0 is 0.040, 1.12.3 is 1.123), the version string `Version 0.040; 0.4.0`, and the unique ID, so `names.json` no longer has `version` or `uniqueId`. `unitsPerEm` and `lowestPpem` moved to `metrics.json` and `vendorId` to `names.json`. `create-font.json` holds the font's `createdAt`, written once when the project is created or imported (from Glyphs' `date`), which becomes `head.created`. createdAt is read and written with `Temporal` from `@js-temporal/polyfill`, so it also works where there is no native `Temporal`, such as Bun; `createdAtOf` takes a `Temporal.Instant` or a `Date` and returns a branded `ISO8601` string, and `parseCreatedAt` accepts only a time written exactly, to the second. Builds take `head.modified` from the last commit to the font's directory, found with simple-git; when git can't tell (a shallow clone, no repository, or no commit yet), the build warns and uses `createdAt`. Successful build results carry these `warnings`; the target adds `withFontTimestamps` for this. `"versionInFamilyName": true` in `names.json` adds the version to the family names: Theia 0.4.0 builds as family "Theia 0.4.0" with PostScript name `Theia040-Medium`; minor and patch take three digits there after any nonzero major, so 1.20.0 (`1200`) and 12.0.0 (`12000`) stay apart.
+
+  Glyphs import reads Glyphs' version as semver (1.023 is 1.2.3) and keeps a prerelease version and `versionInFamilyName` in the font's `userData`. `create-font` writes a `package.json` for new and imported fonts, and Font Info shows the version read-only.
+
+  Version 1 projects no longer load; the `@create-font/source` README describes how to migrate one by hand.
+- 0fef293: Builds name every glyph in a format 2 `post` table, falling back to `glyph` plus the glyph index for a name that isn't a valid PostScript glyph name. `fvar` lists named instances in ascending coordinate order, and an instance without a PostScript name gets one: the font's own at the default location, otherwise the font's PostScript family prefix and the instance name, such as `Theia03-300`.
+- 8d95d93: Kerning keeps groups and per-master values. Glyphs carry `kerningGroups` (`left`, `right`), a kerning pair's side may name a group as `@name`, and a pair has either one `value` or per-master `values`. Builds resolve the most specific pair at each master and compile variable `kern` values; the editor previews kerning at the preview location, and the kerning tile edits the pair that applies, at the active master when the pair is per master. Glyphs imports keep `kernLeft`/`kernRight` groups and every master's kerning instead of expanding the default master to glyph pairs.
+- 55c8d79: Legacy font names follow the Regular/Italic/Bold/Bold Italic convention older applications use to link styles. Glyphs import puts any other default style in the legacy family, so Theia's Medium is family "Theia 0.3 Medium" with subfamily "Regular", while the typographic names keep "Theia 0.3" and "Medium". Glyphs export writes the typographic family to `familyName`. Builds warn about a legacy subfamily outside those four, and Workbench Sans is now family "Workbench Sans Text" with subfamily "Regular".
+- 1468f9a: `style.json` can set `"monospaced": true` and a PANOSE classification by
+  name, from the PANOSE 2.0 names for each family kind. Builds write
+  `post.isFixedPitch` and the OS/2 PANOSE bytes from them (they were always
+  zero), fill in PANOSE's spacing digit for a monospaced font, and warn about
+  glyphs whose width differs, at the default or anywhere across the axes.
+  Builds now print the font validator's warnings. Glyphs import and export map
+  them to the `isFixedPitch` and `panose` parameters; on import, an all-zero
+  PANOSE beside `isFixedPitch` counts as unspecified, a conflicting spacing
+  digit gives way to monospaced with a warning, and a Latin Symbol PANOSE must
+  hold the two digits the specification fixes.
+- 8d95d93: Compile OpenType layout the way Glyphs exports it. Feature code compiles with feaLib's semantics: named and inline glyph classes, multi-glyph rules, one lookup per feature block split where the type or flags change, `lookupflag` with mark filtering sets, named lookups, `languagesystem`, `script`, and `language`, and `aalt`. Builds add `mark` and `mkmk` positioning from anchors propagated through components, with positions that vary across masters, and a `GDEF` that classes glyphs from their category, anchors, and names. `withVariableFontLayout` attaches an `OpenTypeLayout` to a validated font, and the serializer emits `GSUB`, `GPOS`, and `GDEF` from it, using Extension lookups when offsets overflow. Glyphs imports now regenerate the entries Glyphs marks automatic from the current glyphs at build, validation, and export, keeping Glyphs' own code while the glyph set still produces it.
+
 ## 0.0.3
 
 ### Patch Changes

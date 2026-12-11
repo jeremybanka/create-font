@@ -1,5 +1,14 @@
 # @create-design/text
 
+## 0.0.24
+
+### Patch Changes
+
+- Updated dependencies [8d95d93]
+  - @create-art/vector-geometry@0.0.6
+  - @create-font/font-service@0.0.3
+  - @create-design/source@0.4.23
+
 ## 0.0.23
 
 ### Patch Changes
