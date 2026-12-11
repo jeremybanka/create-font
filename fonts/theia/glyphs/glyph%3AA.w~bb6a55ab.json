@@ -4,6 +4,26 @@
 	"layers": [
 		{
 			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:A.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:A.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:ogonek",
+					"name": "ogonek",
+					"x": 970,
+					"y": 0
+				},
+				{
+					"id": "anchor:A.w:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:top",
+					"name": "top",
+					"x": 496,
+					"y": 1044
+				}
+			],
 			"contours": [
 				{
 					"closed": true,
@@ -99,6 +119,26 @@
 		},
 		{
 			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:A.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:A.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:ogonek",
+					"name": "ogonek",
+					"x": 978,
+					"y": 0
+				},
+				{
+					"id": "anchor:A.w:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:top",
+					"name": "top",
+					"x": 496,
+					"y": 1044
+				}
+			],
 			"contours": [
 				{
 					"closed": true,
