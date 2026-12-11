@@ -25,6 +25,7 @@ await Promise.all([
 					"font-cli": resolve(packageRoot, `src/font-cli.ts`),
 					rpc: resolve(packageRoot, `src/rpc.ts`),
 					server: resolve(packageRoot, `src/server.ts`),
+					specimen: resolve(packageRoot, `src/specimen.ts`),
 				},
 				fileName: (_format, entryName) => `${entryName}.js`,
 				formats: [`es`],

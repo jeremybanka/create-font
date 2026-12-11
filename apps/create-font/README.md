@@ -124,6 +124,26 @@ One Ctrl-C gracefully closes the workspace server.
 
 `font serve` remains an alias for `font dev`.
 
+## Specimens
+
+`create-font/specimen` renders a font project's specimen as a PDF with
+`mondrian.pdf`. The specimen has a cover with the named instances as a
+weight waterfall and sample text shaped with the font's GSUB. After the
+cover, it shows every glyph at each end of every axis. Glyphs are drawn as
+paths from the model `font build` serializes, evaluated at each location. So
+the specimen doesn't depend on a PDF renderer's handling of variable fonts.
+The same font always produces the same bytes.
+
+```ts
+import { renderProjectSpecimen } from "create-font/specimen"
+
+const pdf = await renderProjectSpecimen(`fonts/theia`)
+```
+
+`renderSpecimen(font, { family, version })` renders an already compiled
+font. A font package checks its specimen into its tests; see
+[`fonts/README.md`](../../fonts/README.md#a-font-as-a-package).
+
 ## Shell completion
 
 Both executables can install dynamic completion for Bash, Zsh, Fish, Nushell,

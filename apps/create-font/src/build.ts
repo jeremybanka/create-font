@@ -32,7 +32,7 @@ export type { BuildResult } from "@create-font/server"
 function failure(
 	root: string,
 	errors: readonly BuildDiagnostic[],
-): BuildResult {
+): BuildFailure {
 	if (errors.length === 0) throw new Error(`A failed build needs a diagnostic.`)
 	return {
 		ok: false,
@@ -50,9 +50,82 @@ function outputDirectory(root: string): string {
 	return resolve(root, `dist`)
 }
 
+type BuildFailure = Extract<BuildResult, { ok: false }>
+
+/** A font project compiled to the font its build writes, before writing. */
+export type CompiledProject = Readonly<{
+	ok: true
+	root: string
+	/** The serialized font's model, with its layout and timestamps. */
+	font: VariableFont
+	bytes: Uint8Array
+	/** The family without the beta version, as `font.css` declares it. */
+	family: string
+	version: string
+	warnings: readonly BuildDiagnostic[]
+}>
+
 export async function buildProject(
 	rootInput: string = process.cwd(),
 ): Promise<BuildResult> {
+	const compiled = await compileProject(rootInput)
+	if (!compiled.ok) return compiled
+	const { root, font: built, bytes, warnings } = compiled
+
+	const directory = outputDirectory(root)
+	const fontFile = `${basename(root)}.ttf`
+	const description = describeFontPackage(built, bytes, {
+		family: compiled.family,
+		version: compiled.version,
+	})
+	const files = fontPackageFiles(
+		description,
+		fontFile,
+		Number(built.style.weightClass),
+	)
+	const outputs: [string, ...string[]] = [resolve(directory, fontFile)]
+	const contents: Uint8Array[] = [bytes]
+	for (const [name, text] of [
+		[`font.css`, files.css],
+		[`font.css.d.ts`, files.cssDts],
+		[`index.js`, files.js],
+		[`index.d.ts`, files.dts],
+	] as const) {
+		outputs.push(resolve(directory, name))
+		contents.push(new TextEncoder().encode(text))
+	}
+	for (const [index, output] of outputs.entries()) {
+		const temporary = resolve(
+			directory,
+			`.${basename(output)}.${randomUUID()}.tmp`,
+		)
+		try {
+			await mkdir(directory, { recursive: true })
+			await writeFile(temporary, contents[index]!, { flag: `wx` })
+			await rename(temporary, output)
+		} catch (error) {
+			await rm(temporary, { force: true }).catch(() => undefined)
+			return failure(root, [
+				{
+					code: `build.output_failed`,
+					message: error instanceof Error ? error.message : String(error),
+					path: output,
+					severity: `error`,
+				},
+			])
+		}
+	}
+
+	return { ok: true, root, outputs, warnings }
+}
+
+/**
+ * Read, validate and compile a font project to the font `font build` writes,
+ * without writing anything.
+ */
+export async function compileProject(
+	rootInput: string = process.cwd(),
+): Promise<CompiledProject | BuildFailure> {
 	const root = resolve(rootInput)
 	const rootStats = await stat(root).catch(() => undefined)
 
@@ -197,52 +270,15 @@ export async function buildProject(
 			},
 		])
 	}
-
-	const directory = outputDirectory(root)
-	const fontFile = `${basename(root)}.ttf`
-	const description = describeFontPackage(built, bytes, {
+	return {
+		ok: true,
+		root,
+		font: built,
+		bytes,
 		family: source.names.typographicFamily,
 		version: source.version,
-	})
-	const files = fontPackageFiles(
-		description,
-		fontFile,
-		Number(built.style.weightClass),
-	)
-	const outputs: [string, ...string[]] = [resolve(directory, fontFile)]
-	const contents: Uint8Array[] = [bytes]
-	for (const [name, text] of [
-		[`font.css`, files.css],
-		[`font.css.d.ts`, files.cssDts],
-		[`index.js`, files.js],
-		[`index.d.ts`, files.dts],
-	] as const) {
-		outputs.push(resolve(directory, name))
-		contents.push(new TextEncoder().encode(text))
+		warnings,
 	}
-	for (const [index, output] of outputs.entries()) {
-		const temporary = resolve(
-			directory,
-			`.${basename(output)}.${randomUUID()}.tmp`,
-		)
-		try {
-			await mkdir(directory, { recursive: true })
-			await writeFile(temporary, contents[index]!, { flag: `wx` })
-			await rename(temporary, output)
-		} catch (error) {
-			await rm(temporary, { force: true }).catch(() => undefined)
-			return failure(root, [
-				{
-					code: `build.output_failed`,
-					message: error instanceof Error ? error.message : String(error),
-					path: output,
-					severity: `error`,
-				},
-			])
-		}
-	}
-
-	return { ok: true, root, outputs, warnings }
 }
 
 /**

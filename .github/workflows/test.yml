@@ -173,6 +173,70 @@ jobs:
       - uses: ./.github/actions/setup-node-test-runtime
       - run: node scripts/node-test-shards.ts create-font-source-pipeline
 
+  fonts:
+    name: Fonts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FONTSPECTOR_VERSION: 1.9.3
+      FONTSPECTOR_SHA256: 4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup-node-test-runtime
+      # Each font package carries its own build, lint, test and fontspector
+      # scripts; this job runs them for every package under fonts/. The
+      # checks after the build run independently, so one failure doesn't
+      # hide another.
+      - name: Build fonts
+        id: build
+        run: >-
+          pnpm
+          --filter './fonts/*...'
+          --filter '!dprint-plugin-fea'
+          --filter '!@create-font/fea-rs-wasm'
+          build
+      - name: Lint fonts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter './fonts/*' --if-present --no-bail run lint
+      - name: Verify specimens
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/node-test-shards.ts fonts
+      - name: Upload specimen differences
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: specimen-differences
+          path: fonts/*/artifacts/pdf
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Install fontspector
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          archive="fontspector-${FONTSPECTOR_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/fonttools/fontspector/releases/download/fontspector-v${FONTSPECTOR_VERSION}/$archive"
+          echo "${FONTSPECTOR_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/fontspector"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/fontspector" --strip-components=1
+          echo "$RUNNER_TEMP/fontspector" >> "$GITHUB_PATH"
+      # Each package logs its full report and writes it as Markdown beside
+      # itself; any FAIL fails the step.
+      - name: Run fontspector
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          pnpm --filter './fonts/*' --if-present --no-bail run fontspector
+          --ghmarkdown fontspector.md
+      - name: Summarize fontspector
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for report in fonts/*/fontspector.md; do
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          done
+
   node-filesystem-integration:
     name: Filesystem
     runs-on: ubuntu-latest

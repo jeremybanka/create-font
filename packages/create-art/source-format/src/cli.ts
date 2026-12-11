@@ -21,6 +21,8 @@ const ignoredDirectoryNames = new Set([
 	".create-font",
 	".git",
 	"node_modules",
+	// mondrian.pdf's checked-in visual artifacts, which it writes itself.
+	"__pdf_artifacts__",
 ])
 
 export type SourceFormatCliIo = Readonly<{

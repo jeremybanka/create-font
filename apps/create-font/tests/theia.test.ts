@@ -23,19 +23,33 @@ function quietIo() {
 	}
 }
 
-/** What Theia keeps as a package beside its source, which no import writes. */
-const PACKAGE_ENTRIES = new Set([
-	`README.md`,
-	`LICENSE`,
-	`dist`,
-	`node_modules`,
+/**
+ * What a Glyphs import writes: the source format's own directories, the
+ * Glyphs-only data under interchange/, and the JSON units at the root. The
+ * rest of the directory is Theia's package: its README, license, tests and
+ * build output.
+ */
+const IMPORTED_DIRECTORIES = new Set([
+	`axes`,
+	`cmap`,
+	`features`,
+	`glyphs`,
+	`instances`,
+	`interchange`,
+	`masters`,
 ])
 
 async function projectFiles(root: string): Promise<Map<string, string>> {
 	const files = new Map<string, string>()
 	async function walk(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
-			if (directory === root && PACKAGE_ENTRIES.has(entry.name)) continue
+			if (
+				directory === root &&
+				(entry.isDirectory()
+					? !IMPORTED_DIRECTORIES.has(entry.name)
+					: !entry.name.endsWith(`.json`))
+			)
+				continue
 			const absolute = join(directory, entry.name)
 			if (entry.isDirectory()) await walk(absolute)
 			else

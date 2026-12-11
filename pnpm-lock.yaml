@@ -411,6 +411,9 @@ importers:
       elysia:
         specifier: 1.4.32
         version: 1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1)(openapi-types@12.1.3)(typescript@7.0.2)
+      mondrian.pdf:
+        specifier: 0.1.16
+        version: 0.1.16(vitest@5.1.2)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -463,6 +466,12 @@ importers:
       create-font:
         specifier: workspace:*
         version: link:../../apps/create-font
+      mondrian.pdf:
+        specifier: 0.1.16
+        version: 0.1.16(vitest@5.1.2)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1))(happy-dom@21.0.4)
 
   fonts/workbench-sans: {}
 

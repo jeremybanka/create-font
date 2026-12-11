@@ -50,6 +50,15 @@ The package's `build` script, `font build`, writes `dist/`: the variable
 TrueType font, the stylesheet and the description. From the repository root,
 `pnpm font build theia` does the same.
 
+## Checks
+
+Theia's package scripts are the model for font CI in this repository; see
+[`fonts/README.md`](../README.md#a-font-as-a-package). `pnpm build` writes
+`dist/`, `pnpm lint` checks the feature code, `pnpm test` compares the
+specimen with the pages in `tests/__pdf_artifacts__/specimen`, and
+`pnpm fontspector` fails on any FAIL diagnostic. After changing the font, run
+`pnpm test` to redraw the specimen and commit the changed pages with it.
+
 Theia's version is the `version` in `package.json`, so changesets bumps it
 like any package in the workspace: add a changeset for `@librefonts/theia`,
 then run `pnpm release:version`. The build derives the font revision, the
