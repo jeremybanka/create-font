@@ -49,9 +49,8 @@ implementations are licensed under the Mozilla Public License, version 2.0
 - packages/create-font/target/**
 - packages/create-art/vector-geometry/**
 
-The Theia font, including its source under fonts/theia/** and its notice at
-fonts/theia.MPL.txt, is also licensed under the Mozilla Public License, version
-2.0.
+The Theia font, including its source and its notice at fonts/theia/LICENSE,
+is also licensed under the Mozilla Public License, version 2.0.
 
 The full license is in LICENSES/MPL-2.0.txt.
 

@@ -115,6 +115,25 @@ describe("create-art source formatting contract", () => {
 		)
 	})
 
+	it("keeps a package manifest's member order, which exports depend on", () => {
+		const value = {
+			name: "fixture",
+			exports: {
+				".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
+			},
+		}
+		const formatted = formatSourceJson(value, "fonts/fixture/package.json")
+		expect(formatted.indexOf('"types"')).toBeLessThan(
+			formatted.indexOf('"default"'),
+		)
+		expect(formatSourceJson(JSON.parse(formatted), "package.json")).toBe(
+			formatted,
+		)
+		// Other source JSON still sorts its members.
+		const sorted = formatSourceJson(value.exports["."])
+		expect(sorted.indexOf('"default"')).toBeLessThan(sorted.indexOf('"types"'))
+	})
+
 	it("formats Adobe feature text idempotently with LF", () => {
 		const formatted = formatSourceFea(
 			"feature liga {\r\n sub f i by f_i;\r\n} liga;\r\n",

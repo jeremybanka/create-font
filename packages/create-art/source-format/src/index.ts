@@ -4,6 +4,7 @@ import { createContext } from "@dprint/formatter"
 import { getPath as getJsonPluginPath } from "@dprint/json"
 
 import {
+	isPackageManifestPath,
 	sourceFormatFeaConfiguration,
 	sourceFormatConfiguration,
 	sourceFormatJsonConfiguration,
@@ -35,7 +36,11 @@ function exactlyOneLf(text: string): string {
 	return `${text.replace(/(?:\r\n?|\n)+$/u, "")}\n`
 }
 
-/** Format validated JSON with the trusted, package-pinned dprint plugin. */
+/**
+ * Format validated JSON with the trusted, package-pinned dprint plugin. Object
+ * members are sorted, except in a package manifest, where their order is
+ * significant.
+ */
 export function formatSourceJson(
 	value: SourceJsonValue,
 	filePath = "source.json",
@@ -43,7 +48,9 @@ export function formatSourceJson(
 	return exactlyOneLf(
 		context.formatText({
 			filePath,
-			fileText: stringifySourceJson(value),
+			fileText: stringifySourceJson(value, {
+				sortKeys: !isPackageManifestPath(filePath),
+			}),
 		}),
 	)
 }

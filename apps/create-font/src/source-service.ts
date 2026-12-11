@@ -31,6 +31,7 @@ import {
 	assembleEditorFontSource,
 	formatSourceUnit,
 	parseSourceUnitText,
+	sourceUnitDescriptors,
 	sourceUnitKindForPath,
 	type FontSourceDirectoryFiles,
 	type SourceDiagnostic,
@@ -181,9 +182,28 @@ function normalizeUnitPath(path: string): string {
  * Project directories that hold data for other tools rather than create-font
  * source units, such as the Glyphs.app interchange written by `--from`.
  */
+/**
+ * The top-level directories the source format defines. A font project is also
+ * a workspace package, so anything else at its root (node_modules, dist, tests,
+ * interchange data) is not source.
+ */
+const SOURCE_DIRECTORIES: ReadonlySet<string> = new Set(
+	Object.values(sourceUnitDescriptors).flatMap((descriptor) => {
+		const path =
+			descriptor.cardinality === `collection`
+				? descriptor.directory
+				: descriptor.path
+		const [first, ...rest] = path.split(`/`)
+		return descriptor.cardinality === `collection` || rest.length > 0
+			? [first!]
+			: []
+	}),
+)
+
 function isForeignDirectory(root: string, directory: string, name: string) {
 	return (
-		name === `.create-font` || (directory === root && name === `interchange`)
+		name === `.create-font` ||
+		(directory === root && !SOURCE_DIRECTORIES.has(name))
 	)
 }
 
@@ -193,7 +213,8 @@ async function collectSourcePaths(
 ): Promise<readonly string[]> {
 	const paths: string[] = []
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
-		if (isForeignDirectory(root, directory, entry.name)) continue
+		if (entry.isDirectory() && isForeignDirectory(root, directory, entry.name))
+			continue
 		const absolute = join(directory, entry.name)
 		if (entry.isSymbolicLink()) {
 			throw new Error(`Font source cannot contain symbolic links: ${absolute}`)

@@ -70,11 +70,25 @@ again, and is diagnosed with a warning. See the `@create-font/glyphs-app`
 support table for the complete conversion contract and limits.
 
 `font build [name]` validates the selected directory source, projects it through
-the editor compiler, and emits a deterministic variable TrueType font. Outputs
-stay outside canonical source below
-`artifacts/<project>/<PostScriptName>.ttf`; the command prints the absolute
-artifact path on success. The file is replaced atomically only after source
-validation, target ingestion, and serialization complete.
+the editor compiler, and emits a deterministic variable TrueType font. Run
+inside a font project, it builds that project, so a font's own package
+`build` script can be `font build`.
+
+A font project is also a workspace package, and the build writes to its
+`dist/`:
+
+- `<project>.ttf`, the font, named after the project directory so a package's
+  exports stay fixed across versions;
+- `font.css`, an `@font-face` rule with a relative `url()` that bundlers
+  resolve and hash, covering the `wght` and `wdth` axis ranges, and
+  `font.css.d.ts`, so TypeScript accepts the stylesheet import;
+- `index.js` and `index.d.ts`, the font's family, version, axes, named
+  instances, layout features and vertical metrics, typed as literal values.
+
+The source reader only looks in the source format's own directories, so
+`dist/`, `node_modules/` and tests beside the source are not source. The
+command prints each output's absolute path. Each file is replaced atomically
+only after source validation, target ingestion, and serialization complete.
 
 Run `npm exec -- font build workbench-sans` to build with Node, or invoke the
 same local executable with Bun.
