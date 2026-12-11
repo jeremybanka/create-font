@@ -9,7 +9,6 @@ import {
 	type FeaSyntaxNode,
 	type FeaSyntaxRange,
 	type FeaSyntaxToken,
-	type FeatureSubstitutionIr,
 } from "./fea-core.ts"
 
 export interface FeaProjectGlyph {
@@ -35,8 +34,6 @@ export interface FeaAnalysisDocument {
 export interface FeaProjectAnalysis {
 	readonly diagnostics: readonly FeaAnalysisDiagnostic[]
 	readonly documents: readonly FeaAnalysisDocument[]
-	/** Literal substitutions for the editor's preview shaper. */
-	readonly ir: readonly FeatureSubstitutionIr[]
 	/**
 	 * The layout compiled from every document that parsed; partial when
 	 * any document has errors, so check `ok` before building with it.
@@ -360,7 +357,6 @@ export function analyzeFeaProjectWithParser(
 		documents: [...documents.values()].toSorted((left, right) =>
 			left.path.localeCompare(right.path),
 		),
-		ir: compiled.ir,
 		layout: compiled.layout,
 		ok: !orderedDiagnostics.some(
 			(diagnostic) => diagnostic.severity === "error",

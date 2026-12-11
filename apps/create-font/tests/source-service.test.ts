@@ -21,13 +21,12 @@ import {
 	type SourceChangedEvent,
 } from "@create-font/server"
 import {
+	analyzeFeaProject,
 	assembleEditorFontSource,
-	lowerFeaSubstitutions,
-	parseFea,
 } from "@create-font/source"
 import { assembleEditorFontSource as assembleBrowserEditorFontSource } from "@create-font/source/browser"
 import { createFontEditorState } from "@create-font/states"
-import { applySubstitutions } from "@create-font/target"
+import { applyGsub } from "@create-font/target"
 
 import {
 	createFileSystemSourceService,
@@ -641,34 +640,35 @@ describe(`filesystem font source service`, () => {
 			assembled.value.cmap.some((entry) => entry.glyphId === `glyph:f_i`),
 		).toBe(false)
 
-		const parsedFeatures = parseFea(
-			await readFile(resolve(projectRoot, `features`, `layout.fea`), `utf8`),
-		)
-		expect(parsedFeatures.ok).toBe(true)
-		if (!parsedFeatures.ok) return
+		const analysis = analyzeFeaProject({
+			entries: [`features/layout.fea`],
+			glyphs: assembled.value.glyphs.map((glyph, id) => ({
+				export: glyph.export,
+				id,
+				name: glyph.name,
+			})),
+			sources: new Map([
+				[
+					`features/layout.fea`,
+					await readFile(
+						resolve(projectRoot, `features`, `layout.fea`),
+						`utf8`,
+					),
+				],
+			]),
+		})
+		expect(analysis.ok).toBe(true)
 		const glyphIndices = new Map(
 			assembled.value.glyphs.map((glyph, index) => [glyph.name, index]),
 		)
-		const loweredFeatures = lowerFeaSubstitutions(
-			parsedFeatures.value,
-			glyphIndices,
-		)
-		expect(loweredFeatures.errors).toEqual([])
-		expect(loweredFeatures.ir).toEqual([
-			expect.objectContaining({
-				feature: `liga`,
-				from: [glyphIndices.get(`f`), glyphIndices.get(`i`)],
-				to: glyphIndices.get(`f_i`),
-			}),
-		])
 		const input = [
 			{ glyph: glyphIndices.get(`f`)!, textStart: 0, textEnd: 1 },
 			{ glyph: glyphIndices.get(`i`)!, textStart: 1, textEnd: 2 },
 		]
 		expect(
-			applySubstitutions(input, loweredFeatures.ir, new Set([`liga`])),
+			applyGsub(analysis.layout, input, { features: new Set([`liga`]) }),
 		).toEqual([{ glyph: glyphIndices.get(`f_i`), textStart: 0, textEnd: 2 }])
-		expect(applySubstitutions(input, loweredFeatures.ir, new Set())).toEqual(
+		expect(applyGsub(analysis.layout, input, { features: new Set() })).toEqual(
 			input,
 		)
 

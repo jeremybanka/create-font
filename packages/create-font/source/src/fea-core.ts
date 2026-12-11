@@ -75,14 +75,6 @@ export type FeaParseResult =
 	| { readonly ok: true; readonly value: FeaDocumentAst }
 	| { readonly ok: false; readonly errors: readonly FeaDiagnostic[] }
 
-export interface FeatureSubstitutionIr {
-	readonly feature: string
-	readonly from: readonly number[]
-	readonly to: number
-	readonly contextIndex?: number
-	readonly range: FeaSourceRange
-}
-
 export type FeaParserBinding = (source: string) => string
 
 type PositionForRange = (range: FeaSyntaxRange) => FeaSourceRange
@@ -367,43 +359,4 @@ export function createFeaApi(parseWithBinding: FeaParserBinding): {
 	const parseFea = (source: string) => parseDocument(source, false)
 	const parseFeaAnalysis = (source: string) => parseDocument(source, true)
 	return { parseFea, parseFeaAnalysis, parseFeaSyntax }
-}
-
-/** Resolves glyph names only after parsing, producing stable compiler-facing glyph IDs. */
-export function lowerFeaSubstitutions(
-	document: FeaDocumentAst,
-	glyphs: ReadonlyMap<string, number>,
-): {
-	readonly ir: readonly FeatureSubstitutionIr[]
-	readonly errors: readonly FeaDiagnostic[]
-} {
-	const ir: FeatureSubstitutionIr[] = []
-	const errors: FeaDiagnostic[] = []
-	for (const feature of document.features) {
-		for (const statement of feature.statements) {
-			const from = statement.from.map((name) => glyphs.get(name))
-			const to = glyphs.get(statement.to)
-			const missing = statement.from.filter(
-				(_, index) => from[index] === undefined,
-			)
-			if (to === undefined) missing.push(statement.to)
-			if (missing.length > 0) {
-				errors.push({
-					message: `Unknown glyph${missing.length === 1 ? "" : "s"}: ${missing.join(", ")}.`,
-					range: statement.range,
-				})
-				continue
-			}
-			ir.push({
-				feature: feature.tag,
-				from: from as number[],
-				to: to!,
-				...(statement.markedIndex === undefined
-					? {}
-					: { contextIndex: statement.markedIndex }),
-				range: statement.range,
-			})
-		}
-	}
-	return { ir, errors }
 }

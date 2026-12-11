@@ -3,7 +3,6 @@ import type { EditorFontSource } from "@create-font/states"
 export {
 	analyzeFeaProject,
 	initializeFeaParser,
-	lowerFeaSubstitutions,
 	parseFea,
 	parseFeaSyntax,
 } from "./fea-browser.ts"
@@ -33,7 +32,6 @@ export type {
 	FeaSyntaxNode,
 	FeaSyntaxRange,
 	FeaSyntaxToken,
-	FeatureSubstitutionIr,
 } from "./fea-browser.ts"
 
 import { fromEditorFontFile, toEditorFontFile } from "./codec.ts"

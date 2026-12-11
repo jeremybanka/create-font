@@ -1,9 +1,10 @@
 import type { EditorFontSource } from "@create-font/states"
+import type { OpenTypeLayout } from "@create-font/target"
 
 import type { EditorVersionControl } from "./version-control.ts"
 
 export type EditorBrowserOptions = Readonly<{
-	featureSubstitutions?: readonly EditorFeatureSubstitution[]
+	featureLayout?: EditorFeatureLayout
 	onSourceChange?: (source: EditorFontSource) => Promise<void> | void
 	onSourceDirty?: (source: EditorFontSource) => void
 	source: EditorFontSource
@@ -21,11 +22,14 @@ export type EditorWorkspaceProject = Readonly<{
 	projects: readonly Readonly<{ id: string; name: string; path: string }>[]
 }>
 
-export interface EditorFeatureSubstitution {
-	readonly feature: string
-	readonly from: readonly string[]
-	readonly to: string
-	readonly contextIndex?: number
+/**
+ * The font's compiled layout, which the canvas shapes its text with and the
+ * live preview font carries. Layout glyph numbers are positions in
+ * `glyphIds`.
+ */
+export interface EditorFeatureLayout {
+	readonly glyphIds: readonly string[]
+	readonly layout: OpenTypeLayout
 }
 
 export type MountedEditor = Readonly<{

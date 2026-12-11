@@ -1,7 +1,7 @@
 import {
 	ingestVariableFont,
 	serializeVariableFont,
-	withVariableFontSubstitutions,
+	withVariableFontLayout,
 	type VariableFontSource,
 } from "@create-font/target"
 import { describe, expect, test } from "vite-plus/test"
@@ -76,9 +76,19 @@ function fixtureBytes(): Uint8Array {
 	}
 	const ingested = ingestVariableFont(expanded)
 	if (!ingested.ok) throw new Error(JSON.stringify(ingested.errors))
-	const withLayout = withVariableFontSubstitutions(ingested.value, [
-		{ feature: "liga", from: [2, 3], to: 4 },
-	])
+	const withLayout = withVariableFontLayout(ingested.value, {
+		gsub: {
+			lookups: [
+				{
+					type: "ligature",
+					flags: 0,
+					ligatures: [{ components: [2, 3], glyph: 4 }],
+				},
+			],
+			features: [{ tag: "liga", lookups: [0] }],
+			languageSystems: [{ script: "DFLT", language: "dflt", features: [0] }],
+		},
+	})
 	return serializeVariableFont(withLayout)
 }
 

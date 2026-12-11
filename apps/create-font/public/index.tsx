@@ -203,9 +203,7 @@ let renderedSource = false
 let mountedEditor: MountedEditor | null = null
 let currentSource: EditorFontSource | null = null
 let currentValidation: FontValidationStatus | null = null
-let currentFeatureSubstitutions: NonNullable<
-	EditorBrowserOptions["featureSubstitutions"]
-> = []
+let currentFeatureLayout: EditorBrowserOptions["featureLayout"]
 let versionControlState: Readonly<{
 	comparison?: NonNullable<EditorBrowserOptions["versionControl"]>["comparison"]
 	error?: string
@@ -487,20 +485,18 @@ async function showSource(
 			throw new Error(
 				analysis.diagnostics[0]?.message ?? `Feature analysis failed.`,
 			)
-		currentFeatureSubstitutions = analysis.ir.map((rule) => ({
-			feature: rule.feature,
-			from: rule.from.map((index) => source.glyphs[index]?.id ?? ""),
-			to: source.glyphs[rule.to]?.id ?? "",
-			...(rule.contextIndex === undefined
-				? {}
-				: { contextIndex: rule.contextIndex }),
-		}))
+		currentFeatureLayout = {
+			glyphIds: source.glyphs.map((glyph) => glyph.id),
+			layout: analysis.layout,
+		}
 	}
 	const finish = initialRender
 		? startupTimeline.startPhase(`editor-hydration-render`)
 		: undefined
 	const options: EditorBrowserOptions = {
-		featureSubstitutions: currentFeatureSubstitutions,
+		...(currentFeatureLayout === undefined
+			? {}
+			: { featureLayout: currentFeatureLayout }),
 		onSourceChange: saveSource,
 		onSourceDirty: markSourceDirty,
 		source,

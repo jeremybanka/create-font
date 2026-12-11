@@ -23,11 +23,17 @@ import {
 import type { RegularAtomToken } from "atom.io"
 
 import { makeDemoFont } from "./demo-font.ts"
-import type { EditorFeatureSubstitution } from "./browser-api.ts"
+import type { EditorFeatureLayout } from "./browser-api.ts"
 import type { CanvasView } from "./canvas-view.ts"
 import type { CurvatureSide } from "./curvature-comb.ts"
 import { createFontFaviconPreview } from "./document-metadata.ts"
 import { createGlyphPreview, type GlyphPreview } from "./glyph-preview.ts"
+import {
+	prepareFeatureLayout,
+	shapePreviewLine,
+	type PreparedFeatureLayout,
+	type PreviewCluster,
+} from "./preview-shaping.ts"
 import { createLiveFontCompiler } from "./live-font-compilation.ts"
 import { resolveVariableGlyph, type ResolvedGlyph } from "./geometry.ts"
 import type { EditorSelectionTarget } from "./outline-selection.ts"
@@ -156,7 +162,7 @@ function validationStatus(
 export function createEditorWorkspace(
 	source: EditorFontSource = makeDemoFont(),
 	initialValidation?: EditorValidationStatus,
-	initialFeatureSubstitutions: readonly EditorFeatureSubstitution[] = [],
+	initialFeatureLayout?: EditorFeatureLayout,
 ) {
 	const font = createFontEditorState({ key: "create-font/editor/font" })
 	font.actions.load(source)
@@ -192,22 +198,26 @@ export function createEditorWorkspace(
 		key: "previewText",
 		default: "AHO\nnon",
 	})
-	const featureSubstitutionsAtom = font.silo.atom<
-		readonly EditorFeatureSubstitution[]
-	>({
-		key: "featureSubstitutions",
-		default: Object.freeze(initialFeatureSubstitutions),
-	})
+	const previewFeatureLayoutAtom = font.silo.atom<PreparedFeatureLayout | null>(
+		{
+			key: "previewFeatureLayout",
+			default:
+				initialFeatureLayout === undefined
+					? null
+					: prepareFeatureLayout(initialFeatureLayout),
+		},
+	)
 	const fontFeaturesEnabledAtom = font.silo.atom<boolean>({
 		key: "fontFeaturesEnabled",
 		default: true,
 	})
-	font.actions.setFeatureSubstitutions(
-		initialFeatureSubstitutions.map((rule) => ({
-			...rule,
-			from: rule.from as readonly GlyphId[],
-			to: rule.to as GlyphId,
-		})),
+	font.actions.setFeatureLayout(
+		initialFeatureLayout === undefined
+			? null
+			: {
+					glyphIds: initialFeatureLayout.glyphIds as readonly GlyphId[],
+					layout: initialFeatureLayout.layout,
+				},
 	)
 	const caretIndexAtom = font.silo.atom<number>({
 		key: "caretIndex",
@@ -514,7 +524,6 @@ export function createEditorWorkspace(
 							kerningLocation.ok ? kerningLocation.value : {},
 						)
 			const fontFeaturesEnabled = get(fontFeaturesEnabledAtom)
-			const featureSubstitutions = get(featureSubstitutionsAtom)
 			const readGlyphSource = (glyphId: GlyphId) =>
 				font.silo.getState(font.selectors.glyphSource, glyphId)
 			const readEditorGlyph = (glyphId: GlyphId) =>
@@ -527,24 +536,38 @@ export function createEditorWorkspace(
 				GlyphId,
 				ReturnType<typeof readEditorGlyph>
 			>()
-			const runGlyphIds = characters.flatMap((character) => {
-				if (character === "\n") return []
+			// Shape each line, as a text field would, before reading glyphs.
+			const featureLayout = fontFeaturesEnabled
+				? get(previewFeatureLayoutAtom)
+				: null
+			const lines: (readonly PreviewCluster[])[] = []
+			const lineBreaks: { textStart: number; textEnd: number }[] = []
+			let line: PreviewCluster[] = []
+			let textOffset = 0
+			for (const character of characters) {
+				const textStart = textOffset
+				textOffset += character.length
+				if (character === "\n") {
+					lines.push(shapePreviewLine(previewText, line, featureLayout))
+					lineBreaks.push({ textStart, textEnd: textOffset })
+					line = []
+					continue
+				}
 				const codePoint = character.codePointAt(0)
-				return [
-					codePoint === undefined
-						? fallbackId
-						: (byCodePoint.get(codePoint) ?? fallbackId),
-				]
-			})
-			const sourceGlyphIds = new Set([
-				...runGlyphIds,
-				...(fontFeaturesEnabled
-					? featureSubstitutions.map((rule) => rule.to as GlyphId)
-					: []),
-			])
-			for (const glyphId of sourceGlyphIds) {
-				glyphSourceById.set(glyphId, readGlyphSource(glyphId))
-				editorGlyphById.set(glyphId, readEditorGlyph(glyphId))
+				line.push({
+					glyphId:
+						codePoint === undefined
+							? fallbackId
+							: (byCodePoint.get(codePoint) ?? fallbackId),
+					textStart,
+					textEnd: textOffset,
+				})
+			}
+			lines.push(shapePreviewLine(previewText, line, featureLayout))
+			for (const cluster of lines.flat()) {
+				if (glyphSourceById.has(cluster.glyphId)) continue
+				glyphSourceById.set(cluster.glyphId, readGlyphSource(cluster.glyphId))
+				editorGlyphById.set(cluster.glyphId, readEditorGlyph(cluster.glyphId))
 			}
 			const signature = [
 				activeMasterId,
@@ -560,7 +583,7 @@ export function createEditorWorkspace(
 				kerningModel,
 				kerningMasterId,
 				fontFeaturesEnabled,
-				featureSubstitutions,
+				featureLayout,
 				...[...glyphSourceById].flat(),
 				...[...editorGlyphById].flat(),
 			]
@@ -574,112 +597,39 @@ export function createEditorWorkspace(
 				return previewRunCache.value
 			}
 			const run: PreviewRunItem[] = []
-			let previousGlyphId: GlyphId | null = null
-			let textOffset = 0
-			for (const character of characters) {
-				const textStart = textOffset
-				textOffset += character.length
-				if (character === "\n") {
-					run.push({ kind: "line-break", textStart, textEnd: textOffset })
-					previousGlyphId = null
-					continue
+			for (const [lineIndex, shapedLine] of lines.entries()) {
+				let previousGlyphId: GlyphId | null = null
+				for (const { glyphId, textStart, textEnd } of shapedLine) {
+					const result = glyphSourceById.get(glyphId)
+					const editorGlyph = editorGlyphById.get(glyphId)
+					run.push({
+						kind: "glyph",
+						character: previewText.slice(textStart, textEnd),
+						textStart,
+						textEnd,
+						glyphId,
+						kerningBefore:
+							previousGlyphId === null
+								? 0
+								: kerningBetween(previousGlyphId, glyphId),
+						glyph: result?.ok
+							? resolveVariableGlyph(glyphId, result.value, axes, location)
+							: null,
+						sourcePreview:
+							editorGlyph === null || editorGlyph === undefined
+								? null
+								: createGlyphPreview(
+										editorGlyph,
+										activeMasterId,
+										metrics,
+										unitsPerEm,
+									),
+					})
+					previousGlyphId = glyphId
 				}
-				const codePoint = character.codePointAt(0)
-				const glyphId =
-					codePoint === undefined
-						? fallbackId
-						: (byCodePoint.get(codePoint) ?? fallbackId)
-				const result = glyphSourceById.get(glyphId)
-				const editorGlyph = editorGlyphById.get(glyphId)
-				run.push({
-					kind: "glyph",
-					character,
-					textStart,
-					textEnd: textOffset,
-					glyphId,
-					kerningBefore:
-						previousGlyphId === null
-							? 0
-							: kerningBetween(previousGlyphId, glyphId),
-					glyph: result?.ok
-						? resolveVariableGlyph(glyphId, result.value, axes, location)
-						: null,
-					sourcePreview:
-						editorGlyph === null || editorGlyph === undefined
-							? null
-							: createGlyphPreview(
-									editorGlyph,
-									activeMasterId,
-									metrics,
-									unitsPerEm,
-								),
-				})
-				previousGlyphId = glyphId
-			}
-			if (!fontFeaturesEnabled) {
-				const value = Object.freeze(run)
-				previewRunCache = Object.freeze({ signature, value })
-				return value
-			}
-			for (const rule of featureSubstitutions) {
-				if (rule.feature !== "liga" && rule.feature !== "calt") continue
-				for (
-					let index = 0;
-					index <= run.length - rule.from.length;
-					index += 1
-				) {
-					const input = run.slice(index, index + rule.from.length)
-					if (
-						rule.from.length === 0 ||
-						!input.every(
-							(item, offset) =>
-								item.kind === "glyph" && item.glyphId === rule.from[offset],
-						)
-					)
-						continue
-					const replacementId = rule.to as GlyphId
-					const editorGlyph = editorGlyphById.get(replacementId)
-					const contextualTarget =
-						rule.contextIndex === undefined
-							? undefined
-							: input[rule.contextIndex]
-					const first = contextualTarget ?? input[0]
-					const last = contextualTarget ?? input.at(-1)
-					if (
-						editorGlyph === null ||
-						editorGlyph === undefined ||
-						first === undefined ||
-						last === undefined
-					) {
-						continue
-					}
-					const result = glyphSourceById.get(replacementId)
-					run.splice(
-						index + (rule.contextIndex ?? 0),
-						rule.contextIndex === undefined ? input.length : 1,
-						{
-							kind: "glyph",
-							character: previewText.slice(first.textStart, last.textEnd),
-							textStart: first.textStart,
-							textEnd: last.textEnd,
-							glyphId: replacementId,
-							glyph: result?.ok
-								? resolveVariableGlyph(
-										replacementId,
-										result.value,
-										axes,
-										location,
-									)
-								: null,
-							sourcePreview: createGlyphPreview(
-								editorGlyph,
-								activeMasterId,
-								metrics,
-								unitsPerEm,
-							),
-						},
-					)
-				}
+				const lineBreak = lineBreaks[lineIndex]
+				if (lineBreak !== undefined)
+					run.push({ kind: "line-break", ...lineBreak })
 			}
 			const value = Object.freeze(run)
 			previewRunCache = Object.freeze({ signature, value })
@@ -704,7 +654,7 @@ export function createEditorWorkspace(
 				if (glyph?.name === ".notdef") break
 			}
 			get(fontFeaturesEnabledAtom)
-			get(featureSubstitutionsAtom)
+			get(previewFeatureLayoutAtom)
 			const previewRun = font.silo.getState(previewRunSelector)
 			const containingGlyph = previewRun.find(
 				(item): item is PreviewRunGlyph =>
@@ -1284,21 +1234,23 @@ export function createEditorWorkspace(
 					value,
 				})
 			},
-			setFeatureSubstitutions(
-				substitutions: readonly EditorFeatureSubstitution[],
-			): void {
+			setFeatureLayout(featureLayout: EditorFeatureLayout | undefined): void {
 				font.silo.setState(
-					featureSubstitutionsAtom,
-					Object.freeze([...substitutions]),
+					previewFeatureLayoutAtom,
+					featureLayout === undefined
+						? null
+						: prepareFeatureLayout(featureLayout),
 				)
-				font.actions.setFeatureSubstitutions(
-					substitutions.map((rule) => ({
-						...rule,
-						from: rule.from as readonly GlyphId[],
-						to: rule.to as GlyphId,
-					})),
+				font.actions.setFeatureLayout(
+					featureLayout === undefined
+						? null
+						: {
+								glyphIds: featureLayout.glyphIds as readonly GlyphId[],
+								layout: featureLayout.layout,
+							},
 				)
 			},
+
 			toggleFontFeatures(): void {
 				font.silo.setState(fontFeaturesEnabledAtom, (enabled) => !enabled)
 			},

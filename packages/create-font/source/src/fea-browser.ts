@@ -10,7 +10,6 @@ import {
 import { createFeaApi, type FeaParserBinding } from "./fea-core.ts"
 
 export {
-	lowerFeaSubstitutions,
 	type FeaDiagnostic,
 	type FeaDocumentAst,
 	type FeaFeatureAst,
@@ -23,7 +22,6 @@ export {
 	type FeaSyntaxNode,
 	type FeaSyntaxRange,
 	type FeaSyntaxToken,
-	type FeatureSubstitutionIr,
 } from "./fea-core.ts"
 
 let initialized = false

@@ -1,9 +1,4 @@
-export {
-	analyzeFeaProject,
-	lowerFeaSubstitutions,
-	parseFea,
-	parseFeaSyntax,
-} from "./fea.ts"
+export { analyzeFeaProject, parseFea, parseFeaSyntax } from "./fea.ts"
 export {
 	FeaLineIndex,
 	feaProjectDefinitions,
@@ -31,7 +26,6 @@ export type {
 	FeaSyntaxNode,
 	FeaSyntaxRange,
 	FeaSyntaxToken,
-	FeatureSubstitutionIr,
 } from "./fea.ts"
 export {
 	canonicalizeEditorFontSource,
