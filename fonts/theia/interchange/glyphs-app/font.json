@@ -54,6 +54,7 @@
 		{ "codePoints": [313], "name": "Lacute" },
 		{ "codePoints": [317], "name": "Lcaron" },
 		{ "codePoints": [315], "name": "Lcommaaccent" },
+		{ "codePoints": [319], "name": "Ldot" },
 		{ "codePoints": [321], "name": "Lslash" },
 		{ "codePoints": [77], "name": "M" },
 		{ "codePoints": [78], "name": "N" },
@@ -1180,7 +1181,7 @@
 			"properties": { "name": "hyplut" }
 		},
 		{
-			"importedCode": "A Aacute Abreve Acircumflex Adieresis Agrave Amacron Aogonek Aring Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Lslash M N Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex Jcircumflex",
+			"importedCode": "A Aacute Abreve Acircumflex Adieresis Agrave Amacron Aogonek Aring Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Ldot Lslash M N Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut Umacron Uogonek Uring V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute Ycircumflex Ydieresis Ygrave Z Zacute Zcaron Zdotaccent A.l C.l D.l G.l H.l M.l N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex Scircumflex Jcircumflex",
 			"kind": "class",
 			"name": "Uppercase",
 			"properties": { "automatic": 1, "name": "Uppercase" }
@@ -1204,7 +1205,7 @@
 			"properties": { "automatic": 1, "tag": "ccmp" }
 		},
 		{
-			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n  # Dutch íj takes an acute on both letters; j keeps its own cell.\n  sub iacute j' by jacute.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  sub l' periodcentered' l by ldot;\n} locl_latn_4;",
+			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n  # Dutch íj takes an acute on both letters; j keeps its own cell.\n  sub iacute j' by jacute.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  sub l' periodcentered' l by ldot;\n  sub L' periodcentered' L by Ldot;\n} locl_latn_4;",
 			"kind": "feature",
 			"name": "locl",
 			"properties": { "tag": "locl" }
@@ -1307,6 +1308,7 @@
 		"glyph:Lacute",
 		"glyph:Lcaron",
 		"glyph:Lcommaaccent",
+		"glyph:Ldot",
 		"glyph:Lslash",
 		"glyph:M",
 		"glyph:N",

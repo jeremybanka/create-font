@@ -200,8 +200,8 @@ quotesingle space bracketleft bracketright braceright
 Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute
 Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G
 Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent
-Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Lslash M N
-Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve
+Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Ldot Lslash
+M N Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve
 Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S
 Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron
 Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut
@@ -309,6 +309,7 @@ feature locl {
   language CAT;
   lookup locl_latn_4 {
     sub l' periodcentered' l by ldot;
+    sub L' periodcentered' L by Ldot;
   } locl_latn_4;
 } locl;
 

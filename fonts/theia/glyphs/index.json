@@ -83,6 +83,7 @@
 		"id": "glyph:Lcommaaccent",
 		"path": "glyphs/glyph%3ALcommaaccent~704afbb4.json"
 	},
+	{ "id": "glyph:Ldot", "path": "glyphs/glyph%3ALdot~7fe94ece.json" },
 	{ "id": "glyph:Lslash", "path": "glyphs/glyph%3ALslash~979c1d84.json" },
 	{ "id": "glyph:M", "path": "glyphs/glyph%3AM~e28dcd00.json" },
 	{ "id": "glyph:N", "path": "glyphs/glyph%3AN~e58dd1b9.json" },

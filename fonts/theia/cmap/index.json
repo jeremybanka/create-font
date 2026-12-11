@@ -52,6 +52,7 @@
 	{ "codePoint": 313, "path": "cmap/0139.json" },
 	{ "codePoint": 317, "path": "cmap/013D.json" },
 	{ "codePoint": 315, "path": "cmap/013B.json" },
+	{ "codePoint": 319, "path": "cmap/013F.json" },
 	{ "codePoint": 321, "path": "cmap/0141.json" },
 	{ "codePoint": 77, "path": "cmap/004D.json" },
 	{ "codePoint": 78, "path": "cmap/004E.json" },
