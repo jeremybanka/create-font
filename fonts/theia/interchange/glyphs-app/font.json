@@ -756,7 +756,8 @@
 		"axes": [{ "name": "Weight", "tag": "wght" }],
 		"customParameters": [
 			{ "name": "isFixedPitch", "value": 1 },
-			{ "name": "panose", "value": [2, 0, 0, 9, 0, 0, 0, 0, 0, 0] }
+			{ "name": "panose", "value": [2, 0, 0, 9, 0, 0, 0, 0, 0, 0] },
+			{ "name": "vendorID", "value": "LF" }
 		],
 		"date": "2020-04-20 16:01:04 +0000",
 		"familyName": "Theia",
@@ -2072,7 +2073,7 @@
 			"subfamily": "Regular",
 			"typographicFamily": "Theia",
 			"typographicSubfamily": "Medium",
-			"vendorId": "NONE",
+			"vendorId": "LF  ",
 			"versionInFamilyName": true
 		},
 		"style": {

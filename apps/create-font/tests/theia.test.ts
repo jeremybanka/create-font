@@ -303,7 +303,7 @@ describe(`Theia`, () => {
 		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
 			`Theia 0.4.0 Medium`,
 			`Regular`,
-			`0.4.0;NONE;Theia040-Medium`,
+			`0.4.0;LF;Theia040-Medium`,
 			`Theia 0.4.0 Medium`,
 			`Version 0.040; 0.4.0`,
 			`Theia040-Medium`,

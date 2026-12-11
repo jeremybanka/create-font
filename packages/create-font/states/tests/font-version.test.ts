@@ -123,6 +123,12 @@ describe("versionedFontNames", () => {
 			"0.4.0;NONE;Theia040-Medium",
 		)
 	})
+
+	it("leaves a short vendor ID's padding out of the unique ID", () => {
+		expect(uniqueIdOf(version("0.4.0"), "LF  ", "Theia040-Medium")).toBe(
+			"0.4.0;LF;Theia040-Medium",
+		)
+	})
 })
 
 describe("projectFontNames", () => {
