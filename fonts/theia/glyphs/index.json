@@ -236,6 +236,10 @@
 	{ "id": "glyph:ccaron", "path": "glyphs/glyph%3Accaron~9cb1a5ad.json" },
 	{ "id": "glyph:ccedilla", "path": "glyphs/glyph%3Accedilla~5651b168.json" },
 	{
+		"id": "glyph:ccircumflex",
+		"path": "glyphs/glyph%3Accircumflex~16533798.json"
+	},
+	{
 		"id": "glyph:cdotaccent",
 		"path": "glyphs/glyph%3Acdotaccent~2d9198cb.json"
 	},
@@ -275,6 +279,10 @@
 	},
 	{ "id": "glyph:h", "path": "glyphs/glyph%3Ah~078e073f.json" },
 	{ "id": "glyph:hbar", "path": "glyphs/glyph%3Ahbar~d05f1a00.json" },
+	{
+		"id": "glyph:hcircumflex",
+		"path": "glyphs/glyph%3Ahcircumflex~dd0c4aed.json"
+	},
 	{ "id": "glyph:i", "path": "glyphs/glyph%3Ai~068e05ac.json" },
 	{ "id": "glyph:idotless", "path": "glyphs/glyph%3Aidotless~bc1c09c6.json" },
 	{ "id": "glyph:iacute", "path": "glyphs/glyph%3Aiacute~1182f478.json" },
@@ -375,6 +383,7 @@
 	},
 	{ "id": "glyph:u", "path": "glyphs/glyph%3Au~1a8e2528.json" },
 	{ "id": "glyph:uacute", "path": "glyphs/glyph%3Auacute~fc75f374.json" },
+	{ "id": "glyph:ubreve", "path": "glyphs/glyph%3Aubreve~f6c3186e.json" },
 	{ "id": "glyph:ucaron", "path": "glyphs/glyph%3Aucaron~7c777fbf.json" },
 	{
 		"id": "glyph:ucircumflex",
@@ -1582,6 +1591,15 @@
 		"id": "glyph:Jcircumflex",
 		"path": "glyphs/glyph%3AJcircumflex~415197eb.json"
 	},
+	{
+		"id": "glyph:Ccircumflex",
+		"path": "glyphs/glyph%3ACcircumflex~3eea1a38.json"
+	},
+	{
+		"id": "glyph:Hcircumflex",
+		"path": "glyphs/glyph%3AHcircumflex~e073aa8d.json"
+	},
+	{ "id": "glyph:Ubreve", "path": "glyphs/glyph%3AUbreve~4fca818e.json" },
 	{ "id": "glyph:estroke", "path": "glyphs/glyph%3Aestroke~b9bce6f4.json" },
 	{
 		"id": "glyph:sobliquestroke",
