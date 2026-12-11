@@ -1,5 +1,19 @@
 # @create-font/server
 
+## 0.3.0
+
+### Minor Changes
+
+- 8d95d93: Glyphs imports now store what automatic feature generation reads about each glyph instead of fingerprints of the generated code, so a newer create-font that generates slightly different code keeps Glyphs' automatic code until the glyphs themselves change. The new `GET /api/source/features/compiled` route returns feature files as builds compile them, with automatic code regenerated, and the editor preview shapes text with it.
+- 8d95d93: Projects not imported from Glyphs get Glyphs' automatic features. Builds, `check`, the feature language server, and the editor generate `liga`, `ss01`–`ss20`, `smcp`, `locl`, `frac`, `aalt`, and the rest from glyph names at every compile and compile them ahead of the project's own feature files. A feature or class the project defines itself replaces its generated version, as a manual feature does in Glyphs. Nothing is written to the project. Feature analysis accepts a `prelude` of files compiled before the entries, and `feaProjectDefinitions` lists what a project's feature files define.
+
+### Patch Changes
+
+- 1468f9a: The editor keeps source values exactly as they are written. The RPC client
+  had been reviving JSON strings that look like dates, numbers or booleans, so
+  a font family named "1984" arrived as a number and a date-like string as a
+  `Date`; successful JSON responses are now parsed as written.
+
 ## 0.2.5
 
 ### Patch Changes

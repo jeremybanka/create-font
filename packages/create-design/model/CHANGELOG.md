@@ -1,5 +1,13 @@
 # @create-design/model
 
+## 0.2.23
+
+### Patch Changes
+
+- Updated dependencies [8d95d93]
+  - @create-art/vector-geometry@0.0.6
+  - @create-design/source@0.4.23
+
 ## 0.2.22
 
 ### Patch Changes
