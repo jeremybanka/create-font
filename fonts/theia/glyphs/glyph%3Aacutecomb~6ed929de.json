@@ -67,7 +67,7 @@
 					"id": "anchor:acutecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:top",
 					"name": "top",
 					"x": 505,
-					"y": 1180
+					"y": 1151
 				}
 			],
 			"contours": [
@@ -79,25 +79,25 @@
 							"id": "point:acutecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
 							"mode": "hard",
 							"x": 768,
-							"y": 1181
+							"y": 1152
 						},
 						{
 							"id": "point:acutecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
 							"mode": "hard",
 							"x": 490,
-							"y": 921
+							"y": 892
 						},
 						{
 							"id": "point:acutecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
 							"mode": "hard",
 							"x": 512,
-							"y": 899
+							"y": 870
 						},
 						{
 							"id": "point:acutecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
 							"mode": "hard",
 							"x": 790,
-							"y": 1159
+							"y": 1130
 						}
 					]
 				}

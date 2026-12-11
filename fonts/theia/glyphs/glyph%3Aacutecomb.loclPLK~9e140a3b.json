@@ -16,7 +16,7 @@
 					"id": "anchor:acutecomb.loclPLK:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:top",
 					"name": "top",
 					"x": 510,
-					"y": 1180
+					"y": 1198
 				}
 			],
 			"contours": [
@@ -28,25 +28,25 @@
 							"id": "point:acutecomb.loclPLK:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:0",
 							"mode": "hard",
 							"x": 534,
-							"y": 1136
+							"y": 1154
 						},
 						{
 							"id": "point:acutecomb.loclPLK:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:1",
 							"mode": "hard",
 							"x": 400,
-							"y": 852
+							"y": 870
 						},
 						{
 							"id": "point:acutecomb.loclPLK:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:2",
 							"mode": "hard",
 							"x": 562,
-							"y": 852
+							"y": 870
 						},
 						{
 							"id": "point:acutecomb.loclPLK:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E:0:3",
 							"mode": "hard",
 							"x": 694,
-							"y": 1124
+							"y": 1142
 						}
 					]
 				}
@@ -67,7 +67,7 @@
 					"id": "anchor:acutecomb.loclPLK:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:top",
 					"name": "top",
 					"x": 510,
-					"y": 1180
+					"y": 1198
 				}
 			],
 			"contours": [
@@ -79,25 +79,25 @@
 							"id": "point:acutecomb.loclPLK:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
 							"mode": "hard",
 							"x": 600,
-							"y": 1136
+							"y": 1154
 						},
 						{
 							"id": "point:acutecomb.loclPLK:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
 							"mode": "hard",
 							"x": 466,
-							"y": 852
+							"y": 870
 						},
 						{
 							"id": "point:acutecomb.loclPLK:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
 							"mode": "hard",
 							"x": 505,
-							"y": 852
+							"y": 870
 						},
 						{
 							"id": "point:acutecomb.loclPLK:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
 							"mode": "hard",
 							"x": 637,
-							"y": 1124
+							"y": 1142
 						}
 					]
 				}
