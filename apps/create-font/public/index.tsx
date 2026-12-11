@@ -494,7 +494,9 @@ async function showSource(
 		? startupTimeline.startPhase(`editor-hydration-render`)
 		: undefined
 	const options: EditorBrowserOptions = {
-		featureLayout: currentFeatureLayout,
+		...(currentFeatureLayout === undefined
+			? {}
+			: { featureLayout: currentFeatureLayout }),
 		onSourceChange: saveSource,
 		onSourceDirty: markSourceDirty,
 		source,
