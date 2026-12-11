@@ -39,10 +39,10 @@ package under `fonts/` that defines them:
 - it builds each font with its dependencies, then lints it;
 - it verifies its specimen through the `fonts` test shard in
   `scripts/node-test-shards.ts`;
-- it runs fontspector, pinned by version and checksum, logs each package's
-  full report, and adds it to the job summary.
+- it runs fontspector, installed by mise as `cargo:fontspector`, logs each
+  package's full report, and adds it to the job summary.
 
 To add a font to the job, give its package these scripts and list it in the
-`fonts` shard. Install fontspector locally from its
-[releases](https://github.com/fonttools/fontspector/releases) to run the
-`fontspector` script.
+`fonts` shard. `mise install cargo:fontspector` builds the pinned
+fontspector locally for the `fontspector` script; jobs install it only when
+they pass it to the setup action's `packages`.

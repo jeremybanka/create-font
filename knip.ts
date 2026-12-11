@@ -286,8 +286,8 @@ export default {
 			],
 		},
 	},
-	// mise is installed by the repository setup action, and fontspector by the
-	// Fonts job; see fonts/README.md.
+	// mise is installed by the repository setup action, and fontspector by mise
+	// in the Fonts job; see fonts/README.md.
 	ignoreBinaries: ["fontspector", "mise"],
 	// Preserve compatibility aliases and the two gesture helpers retained for implementation tests.
 	ignoreIssues: {

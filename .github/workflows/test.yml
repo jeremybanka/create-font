@@ -176,13 +176,13 @@ jobs:
   fonts:
     name: Fonts
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      FONTSPECTOR_VERSION: 1.9.3
-      FONTSPECTOR_SHA256: 4e2c04c91ed9961786e038dca51ce793ab730596255807eeb13e8fa55ac3ca52
+    # Compiling fontspector takes several minutes until mise caches it.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+        with:
+          packages: ni node pnpm rust cargo:fontspector
       - uses: ./.github/actions/setup-node-test-runtime
       # Each font package carries its own build, lint, test and fontspector
       # scripts; this job runs them for every package under fonts/. The
@@ -210,17 +210,6 @@ jobs:
           path: fonts/*/artifacts/pdf
           if-no-files-found: ignore
           retention-days: 7
-      - name: Install fontspector
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        shell: bash
-        run: |
-          archive="fontspector-${FONTSPECTOR_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
-          curl -sSfL -o "$RUNNER_TEMP/$archive" \
-            "https://github.com/fonttools/fontspector/releases/download/fontspector-v${FONTSPECTOR_VERSION}/$archive"
-          echo "${FONTSPECTOR_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check
-          mkdir -p "$RUNNER_TEMP/fontspector"
-          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/fontspector" --strip-components=1
-          echo "$RUNNER_TEMP/fontspector" >> "$GITHUB_PATH"
       # Each package logs its full report and writes it as Markdown beside
       # itself; any FAIL fails the step.
       - name: Run fontspector
