@@ -148,7 +148,7 @@ import { renderProjectSpecimens } from "create-font/specimen"
 
 const { sample, pangram, nato, cicero, glyphs } = await renderProjectSpecimens(
 	`fonts/theia`,
-	{ theme: { color: `#c2410c`, word: `Theia` } },
+	{ theme: { color: `#c9a59c`, word: `Selenogenesis` } },
 )
 ```
 
