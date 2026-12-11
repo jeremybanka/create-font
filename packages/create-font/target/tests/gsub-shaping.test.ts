@@ -165,4 +165,112 @@ describe("applyGsub", () => {
 		expect(shape("ESP")).toEqual([2])
 		expect(shape()).toEqual([2])
 	})
+
+	it("selects the script before the language, as HarfBuzz does", () => {
+		// latn has only NLD, so Latin text in the default language gets nothing;
+		// DFLT is a fallback for scripts the table lacks, not for languages.
+		const layout: OpenTypeLayout = {
+			gsub: {
+				lookups: [{ type: "single", flags: 0, mapping: [[1, 2]] }],
+				features: [{ tag: "locl", lookups: [0] }],
+				languageSystems: [
+					{ script: "DFLT", language: "dflt", features: [0] },
+					{ script: "latn", language: "NLD", features: [] },
+				],
+			},
+		}
+		expect(glyphsOf(applyGsub(layout, run(1), { script: "latn" }))).toEqual([1])
+		expect(glyphsOf(applyGsub(layout, run(1), { script: "cyrl" }))).toEqual([2])
+		expect(
+			glyphsOf(applyGsub(layout, run(1), { script: ["dev2", "DFLT"] })),
+		).toEqual([2])
+	})
+
+	it("applies rvrn in its own stage before the other features", () => {
+		const layout = layoutOf(
+			[
+				{ type: "single", flags: 0, mapping: [[2, 3]] },
+				{ type: "single", flags: 0, mapping: [[1, 2]] },
+			],
+			[
+				{ tag: "liga", lookups: [0] },
+				{ tag: "rvrn", lookups: [1] },
+			],
+		)
+		expect(glyphsOf(applyGsub(layout, run(1)))).toEqual([3])
+	})
+
+	it("addresses later sequence indices in the input as earlier lookups left it", () => {
+		// Glyphs 1 A, 2 B, 3 C, 4 D, 5 E: sub A' lookup 1 B' lookup 3 … where
+		// lookup 1 expands A to C D, so index 1 then means D.
+		const layout = layoutOf(
+			[
+				{
+					type: "chain",
+					flags: 0,
+					rules: [
+						{
+							backtrack: [],
+							input: [[1], [2]],
+							lookahead: [],
+							lookups: [
+								{ sequenceIndex: 0, lookupIndex: 1 },
+								{ sequenceIndex: 1, lookupIndex: 2 },
+								{ sequenceIndex: 1, lookupIndex: 3 },
+							],
+						},
+					],
+				},
+				{ type: "multiple", flags: 0, mapping: [[1, [3, 4]]] },
+				{ type: "single", flags: 0, mapping: [[4, 5]] },
+				{ type: "single", flags: 0, mapping: [[2, 3]] },
+			],
+			[{ tag: "calt", lookups: [0] }],
+		)
+		expect(glyphsOf(applyGsub(layout, run(1, 2)))).toEqual([3, 5, 2])
+	})
+
+	it("resumes where a contextual lookup removed its input", () => {
+		// sub A' A by NULL
+		const layout = layoutOf(
+			[
+				{
+					type: "chain",
+					flags: 0,
+					rules: [
+						{
+							backtrack: [],
+							input: [[1]],
+							lookahead: [[1]],
+							lookups: [{ sequenceIndex: 0, lookupIndex: 1 }],
+						},
+					],
+				},
+				{ type: "multiple", flags: 0, mapping: [[1, []]] },
+			],
+			[{ tag: "calt", lookups: [0] }],
+		)
+		expect(glyphsOf(applyGsub(layout, run(1, 1, 1)))).toEqual([1])
+	})
+
+	it("takes glyph classes from the run when GDEF has none", () => {
+		const layout = layoutOf(
+			[
+				{
+					type: "ligature",
+					flags: 0x8,
+					ligatures: [{ components: [1, 2], glyph: 9 }],
+				},
+			],
+			[{ tag: "liga", lookups: [0] }],
+		)
+		const marked = run(1, 7, 2).map((glyph) => ({
+			...glyph,
+			glyphClass: glyph.glyph === 7 ? 3 : 1,
+		}))
+		expect(applyGsub(layout, marked)).toEqual([
+			{ glyph: 9, textStart: 0, textEnd: 3, glyphClass: 2 },
+			{ glyph: 7, textStart: 1, textEnd: 2, glyphClass: 3 },
+		])
+	})
 })

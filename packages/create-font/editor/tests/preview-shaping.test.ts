@@ -66,4 +66,52 @@ describe("shapePreviewLine", () => {
 		const line = clusters("ab", ["glyph:a", "glyph:b"])
 		expect(shapePreviewLine("ab", line, null)).toBe(line)
 	})
+
+	it("shapes Hiragana with the kana script", () => {
+		const kana = prepareFeatureLayout({
+			glyphIds: ["glyph:ka", "glyph:ka.alt"],
+			layout: {
+				gsub: {
+					lookups: [{ type: "single", flags: 0, mapping: [[0, 1]] }],
+					features: [{ tag: "calt", lookups: [0] }],
+					languageSystems: [
+						{ script: "DFLT", language: "dflt", features: [] },
+						{ script: "kana", language: "dflt", features: [0] },
+					],
+				},
+			},
+		})
+		expect(shapePreviewLine("か", clusters("か", ["glyph:ka"]), kana)).toEqual([
+			{ glyphId: "glyph:ka.alt", textStart: 0, textEnd: 1 },
+		])
+	})
+
+	it("treats combining marks as marks when the font has no glyph classes", () => {
+		const marks = prepareFeatureLayout({
+			glyphIds: ["glyph:a", "glyph:b", "glyph:ab", "glyph:slashlongcomb"],
+			layout: {
+				gsub: {
+					lookups: [
+						{
+							type: "ligature",
+							flags: 0x8,
+							ligatures: [{ components: [0, 1], glyph: 2 }],
+						},
+					],
+					features: [{ tag: "liga", lookups: [0] }],
+					languageSystems: [
+						{ script: "latn", language: "dflt", features: [0] },
+					],
+				},
+			},
+		})
+		const text = "a\u0338b"
+		expect(
+			shapePreviewLine(
+				text,
+				clusters(text, ["glyph:a", "glyph:slashlongcomb", "glyph:b"]),
+				marks,
+			).map(({ glyphId }) => glyphId),
+		).toEqual(["glyph:ab", "glyph:slashlongcomb"])
+	})
 })

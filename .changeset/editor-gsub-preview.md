@@ -13,7 +13,8 @@ replacements and any rule matching more than 64 glyph sequences, so `->` and
 most of Theia's operator ligatures never formed.
 
 - `@create-font/target` adds `applyGsub`, which substitutes a glyph run with
-  a layout's GSUB like a shaper, and `remapLayoutGlyphs`, which renumbers a
+  a layout's GSUB as HarfBuzz does (script before language, `rvrn` in its own
+  stage, and mark classes from the run when GDEF has none), and `remapLayoutGlyphs`, which renumbers a
   layout's glyphs. It removes `withVariableFontSubstitutions`,
   `applySubstitutions`, `serializeGsub`, `FeatureSubstitution`, the
   `substitutions` font field and `serializeVariableFont`'s options; use
@@ -24,4 +25,5 @@ most of Theia's operator ligatures never formed.
   `setFeatureLayout`, which takes the layout and the glyph ID for each of its
   glyph numbers.
 - `@create-font/editor` replaces the `featureSubstitutions` option with
-  `featureLayout`.
+  `featureLayout`. The canvas resolves each run's Unicode script to its OpenType
+  tags, such as `kana` for Hiragana and Katakana.

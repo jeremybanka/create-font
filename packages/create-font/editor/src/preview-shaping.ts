@@ -26,33 +26,65 @@ export interface PreviewCluster {
 	readonly textEnd: number
 }
 
-const SCRIPT_TAGS: readonly (readonly [RegExp, string])[] = [
-	[/\p{Script=Latin}/u, "latn"],
-	[/\p{Script=Greek}/u, "grek"],
-	[/\p{Script=Cyrillic}/u, "cyrl"],
-	[/\p{Script=Armenian}/u, "armn"],
-	[/\p{Script=Georgian}/u, "geor"],
-	[/\p{Script=Hebrew}/u, "hebr"],
-	[/\p{Script=Arabic}/u, "arab"],
-]
+// Unicode scripts and their OpenType tags, newest first where OpenType has
+// two, as HarfBuzz resolves them. Scripts not listed here shape with `DFLT`.
+const SCRIPT_TAGS: readonly (readonly [RegExp, readonly string[]])[] = (
+	[
+		["Latin", ["latn"]],
+		["Greek", ["grek"]],
+		["Cyrillic", ["cyrl"]],
+		["Armenian", ["armn"]],
+		["Georgian", ["geor"]],
+		["Hebrew", ["hebr"]],
+		["Arabic", ["arab"]],
+		["Syriac", ["syrc"]],
+		["Thaana", ["thaa"]],
+		["Devanagari", ["dev2", "deva"]],
+		["Bengali", ["bng2", "beng"]],
+		["Gurmukhi", ["gur2", "guru"]],
+		["Gujarati", ["gjr2", "gujr"]],
+		["Oriya", ["ory2", "orya"]],
+		["Tamil", ["tml2", "taml"]],
+		["Telugu", ["tel2", "telu"]],
+		["Kannada", ["knd2", "knda"]],
+		["Malayalam", ["mlm2", "mlym"]],
+		["Myanmar", ["mym2", "mymr"]],
+		["Sinhala", ["sinh"]],
+		["Thai", ["thai"]],
+		["Lao", ["lao"]],
+		["Tibetan", ["tibt"]],
+		["Khmer", ["khmr"]],
+		["Mongolian", ["mong"]],
+		["Ethiopic", ["ethi"]],
+		["Cherokee", ["cher"]],
+		["Hiragana", ["kana"]],
+		["Katakana", ["kana"]],
+		["Han", ["hani"]],
+		["Hangul", ["hang"]],
+		["Bopomofo", ["bopo"]],
+		["Yi", ["yi"]],
+	] as const
+).map(([name, tags]) => [new RegExp(`\\p{Script=${name}}`, "u"), tags])
 const SHARED_SCRIPT = /[\p{Script=Common}\p{Script=Inherited}]/u
+const DEFAULT_SCRIPT: readonly string[] = ["DFLT"]
+// HarfBuzz treats a nonspacing mark as a mark when GDEF has no glyph classes.
+const NONSPACING_MARK = /^(?:(?!\p{Default_Ignorable_Code_Point})\p{Mn})+$/u
 
 /**
- * The OpenType script tag for a character, `undefined` for punctuation,
+ * The OpenType script tags for a character, `undefined` for punctuation,
  * digits and marks that take their neighbours' script, and `DFLT` otherwise.
  */
-function scriptTagOf(character: string): string | undefined {
-	for (const [pattern, tag] of SCRIPT_TAGS)
-		if (pattern.test(character)) return tag
-	return SHARED_SCRIPT.test(character) ? undefined : "DFLT"
+function scriptTagsOf(character: string): readonly string[] | undefined {
+	for (const [pattern, tags] of SCRIPT_TAGS)
+		if (pattern.test(character)) return tags
+	return SHARED_SCRIPT.test(character) ? undefined : DEFAULT_SCRIPT
 }
 
 /** Each character's script, with shared characters joining a neighbour's run. */
-function resolveScripts(characters: readonly string[]): string[] {
-	const own = characters.map(scriptTagOf)
-	const first = own.find((tag) => tag !== undefined) ?? "DFLT"
-	let previous = first
-	return own.map((tag) => (previous = tag ?? previous))
+function resolveScripts(characters: readonly string[]): (readonly string[])[] {
+	const own = characters.map(scriptTagsOf)
+	let previous = own.find((tags) => tags !== undefined) ?? DEFAULT_SCRIPT
+	return own.map((tags) => (previous = tags ?? previous))
 }
 
 /**
@@ -66,9 +98,10 @@ export function shapePreviewLine(
 	featureLayout: PreparedFeatureLayout | null,
 ): readonly PreviewCluster[] {
 	if (featureLayout === null || line.length === 0) return line
-	const scripts = resolveScripts(
-		line.map(({ textStart, textEnd }) => text.slice(textStart, textEnd)),
+	const characters = line.map(({ textStart, textEnd }) =>
+		text.slice(textStart, textEnd),
 	)
+	const scripts = resolveScripts(characters)
 	// Unknown glyphs get negative numbers, which no lookup matches.
 	const unknown: GlyphId[] = []
 	const numberOf = (glyphId: GlyphId): number => {
@@ -82,11 +115,13 @@ export function shapePreviewLine(
 	const shaped: PreviewCluster[] = []
 	let start = 0
 	for (let index = 1; index <= line.length; index += 1) {
-		if (index < line.length && scripts[index] === scripts[start]) continue
-		const segment = line.slice(start, index).map((cluster) => ({
+		if (index < line.length && `${scripts[index]}` === `${scripts[start]}`)
+			continue
+		const segment = line.slice(start, index).map((cluster, offset) => ({
 			glyph: numberOf(cluster.glyphId),
 			textStart: cluster.textStart,
 			textEnd: cluster.textEnd,
+			glyphClass: NONSPACING_MARK.test(characters[start + offset]!) ? 3 : 1,
 		}))
 		for (const glyph of applyGsub(featureLayout.layout, segment, {
 			script: scripts[start]!,

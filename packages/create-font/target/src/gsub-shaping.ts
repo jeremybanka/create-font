@@ -18,11 +18,19 @@ export interface ShapingGlyph {
 	readonly glyph: number
 	readonly textStart: number
 	readonly textEnd: number
+	/**
+	 * The GDEF class to assume when the layout has no glyph class table: 3 for
+	 * a nonspacing mark, as HarfBuzz infers from the character, otherwise base.
+	 */
+	readonly glyphClass?: number
 }
 
 export interface GsubShapingOptions {
-	/** OpenType script tag such as `latn`; defaults to `DFLT`. */
-	readonly script?: string
+	/**
+	 * OpenType script tag such as `latn`, or candidates in order of preference
+	 * such as `["dev2", "deva"]`; defaults to `DFLT`.
+	 */
+	readonly script?: string | readonly string[]
 	/** OpenType language tag such as `NLD`; defaults to `dflt`. */
 	readonly language?: string
 	/** Feature tags to apply; defaults to `DEFAULT_GSUB_FEATURES`. */
@@ -124,42 +132,46 @@ function prepare(lookup: GsubLookup): PreparedLookup {
 	}
 }
 
+/**
+ * Chooses the script first, as HarfBuzz does: the first requested script the
+ * table has, else `DFLT`, `dflt` or `latn`. Only then is the language looked
+ * up within that script, falling back to the script's own default; a script
+ * with no default language system applies nothing.
+ */
 function languageSystem(
 	gsub: LayoutTable<GsubLookup>,
-	script: string,
+	scripts: readonly string[],
 	language: string,
 ): LayoutTable<GsubLookup>["languageSystems"][number] | undefined {
-	const candidates: readonly (readonly [string, string])[] = [
-		[script, language],
-		[script, "dflt"],
-		["DFLT", "dflt"],
-		["latn", "dflt"],
-	]
-	for (const [candidateScript, candidateLanguage] of candidates) {
-		const found = gsub.languageSystems.find(
-			(system) =>
-				system.script === candidateScript &&
-				system.language === candidateLanguage,
+	const script = [...scripts, "DFLT", "dflt", "latn"].find((tag) =>
+		gsub.languageSystems.some((system) => system.script === tag),
+	)
+	if (script === undefined) return undefined
+	const of = (tag: string) =>
+		gsub.languageSystems.find(
+			(system) => system.script === script && system.language === tag,
 		)
-		if (found !== undefined) return found
-	}
-	return undefined
+	return of(language) ?? of("dflt")
 }
 
 class GsubShaper {
 	readonly #gsub: LayoutTable<GsubLookup>
-	readonly #glyphClasses: ReadonlyMap<number, number>
+	readonly #glyphClasses: ReadonlyMap<number, number> | undefined
 	readonly #markFilteringSets: readonly ReadonlySet<number>[]
 	readonly #lookups = new Map<number, Lookup>()
 
 	constructor(layout: OpenTypeLayout, gsub: LayoutTable<GsubLookup>) {
 		this.#gsub = gsub
-		this.#glyphClasses = new Map(
-			(layout.glyphClasses ?? []).map(({ glyph, glyphClass }) => [
-				glyph,
-				glyphClass,
-			]),
-		)
+		// Without a glyph class table, classes come from the characters instead.
+		this.#glyphClasses =
+			layout.glyphClasses === undefined || layout.glyphClasses.length === 0
+				? undefined
+				: new Map(
+						layout.glyphClasses.map(({ glyph, glyphClass }) => [
+							glyph,
+							glyphClass,
+						]),
+					)
 		this.#markFilteringSets = (layout.markFilteringSets ?? []).map(
 			(set) => new Set(set),
 		)
@@ -183,8 +195,13 @@ class GsubShaper {
 		return prepared
 	}
 
-	#skips(glyph: number, lookup: Lookup): boolean {
-		switch (this.#glyphClasses.get(glyph)) {
+	#skips(item: ShapingGlyph, lookup: Lookup): boolean {
+		const glyph = item.glyph
+		switch (
+			this.#glyphClasses === undefined
+				? item.glyphClass
+				: this.#glyphClasses.get(glyph)
+		) {
 			case 1:
 				return (lookup.flags & IGNORE_BASE_GLYPHS) !== 0
 			case 2:
@@ -206,7 +223,7 @@ class GsubShaper {
 		lookup: Lookup,
 	): number | undefined {
 		for (let index = from + 1; index < buffer.length; index += 1)
-			if (!this.#skips(buffer[index]!.glyph, lookup)) return index
+			if (!this.#skips(buffer[index]!, lookup)) return index
 		return undefined
 	}
 
@@ -216,7 +233,7 @@ class GsubShaper {
 		lookup: Lookup,
 	): number | undefined {
 		for (let index = from - 1; index >= 0; index -= 1)
-			if (!this.#skips(buffer[index]!.glyph, lookup)) return index
+			if (!this.#skips(buffer[index]!, lookup)) return index
 		return undefined
 	}
 
@@ -225,7 +242,7 @@ class GsubShaper {
 		if (lookup === undefined) return
 		let index = 0
 		while (index < buffer.length) {
-			if (this.#skips(buffer[index]!.glyph, lookup)) {
+			if (this.#skips(buffer[index]!, lookup)) {
 				index += 1
 				continue
 			}
@@ -274,6 +291,7 @@ class GsubShaper {
 						glyph: ligature.glyph,
 						textStart: Math.min(current.textStart, last.textStart),
 						textEnd: Math.max(current.textEnd, last.textEnd),
+						...(current.glyphClass === undefined ? {} : { glyphClass: 2 }),
 					}
 					for (const position of positions.slice(1).reverse())
 						buffer.splice(position, 1)
@@ -292,14 +310,34 @@ class GsubShaper {
 						if (position === undefined || nested === undefined) continue
 						const before = buffer.length
 						this.#applyAt(buffer, nested, position, depth + 1)
-						const delta = buffer.length - before
+						let delta = buffer.length - before
 						if (delta === 0) continue
 						end += delta
-						for (let item = 0; item < positions.length; item += 1)
-							if (positions[item]! > position)
-								positions[item] = positions[item]! + delta
+						// Later sequence indices address the input as it now is, as in
+						// HarfBuzz: glyphs a lookup added take the indices after its
+						// own, and the indices of glyphs it removed are dropped.
+						if (delta > 0)
+							positions.splice(
+								sequenceIndex + 1,
+								0,
+								...Array.from(
+									{ length: delta },
+									(_, offset) => position + offset + 1,
+								),
+							)
+						else {
+							delta = Math.max(delta, sequenceIndex + 1 - positions.length)
+							positions.splice(sequenceIndex + 1, -delta)
+						}
+						for (
+							let item = sequenceIndex + 1 + Math.max(delta, 0);
+							item < positions.length;
+							item += 1
+						)
+							positions[item] = positions[item]! + delta
 					}
-					return Math.max(end, index + 1)
+					// A rule that removed its input resumes where the input was.
+					return Math.max(end, index)
 				}
 				return undefined
 		}
@@ -354,19 +392,25 @@ export function applyGsub(
 	if (gsub === undefined) return buffer
 	const system = languageSystem(
 		gsub,
-		options.script ?? "DFLT",
+		typeof options.script === "string"
+			? [options.script]
+			: (options.script ?? ["DFLT"]),
 		options.language ?? "dflt",
 	)
 	if (system === undefined) return buffer
 	const enabled = options.features ?? DEFAULT_GSUB_FEATURES
-	const lookupIndices = new Set<number>()
+	// HarfBuzz applies `rvrn` in a stage of its own before the other features;
+	// within a stage, lookups run once each in lookup-list order.
+	const stages = [new Set<number>(), new Set<number>()] as const
 	for (const featureIndex of system.features) {
 		const feature = gsub.features[featureIndex]
 		if (feature !== undefined && enabled.has(feature.tag))
-			for (const lookupIndex of feature.lookups) lookupIndices.add(lookupIndex)
+			for (const lookupIndex of feature.lookups)
+				stages[feature.tag === "rvrn" ? 0 : 1].add(lookupIndex)
 	}
 	const shaper = new GsubShaper(layout, gsub)
-	for (const lookupIndex of [...lookupIndices].toSorted((a, b) => a - b))
-		shaper.applyEverywhere(buffer, lookupIndex)
+	for (const stage of stages)
+		for (const lookupIndex of [...stage].toSorted((a, b) => a - b))
+			shaper.applyEverywhere(buffer, lookupIndex)
 	return buffer
 }
