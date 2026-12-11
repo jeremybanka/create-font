@@ -4,8 +4,7 @@
 ];
 
 # @glyphs class mdeq
-@mdeq = [equal.mdeq colon.mdeq exclam.mdeq less.mdeq greater.mdeq slash.mdeq
-backslash.mdeq];
+@mdeq = [equal.mdeq colon.mdeq exclam.mdeq slash.mdeq backslash.mdeq];
 
 # @glyphs class ineq
 @ineq = [@mdeq
@@ -69,8 +68,8 @@ greater.grhy exclam.lshy less.lshy];
 # @glyphs class uthy
 @uthy = [@mdhy
 
-hyphen.uthy asciitilde.uthy bar.uthy slash.uthy backslash.uthy braceright.uthy
-greater.uthy less.uthy
+hyphen.uthy bar.uthy slash.uthy backslash.uthy braceright.uthy greater.uthy
+less.uthy
 
 greater.hygr less.hyls
 

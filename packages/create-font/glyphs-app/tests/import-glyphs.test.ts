@@ -474,6 +474,33 @@ describe("Glyphs.app import", () => {
 		expect(result.value.source.metrics.winAscent).toBe(1210)
 	})
 
+	it("covers a mark above the highest top anchor in Windows metrics", () => {
+		const withAnchor = (layer: string) =>
+			`layerId = ${layer};\nanchors = ({ name = top; position = "{75, 790}"; });\npaths = ({ closed = 1; nodes = ("0 0 LINE", "50 1`
+		const mark = (layer: string) =>
+			`{ anchors = ({ name = _top; position = "{50, 500}"; }); layerId = ${layer}; paths = ({ closed = 1; nodes = ("0 600 LINE", "100 600 LINE", "50 900 LINE"); }); width = 0; }`
+		const result = importGlyphsSource(
+			glyphsFixture
+				.replace(
+					'layerId = regular;\npaths = ({ closed = 1; nodes = ("0 0 LINE", "50 1',
+					withAnchor("regular"),
+				)
+				.replace(
+					'layerId = bold;\npaths = ({ closed = 1; nodes = ("0 0 LINE", "50 1',
+					withAnchor("bold"),
+				)
+				.replace(
+					"{\nglyphname = composed;",
+					`{ glyphname = acutecomb; layers = (${mark("regular")}, ${mark("bold")}); unicode = 0301; },\n{\nglyphname = composed;`,
+				),
+		)
+
+		expect(result.ok).toBe(true)
+		if (!result.ok) return
+		// 790 − 500 + 900: the base's top anchor, less the mark's, plus its top.
+		expect(result.value.source.metrics.winAscent).toBe(1190)
+	})
+
 	it("does not map Unicode to non-exporting glyphs", () => {
 		const result = importGlyphsSource(
 			glyphsFixture.replace(

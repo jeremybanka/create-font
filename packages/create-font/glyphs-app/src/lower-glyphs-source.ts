@@ -1810,6 +1810,43 @@ export function lowerGlyphsSource(
 				outlineMinimumY = Math.min(outlineMinimumY, extent[0])
 				outlineMaximumY = Math.max(outlineMaximumY, extent[1])
 			}
+	// A mark above reaches beyond its base's outline, so the highest exported
+	// `top` anchor on a base, with each exported mark that attaches there,
+	// counts too: k + U+0302 must fit even without a precomposed k̂. Marks
+	// below and overlays are left out, since pairs such as g + U+0327 would
+	// widen the metrics for text nobody writes.
+	if (errors.length === 0) {
+		const isMark = (glyph: (typeof glyphs)[number]): boolean =>
+			glyph.layers.some((layer) =>
+				(layer.anchors ?? []).some((anchor) => anchor.name.startsWith("_")),
+			)
+		const exported = glyphs.filter((glyph) => glyph.export)
+		const marks = exported.filter(isMark)
+		const bases = exported.filter((glyph) => !isMark(glyph))
+		for (const masterId of new Set(
+			glyphs.flatMap((glyph) => glyph.layers.map((layer) => layer.masterId)),
+		)) {
+			const anchorOf = (
+				glyph: (typeof glyphs)[number],
+				name: string,
+			): number | undefined =>
+				glyph.layers
+					.find((layer) => layer.masterId === masterId)
+					?.anchors?.find((anchor) => anchor.name === name)?.y
+			const tops = bases.flatMap((glyph) => anchorOf(glyph, "top") ?? [])
+			if (tops.length === 0) continue
+			const highest = Math.max(...tops)
+			for (const mark of marks) {
+				const attach = anchorOf(mark, "_top")
+				const extent = layerYExtent(mark.id, masterId)
+				if (attach === undefined || extent === null) continue
+				outlineMaximumY = Math.max(
+					outlineMaximumY,
+					highest - attach + extent[1],
+				)
+			}
+		}
+	}
 	const metricAscenders = metricsByMaster.flatMap((metrics) =>
 		metrics.ascender === undefined ? [] : [metrics.ascender.pos],
 	)
