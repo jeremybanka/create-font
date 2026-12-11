@@ -27,18 +27,41 @@ import {
 import { compileProject } from "./build.ts"
 
 /**
- * A font's specimen: a cover with a weight waterfall and shaped sample text,
- * then every glyph at each end of every axis. Glyphs are drawn as paths from
- * the model the build serializes, evaluated at each location, so the
- * specimen shows the outlines and substitutions the font ships without
- * depending on how a PDF renderer handles variable fonts.
+ * A font's standard specimens, each its own PDF:
+ *
+ * - `sample`: a Wikipedia-style sample, the theme word in the theme color
+ *   over the alphabet and figures, on grey;
+ * - `pangram`: "The five boxing wizards jump quickly." at each named instance;
+ * - `nato`: the NATO phonetic alphabet;
+ * - `cicero`: Rackham's 1914 translation of the passage of Cicero that
+ *   Lorem ipsum comes from;
+ * - `glyphs`: every glyph at each end of every axis.
+ *
+ * Glyphs are drawn as paths from the model the build serializes, evaluated at
+ * each location, so the specimens show the outlines and substitutions the font
+ * ships without depending on how a PDF renderer handles variable fonts. Text
+ * is shaped with GSUB but not GPOS, so it shows no kerning or mark
+ * positioning.
  *
  * The same font always produces the same bytes, so a checked-in rendering of
- * it changes only when the font does.
+ * a specimen changes only when the font does.
  */
+export type Specimens = Readonly<Record<SpecimenName, Uint8Array>>
+
+export type SpecimenName = `sample` | `pangram` | `nato` | `cicero` | `glyphs`
+
+/** The font developer's choices for the Wikipedia-style sample. */
+export type SpecimenTheme = Readonly<{
+	/** A `#rrggbb` color for the theme word. */
+	color: string
+	/** The word set large at the top of the sample. */
+	word: string
+}>
+
 export type SpecimenOptions = Readonly<{
 	family: string
 	version: string
+	theme: SpecimenTheme
 }>
 
 const PAGE_WIDTH = 612
@@ -50,19 +73,71 @@ const GRID_SIZE = 24
 const GRID_COLUMNS = Math.floor((PAGE_WIDTH - 2 * MARGIN) / CELL_WIDTH)
 const GRID_ROWS = Math.floor((PAGE_HEIGHT - 2 * MARGIN - 28) / CELL_HEIGHT)
 
-const PANGRAM = `Sphinx of black quartz, judge my vow.`
-const SAMPLES = [
-	`ABCDEFGHIJKLMNOPQRSTUVWXYZ`,
-	`abcdefghijklmnopqrstuvwxyz`,
-	`0123456789 !?&@#$%*+-=/\\|_`,
-	`<!-- --> => -> <= >= != === !== |> <>`,
-	`[] () ~~> :: == <!-- <-> >>= <<=`,
+/** Width of the text specimens, whose height follows their content. */
+const SPECIMEN_WIDTH = 720
+const TEXT = `0.13 g`
+const CAPTION = `0.45 g`
+const BACKGROUND = `0.9 g`
+
+const SAMPLE_LINES = [
+	`ABCDEFGHIJKLM`,
+	`NOPQRSTUVWXYZ`,
+	`abcdefghijklm`,
+	`nopqrstuvwxyz`,
+	`0123456789`,
 ] as const
+
+const PANGRAM = `The five boxing wizards jump quickly.`
+
+const NATO = [
+	`Alfa`,
+	`Bravo`,
+	`Charlie`,
+	`Delta`,
+	`Echo`,
+	`Foxtrot`,
+	`Golf`,
+	`Hotel`,
+	`India`,
+	`Juliett`,
+	`Kilo`,
+	`Lima`,
+	`Mike`,
+	`November`,
+	`Oscar`,
+	`Papa`,
+	`Quebec`,
+	`Romeo`,
+	`Sierra`,
+	`Tango`,
+	`Uniform`,
+	`Victor`,
+	`Whiskey`,
+	`X-ray`,
+	`Yankee`,
+	`Zulu`,
+] as const
+
+/**
+ * De finibus bonorum et malorum 1.10.32-33, translated by H. Rackham for the
+ * 1914 Loeb edition, as quoted by Wikipedia's article on Lorem ipsum.
+ */
+const CICERO = [
+	`But I must explain to you how all this mistaken idea of reprobating pleasure and extolling pain arose. To do so, I will give you a complete account of the system and expound the teachings of the great explorer of the truth, the master-builder of human happiness. No one rejects, dislikes or avoids pleasure itself, because it is pleasure, but because those who do not know how to pursue pleasure rationally encounter extremely painful consequences. Nor again is there anyone who loves or pursues or desires to obtain pain of itself, because it is pain, but occasionally circumstances occur in which toil and pain can procure him some great pleasure. To take a trivial example, which of us ever undertakes laborious physical exercise, except to obtain some advantage? But who has any right to find fault with a man who chooses to enjoy a pleasure that has no annoying consequences, or one who avoids a pain that produces no resultant pleasure?`,
+	`On the other hand, we denounce with righteous indignation and dislike men who are so beguiled and demoralized by the charms of pleasure of the moment, so blinded by desire, that they cannot foresee the pain and trouble that are bound to ensue; and equal blame belongs to those who fail in their duty through weakness of will, which is the same as saying through shrinking from toil and pain. These cases are perfectly simple and easy to distinguish. In a free hour, when our power of choice is untrammeled and nothing prevents us from being what we like best, every pleasure is welcomed and every pain avoided. But in certain circumstances and owing to the claims of duty or the obligations of business it will frequently occur that pleasures must be repudiated and annoyances accepted. The wise man, therefore, always holds in these matters to this principle of selection: he rejects pleasures to secure other greater pleasures, or else he endures pains to avoid worse pains.`,
+] as const
+
+const CICERO_SOURCE = `Cicero, De finibus bonorum et malorum 1.10.32\u201333, translated by H. Rackham (1914)`
 
 type Location = Readonly<Record<string, number>>
 
-/** Compile the font project at `root` and render its specimen PDF. */
-export async function renderProjectSpecimen(root: string): Promise<Uint8Array> {
+type Page = Readonly<{ width: number; height: number; content: string }>
+
+/** Compile the font project at `root` and render its specimens. */
+export async function renderProjectSpecimens(
+	root: string,
+	options: Readonly<{ theme: SpecimenTheme }>,
+): Promise<Specimens> {
 	const compiled = await compileProject(root)
 	if (!compiled.ok)
 		throw new Error(
@@ -70,32 +145,60 @@ export async function renderProjectSpecimen(root: string): Promise<Uint8Array> {
 				.map(({ code, message }) => `${code}: ${message}`)
 				.join(`\n`),
 		)
-	return renderSpecimen(compiled.font, {
+	return renderSpecimens(compiled.font, {
 		family: compiled.family,
 		version: compiled.version,
+		theme: options.theme,
 	})
 }
 
-export function renderSpecimen(
+export function renderSpecimens(
 	font: VariableFont,
 	options: SpecimenOptions,
-): Uint8Array {
+): Specimens {
 	const typesetter = new Typesetter(font)
 	const defaults: Location = Object.fromEntries(
 		font.axes.map((axis) => [String(axis.tag), Number(axis.default)]),
 	)
-	const pages: string[] = [cover(typesetter, font, options, defaults)]
-	for (const location of gridLocations(font, defaults)) {
-		const label = Object.entries(location)
-			.map(([tag, value]) => `${tag} ${value}`)
-			.join(`  `)
-		const perPage = GRID_COLUMNS * GRID_ROWS
-		for (let first = 0; first < font.glyphs.length; first += perPage) {
-			const last = Math.min(first + perPage, font.glyphs.length) - 1
-			pages.push(glyphGrid(typesetter, location, defaults, first, last, label))
-		}
+	const regular = regularLocation(font, defaults)
+	const title = (name: SpecimenName) =>
+		`${options.family} ${options.version} ${name}`
+	return {
+		sample: serializePages(
+			[sample(typesetter, options.theme, regular)],
+			title(`sample`),
+		),
+		pangram: serializePages(
+			[pangram(typesetter, font, defaults)],
+			title(`pangram`),
+		),
+		nato: serializePages([nato(typesetter, regular)], title(`nato`)),
+		cicero: serializePages([cicero(typesetter, regular)], title(`cicero`)),
+		glyphs: serializePages(
+			glyphPages(typesetter, font, defaults),
+			title(`glyphs`),
+		),
 	}
-	return serializePages(pages, `${options.family} ${options.version} specimen`)
+}
+
+function instanceLocation(
+	font: VariableFont,
+	instance: VariableFont[`instances`][number],
+): Location {
+	return Object.fromEntries(
+		font.axes.map((axis, index) => [
+			String(axis.tag),
+			Number(instance.coordinates[index]),
+		]),
+	)
+}
+
+/** The Regular instance's location, or the default one without it. */
+function regularLocation(font: VariableFont, defaults: Location): Location {
+	const instance = font.instances.find(
+		(candidate) => String(candidate.name) === `Regular`,
+	)
+	return instance === undefined ? defaults : instanceLocation(font, instance)
 }
 
 /** Each axis at its minimum and maximum, the others at their defaults. */
@@ -110,51 +213,171 @@ function gridLocations(font: VariableFont, defaults: Location): Location[] {
 	return [...locations.values()]
 }
 
-function cover(
+function sample(
+	typesetter: Typesetter,
+	theme: SpecimenTheme,
+	location: Location,
+): Page {
+	const column = new Column(typesetter)
+	const word = column.fit(theme.word, 132, location)
+	column.line(theme.word, word, location, { color: rgb(theme.color) })
+	column.space(12)
+	const size = Math.min(
+		...SAMPLE_LINES.map((line) => column.fit(line, 44, location)),
+	)
+	for (const line of SAMPLE_LINES)
+		column.line(line, size, location, { leading: 1.3 })
+	return column.page(BACKGROUND)
+}
+
+function pangram(
 	typesetter: Typesetter,
 	font: VariableFont,
-	options: SpecimenOptions,
 	defaults: Location,
-): string {
-	const operations: string[] = []
-	let y = PAGE_HEIGHT - MARGIN - 56
-	operations.push(typesetter.line(options.family, MARGIN, y, 64, defaults))
-	y -= 28
-	const ranges = font.axes
-		.map((axis) => `${axis.tag} ${axis.min}-${axis.max}`)
-		.join(`  `)
-	operations.push(
-		typesetter.line(
-			`${options.version}  ${font.glyphs.length} glyphs  ${ranges}`,
-			MARGIN,
-			y,
-			11,
-			defaults,
-		),
+): Page {
+	const column = new Column(typesetter)
+	const instances =
+		font.instances.length === 0
+			? [{ name: ``, location: defaults }]
+			: font.instances.map((instance) => ({
+					name: String(instance.name),
+					location: instanceLocation(font, instance),
+				}))
+	const size = Math.min(
+		...instances.map(({ location }) => column.fit(PANGRAM, 40, location)),
 	)
-	y -= 40
-	for (const instance of font.instances) {
-		const location: Location = Object.fromEntries(
-			font.axes.map((axis, index) => [
-				String(axis.tag),
-				Number(instance.coordinates[index]),
-			]),
-		)
-		operations.push(
-			typesetter.line(String(instance.name), MARGIN, y + 20, 8, location),
-			typesetter.line(PANGRAM, MARGIN, y, 17, location),
-		)
-		y -= 40
-	}
-	y -= 8
+	instances.forEach(({ name, location }, index) => {
+		if (index > 0) column.space(10)
+		if (name !== ``)
+			column.line(name, 10, defaults, { color: CAPTION, leading: 1.6 })
+		column.line(PANGRAM, size, location)
+	})
+	return column.page()
+}
+
+function nato(typesetter: Typesetter, location: Location): Page {
+	const column = new Column(typesetter)
+	column.paragraph(NATO.join(` `), 30, location, { leading: 1.4 })
+	return column.page()
+}
+
+function cicero(typesetter: Typesetter, location: Location): Page {
+	const column = new Column(typesetter)
+	CICERO.forEach((paragraph, index) => {
+		if (index > 0) column.space(10)
+		column.paragraph(paragraph, 14, location, { leading: 1.5 })
+	})
+	column.space(14)
+	column.line(CICERO_SOURCE, 10, location, { color: CAPTION })
+	return column.page()
+}
+
+function glyphPages(
+	typesetter: Typesetter,
+	font: VariableFont,
+	defaults: Location,
+): Page[] {
+	const pages: Page[] = []
 	for (const location of gridLocations(font, defaults)) {
-		for (const sample of SAMPLES) {
-			operations.push(typesetter.line(sample, MARGIN, y, 15, location))
-			y -= 22
+		const label = Object.entries(location)
+			.map(([tag, value]) => `${tag} ${value}`)
+			.join(`  `)
+		const perPage = GRID_COLUMNS * GRID_ROWS
+		for (let first = 0; first < font.glyphs.length; first += perPage) {
+			const last = Math.min(first + perPage, font.glyphs.length) - 1
+			pages.push({
+				width: PAGE_WIDTH,
+				height: PAGE_HEIGHT,
+				content: glyphGrid(typesetter, location, defaults, first, last, label),
+			})
 		}
-		y -= 12
 	}
-	return operations.join(`\n`)
+	return pages
+}
+
+/**
+ * Lays out lines of text from the top of a page down, so the page can be as
+ * tall as its content.
+ */
+class Column {
+	readonly #typesetter: Typesetter
+	readonly #measure = SPECIMEN_WIDTH - 2 * MARGIN
+	readonly #draws: ((height: number) => string)[] = []
+	#y = MARGIN
+
+	constructor(typesetter: Typesetter) {
+		this.#typesetter = typesetter
+	}
+
+	/** The largest size up to `size` at which `text` fits the measure. */
+	fit(text: string, size: number, location: Location): number {
+		const width = this.#typesetter.width(text, 1, location)
+		return width === 0 ? size : Math.min(size, this.#measure / width)
+	}
+
+	line(
+		text: string,
+		size: number,
+		location: Location,
+		{ color = TEXT, leading = 1.25 }: LineStyle = {},
+	): void {
+		const height = size * leading
+		// Center an em box of 0.8 ascent and 0.2 descent in the line.
+		const fromTop = this.#y + (height - size) / 2 + size * 0.8
+		this.#draws.push(
+			(pageHeight) =>
+				`q\n${color}\n${this.#typesetter.line(text, MARGIN, pageHeight - fromTop, size, location)}\nQ`,
+		)
+		this.#y += height
+	}
+
+	/** `text` broken greedily at spaces into lines that fit the measure. */
+	paragraph(
+		text: string,
+		size: number,
+		location: Location,
+		style: LineStyle = {},
+	): void {
+		let line = ``
+		for (const word of text.split(` `)) {
+			const candidate = line === `` ? word : `${line} ${word}`
+			if (
+				line !== `` &&
+				this.#typesetter.width(candidate, size, location) > this.#measure
+			) {
+				this.line(line, size, location, style)
+				line = word
+			} else {
+				line = candidate
+			}
+		}
+		if (line !== ``) this.line(line, size, location, style)
+	}
+
+	space(points: number): void {
+		this.#y += points
+	}
+
+	page(background?: string): Page {
+		const height = Math.ceil(this.#y + MARGIN)
+		const content = this.#draws.map((draw) => draw(height))
+		if (background !== undefined)
+			content.unshift(`${background}\n0 0 ${SPECIMEN_WIDTH} ${height} re f`)
+		return { width: SPECIMEN_WIDTH, height, content: content.join(`\n`) }
+	}
+}
+
+type LineStyle = Readonly<{ color?: string; leading?: number }>
+
+/** A `#rrggbb` color as a PDF fill color operator. */
+function rgb(color: string): string {
+	const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color)
+	if (match === null)
+		throw new Error(`The theme color ${color} isn't a #rrggbb color.`)
+	const channels = match
+		.slice(1)
+		.map((channel) => number(Number.parseInt(channel, 16) / 255))
+	return `${channels.join(` `)} rg`
 }
 
 function glyphGrid(
@@ -220,6 +443,25 @@ class Typesetter {
 		size: number,
 		location: Location,
 	): string {
+		const scale = size / this.unitsPerEm
+		const paths: string[] = []
+		let pen = x
+		for (const glyph of this.#shape(text)) {
+			paths.push(this.glyphPath(glyph, pen, baseline, scale, location))
+			pen += this.advance(glyph, location) * scale
+		}
+		return fill(paths)
+	}
+
+	/** The advance width of `text` shaped and set at `size`. */
+	width(text: string, size: number, location: Location): number {
+		let width = 0
+		for (const glyph of this.#shape(text))
+			width += this.advance(glyph, location)
+		return (width * size) / this.unitsPerEm
+	}
+
+	#shape(text: string): number[] {
 		// One glyph per code point; the samples are plain text, so no grapheme
 		// cluster spans more than one.
 		const glyphs: ShapingGlyph[] = []
@@ -237,14 +479,7 @@ class Typesetter {
 			this.#font.layout === undefined
 				? glyphs
 				: applyGsub(this.#font.layout, glyphs, { script: [`latn`, `DFLT`] })
-		const scale = size / this.unitsPerEm
-		const paths: string[] = []
-		let pen = x
-		for (const { glyph } of shaped) {
-			paths.push(this.glyphPath(glyph, pen, baseline, scale, location))
-			pen += this.advance(glyph, location) * scale
-		}
-		return fill(paths)
+		return shaped.map(({ glyph }) => glyph)
 	}
 
 	advance(glyph: number, location: Location): number {
@@ -351,20 +586,17 @@ function number(value: number): string {
 	return Object.is(rounded, -0) ? `0` : String(rounded)
 }
 
-function serializePages(
-	contents: readonly string[],
-	title: string,
-): Uint8Array {
+function serializePages(contents: readonly Page[], title: string): Uint8Array {
 	const objects = createPdfObjectBuilder()
 	const pages = objects.reserve<PdfPagesDictionary>()
-	const kids: PdfReference<PdfPageDictionary>[] = contents.map((content) =>
+	const kids: PdfReference<PdfPageDictionary>[] = contents.map((page) =>
 		objects.add(
 			dictionary({
 				Type: name(`Page`),
 				Parent: pages.ref,
-				MediaBox: array(0, 0, PAGE_WIDTH, PAGE_HEIGHT),
+				MediaBox: array(0, 0, page.width, page.height),
 				Resources: dictionary({}),
-				Contents: objects.add(stream({}, ascii(`${content}\n`))),
+				Contents: objects.add(stream({}, ascii(`${page.content}\n`))),
 			}) satisfies PdfPageDictionary,
 		),
 	)

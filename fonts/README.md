@@ -18,15 +18,24 @@ released like any other. Theia (`fonts/theia`) is the model. Its
 | ------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
 | `build`       | `font build`                              | The font compiles, and `dist/` holds what the package publishes.        |
 | `lint`        | `font check`                              | The Adobe feature sources compile without diagnostics.                  |
-| `test`        | `vp test`                                 | The checked-in specimen matches the font as it renders now.             |
+| `test`        | `vp test`                                 | The checked-in specimens match the font as it renders now.              |
 | `fontspector` | `fontspector --error-code-on fail <font>` | The built font passes Google's quality checks with no FAIL diagnostics. |
 
-The specimen test renders the font with `create-font/specimen` and compares
-it with the pages checked in under `tests/__pdf_artifacts__/specimen`, using
-`mondrian.pdf`'s artifact matcher. The specimen has a cover with a weight
-waterfall and shaped sample text, then every glyph at each end of every axis.
-It is drawn from the same model the build writes into the font, evaluated at
-each location, so it shows every master's outlines.
+The specimen test renders the font's standard specimens with
+`create-font/specimen` and compares each with the pages checked in under
+`tests/__pdf_artifacts__`, using `mondrian.pdf`'s artifact matcher:
+
+- `sample`: a Wikipedia-style sample, the font developer's theme word in
+  their theme color over the alphabet and figures, on grey;
+- `pangram`: "The five boxing wizards jump quickly." at each named instance;
+- `nato`: the NATO phonetic alphabet;
+- `cicero`: Rackham's translation of the passage of Cicero that Lorem ipsum
+  comes from;
+- `glyphs`: every glyph at each end of every axis.
+
+They're drawn from the same model the build writes into the font, evaluated
+at each location, so they show every master's outlines. The test passes the
+theme to `renderProjectSpecimens`.
 
 Running the tests locally redraws the pages. Review the changed PNGs with the
 font change and commit them together. In CI, where `CI` is set, a page that
