@@ -9,4 +9,5 @@ unused paren pair `parenleft.plbc` and `parenright.bcpr`, the equals-medial
 to and which k followed by a combining circumflex renders the same.
 `asciitilde.uthy` stays in the source but no longer exports, and neither
 does `caroncomb.alt`, the vertical caron that Ľ ď ľ ť are built from and
-still show. Shaping is unchanged.
+still show. Shaping is unchanged, and the Windows ascent still leaves room
+for k followed by a combining accent.
