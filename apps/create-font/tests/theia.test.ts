@@ -261,9 +261,9 @@ describe(`Theia`, () => {
 		)
 		expect(verticalMetrics(font)).toEqual({
 			unitsPerEm: 1728,
-			hhea: [1626, -448, 474],
-			typo: [1626, -448, 474],
-			win: [1772, 498],
+			hhea: [1796, -752, 0],
+			typo: [1796, -752, 0],
+			win: [1756, 498],
 			useTypoMetrics: true,
 		})
 		// fvar lists instances in ascending order, each with a PostScript name,

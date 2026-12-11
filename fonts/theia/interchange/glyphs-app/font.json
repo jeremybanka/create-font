@@ -778,12 +778,12 @@
 							{ "horizontal": 1, "name": "vStem:1", "width": 140 }
 						]
 					},
-					{ "name": "typoAscender", "value": 1626 },
-					{ "name": "hheaAscender", "value": 1626 },
-					{ "name": "typoDescender", "value": -448 },
-					{ "name": "hheaDescender", "value": -448 },
-					{ "name": "typoLineGap", "value": 474 },
-					{ "name": "hheaLineGap", "value": 474 },
+					{ "name": "typoAscender", "value": 1796 },
+					{ "name": "hheaAscender", "value": 1796 },
+					{ "name": "typoDescender", "value": -752 },
+					{ "name": "hheaDescender", "value": -752 },
+					{ "name": "typoLineGap", "value": 0 },
+					{ "name": "hheaLineGap", "value": 0 },
 					{
 						"name": "Axis Location",
 						"value": [{ "Axis": "Weight", "Location": 500 }]
@@ -828,12 +828,12 @@
 							{ "horizontal": 1, "name": "vStem:1", "width": 30 }
 						]
 					},
-					{ "name": "typoAscender", "value": 1626 },
-					{ "name": "hheaAscender", "value": 1626 },
-					{ "name": "typoDescender", "value": -448 },
-					{ "name": "hheaDescender", "value": -448 },
-					{ "name": "typoLineGap", "value": 474 },
-					{ "name": "hheaLineGap", "value": 474 },
+					{ "name": "typoAscender", "value": 1796 },
+					{ "name": "hheaAscender", "value": 1796 },
+					{ "name": "typoDescender", "value": -752 },
+					{ "name": "hheaDescender", "value": -752 },
+					{ "name": "typoLineGap", "value": 0 },
+					{ "name": "hheaLineGap", "value": 0 },
 					{
 						"name": "Axis Location",
 						"value": [{ "Axis": "Weight", "Location": 100 }]
@@ -2044,7 +2044,7 @@
 			"ascender": 1152,
 			"capHeight": 1044,
 			"descender": -448,
-			"lineGap": 474,
+			"lineGap": 0,
 			"lowestPpem": 8,
 			"overshoots": {
 				"ascender": 30,
@@ -2056,12 +2056,12 @@
 				"winDescent": 0,
 				"xHeight": 30
 			},
-			"typoAscender": 1626,
-			"typoDescender": -448,
+			"typoAscender": 1796,
+			"typoDescender": -752,
 			"underlinePosition": -100,
 			"underlineThickness": 50,
 			"unitsPerEm": 1728,
-			"winAscent": 1772,
+			"winAscent": 1756,
 			"winDescent": 498,
 			"xHeight": 864
 		},
