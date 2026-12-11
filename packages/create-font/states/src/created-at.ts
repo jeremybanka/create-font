@@ -1,3 +1,11 @@
+import { Temporal } from "@js-temporal/polyfill"
+
+/**
+ * An ISO 8601 UTC time to the second, such as `2020-04-20T16:01:04Z`: how
+ * create-font writes a font's createdAt.
+ */
+export type ISO8601 = string & { __brand: `ISO8601` }
+
 /** Seconds from the OpenType epoch, 1904-01-01, to the Unix epoch. */
 export const OPENTYPE_EPOCH_OFFSET = 2_082_844_800n
 
@@ -32,6 +40,6 @@ export function parseCreatedAt(text: string): CreatedAtResult {
 }
 
 /** The ISO 8601 UTC time of an instant, truncated to the second. */
-export function createdAtOf(instant: Temporal.Instant): string {
-	return instant.toString({ smallestUnit: "second" })
+export function createdAtOf(instant: Temporal.Instant): ISO8601 {
+	return instant.toString({ smallestUnit: "second" }) as ISO8601
 }

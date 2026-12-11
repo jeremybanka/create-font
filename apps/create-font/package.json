@@ -66,6 +66,7 @@
 		"@create-font/states": "workspace:*",
 		"@create-font/target": "workspace:*",
 		"@elysia/node": "1.4.7",
+		"@js-temporal/polyfill": "0.5.1",
 		"@vscode/vsce": "4.1.1",
 		"comline": "0.9.4",
 		"elysia": "1.4.32",

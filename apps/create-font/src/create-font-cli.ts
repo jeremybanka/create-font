@@ -16,6 +16,7 @@ import { z } from "zod/v4"
 
 import { importGlyphsSource } from "@create-font/glyphs-app"
 import { createdAtOf } from "@create-font/states"
+import { Temporal } from "@js-temporal/polyfill"
 
 import { type CliIo, defaultIo, writeLine, writeWarnings } from "./cli-io.ts"
 import { createFontWorkspace, packageManagers } from "./create.ts"
