@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": minor
+"@librefonts/theia": minor
 ---
 
 Theia stops exporting its unfinished Greek, so 72 characters now fall back

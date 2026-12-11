@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": patch
+"@librefonts/theia": patch
 ---
 
 Theia's accents sit at one height per kind of letter: 1084 over every
