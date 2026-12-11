@@ -67,7 +67,7 @@
 					"id": "anchor:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:top",
 					"name": "top",
 					"x": 500,
-					"y": 1111
+					"y": 1180
 				}
 			],
 			"contours": [
@@ -79,25 +79,25 @@
 							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:0",
 							"mode": "hard",
 							"x": 558,
-							"y": 870
+							"y": 939
 						},
 						{
 							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:1",
 							"mode": "hard",
 							"x": 580,
-							"y": 892
+							"y": 961
 						},
 						{
 							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:2",
 							"mode": "hard",
 							"x": 252,
-							"y": 1272
+							"y": 1341
 						},
 						{
 							"id": "point:gravecomb:75A0A031-BEAD-45F4-8089-5B3FA8FFE7DC:0:3",
 							"mode": "hard",
 							"x": 230,
-							"y": 1250
+							"y": 1319
 						}
 					]
 				}
