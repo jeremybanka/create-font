@@ -133,7 +133,11 @@ function typeLiteral(value: unknown, indent: string): string {
 	return JSON.stringify(value)
 }
 
-/** The distinct GSUB and GPOS feature tags in a built font, sorted. */
+/**
+ * The distinct GSUB and GPOS feature tags in a built font, sorted.
+ *
+ * @internal Exported for implementation tests.
+ */
 export function layoutFeatureTags(bytes: Uint8Array): readonly string[] {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 	const tag = (offset: number) =>
