@@ -263,7 +263,7 @@ describe(`Theia`, () => {
 			unitsPerEm: 1728,
 			hhea: [1796, -752, 0],
 			typo: [1796, -752, 0],
-			win: [1772, 498],
+			win: [1756, 498],
 			useTypoMetrics: true,
 		})
 		// fvar lists instances in ascending order, each with a PostScript name,
