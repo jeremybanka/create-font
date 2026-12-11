@@ -16,6 +16,7 @@ export * from "./curve-geometry.ts"
 export * from "./kerning.ts"
 export {
 	createdAtOf,
+	type ISO8601,
 	OPENTYPE_EPOCH_OFFSET,
 	parseCreatedAt,
 } from "./created-at.ts"

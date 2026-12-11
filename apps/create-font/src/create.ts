@@ -32,6 +32,7 @@ import {
 	CREATE_FONT_EDITOR_VERSION,
 	createdAtOf,
 } from "@create-font/states"
+import { Temporal } from "@js-temporal/polyfill"
 
 import { nodeRuntimeAdapter, type RuntimeAdapter } from "./runtime.ts"
 

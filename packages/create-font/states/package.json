@@ -36,6 +36,7 @@
 		"@create-art/vector-geometry": "workspace:*",
 		"@create-font/server": "workspace:*",
 		"@create-font/target": "workspace:*",
+		"@js-temporal/polyfill": "0.5.1",
 		"atom.io": "0.54.21"
 	},
 	"devDependencies": {

@@ -36,7 +36,8 @@
 	},
 	"dependencies": {
 		"@create-font/source": "workspace:*",
-		"@create-font/states": "workspace:*"
+		"@create-font/states": "workspace:*",
+		"@js-temporal/polyfill": "0.5.1"
 	},
 	"devDependencies": {},
 	"engines": {
