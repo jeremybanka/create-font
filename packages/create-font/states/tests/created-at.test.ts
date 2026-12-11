@@ -1,3 +1,4 @@
+import { Temporal } from "@js-temporal/polyfill"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
@@ -29,15 +30,23 @@ describe("createdAt", () => {
 			"2020-04-20T16:01:04+01:00",
 			"2020-04-20T16:01:04.5Z",
 			"2020-02-30T00:00:00Z",
+			"2020-04-20T12:34:60Z",
 			"1903-12-31T23:59:59Z",
 		])
 			expect(parseCreatedAt(text).ok, text).toBe(false)
 	})
 
 	it("writes a date to the second", () => {
-		expect(createdAtOf(new Date(Date.UTC(2026, 11, 9, 10, 2, 30, 999)))).toBe(
+		expect(createdAtOf(Temporal.Instant.from("2026-12-09T10:02:30.999Z"))).toBe(
 			"2026-12-09T10:02:30Z",
 		)
+	})
+
+	it("converts a Date to UTC instead of its local string", () => {
+		const written = createdAtOf(new Date("2020-04-20T16:01:04.678Z"))
+		expect(written).toBe("2020-04-20T16:01:04Z")
+		expect(parseCreatedAt(written).ok).toBe(true)
+		expect(() => createdAtOf(new Date(Number.NaN))).toThrow(RangeError)
 	})
 
 	it("becomes head.created and the default head.modified", () => {

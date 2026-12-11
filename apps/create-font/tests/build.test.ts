@@ -188,7 +188,9 @@ describe(`buildProject`, () => {
 			return {
 				created: view.getBigUint64(offset + 20),
 				modified: view.getBigUint64(offset + 28),
-				warnings: result.warnings.map(({ code }) => code),
+				warnings: result.warnings
+					.map(({ code }) => code)
+					.filter((code) => code.startsWith(`build.`)),
 			}
 		}
 		// Seconds since 1904 for a Unix time.

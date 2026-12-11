@@ -2,6 +2,7 @@
 	"bold": false,
 	"italic": false,
 	"italicAngle": 0,
+	"monospaced": true,
 	"oblique": false,
 	"weightClass": 500,
 	"widthClass": 5

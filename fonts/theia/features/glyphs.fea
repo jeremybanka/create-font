@@ -300,7 +300,8 @@ feature locl {
   script latn;
   language NLD;
   lookup locl_latn_3 {
-    sub iacute j by iacute_j.loclNLD;
+    # Dutch íj takes an acute on both letters; j keeps its own cell.
+    sub iacute j' by jacute.loclNLD;
   } locl_latn_3;
 
   script latn;

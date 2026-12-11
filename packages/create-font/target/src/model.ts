@@ -1,3 +1,4 @@
+import type { Panose } from "./panose.ts"
 import type { OpenTypeLayout } from "./layout.ts"
 
 declare const scalarBrand: unique symbol
@@ -73,6 +74,13 @@ export interface FontStyleSource {
 	readonly bold: boolean
 	readonly oblique: boolean
 	readonly italicAngle: number
+	/**
+	 * Every glyph with a width has the same one. Sets `post.isFixedPitch` and
+	 * PANOSE's spacing digit.
+	 */
+	readonly monospaced?: boolean
+	/** OS/2 PANOSE classification; absent means every digit is "any". */
+	readonly panose?: Panose
 }
 
 export interface AxisMapEntrySource {
@@ -232,6 +240,8 @@ export interface FontStyle {
 	readonly bold: boolean
 	readonly oblique: boolean
 	readonly italicAngle: Fixed16Dot16
+	readonly monospaced: boolean
+	readonly panose: Panose | undefined
 }
 
 export interface AxisMapEntry {
@@ -404,6 +414,9 @@ export type DiagnosticCode =
 	| "scalar.type"
 	| "style.axis_mismatch"
 	| "style.italic_oblique"
+	| "style.panose"
+	| "style.monospaced"
+	| "style.monospaced_width"
 	| "style.range"
 	| "win_metrics.coverage"
 

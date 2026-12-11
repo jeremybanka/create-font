@@ -337,14 +337,17 @@ describe(`font CLI`, () => {
 		)
 
 		expect(exitCode).toBe(0)
-		// A shallow clone, as in CI, can't date head.modified and says so.
+		// A shallow clone, as in CI, can't date head.modified and says so, and
+		// Workbench Sans' 1000-unit em draws a recommendation.
 		expect(
 			captured.stderr
 				.join(``)
 				.split(`\n`)
 				.filter(
 					(line) =>
-						line !== `` && !line.startsWith(`build.modified_date_unknown:`),
+						line !== `` &&
+						!line.startsWith(`build.modified_date_unknown:`) &&
+						!line.startsWith(`recommendation.units_per_em_power_of_two:`),
 				),
 		).toEqual([])
 		expect(captured.stdout.join(``)).toContain(

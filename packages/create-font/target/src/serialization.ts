@@ -11,6 +11,7 @@ import type {
 	VariationAxis,
 } from "./model.ts"
 import { serializeLayout } from "./layout.ts"
+import { panoseBytes } from "./panose.ts"
 import { postGlyphNames } from "./post.ts"
 import { serializeGsub, type FeatureSubstitution } from "./opentype-layout.ts"
 
@@ -745,7 +746,10 @@ function serializeOs2(font: VariableFont): Uint8Array {
 	writer.u16(0)
 	for (let index = 0; index < 10; index += 1) writer.i16(0)
 	writer.i16(0)
-	for (let index = 0; index < 10; index += 1) writer.u8(0)
+	for (const byte of panoseBytes(font.style.panose, {
+		monospaced: font.style.monospaced,
+	}))
+		writer.u8(byte)
 	for (const range of ranges) writer.u32(range)
 	writer.tag(String(font.metadata.vendorId))
 	writer.u16(selection)
@@ -773,7 +777,7 @@ function serializePost(font: VariableFont): Uint8Array {
 	writer.fixed(Number(font.style.italicAngle))
 	writer.i16(Number(font.metrics.underlinePosition))
 	writer.i16(Number(font.metrics.underlineThickness))
-	writer.u32(0)
+	writer.u32(font.style.monospaced ? 1 : 0)
 	writer.u32(0)
 	writer.u32(0)
 	writer.u32(0)

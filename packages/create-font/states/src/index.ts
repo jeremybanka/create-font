@@ -16,6 +16,7 @@ export * from "./curve-geometry.ts"
 export * from "./kerning.ts"
 export {
 	createdAtOf,
+	type ISO8601,
 	OPENTYPE_EPOCH_OFFSET,
 	parseCreatedAt,
 } from "./created-at.ts"
@@ -63,4 +64,13 @@ export type {
 	LayoutValuePair,
 	LayoutValueRecord,
 	OpenTypeLayout,
+	Panose,
+	PanoseFamilyKind,
+} from "@create-font/target"
+export {
+	PANOSE_DIGITS,
+	PANOSE_FAMILY_KINDS,
+	panoseBytes,
+	panoseFromBytes,
+	panoseSpacing,
 } from "@create-font/target"

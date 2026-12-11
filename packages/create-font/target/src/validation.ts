@@ -39,6 +39,13 @@ import {
 	type VariationDelta,
 } from "./model.ts"
 import { createCmapEncodingPlan } from "./cmap.ts"
+import {
+	PANOSE_FAMILY_KINDS,
+	panoseDigits,
+	panoseSpacing,
+	type Panose,
+	type PanoseFamilyKind,
+} from "./panose.ts"
 import { createCanonicalEncodingPlan, packedDeltaSize } from "./encoding.ts"
 import { markVariableFontValidated } from "./proof.ts"
 
@@ -1205,11 +1212,29 @@ function parseStyle(value: unknown, context: ValidationContext): FontStyle {
 	const record = asRecord(value, "$.style", context, "OS/2") ?? {}
 	exactKeys(
 		record,
-		["weightClass", "widthClass", "italic", "bold", "oblique", "italicAngle"],
+		[
+			"weightClass",
+			"widthClass",
+			"italic",
+			"bold",
+			"oblique",
+			"italicAngle",
+			"monospaced",
+			"panose",
+		],
 		"$.style",
 		context,
 		"OS/2",
 	)
+	const monospaced =
+		record.monospaced === undefined
+			? false
+			: asBoolean(record.monospaced, "$.style.monospaced", context, "post")
+	const panose =
+		record.panose === undefined
+			? undefined
+			: parsePanose(record.panose, context)
+	validateMonospacedPanose(monospaced, panose, context)
 	const italic = asBoolean(record.italic, "$.style.italic", context, "OS/2")
 	const oblique = asBoolean(record.oblique, "$.style.oblique", context, "OS/2")
 	if (italic && oblique) {
@@ -1250,7 +1275,152 @@ function parseStyle(value: unknown, context: ValidationContext): FontStyle {
 			"post",
 			"metadata.fixed",
 		),
+		monospaced,
+		panose,
 	}
+}
+
+/**
+ * `monospaced` sets PANOSE's spacing digit, so the classification may leave
+ * it out or agree, and its family kind must have one.
+ */
+function validateMonospacedPanose(
+	monospaced: boolean,
+	panose: Panose | undefined,
+	context: ValidationContext,
+): void {
+	if (panose === undefined) return
+	const spacing = panoseSpacing(panose)
+	const path = "$.style.panose"
+	if (monospaced && spacing === undefined) {
+		error(
+			context,
+			"style.monospaced",
+			`${path}.familyKind`,
+			`A monospaced font's PANOSE family kind needs a spacing digit, which "${panose.familyKind}" lacks.`,
+			"OS/2",
+		)
+	} else if (
+		spacing !== undefined &&
+		spacing.value !== "any" &&
+		(spacing.value === "monospaced") !== monospaced
+	) {
+		error(
+			context,
+			"style.monospaced",
+			`${path}.${spacing.digit}`,
+			monospaced
+				? `The font is monospaced, so PANOSE ${spacing.digit} can't be "${spacing.value}"; leave it out.`
+				: `PANOSE ${spacing.digit} says monospaced; set "monospaced": true instead.`,
+			"OS/2",
+		)
+	}
+}
+
+function parsePanose(value: unknown, context: ValidationContext): Panose {
+	const path = "$.style.panose"
+	const record = asRecord(value, path, context, "OS/2") ?? {}
+	const familyKind = record.familyKind
+	if (!PANOSE_FAMILY_KINDS.includes(familyKind as PanoseFamilyKind)) {
+		error(
+			context,
+			"style.panose",
+			`${path}.familyKind`,
+			`Expected one of ${PANOSE_FAMILY_KINDS.join(", ")}.`,
+			"OS/2",
+		)
+		return { familyKind: "any" }
+	}
+	const digits = panoseDigits(familyKind as PanoseFamilyKind)
+	exactKeys(
+		record,
+		["familyKind", ...Object.keys(digits)],
+		path,
+		context,
+		"OS/2",
+	)
+	for (const [digit, names] of Object.entries(digits)) {
+		const name = record[digit]
+		if (name !== undefined && !names.includes(name as string)) {
+			error(
+				context,
+				"style.panose",
+				`${path}.${digit}`,
+				`Expected one of ${names.join(", ")}.`,
+				"OS/2",
+			)
+		}
+	}
+	return { ...record } as Panose
+}
+
+/**
+ * A monospaced font's glyphs share one width, everywhere in the design
+ * space; marks and other zero-width glyphs don't count. The default widths
+ * are compared, and then each variation region's change in width, so the
+ * cell may grow or shrink across an axis as long as every glyph does alike.
+ */
+function validateMonospacedWidths(
+	style: FontStyle,
+	glyphs: readonly SimpleGlyph[],
+	context: ValidationContext,
+): void {
+	if (!style.monospaced) return
+	const counted = glyphs.filter((glyph) => Number(glyph.advanceWidth) !== 0)
+	const mostCommon = (values: readonly number[]): number | undefined => {
+		const counts = new Map<number, number>()
+		for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+		return [...counts].sort((left, right) => right[1] - left[1])[0]?.[0]
+	}
+	const common = mostCommon(counted.map((glyph) => Number(glyph.advanceWidth)))
+	const outliers = counted.filter(
+		(glyph) => Number(glyph.advanceWidth) !== common,
+	)
+	if (outliers.length > 0) {
+		warning(
+			context,
+			"style.monospaced_width",
+			"$.glyphs",
+			`The font is monospaced with width ${common}, but ${outliers
+				.map((glyph) => `${glyph.name} is ${glyph.advanceWidth}`)
+				.join(", ")}.`,
+			"hmtx",
+		)
+	}
+	// Each glyph's change in width per region; a region a glyph lacks is 0.
+	const changes = counted.map((glyph) => {
+		const byRegion = new Map<string, number>()
+		for (const { region, deltas } of glyph.variations) {
+			const key = JSON.stringify(region)
+			const change = Number(deltas.phantom.right) - Number(deltas.phantom.left)
+			byRegion.set(key, (byRegion.get(key) ?? 0) + change)
+		}
+		return byRegion
+	})
+	const regions = new Set(changes.flatMap((byRegion) => [...byRegion.keys()]))
+	const varying = new Map<string, string>()
+	for (const region of regions) {
+		const values = changes.map((byRegion) => byRegion.get(region) ?? 0)
+		const shared = mostCommon(values)
+		values.forEach((value, index) => {
+			const name = counted[index]?.name
+			if (value !== shared && name !== undefined && !varying.has(name))
+				varying.set(
+					name,
+					`${name} changes by ${value} where the others change by ${shared}`,
+				)
+		})
+	}
+	if (varying.size === 0) return
+	warning(
+		context,
+		"style.monospaced_width",
+		"$.glyphs",
+		`The font is monospaced, but its widths vary differently across the design space: ${[
+			...varying.values(),
+		].join(", ")}.`,
+		"hmtx",
+	)
 }
 
 function widthClassForWidth(width: number): number {
@@ -2421,6 +2591,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const cmap = parseCmap(source.cmap, glyphs.length, context)
 	const kerning = parseKerning(source.kerning, glyphs.length, context)
 	validateStyleAxes(style, axes, context)
+	validateMonospacedWidths(style, glyphs, context)
 	validateDerivedMetrics(glyphs, metrics, axes.length, context)
 	validateDefaultInstanceNames(names, axes, instances, context)
 	validateCmapCapacity(cmap, context)

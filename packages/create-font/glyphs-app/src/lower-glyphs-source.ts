@@ -20,6 +20,8 @@ import {
 	type EditorAxisUserMapEntry,
 	type EditorComponentAlignment,
 	type EditorComponentSource,
+	panoseFromBytes,
+	panoseSpacing,
 	type EditorFontSource,
 	type EditorGlyphLayerSource,
 	type EditorGlyphSource,
@@ -172,6 +174,77 @@ function axisUserMap(
 	return [...entries]
 		.map(([design, user]) => ({ design, user }))
 		.toSorted((left, right) => left.design - right.design)
+}
+
+/**
+ * The style's `monospaced` and `panose` from the font's `isFixedPitch` and
+ * `panose` parameters. Either one saying monospaced makes the font
+ * monospaced, and `monospaced` then stands for PANOSE's spacing digit.
+ */
+function monospacedAndPanose(
+	parameters: ReadonlyMap<string, PlistValue>,
+	diagnostics: GlyphsImportDiagnostic[],
+): Pick<EditorFontSource["style"], "monospaced" | "panose"> {
+	const bytes = parameters.get("panose")
+	const classified =
+		bytes === undefined
+			? undefined
+			: panoseFromBytes(array(bytes).map((byte) => number(byte) ?? -1))
+	if (bytes !== undefined && classified === undefined)
+		diagnostics.push({
+			severity: "warning",
+			code: "glyphs.unsupported_data",
+			path: "$.customParameters.panose",
+			message:
+				"The panose parameter isn't ten PANOSE 2.0 values, so it was not imported.",
+		})
+	const monospaced =
+		enabled(parameters.get("isFixedPitch"), false) ||
+		(classified !== undefined &&
+			panoseSpacing(classified)?.value === "monospaced")
+	// For a monospaced font, all "any" says nothing beyond isFixedPitch.
+	let panose =
+		monospaced &&
+		classified?.familyKind === "any" &&
+		Object.keys(classified).length === 1
+			? undefined
+			: classified
+	if (monospaced && panose !== undefined) {
+		const spacing = panoseSpacing(panose)
+		if (spacing === undefined) {
+			diagnostics.push({
+				severity: "warning",
+				code: "glyphs.unsupported_data",
+				path: "$.customParameters.panose",
+				message: `The font is monospaced, but PANOSE family kind "${panose.familyKind}" has no spacing digit to say so, so the panose parameter was not imported.`,
+			})
+			panose = undefined
+		} else {
+			if (spacing.value !== "any" && spacing.value !== "monospaced")
+				diagnostics.push({
+					severity: "warning",
+					code: "glyphs.unsupported_data",
+					path: "$.customParameters.panose",
+					message: `isFixedPitch makes the font monospaced, so PANOSE ${spacing.digit} "${spacing.value}" was replaced with monospaced.`,
+				})
+			// `monospaced` stands for the spacing digit.
+			panose = Object.fromEntries(
+				Object.entries(panose).filter(([digit]) => digit !== spacing.digit),
+			) as typeof panose
+		}
+	}
+	// Latin Text is what a monospaced font is written as without one.
+	const implied =
+		monospaced &&
+		panose !== undefined &&
+		Object.keys(panose).length === 1 &&
+		panose.familyKind === "latinText"
+	return {
+		...(monospaced ? { monospaced } : {}),
+		...(panose === undefined || implied
+			? {}
+			: { panose: panose as NonNullable<EditorFontSource["style"]["panose"]> }),
+	}
 }
 
 /** Enabled custom parameters by name. Glyphs ignores `disabled = 1;` ones. */
@@ -1826,6 +1899,7 @@ export function lowerGlyphsSource(
 			bold: legacy.subfamily.startsWith("Bold"),
 			oblique: slantDefault !== undefined && slantDefault !== 0 && !italic,
 			italicAngle,
+			...monospacedAndPanose(parameters, warnings),
 		},
 		axes,
 		masters,

@@ -100,7 +100,9 @@ file for the font and one per glyph. Export merges native state into it:
   reproduces the Theia sample's ten automatic entries exactly. The editor
   previews the regenerated code for the saved glyphs.
 - Font-level edits are written back field by field: the family name, units
-  per em, version, vendor ID, lowest readable size, underline, the default
+  per em, version, vendor ID, lowest readable size, underline, the
+  `isFixedPitch` and `panose` parameters (read and written as the style's
+  `monospaced` flag and named PANOSE), the default
   master's ascender, cap height, descender, x-height, and their overshoots,
   axis names, tags, and visibility, master names and locations, instance
   names and locations, and added or removed instances. Kerning and kerning

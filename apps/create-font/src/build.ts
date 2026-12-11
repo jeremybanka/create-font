@@ -138,7 +138,15 @@ export async function buildProject(
 	}
 
 	let bytes: Uint8Array
-	const warnings: BuildDiagnostic[] = []
+	const warnings: BuildDiagnostic[] = compilation.ingestionWarnings.map(
+		(issue) => ({
+			code: issue.code,
+			message: issue.message,
+			path: issue.path,
+			severity: `warning`,
+			table: issue.table,
+		}),
+	)
 	try {
 		// Feature code addresses glyphs by name; resolve names to the compiled
 		// glyph order, which leaves out glyphs that do not export.

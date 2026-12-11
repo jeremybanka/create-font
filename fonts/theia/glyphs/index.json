@@ -288,7 +288,6 @@
 		"path": "glyphs/glyph%3Aidotaccent~c89c1609.json"
 	},
 	{ "id": "glyph:igrave", "path": "glyphs/glyph%3Aigrave~e72b104d.json" },
-	{ "id": "glyph:ij", "path": "glyphs/glyph%3Aij~179316b2.json" },
 	{ "id": "glyph:imacron", "path": "glyphs/glyph%3Aimacron~ff492862.json" },
 	{ "id": "glyph:iogonek", "path": "glyphs/glyph%3Aiogonek~a74b71eb.json" },
 	{ "id": "glyph:j", "path": "glyphs/glyph%3Aj~098e0a65.json" },
@@ -413,10 +412,6 @@
 	{
 		"id": "glyph:zdotaccent",
 		"path": "glyphs/glyph%3Azdotaccent~00a3fd0e.json"
-	},
-	{
-		"id": "glyph:iacute_j.loclNLD",
-		"path": "glyphs/glyph%3Aiacute_j.loclNLD~53a3861b.json"
 	},
 	{ "id": "glyph:i.li", "path": "glyphs/glyph%3Ai.li~999a17b5.json" },
 	{ "id": "glyph:w.inw", "path": "glyphs/glyph%3Aw.inw~88d5e8f8.json" },
@@ -1588,5 +1583,9 @@
 	{
 		"id": "glyph:newlineControl",
 		"path": "glyphs/glyph%3AnewlineControl~3a7abb64.json"
+	},
+	{
+		"id": "glyph:jacute.loclNLD",
+		"path": "glyphs/glyph%3Ajacute.loclNLD~ffcf80e9.json"
 	}
 ]

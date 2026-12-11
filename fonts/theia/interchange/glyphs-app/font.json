@@ -193,7 +193,6 @@
 		{ "codePoints": [239], "name": "idieresis" },
 		{ "name": "idotaccent" },
 		{ "codePoints": [236], "name": "igrave" },
-		{ "codePoints": [307], "name": "ij" },
 		{ "codePoints": [299], "name": "imacron" },
 		{ "codePoints": [303], "name": "iogonek" },
 		{ "codePoints": [106], "name": "j" },
@@ -271,7 +270,6 @@
 		{ "codePoints": [378], "name": "zacute" },
 		{ "codePoints": [382], "name": "zcaron" },
 		{ "codePoints": [380], "name": "zdotaccent" },
-		{ "name": "iacute_j.loclNLD" },
 		{ "name": "i.li" },
 		{ "name": "w.inw", "unexported": true },
 		{ "name": "w.mdw", "unexported": true },
@@ -722,7 +720,8 @@
 		{ "codePoints": [10292], "name": "dots356Braille" },
 		{ "codePoints": [10296], "name": "dots456Braille" },
 		{ "codePoints": [9226], "name": "lineFeedControl" },
-		{ "codePoints": [9252], "name": "newlineControl" }
+		{ "codePoints": [9252], "name": "newlineControl" },
+		{ "name": "jacute.loclNLD" }
 	],
 	"document": {
 		".appVersion": "4208",
@@ -747,6 +746,10 @@
 			"/backslash.inma/backslash.inma/backslash.inma/backslash.inma/bar.inma/bar.inma/bar.inma/bar.inma/macron.half/macron.half/macron.half/macron.half \n\nOGce:ang_;::2:4::=:=5569\nGOGOGOG\nGrant\nHGOHGOGHOGHHGHHGHOOOGGGHHGOHGHHGGGGOGHGOHG\n\nGeGeGGGGGeeeet\nG6G6G6G6G6G6G6G6G6G6\n\nO0OOOOO00000OO00O0\n\n"
 		],
 		"axes": [{ "name": "Weight", "tag": "wght" }],
+		"customParameters": [
+			{ "name": "isFixedPitch", "value": 1 },
+			{ "name": "panose", "value": [2, 0, 0, 9, 0, 0, 0, 0, 0, 0] }
+		],
 		"date": "2020-04-20 16:01:04 +0000",
 		"familyName": "Theia",
 		"fontMaster": [
@@ -1174,10 +1177,10 @@
 			"properties": { "automatic": 1, "name": "Uppercase" }
 		},
 		{
-			"importedCode": "languagesystem DFLT dflt;\n\nlanguagesystem latn dflt;\nlanguagesystem latn AZE;\nlanguagesystem latn CRT;\nlanguagesystem latn KAZ;\nlanguagesystem latn TAT;\nlanguagesystem latn TRK;\nlanguagesystem latn ROM;\nlanguagesystem latn MOL;\nlanguagesystem latn PLK;\nlanguagesystem latn NLD;\nlanguagesystem latn CAT;\n",
+			"importedCode": "languagesystem DFLT dflt;\n\nlanguagesystem latn dflt;\nlanguagesystem latn AZE;\nlanguagesystem latn CRT;\nlanguagesystem latn KAZ;\nlanguagesystem latn TAT;\nlanguagesystem latn TRK;\nlanguagesystem latn ROM;\nlanguagesystem latn MOL;\nlanguagesystem latn PLK;\nlanguagesystem latn NLD;\nlanguagesystem latn CAT;",
 			"kind": "prefix",
 			"name": "Languagesystems",
-			"properties": { "automatic": 1, "name": "Languagesystems" }
+			"properties": { "name": "Languagesystems" }
 		},
 		{
 			"importedCode": "feature locl;\nfeature ordn;\nfeature calt;\nfeature case;\nfeature fwid;\nfeature hwid;\n",
@@ -1192,10 +1195,10 @@
 			"properties": { "automatic": 1, "tag": "ccmp" }
 		},
 		{
-			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n\tsub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n\tsub Scedilla by Scommaaccent;\n\tsub scedilla by scommaaccent;\n\tsub Tcedilla by Tcommaaccent;\n\tsub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n\tsub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n\tsub iacute j by iacute_j.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n\tsub  l' periodcentered' l by ldot;\n} locl_latn_4;\n",
+			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n  # Dutch íj takes an acute on both letters; j keeps its own cell.\n  sub iacute j' by jacute.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  sub l' periodcentered' l by ldot;\n} locl_latn_4;",
 			"kind": "feature",
 			"name": "locl",
-			"properties": { "automatic": 1, "tag": "locl" }
+			"properties": { "tag": "locl" }
 		},
 		{
 			"importedCode": "sub [zero one two three four five six seven eight nine] [A a]' by ordfeminine;\nsub [zero one two three four five six seven eight nine] [O o]' by ordmasculine;\n",
@@ -1434,7 +1437,6 @@
 		"glyph:idieresis",
 		"glyph:idotaccent",
 		"glyph:igrave",
-		"glyph:ij",
 		"glyph:imacron",
 		"glyph:iogonek",
 		"glyph:j",
@@ -1512,7 +1514,6 @@
 		"glyph:zacute",
 		"glyph:zcaron",
 		"glyph:zdotaccent",
-		"glyph:iacute_j.loclNLD",
 		"glyph:i.li",
 		"glyph:w.inw",
 		"glyph:w.mdw",
@@ -1958,7 +1959,8 @@
 		"glyph:dots356Braille",
 		"glyph:dots456Braille",
 		"glyph:lineFeedControl",
-		"glyph:newlineControl"
+		"glyph:newlineControl",
+		"glyph:jacute.loclNLD"
 	],
 	"glyphsFormatVersion": 3,
 	"importedFont": {
@@ -2061,6 +2063,7 @@
 			"bold": false,
 			"italic": false,
 			"italicAngle": 0,
+			"monospaced": true,
 			"oblique": false,
 			"weightClass": 500,
 			"widthClass": 5

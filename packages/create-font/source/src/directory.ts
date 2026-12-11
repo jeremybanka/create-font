@@ -1,4 +1,9 @@
-import { parseCreatedAt, type EditorFontSource } from "@create-font/states"
+import {
+	PANOSE_DIGITS,
+	parseCreatedAt,
+	type EditorFontSource,
+	type Panose,
+} from "@create-font/states"
 import {
 	formatSourceJson,
 	type SourceJsonValue,
@@ -123,6 +128,27 @@ export const metricsFileSchema = z
 	.strict()
 	.meta({ title: "create-font font metrics" })
 
+/**
+ * PANOSE by name: the family kind decides which digits follow, and each
+ * omitted digit is "any".
+ */
+const panoseSchema = z.discriminatedUnion("familyKind", [
+	z.object({ familyKind: z.enum(["any", "noFit"]) }).strict(),
+	...Object.entries(PANOSE_DIGITS).map(([familyKind, digits]) =>
+		z
+			.object({
+				familyKind: z.literal(familyKind),
+				...Object.fromEntries(
+					Object.entries(digits).map(([digit, names]) => [
+						digit,
+						z.enum(names as readonly [string, ...string[]]).optional(),
+					]),
+				),
+			})
+			.strict(),
+	),
+]) as unknown as z.ZodType<Panose>
+
 export const styleFileSchema = z
 	.object({
 		weightClass: finiteNumberSchema,
@@ -131,6 +157,8 @@ export const styleFileSchema = z
 		bold: z.boolean(),
 		oblique: z.boolean(),
 		italicAngle: finiteNumberSchema,
+		monospaced: z.boolean().optional(),
+		panose: panoseSchema.optional(),
 	})
 	.strict()
 	.meta({ title: "create-font font style" })
