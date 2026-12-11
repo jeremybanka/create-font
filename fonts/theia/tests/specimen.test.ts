@@ -17,7 +17,7 @@ describe(`Theia's specimens`, () => {
 	beforeAll(async () => {
 		specimens = await renderProjectSpecimens(
 			resolve(import.meta.dirname, `..`),
-			{ theme: { color: `#c2410c`, word: `Theia` } },
+			{ theme: { color: `#c2410c`, word: `Selenogenesis` } },
 		)
 	}, 120_000)
 

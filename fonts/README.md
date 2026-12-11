@@ -25,8 +25,8 @@ The specimen test renders the font's standard specimens with
 `create-font/specimen` and compares each with the pages checked in under
 `tests/__pdf_artifacts__`, using `mondrian.pdf`'s artifact matcher:
 
-- `sample`: a Wikipedia-style sample, the font developer's theme word in
-  their theme color over the alphabet and figures, on grey;
+- `sample`: Wikipedia's typeface specimen, with the theme color as its
+  band and the theme word as its sample word;
 - `pangram`: "The five boxing wizards jump quickly." at each named instance;
 - `nato`: the NATO phonetic alphabet;
 - `cicero`: Rackham's translation of the passage of Cicero that Lorem ipsum

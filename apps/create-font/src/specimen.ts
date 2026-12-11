@@ -52,9 +52,9 @@ export type SpecimenName = `sample` | `pangram` | `nato` | `cicero` | `glyphs`
 
 /** The font developer's choices for the Wikipedia-style sample. */
 export type SpecimenTheme = Readonly<{
-	/** A `#rrggbb` color for the theme word. */
+	/** A `#rrggbb` color for the sample's lower band. */
 	color: string
-	/** The word set large at the top of the sample. */
+	/** The sample word, right-aligned in grey under the letter pairs. */
 	word: string
 }>
 
@@ -77,16 +77,6 @@ const GRID_ROWS = Math.floor((PAGE_HEIGHT - 2 * MARGIN - 28) / CELL_HEIGHT)
 const SPECIMEN_WIDTH = 720
 const TEXT = `0.13 g`
 const CAPTION = `0.45 g`
-const BACKGROUND = `0.9 g`
-
-const SAMPLE_LINES = [
-	`ABCDEFGHIJKLM`,
-	`NOPQRSTUVWXYZ`,
-	`abcdefghijklm`,
-	`nopqrstuvwxyz`,
-	`0123456789`,
-] as const
-
 const PANGRAM = `The five boxing wizards jump quickly.`
 
 const NATO = [
@@ -165,7 +155,7 @@ export function renderSpecimens(
 		`${options.family} ${options.version} ${name}`
 	return {
 		sample: serializePages(
-			[sample(typesetter, options.theme, regular)],
+			[sample(typesetter, font, options, regular)],
 			title(`sample`),
 		),
 		pangram: serializePages(
@@ -213,21 +203,124 @@ function gridLocations(font: VariableFont, defaults: Location): Location[] {
 	return [...locations.values()]
 }
 
+/**
+ * Wikipedia's typeface specimen layout, on its 198 by 234 canvas: the family
+ * name, "Aa Qq Rr" in two styles and a large "a" on grey, the theme word
+ * right-aligned below them, then a band in the theme color with the
+ * lowercase letter-spaced across it and the figures in white. Sizes shrink
+ * where a wide font would overrun the layout.
+ */
 function sample(
 	typesetter: Typesetter,
-	theme: SpecimenTheme,
-	location: Location,
+	font: VariableFont,
+	options: SpecimenOptions,
+	regular: Location,
 ): Page {
-	const column = new Column(typesetter)
-	const word = column.fit(theme.word, 132, location)
-	column.line(theme.word, word, location, { color: rgb(theme.color) })
-	column.space(12)
-	const size = Math.min(
-		...SAMPLE_LINES.map((line) => column.fit(line, 44, location)),
+	const scale = 3
+	const left = 15.5
+	const right = 182
+	const operations: string[] = []
+	const draw = (
+		text: string,
+		x: number,
+		baseline: number,
+		size: number,
+		location: Location,
+		color: string,
+	) => {
+		operations.push(
+			`q\n${color}\n${typesetter.line(text, x * scale, (234 - baseline) * scale, size * scale, location)}\nQ`,
+		)
+	}
+	const width = (text: string, size: number, location: Location) =>
+		typesetter.width(text, size, location)
+	const fit = (text: string, size: number, room: number, location: Location) =>
+		Math.min(size, room / Math.max(width(text, 1, location), Number.EPSILON))
+
+	operations.push(
+		`${rgb(`#dbdcde`)}\n0 0 ${198 * scale} ${234 * scale} re f`,
+		`${rgb(options.theme.color)}\n0 0 ${198 * scale} ${78 * scale} re f`,
 	)
-	for (const line of SAMPLE_LINES)
-		column.line(line, size, location, { leading: 1.3 })
-	return column.page(BACKGROUND)
+	draw(
+		options.family,
+		left,
+		33,
+		fit(options.family, 24, right - left, regular),
+		regular,
+		rgb(`#414142`),
+	)
+
+	// The large "a" sits against the right margin; the pairs keep clear of it.
+	const a = 117
+	const aLeft = right - width(`a`, a, regular)
+	draw(`a`, aLeft, 107.5, a, regular, `1 g`)
+	const pairs = `Aa Qq Rr`
+	const contrast = contrastLocation(font, regular)
+	const pairSize = Math.min(
+		...[regular, contrast].map((location) =>
+			fit(pairs, 24, aLeft - 6 - left, location),
+		),
+	)
+	draw(pairs, left, 72, pairSize, regular, `0 g`)
+	draw(pairs, left, 102, pairSize, contrast, `0 g`)
+
+	const word = fit(options.theme.word, 21, right - left, regular)
+	draw(
+		options.theme.word,
+		right - width(options.theme.word, word, regular),
+		137.7,
+		word,
+		regular,
+		rgb(`#929497`),
+	)
+
+	// The lowercase spreads across the band, a letter at a time.
+	const rows = [`abcdefghijklm`, `nopqrstuvwxyz`] as const
+	const letterSize = Math.min(
+		...rows.map((row) => fit(row, 22, (right - left) * 0.85, regular)),
+	)
+	rows.forEach((row, index) => {
+		const letters = row.split(``)
+		const gap =
+			(right - left - width(row, letterSize, regular)) / (letters.length - 1)
+		let x = left
+		for (const letter of letters) {
+			draw(letter, x, 178 + index * 21.5, letterSize, regular, `0 g`)
+			x += width(letter, letterSize, regular) + gap
+		}
+	})
+	const figures = `0123456789`
+	const figureSize = fit(figures, 22, right - left, regular)
+	draw(
+		figures,
+		right - 10 - width(figures, figureSize, regular),
+		219,
+		figureSize,
+		regular,
+		`1 g`,
+	)
+
+	return {
+		width: 198 * scale,
+		height: 234 * scale,
+		content: operations.join(`\n`),
+	}
+}
+
+/**
+ * The second style in the sample's pairs. Wikipedia shows the italic; a font
+ * without one shows the end of its weight axis farther from the Regular, or
+ * the Regular again without a weight axis.
+ */
+function contrastLocation(font: VariableFont, regular: Location): Location {
+	const weight = font.axes.find((axis) => String(axis.tag) === `wght`)
+	if (weight === undefined) return regular
+	const current = regular[`wght`] ?? Number(weight.default)
+	const [min, max] = [Number(weight.min), Number(weight.max)]
+	return {
+		...regular,
+		wght: Math.abs(max - current) >= Math.abs(current - min) ? max : min,
+	}
 }
 
 function pangram(
@@ -358,11 +451,9 @@ class Column {
 		this.#y += points
 	}
 
-	page(background?: string): Page {
+	page(): Page {
 		const height = Math.ceil(this.#y + MARGIN)
 		const content = this.#draws.map((draw) => draw(height))
-		if (background !== undefined)
-			content.unshift(`${background}\n0 0 ${SPECIMEN_WIDTH} ${height} re f`)
 		return { width: SPECIMEN_WIDTH, height, content: content.join(`\n`) }
 	}
 }
