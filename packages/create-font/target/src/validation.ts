@@ -1355,8 +1355,10 @@ function parsePanose(value: unknown, context: ValidationContext): Panose {
 }
 
 /**
- * A monospaced font's glyphs share one width; marks and other zero-width
- * glyphs don't count. Only the default instance's widths are compared.
+ * A monospaced font's glyphs share one width, everywhere in the design
+ * space; marks and other zero-width glyphs don't count. The default widths
+ * are compared, and then each variation region's change in width, so the
+ * cell may grow or shrink across an axis as long as every glyph does alike.
  */
 function validateMonospacedWidths(
 	style: FontStyle,
@@ -1364,25 +1366,59 @@ function validateMonospacedWidths(
 	context: ValidationContext,
 ): void {
 	if (!style.monospaced) return
-	const counts = new Map<number, number>()
-	for (const glyph of glyphs) {
-		const width = Number(glyph.advanceWidth)
-		if (width !== 0) counts.set(width, (counts.get(width) ?? 0) + 1)
+	const counted = glyphs.filter((glyph) => Number(glyph.advanceWidth) !== 0)
+	const mostCommon = (values: readonly number[]): number | undefined => {
+		const counts = new Map<number, number>()
+		for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+		return [...counts].sort((left, right) => right[1] - left[1])[0]?.[0]
 	}
-	const [common] =
-		[...counts].sort((left, right) => right[1] - left[1])[0] ?? []
-	const outliers = glyphs.filter((glyph) => {
-		const width = Number(glyph.advanceWidth)
-		return width !== 0 && width !== common
+	const common = mostCommon(counted.map((glyph) => Number(glyph.advanceWidth)))
+	const outliers = counted.filter(
+		(glyph) => Number(glyph.advanceWidth) !== common,
+	)
+	if (outliers.length > 0) {
+		warning(
+			context,
+			"style.monospaced_width",
+			"$.glyphs",
+			`The font is monospaced with width ${common}, but ${outliers
+				.map((glyph) => `${glyph.name} is ${glyph.advanceWidth}`)
+				.join(", ")}.`,
+			"hmtx",
+		)
+	}
+	// Each glyph's change in width per region; a region a glyph lacks is 0.
+	const changes = counted.map((glyph) => {
+		const byRegion = new Map<string, number>()
+		for (const { region, deltas } of glyph.variations) {
+			const key = JSON.stringify(region)
+			const change = Number(deltas.phantom.right) - Number(deltas.phantom.left)
+			byRegion.set(key, (byRegion.get(key) ?? 0) + change)
+		}
+		return byRegion
 	})
-	if (outliers.length === 0) return
+	const regions = new Set(changes.flatMap((byRegion) => [...byRegion.keys()]))
+	const varying = new Map<string, string>()
+	for (const region of regions) {
+		const values = changes.map((byRegion) => byRegion.get(region) ?? 0)
+		const shared = mostCommon(values)
+		values.forEach((value, index) => {
+			const name = counted[index]?.name
+			if (value !== shared && name !== undefined && !varying.has(name))
+				varying.set(
+					name,
+					`${name} changes by ${value} where the others change by ${shared}`,
+				)
+		})
+	}
+	if (varying.size === 0) return
 	warning(
 		context,
 		"style.monospaced_width",
 		"$.glyphs",
-		`The font is monospaced with width ${common}, but ${outliers
-			.map((glyph) => `${glyph.name} is ${glyph.advanceWidth}`)
-			.join(", ")}.`,
+		`The font is monospaced, but its widths vary differently across the design space: ${[
+			...varying.values(),
+		].join(", ")}.`,
 		"hmtx",
 	)
 }

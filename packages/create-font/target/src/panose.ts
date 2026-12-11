@@ -437,7 +437,11 @@ export function panoseFromBytes(bytes: readonly number[]): Panose | undefined {
 			if (byte !== 0) return undefined
 			continue
 		}
-		if (names.length === 1) continue
+		// A digit the specification fixes must hold its one value ("noFit", 1).
+		if (names.length === 1) {
+			if (byte !== 1) return undefined
+			continue
+		}
 		const name = names[byte]
 		if (name === undefined) return undefined
 		if (name !== "any") panose[digit] = name

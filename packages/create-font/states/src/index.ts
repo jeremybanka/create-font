@@ -72,4 +72,5 @@ export {
 	PANOSE_FAMILY_KINDS,
 	panoseBytes,
 	panoseFromBytes,
+	panoseSpacing,
 } from "@create-font/target"

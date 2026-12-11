@@ -1,9 +1,10 @@
 ---
-"@create-font/theia": patch
+"@create-font/theia": minor
 ---
 
-Theia is marked monospaced, with PANOSE proportion "monospaced" and
-`post.isFixedPitch` set. Its two double-width glyphs are replaced: `ij`
-(U+0133) is removed and falls back to another font, and the Dutch íj
+Theia drops ĳ (U+0133), which earlier versions drew as a double-width
+glyph: text using that character now falls back to another font. Theia is
+marked monospaced, with PANOSE proportion "monospaced" and
+`post.isFixedPitch` set. Its other double-width glyph is replaced: the Dutch íj
 ligature is now `iacute` followed by a one-cell `jacute.loclNLD`, swapped in
 by the same Dutch-only `locl` lookup.

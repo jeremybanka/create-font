@@ -83,6 +83,13 @@ describe("PANOSE", () => {
 		expect(panoseFromBytes([2, 0, 0, 10, 0, 0, 0, 0, 0, 0])).toBeUndefined()
 		expect(panoseFromBytes([6, 0, 0, 0, 0, 0, 0, 0, 0, 0])).toBeUndefined()
 		expect(panoseFromBytes([2, 0, 0, 9])).toBeUndefined()
+		// Latin Symbol's weight and aspect-ratio-and-contrast are fixed at 1.
+		expect(panoseFromBytes([5, 6, 255, 0, 255, 0, 0, 0, 0, 0])).toBeUndefined()
+		expect(panoseFromBytes([5, 6, 0, 0, 1, 0, 0, 0, 0, 0])).toBeUndefined()
+		expect(panoseFromBytes([5, 6, 1, 0, 1, 0, 0, 0, 0, 0])).toEqual({
+			familyKind: "latinSymbol",
+			kind: "music",
+		})
 		expect(panoseFromBytes([2, 0, 0, 9, 0, 0, 0, 0, 0, 0])).toEqual({
 			familyKind: "latinText",
 			proportion: "monospaced",
@@ -177,6 +184,59 @@ describe("PANOSE", () => {
 				panose: { familyKind: "latinText", proportion: "monospaced" },
 			}),
 		).toEqual([])
+	})
+
+	it("warns when a glyph's width varies unlike the others", () => {
+		const source = makeGeometricOFont()
+		const [notdef, o] = source.glyphs
+		const wider = {
+			...o!,
+			name: "A",
+			variations: o!.variations.map((variation) => ({
+				...variation,
+				deltas: {
+					...variation.deltas,
+					phantom: { ...variation.deltas.phantom, right: 350 },
+				},
+			})),
+		}
+		const result = ingestVariableFont(
+			withStyle(
+				{ monospaced: true },
+				{ ...source, glyphs: [notdef!, o!, wider] },
+			),
+		)
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		expect(result.warnings).toContainEqual(
+			expect.objectContaining({
+				code: "style.monospaced_width",
+				message: expect.stringContaining("A changes by 350"),
+			}),
+		)
+	})
+
+	it("allows every glyph's width to vary alike", () => {
+		const source = makeGeometricOFont()
+		const widen = (glyph: (typeof source.glyphs)[number]) => ({
+			...glyph,
+			variations: glyph.variations.map((variation) => ({
+				...variation,
+				deltas: {
+					...variation.deltas,
+					phantom: { ...variation.deltas.phantom, right: 200 },
+				},
+			})),
+		})
+		const result = ingestVariableFont(
+			withStyle(
+				{ monospaced: true },
+				{ ...source, glyphs: source.glyphs.map(widen) },
+			),
+		)
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		expect(result.warnings.map((warning) => warning.code)).not.toContain(
+			"style.monospaced_width",
+		)
 	})
 
 	it("warns when a monospaced font has a glyph of another width", () => {

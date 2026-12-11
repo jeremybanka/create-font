@@ -21,6 +21,7 @@ import {
 	type EditorComponentAlignment,
 	type EditorComponentSource,
 	panoseFromBytes,
+	panoseSpacing,
 	type EditorFontSource,
 	type EditorGlyphLayerSource,
 	type EditorGlyphSource,
@@ -197,19 +198,41 @@ function monospacedAndPanose(
 			message:
 				"The panose parameter isn't ten PANOSE 2.0 values, so it was not imported.",
 		})
-	const spacing = Object.entries(classified ?? {}).find(
-		([, name]) => name === "monospaced",
-	)
 	const monospaced =
-		enabled(parameters.get("isFixedPitch"), false) || spacing !== undefined
-	const panose =
-		monospaced && classified !== undefined
-			? Object.fromEntries(
-					Object.entries(classified).filter(
-						([, name]) => name !== "monospaced",
-					),
-				)
+		enabled(parameters.get("isFixedPitch"), false) ||
+		(classified !== undefined &&
+			panoseSpacing(classified)?.value === "monospaced")
+	// For a monospaced font, all "any" says nothing beyond isFixedPitch.
+	let panose =
+		monospaced &&
+		classified?.familyKind === "any" &&
+		Object.keys(classified).length === 1
+			? undefined
 			: classified
+	if (monospaced && panose !== undefined) {
+		const spacing = panoseSpacing(panose)
+		if (spacing === undefined) {
+			diagnostics.push({
+				severity: "warning",
+				code: "glyphs.unsupported_data",
+				path: "$.customParameters.panose",
+				message: `The font is monospaced, but PANOSE family kind "${panose.familyKind}" has no spacing digit to say so, so the panose parameter was not imported.`,
+			})
+			panose = undefined
+		} else {
+			if (spacing.value !== "any" && spacing.value !== "monospaced")
+				diagnostics.push({
+					severity: "warning",
+					code: "glyphs.unsupported_data",
+					path: "$.customParameters.panose",
+					message: `isFixedPitch makes the font monospaced, so PANOSE ${spacing.digit} "${spacing.value}" was replaced with monospaced.`,
+				})
+			// `monospaced` stands for the spacing digit.
+			panose = Object.fromEntries(
+				Object.entries(panose).filter(([digit]) => digit !== spacing.digit),
+			) as typeof panose
+		}
+	}
 	// Latin Text is what a monospaced font is written as without one.
 	const implied =
 		monospaced &&

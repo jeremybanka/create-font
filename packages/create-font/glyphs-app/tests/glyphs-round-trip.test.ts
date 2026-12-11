@@ -1239,6 +1239,46 @@ A = 15;
 		expect(cleared).not.toContain("name = panose;")
 	})
 
+	it("reconciles a fixed-pitch font's panose with isFixedPitch", () => {
+		const project = throughProjectFiles(importOk(compiledFeatureFixture))
+		const text = exportGlyphsSource({
+			...project,
+			source: {
+				...project.source,
+				style: { ...project.source.style, monospaced: true },
+			},
+		}).text
+		const withPanose = (bytes: string) =>
+			text.replace(
+				"name = panose;\nvalue = (\n2,\n0,\n0,\n9,\n0,\n0,\n0,\n0,\n0,\n0\n);",
+				`name = panose;\nvalue = (\n${bytes.split(",").join(",\n")}\n);`,
+			)
+
+		// All "any" says nothing beyond isFixedPitch.
+		const zeros = withPanose("0,0,0,0,0,0,0,0,0,0")
+		expect(zeros).not.toBe(text)
+		const unspecified = importOk(zeros)
+		expect(unspecified.source.style.monospaced).toBe(true)
+		expect(unspecified.source.style.panose).toBeUndefined()
+		expect(unspecified.warnings).not.toContainEqual(
+			expect.objectContaining({ path: "$.customParameters.panose" }),
+		)
+
+		// A conflicting proportion gives way, and the other digits stay.
+		const modern = importOk(withPanose("2,0,6,3,0,0,0,0,0,0"))
+		expect(modern.source.style).toMatchObject({
+			monospaced: true,
+			panose: { familyKind: "latinText", weight: "medium" },
+		})
+		expect(modern.source.style.panose).not.toHaveProperty("proportion")
+		expect(modern.warnings).toContainEqual(
+			expect.objectContaining({
+				path: "$.customParameters.panose",
+				message: expect.stringContaining('proportion "modern"'),
+			}),
+		)
+	})
+
 	it("warns about a panose parameter that isn't PANOSE 2.0", () => {
 		const project = throughProjectFiles(importOk(compiledFeatureFixture))
 		const valid = exportGlyphsSource({

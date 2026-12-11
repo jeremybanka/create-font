@@ -4,6 +4,7 @@ export {
 	PANOSE_FAMILY_KINDS,
 	panoseBytes,
 	panoseFromBytes,
+	panoseSpacing,
 	type Panose,
 	type PanoseFamilyKind,
 } from "./panose.ts"
