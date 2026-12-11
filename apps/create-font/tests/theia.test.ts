@@ -168,6 +168,40 @@ afterAll(async () => {
 })
 
 describe(`Theia`, () => {
+	it(`gives each contextual capital alternate its base letter's anchors`, async () => {
+		// `calt` turns H after E into H.l, so EĤ (H + U+0302 after ccmp) needs
+		// H.l to have a top anchor, or the circumflex is left unpositioned.
+		const files = await projectFiles(theiaRoot)
+		const glyphs = new Map<
+			string,
+			{
+				readonly layers: readonly {
+					readonly masterId: string
+					readonly anchors?: readonly { readonly name: string }[]
+				}[]
+			}
+		>()
+		for (const [path, text] of files)
+			if (path.startsWith(`glyphs/glyph%3A`)) {
+				const glyph = JSON.parse(text)
+				glyphs.set(glyph.id.slice(`glyph:`.length), glyph)
+			}
+		const anchorNames = (name: string) =>
+			glyphs
+				.get(name)
+				?.layers.map((layer) =>
+					(layer.anchors ?? []).map((anchor) => anchor.name).sort(),
+				)
+		const alternates = [...glyphs.keys()].filter((name) =>
+			/^[A-Z]\.[lrw]$/.test(name),
+		)
+		expect(alternates).toHaveLength(30)
+		for (const alternate of alternates)
+			expect(anchorNames(alternate), alternate).toEqual(
+				anchorNames(alternate.slice(0, 1)),
+			)
+	})
+
 	it(`round-trips the checked-in project through Glyphs and builds`, async () => {
 		const cwd = await mkdtemp(join(tmpdir(), `create-font-theia-`))
 		temporaryRoots.push(cwd)
@@ -229,7 +263,7 @@ describe(`Theia`, () => {
 			unitsPerEm: 1728,
 			hhea: [1626, -448, 474],
 			typo: [1626, -448, 474],
-			win: [1872, 498],
+			win: [1772, 498],
 			useTypoMetrics: true,
 		})
 		// fvar lists instances in ascending order, each with a PostScript name,

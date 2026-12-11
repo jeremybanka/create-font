@@ -9,4 +9,6 @@ landed beside the letter. The capitals get the other capitals' top anchor
 lowercase get 900 at x-height or 1180 on ascenders, with bottom anchors
 too. Accents over the ascenders b d f h k l now share one height, l's 1180
 (d, h and k were at 1280), and t takes T's height instead of sitting inside
-its own ascender.
+its own ascender. The contextual capitals that `calt` swaps in
+beside narrow letters (such as H.l in `EĤ`) now carry their base letter's
+anchors, shifted with the outline, so accents follow them too.
