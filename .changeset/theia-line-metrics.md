@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": patch
+"@librefonts/theia": patch
 ---
 
 Theia's line gap is folded into its ascender and descender, which now centre
