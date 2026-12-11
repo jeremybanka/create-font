@@ -83,6 +83,7 @@
 		"id": "glyph:Lcommaaccent",
 		"path": "glyphs/glyph%3ALcommaaccent~704afbb4.json"
 	},
+	{ "id": "glyph:Ldot", "path": "glyphs/glyph%3ALdot~7fe94ece.json" },
 	{ "id": "glyph:Lslash", "path": "glyphs/glyph%3ALslash~979c1d84.json" },
 	{ "id": "glyph:M", "path": "glyphs/glyph%3AM~e28dcd00.json" },
 	{ "id": "glyph:N", "path": "glyphs/glyph%3AN~e58dd1b9.json" },
@@ -1587,5 +1588,26 @@
 	{
 		"id": "glyph:jacute.loclNLD",
 		"path": "glyphs/glyph%3Ajacute.loclNLD~ffcf80e9.json"
+	},
+	{ "id": "glyph:Acaron", "path": "glyphs/glyph%3AAcaron~34841bf3.json" },
+	{ "id": "glyph:Icaron", "path": "glyphs/glyph%3AIcaron~1b6d690b.json" },
+	{ "id": "glyph:Ocaron", "path": "glyphs/glyph%3AOcaron~5e380441.json" },
+	{ "id": "glyph:Ucaron", "path": "glyphs/glyph%3AUcaron~c28af9df.json" },
+	{
+		"id": "glyph:Gcircumflex",
+		"path": "glyphs/glyph%3AGcircumflex~695afec4.json"
+	},
+	{
+		"id": "glyph:Scircumflex",
+		"path": "glyphs/glyph%3AScircumflex~c9a3be08.json"
+	},
+	{
+		"id": "glyph:Jcircumflex",
+		"path": "glyphs/glyph%3AJcircumflex~415197eb.json"
+	},
+	{ "id": "glyph:estroke", "path": "glyphs/glyph%3Aestroke~b9bce6f4.json" },
+	{
+		"id": "glyph:sobliquestroke",
+		"path": "glyphs/glyph%3Asobliquestroke~3cc7c27d.json"
 	}
 ]

@@ -200,8 +200,8 @@ quotesingle space bracketleft bracketright braceright
 Atilde AE B C Cacute Ccaron Ccedilla Cdotaccent D Eth Dcaron Dcroat E Eacute
 Ecaron Ecircumflex Edieresis Edotaccent Egrave Emacron Eogonek Estroke F G
 Gbreve Gcommaaccent Gdotaccent H Hbar I Iacute Icircumflex Idieresis Idotaccent
-Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Lslash M N
-Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve
+Igrave Imacron Iogonek J K Kcommaaccent L Lacute Lcaron Lcommaaccent Ldot Lslash
+M N Nacute Ncaron Ncommaaccent Ntilde Eng O Oacute Ocircumflex Odieresis Ograve
 Ohungarumlaut Omacron Oslash Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S
 Sacute Scaron Scedilla Scommaaccent Germandbls Sobliquestroke T Tbar Tcaron
 Tcedilla Tcommaaccent U Uacute Ucircumflex Udieresis Ugrave Uhungarumlaut
@@ -211,7 +211,8 @@ N.l O.l Q.l W.l A.r C.r D.r G.r H.r M.r N.r O.r Q.r W.r A.w C.w D.w G.w H.w M.w
 N.w O.w Q.w W.w Alpha Beta Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda
 Mu Nu Xi Omicron Pi Rho Sigma Tau Upsilon Phi Chi Psi Omega Alphatonos
 Epsilontonos Etatonos Iotatonos Omicrontonos Upsilontonos Omegatonos
-Iotadieresis Upsilondieresis KaiSymbol];
+Iotadieresis Upsilondieresis KaiSymbol Acaron Icaron Ocaron Ucaron Gcircumflex
+Scircumflex Jcircumflex];
 
 # @glyphs prefix Languagesystems
 languagesystem DFLT dflt;
@@ -308,6 +309,7 @@ feature locl {
   language CAT;
   lookup locl_latn_4 {
     sub l' periodcentered' l by ldot;
+    sub L' periodcentered' L by Ldot;
   } locl_latn_4;
 } locl;
 

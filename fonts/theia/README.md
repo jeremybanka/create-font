@@ -1,7 +1,7 @@
 # Theia
 
 Theia is a monospaced coding family by Jeremy Banka with a weight axis, two
-masters, and 716 glyphs. Most of them are built from components and anchors.
+masters, and 726 glyphs. Most of them are built from components and anchors.
 Its feature code has contextual alternates for programming ligatures, `ccmp`,
 `locl`, and stylistic sets.
 

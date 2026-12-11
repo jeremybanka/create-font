@@ -52,6 +52,7 @@
 	{ "codePoint": 313, "path": "cmap/0139.json" },
 	{ "codePoint": 317, "path": "cmap/013D.json" },
 	{ "codePoint": 315, "path": "cmap/013B.json" },
+	{ "codePoint": 319, "path": "cmap/013F.json" },
 	{ "codePoint": 321, "path": "cmap/0141.json" },
 	{ "codePoint": 77, "path": "cmap/004D.json" },
 	{ "codePoint": 78, "path": "cmap/004E.json" },
@@ -527,5 +528,14 @@
 	{ "codePoint": 10296, "path": "cmap/2838.json" },
 	{ "codePoint": 9226, "path": "cmap/240A.json" },
 	{ "codePoint": 9252, "path": "cmap/2424.json" },
+	{ "codePoint": 461, "path": "cmap/01CD.json" },
+	{ "codePoint": 463, "path": "cmap/01CF.json" },
+	{ "codePoint": 465, "path": "cmap/01D1.json" },
+	{ "codePoint": 467, "path": "cmap/01D3.json" },
+	{ "codePoint": 284, "path": "cmap/011C.json" },
+	{ "codePoint": 348, "path": "cmap/015C.json" },
+	{ "codePoint": 308, "path": "cmap/0134.json" },
+	{ "codePoint": 583, "path": "cmap/0247.json" },
+	{ "codePoint": 42921, "path": "cmap/A7A9.json" },
 	{ "codePoint": 160, "path": "cmap/00A0.json" }
 ]
