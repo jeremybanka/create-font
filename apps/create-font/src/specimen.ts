@@ -185,7 +185,7 @@ function glyphGrid(
 		operations.push(`${x} ${y} ${CELL_WIDTH} ${CELL_HEIGHT} re S`)
 		const advance = typesetter.advance(glyph, location) * scale
 		glyphs.push(
-			typesetter.glyph(
+			typesetter.glyphPath(
 				glyph,
 				x + (CELL_WIDTH - advance) / 2,
 				y + CELL_HEIGHT * 0.3,
@@ -194,7 +194,7 @@ function glyphGrid(
 			),
 		)
 	}
-	operations.push(`0 g`, ...glyphs)
+	operations.push(`0 g`, fill(glyphs))
 	return operations.join(`\n`)
 }
 
@@ -238,31 +238,30 @@ class Typesetter {
 				? glyphs
 				: applyGsub(this.#font.layout, glyphs, { script: [`latn`, `DFLT`] })
 		const scale = size / this.unitsPerEm
-		const operations: string[] = []
+		const paths: string[] = []
 		let pen = x
 		for (const { glyph } of shaped) {
-			operations.push(this.glyph(glyph, pen, baseline, scale, location))
+			paths.push(this.glyphPath(glyph, pen, baseline, scale, location))
 			pen += this.advance(glyph, location) * scale
 		}
-		return operations.join(`\n`)
+		return fill(paths)
 	}
 
 	advance(glyph: number, location: Location): number {
 		return this.#instance(glyph, location).advanceWidth
 	}
 
-	glyph(
+	/** A glyph's contours as path construction operators, without a fill. */
+	glyphPath(
 		glyph: number,
 		x: number,
 		baseline: number,
 		scale: number,
 		location: Location,
 	): string {
-		const { contours } = this.#instance(glyph, location)
-		const path = contours
-			.map((contour) => contourPath(contour, x, baseline, scale))
+		return this.#instance(glyph, location)
+			.contours.map((contour) => contourPath(contour, x, baseline, scale))
 			.join(`\n`)
-		return path === `` ? `` : `${path}\nf`
 	}
 
 	#instance(glyph: number, location: Location) {
@@ -274,6 +273,17 @@ class Typesetter {
 		}
 		return instance
 	}
+}
+
+/**
+ * Fill many glyphs as one path. pdfium snaps a path that is a lone rectangle
+ * to whole pixels without antialiasing, so a thin hyphen or underscore filled
+ * on its own would render a full pixel thick. Glyphs never overlap here, so
+ * the nonzero rule fills each as it would alone.
+ */
+function fill(paths: readonly string[]): string {
+	const path = paths.filter((part) => part !== ``).join(`\n`)
+	return path === `` ? `` : `${path}\nf`
 }
 
 /**
