@@ -192,7 +192,7 @@ jobs:
         id: build
         run: >-
           pnpm
-          --filter './fonts/*...'
+          --filter '{./fonts/*}...'
           --filter '!dprint-plugin-fea'
           --filter '!@create-font/fea-rs-wasm'
           build
