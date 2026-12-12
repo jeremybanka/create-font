@@ -82,6 +82,7 @@ function verticalMetrics(font: Buffer) {
 		typo: [0, 2, 4].map((offset) => view.getInt16(os2 + 68 + offset)),
 		win: [0, 2].map((offset) => view.getUint16(os2 + 74 + offset)),
 		useTypoMetrics: (view.getUint16(os2 + 62) & 0x80) !== 0,
+		wws: (view.getUint16(os2 + 62) & 0x100) !== 0,
 	}
 }
 
@@ -285,6 +286,7 @@ describe(`Theia`, () => {
 			typo: [1796, -752, 0],
 			win: [1756, 498],
 			useTypoMetrics: true,
+			wws: true,
 		})
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
