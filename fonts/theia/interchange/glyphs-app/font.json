@@ -999,10 +999,10 @@
 					"tH": 90
 				}
 			},
-			"create-font": { "version": "0.4.0", "versionInFamilyName": 1 }
+			"create-font": { "version": "0.3.0", "versionInFamilyName": 1 }
 		},
 		"versionMajor": 0,
-		"versionMinor": 40
+		"versionMinor": 30
 	},
 	"featurePath": "features/glyphs.fea",
 	"features": [
@@ -2087,7 +2087,7 @@
 			"weightClass": 500,
 			"widthClass": 5
 		},
-		"version": "0.4.0"
+		"version": "0.3.0"
 	},
 	"kerningFingerprint": "15202279b28c9e",
 	"masters": {

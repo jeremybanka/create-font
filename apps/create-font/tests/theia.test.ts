@@ -254,8 +254,8 @@ describe(`Theia`, () => {
 		// Glyphs file carries as versionMajor and versionMinor.
 		const packageVersion = (text: string | undefined) =>
 			(JSON.parse(text ?? `{}`) as { version?: string }).version
-		expect(packageVersion(actual.get(`package.json`))).toBe(`0.4.0`)
-		expect(packageVersion(expected.get(`package.json`))).toBe(`0.4.0`)
+		expect(packageVersion(actual.get(`package.json`))).toBe(`0.3.0`)
+		expect(packageVersion(expected.get(`package.json`))).toBe(`0.3.0`)
 		expected.delete(`package.json`)
 		actual.delete(`package.json`)
 		expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort())
@@ -291,11 +291,11 @@ describe(`Theia`, () => {
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
 		expect(namedInstances(font)).toEqual([
-			{ name: `Thin`, wght: 100, postScriptName: `Theia040-Thin` },
-			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia040-ExtraLight` },
-			{ name: `Light`, wght: 300, postScriptName: `Theia040-Light` },
-			{ name: `Regular`, wght: 400, postScriptName: `Theia040-Regular` },
-			{ name: `Medium`, wght: 500, postScriptName: `Theia040-Medium` },
+			{ name: `Thin`, wght: 100, postScriptName: `Theia030-Thin` },
+			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia030-ExtraLight` },
+			{ name: `Light`, wght: 300, postScriptName: `Theia030-Light` },
+			{ name: `Regular`, wght: 400, postScriptName: `Theia030-Regular` },
+			{ name: `Medium`, wght: 500, postScriptName: `Theia030-Medium` },
 		])
 		expect(postVersion(font)).toBe(2)
 		// Legacy names link Regular/Italic/Bold/Bold Italic, so Medium moves into
@@ -303,13 +303,13 @@ describe(`Theia`, () => {
 		// package.json joins the family, and sets the unique ID and version string.
 		const names = nameStrings(font)
 		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
-			`Theia 0.4.0 Medium`,
+			`Theia 0.3.0 Medium`,
 			`Regular`,
-			`0.4.0;LF;Theia040-Medium`,
-			`Theia 0.4.0 Medium`,
-			`Version 0.040; 0.4.0`,
-			`Theia040-Medium`,
-			`Theia 0.4.0`,
+			`0.3.0;LF;Theia030-Medium`,
+			`Theia 0.3.0 Medium`,
+			`Version 0.030; 0.3.0`,
+			`Theia030-Medium`,
+			`Theia 0.3.0`,
 			`Medium`,
 		])
 		// Masters sit at stem widths 30 and 140; users see weights 100–500, and
@@ -340,7 +340,7 @@ describe(`Theia`, () => {
 				``,
 			),
 		) as { version: string; features: string[] }
-		expect(description.version).toBe(`0.4.0`)
+		expect(description.version).toBe(`0.3.0`)
 		expect(description.features).toEqual(
 			expect.arrayContaining([`calt`, `ccmp`, `locl`, `mark`, `mkmk`]),
 		)
