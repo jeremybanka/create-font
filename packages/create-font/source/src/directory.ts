@@ -851,7 +851,12 @@ export function formatSourceUnit(
 ): SourceResult<string> {
 	const validated = validateSourceUnit(kind, value, unitPath)
 	return validated.ok
-		? success(formatSourceJson(validated.value as unknown as SourceJsonValue))
+		? success(
+				formatSourceJson(
+					validated.value as unknown as SourceJsonValue,
+					unitPath,
+				),
+			)
 		: failure(validated.errors)
 }
 

@@ -1,6 +1,6 @@
 import { lstatSync } from "node:fs"
 import { lstat, readdir } from "node:fs/promises"
-import { join, relative, resolve, sep } from "node:path"
+import { basename, join, relative, resolve, sep } from "node:path"
 
 export type FontProject = Readonly<{
 	name: string
@@ -69,6 +69,16 @@ export async function selectFontProject(
 	fontName?: string,
 ): Promise<FontProject> {
 	const projects = await discoverFontProjects(workspaceRootInput)
+	// A font project is also a workspace package, so its own scripts run
+	// with the project as the working directory.
+	const here = resolve(workspaceRootInput)
+	if (
+		fontName === undefined &&
+		projects.length === 0 &&
+		isFontProjectAvailable(here)
+	) {
+		return { name: basename(here), path: `.`, root: here }
+	}
 	if (fontName !== undefined) {
 		const project = projects.find((candidate) => candidate.name === fontName)
 		if (project !== undefined) return project

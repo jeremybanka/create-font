@@ -351,7 +351,7 @@ describe(`font CLI`, () => {
 				),
 		).toEqual([])
 		expect(captured.stdout.join(``)).toContain(
-			`artifacts/workbench-sans/WorkbenchSans-Text.ttf`,
+			`fonts/workbench-sans/dist/workbench-sans.ttf`,
 		)
 	})
 

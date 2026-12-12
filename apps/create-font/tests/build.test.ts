@@ -138,16 +138,17 @@ describe(`buildProject`, () => {
 		const first = await buildProject(root)
 		expect(first.ok).toBe(true)
 		if (!first.ok) return
-		expect(first.outputs).toEqual([
-			resolve(
-				root,
-				`..`,
-				`..`,
-				`artifacts`,
-				`workbench-sans`,
-				`WorkbenchSans-Text.ttf`,
-			),
-		])
+		// The build writes to the font package's own dist/: the font, named
+		// after the project, and the files that describe it.
+		expect(first.outputs).toEqual(
+			[
+				`workbench-sans.ttf`,
+				`font.css`,
+				`font.css.d.ts`,
+				`index.js`,
+				`index.d.ts`,
+			].map((name) => resolve(root, `dist`, name)),
+		)
 		const firstBytes = new Uint8Array(await readFile(first.outputs[0]!))
 		const second = await buildProject(root)
 		expect(second.ok).toBe(true)

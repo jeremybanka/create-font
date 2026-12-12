@@ -23,10 +23,19 @@ function quietIo() {
 	}
 }
 
+/** What Theia keeps as a package beside its source, which no import writes. */
+const PACKAGE_ENTRIES = new Set([
+	`README.md`,
+	`LICENSE`,
+	`dist`,
+	`node_modules`,
+])
+
 async function projectFiles(root: string): Promise<Map<string, string>> {
 	const files = new Map<string, string>()
 	async function walk(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
+			if (directory === root && PACKAGE_ENTRIES.has(entry.name)) continue
 			const absolute = join(directory, entry.name)
 			if (entry.isDirectory()) await walk(absolute)
 			else
@@ -37,7 +46,6 @@ async function projectFiles(root: string): Promise<Map<string, string>> {
 		}
 	}
 	await walk(root)
-	files.delete(`README.md`)
 	return files
 }
 
@@ -256,9 +264,7 @@ describe(`Theia`, () => {
 		).toBe(0)
 		// Browsers agree on line placement when hhea and the OS/2 typographic
 		// metrics match (jeremybanka/create-font#1041).
-		const font = await readFile(
-			join(workspace, `artifacts/theia/Theia040-Medium.ttf`),
-		)
+		const font = await readFile(join(workspace, `fonts/theia/dist/theia.ttf`))
 		expect(verticalMetrics(font)).toEqual({
 			unitsPerEm: 1728,
 			hhea: [1796, -752, 0],
@@ -306,5 +312,21 @@ describe(`Theia`, () => {
 			],
 			weightClass: 500,
 		})
+		// The package describes the font for the web: an @font-face rule over
+		// the weight range, and the features GSUB and GPOS carry.
+		const dist = join(workspace, `fonts/theia/dist`)
+		expect(await readFile(join(dist, `font.css`), `utf8`)).toContain(
+			`\tfont-family: "Theia";\n\tsrc: url("./theia.ttf") format("truetype");\n\tfont-weight: 100 500;\n`,
+		)
+		const description = JSON.parse(
+			(await readFile(join(dist, `index.js`), `utf8`)).replace(
+				/^export default /,
+				``,
+			),
+		) as { version: string; features: string[] }
+		expect(description.version).toBe(`0.4.0`)
+		expect(description.features).toEqual(
+			expect.arrayContaining([`calt`, `ccmp`, `locl`, `mark`, `mkmk`]),
+		)
 	}, 120_000)
 })

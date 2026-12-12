@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises"
-import { basename, dirname, resolve } from "node:path"
+import { basename, resolve } from "node:path"
 
 import { simpleGit } from "simple-git"
 
@@ -25,6 +25,7 @@ import {
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
 import { glyphsAutomaticFeatureOverrides } from "./glyphs-features.ts"
 import { analyzeFontProjectFeatures } from "./fea-project.ts"
+import { describeFontPackage, fontPackageFiles } from "./font-package.ts"
 
 export type { BuildResult } from "@create-font/server"
 
@@ -40,15 +41,13 @@ function failure(
 	}
 }
 
-function outputPath(root: string, postScriptName: string): string {
-	return resolve(
-		root,
-		`..`,
-		`..`,
-		`artifacts`,
-		basename(root),
-		`${postScriptName}.ttf`,
-	)
+/**
+ * A font project is a workspace package, and its build writes to the
+ * package's own `dist/`: the font, named after the project so the package's
+ * exports stay fixed across versions, and the files that describe it.
+ */
+function outputDirectory(root: string): string {
+	return resolve(root, `dist`)
 }
 
 export async function buildProject(
@@ -138,6 +137,7 @@ export async function buildProject(
 	}
 
 	let bytes: Uint8Array
+	let built: VariableFont
 	const warnings: BuildDiagnostic[] = compilation.ingestionWarnings.map(
 		(issue) => ({
 			code: issue.code,
@@ -185,7 +185,8 @@ export async function buildProject(
 			root,
 		)
 		warnings.push(...timestamped.warnings)
-		bytes = serializeVariableFont(timestamped.font)
+		built = timestamped.font
+		bytes = serializeVariableFont(built)
 	} catch (error) {
 		return failure(root, [
 			{
@@ -197,28 +198,51 @@ export async function buildProject(
 		])
 	}
 
-	const output = outputPath(root, String(compilation.font.names.postScriptName))
-	const temporary = resolve(
-		dirname(output),
-		`.${basename(output)}.${randomUUID()}.tmp`,
+	const directory = outputDirectory(root)
+	const fontFile = `${basename(root)}.ttf`
+	const description = describeFontPackage(built, bytes, {
+		family: source.names.typographicFamily,
+		version: source.version,
+	})
+	const files = fontPackageFiles(
+		description,
+		fontFile,
+		Number(built.style.weightClass),
 	)
-	try {
-		await mkdir(dirname(output), { recursive: true })
-		await writeFile(temporary, bytes, { flag: `wx` })
-		await rename(temporary, output)
-	} catch (error) {
-		await rm(temporary, { force: true }).catch(() => undefined)
-		return failure(root, [
-			{
-				code: `build.output_failed`,
-				message: error instanceof Error ? error.message : String(error),
-				path: output,
-				severity: `error`,
-			},
-		])
+	const outputs: [string, ...string[]] = [resolve(directory, fontFile)]
+	const contents: Uint8Array[] = [bytes]
+	for (const [name, text] of [
+		[`font.css`, files.css],
+		[`font.css.d.ts`, files.cssDts],
+		[`index.js`, files.js],
+		[`index.d.ts`, files.dts],
+	] as const) {
+		outputs.push(resolve(directory, name))
+		contents.push(new TextEncoder().encode(text))
+	}
+	for (const [index, output] of outputs.entries()) {
+		const temporary = resolve(
+			directory,
+			`.${basename(output)}.${randomUUID()}.tmp`,
+		)
+		try {
+			await mkdir(directory, { recursive: true })
+			await writeFile(temporary, contents[index]!, { flag: `wx` })
+			await rename(temporary, output)
+		} catch (error) {
+			await rm(temporary, { force: true }).catch(() => undefined)
+			return failure(root, [
+				{
+					code: `build.output_failed`,
+					message: error instanceof Error ? error.message : String(error),
+					path: output,
+					severity: `error`,
+				},
+			])
+		}
 	}
 
-	return { ok: true, root, outputs: [output], warnings }
+	return { ok: true, root, outputs, warnings }
 }
 
 /**
