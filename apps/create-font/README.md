@@ -124,6 +124,38 @@ One Ctrl-C gracefully closes the workspace server.
 
 `font serve` remains an alias for `font dev`.
 
+## Specimens
+
+`create-font/specimen` renders a font project's standard specimens, each as
+a PDF made with `mondrian.pdf`:
+
+- `sample`: Wikipedia's typeface specimen, with the theme color as its band
+  and the theme word as its sample word;
+- `pangram`: "The five boxing wizards jump quickly." at each named instance;
+- `nato`: the NATO phonetic alphabet;
+- `cicero`: H. Rackham's 1914 translation of the passage of Cicero that Lorem
+  ipsum comes from;
+- `glyphs`: every glyph at each end of every axis.
+
+Text is set at the Regular instance, or the default location without one,
+and shaped with the font's GSUB; GPOS isn't applied. Glyphs are drawn as
+paths from the model `font build` serializes, evaluated at each location, so
+the specimens don't depend on a PDF renderer's handling of variable fonts.
+The same font always produces the same bytes.
+
+```ts
+import { renderProjectSpecimens } from "create-font/specimen"
+
+const { sample, pangram, nato, cicero, glyphs } = await renderProjectSpecimens(
+	`fonts/theia`,
+	{ theme: { color: `#c9a59c`, word: `Selenogenesis` } },
+)
+```
+
+`renderSpecimens(font, { family, version, theme })` renders an already
+compiled font. A font package checks its specimens into its tests; see
+[`fonts/README.md`](../../fonts/README.md#a-font-as-a-package).
+
 ## Shell completion
 
 Both executables can install dynamic completion for Bash, Zsh, Fish, Nushell,

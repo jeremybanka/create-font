@@ -20,6 +20,15 @@
 		"./package.json": "./package.json"
 	},
 	"files": ["dist", "LICENSE", "README.md"],
-	"scripts": { "build": "font build" },
-	"devDependencies": { "create-font": "workspace:*" }
+	"scripts": {
+		"build": "font build",
+		"lint": "font check",
+		"test": "vp test",
+		"fontspector": "fontspector --error-code-on fail dist/theia.ttf"
+	},
+	"devDependencies": {
+		"create-font": "workspace:*",
+		"mondrian.pdf": "0.1.16",
+		"vitest": "catalog:"
+	}
 }

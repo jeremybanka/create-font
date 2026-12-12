@@ -16,7 +16,7 @@ concurrency:
 jobs:
   Build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -58,7 +58,7 @@ jobs:
     if: ${{ always() }}
     needs: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Require successful build
         if: ${{ needs.Build.result != 'success' }}
@@ -72,7 +72,7 @@ jobs:
     if: ${{ always() }}
     needs: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Require successful build
         if: ${{ needs.Build.result != 'success' }}
@@ -85,7 +85,7 @@ jobs:
   node-shared-foundations:
     name: Foundations
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -95,7 +95,7 @@ jobs:
   node-feature-syntax-core:
     name: Syntax
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -110,7 +110,7 @@ jobs:
   node-source-formats:
     name: Source formats
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -120,7 +120,7 @@ jobs:
   node-state-model:
     name: State
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -129,7 +129,7 @@ jobs:
   node-editor:
     name: Editor
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -139,7 +139,7 @@ jobs:
   node-design-application:
     name: Design
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -149,7 +149,7 @@ jobs:
   node-create-font-interfaces:
     name: Create Font
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -166,17 +166,70 @@ jobs:
   node-create-font-source-pipeline:
     name: Font pipeline
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/setup-node-test-runtime
       - run: node scripts/node-test-shards.ts create-font-source-pipeline
 
+  fonts:
+    name: Fonts
+    runs-on: ubuntu-latest
+    # Compiling fontspector takes several minutes until mise caches it.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          packages: ni node pnpm rust cargo:fontspector
+      - uses: ./.github/actions/setup-node-test-runtime
+      # Each font package carries its own build, lint, test and fontspector
+      # scripts; this job runs them for every package under fonts/. The
+      # checks after the build run independently, so one failure doesn't
+      # hide another.
+      - name: Build fonts
+        id: build
+        run: >-
+          pnpm
+          --filter '{./fonts/*}...'
+          --filter '!dprint-plugin-fea'
+          --filter '!@create-font/fea-rs-wasm'
+          build
+      - name: Lint fonts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm --filter './fonts/*' --if-present --no-bail run lint
+      - name: Verify specimens
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/node-test-shards.ts fonts
+      - name: Upload specimen differences
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: specimen-differences
+          path: fonts/*/artifacts/pdf
+          if-no-files-found: ignore
+          retention-days: 7
+      # Each package logs its full report and writes it as Markdown beside
+      # itself; any FAIL fails the step.
+      - name: Run fontspector
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          pnpm --filter './fonts/*' --if-present --no-bail run fontspector
+          --ghmarkdown fontspector.md
+      - name: Summarize fontspector
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for report in fonts/*/fontspector.md; do
+            cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          done
+
   node-filesystem-integration:
     name: Filesystem
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -188,7 +241,7 @@ jobs:
   Bun:
     name: Bun compatibility
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

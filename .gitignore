@@ -14,3 +14,6 @@ artifacts/
 
 Lasertag.vsix
 .lasertag-vsix
+
+# fontspector reports written beside each font package in CI
+fonts/*/fontspector.md

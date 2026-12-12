@@ -51,6 +51,8 @@ const shards = {
 			packages: [`@create-design/ai`, `create-design`],
 		},
 	],
+	// Each font package's own tests, such as its checked-in specimen.
+	fonts: [{ kind: `package-tests`, packages: [`@librefonts/theia`] }],
 	"feature-syntax-core": [
 		{
 			arguments: [`exec`, `--`, `cargo`, `test`, `--workspace`],
@@ -147,7 +149,7 @@ function packageManifests(): Map<string, PackageManifest> {
 		}
 		manifests.set(manifest.name, manifest)
 	}
-	for (const root of [`apps`, `packages`]) {
+	for (const root of [`apps`, `fonts`, `packages`]) {
 		visit(join(workspaceRoot, root))
 	}
 	return manifests

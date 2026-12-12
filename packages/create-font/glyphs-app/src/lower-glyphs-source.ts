@@ -1890,7 +1890,8 @@ export function lowerGlyphsSource(
 			...legacy,
 			...(versionInFamilyName ? { versionInFamilyName } : {}),
 			fullName: `${family} ${subfamily}`,
-			vendorId: string(parameters.get("vendorID")) ?? "NONE",
+			// Glyphs keeps a short vendor ID unpadded; OS/2 pads it to four bytes.
+			vendorId: (string(parameters.get("vendorID")) ?? "NONE").padEnd(4, " "),
 			postScriptName: `${postScriptFamilyName(family)}-${postScriptFamilyName(subfamily)}`,
 			typographicFamily: family,
 			typographicSubfamily: subfamily,

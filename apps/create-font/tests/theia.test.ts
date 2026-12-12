@@ -23,19 +23,33 @@ function quietIo() {
 	}
 }
 
-/** What Theia keeps as a package beside its source, which no import writes. */
-const PACKAGE_ENTRIES = new Set([
-	`README.md`,
-	`LICENSE`,
-	`dist`,
-	`node_modules`,
+/**
+ * What a Glyphs import writes: the source format's own directories, the
+ * Glyphs-only data under interchange/, and the JSON units at the root. The
+ * rest of the directory is Theia's package: its README, license, tests and
+ * build output.
+ */
+const IMPORTED_DIRECTORIES = new Set([
+	`axes`,
+	`cmap`,
+	`features`,
+	`glyphs`,
+	`instances`,
+	`interchange`,
+	`masters`,
 ])
 
 async function projectFiles(root: string): Promise<Map<string, string>> {
 	const files = new Map<string, string>()
 	async function walk(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
-			if (directory === root && PACKAGE_ENTRIES.has(entry.name)) continue
+			if (
+				directory === root &&
+				(entry.isDirectory()
+					? !IMPORTED_DIRECTORIES.has(entry.name)
+					: !entry.name.endsWith(`.json`))
+			)
+				continue
 			const absolute = join(directory, entry.name)
 			if (entry.isDirectory()) await walk(absolute)
 			else
@@ -68,6 +82,7 @@ function verticalMetrics(font: Buffer) {
 		typo: [0, 2, 4].map((offset) => view.getInt16(os2 + 68 + offset)),
 		win: [0, 2].map((offset) => view.getUint16(os2 + 74 + offset)),
 		useTypoMetrics: (view.getUint16(os2 + 62) & 0x80) !== 0,
+		wws: (view.getUint16(os2 + 62) & 0x100) !== 0,
 	}
 }
 
@@ -271,6 +286,7 @@ describe(`Theia`, () => {
 			typo: [1796, -752, 0],
 			win: [1756, 498],
 			useTypoMetrics: true,
+			wws: true,
 		})
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
@@ -289,7 +305,7 @@ describe(`Theia`, () => {
 		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
 			`Theia 0.4.0 Medium`,
 			`Regular`,
-			`0.4.0;NONE;Theia040-Medium`,
+			`0.4.0;LF;Theia040-Medium`,
 			`Theia 0.4.0 Medium`,
 			`Version 0.040; 0.4.0`,
 			`Theia040-Medium`,
