@@ -44,7 +44,7 @@
 	},
 	"devDependencies": {
 		"@trpc/server": "11.36.9",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"zod": "4.6.7"
 	},
 	"engines": {
