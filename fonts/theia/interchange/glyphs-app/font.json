@@ -487,7 +487,7 @@
 		{ "codePoints": [9999], "name": "pencil" },
 		{ "codePoints": [10002], "name": "blackNib" },
 		{ "codePoints": [9095], "name": "alternativekeysymbol" },
-		{ "name": "upWhiteArrow_optionKey" },
+		{ "name": "upWhiteArrow_optionKey", "unexported": true },
 		{ "codePoints": [64], "name": "at" },
 		{ "codePoints": [38], "name": "ampersand" },
 		{ "codePoints": [182], "name": "paragraph" },
@@ -729,7 +729,8 @@
 		{ "codePoints": [292], "name": "Hcircumflex" },
 		{ "codePoints": [364], "name": "Ubreve" },
 		{ "codePoints": [583], "name": "estroke" },
-		{ "codePoints": [42921], "name": "sobliquestroke" }
+		{ "codePoints": [42921], "name": "sobliquestroke" },
+		{ "name": "periodcentered.loclCAT" }
 	],
 	"document": {
 		".appVersion": "4208",
@@ -1204,7 +1205,7 @@
 			"properties": { "automatic": 1, "tag": "ccmp" }
 		},
 		{
-			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n  # Dutch íj takes an acute on both letters; j keeps its own cell.\n  sub iacute j' by jacute.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  sub l' periodcentered' l by ldot;\n  sub L' periodcentered' L by Ldot;\n} locl_latn_4;",
+			"importedCode": "script latn;\nlanguage AZE;\nlookup locl_latn_0 {\n  sub i by idotaccent;\n} locl_latn_0;\nlanguage CRT;\nlookup locl_latn_0;\nlanguage KAZ;\nlookup locl_latn_0;\nlanguage TAT;\nlookup locl_latn_0;\nlanguage TRK;\nlookup locl_latn_0;\n\nscript latn;\nlanguage ROM;\nlookup locl_latn_1 {\n  sub Scedilla by Scommaaccent;\n  sub scedilla by scommaaccent;\n  sub Tcedilla by Tcommaaccent;\n  sub tcedilla by tcommaaccent;\n} locl_latn_1;\nlanguage MOL;\nlookup locl_latn_1;\n\nscript latn;\nlanguage PLK;\nlookup locl_latn_2 {\n  sub acutecomb by acutecomb.loclPLK;\n} locl_latn_2;\n\nscript latn;\nlanguage NLD;\nlookup locl_latn_3 {\n  # Dutch íj takes an acute on both letters; j keeps its own cell.\n  sub iacute j' by jacute.loclNLD;\n} locl_latn_3;\n\nscript latn;\nlanguage CAT;\nlookup locl_latn_4 {\n  # Catalan l·l keeps a cell per character: only the dot changes, raised\n  # to the height ldot gives it. L·L already sits right in three cells.\n  sub l periodcentered' l by periodcentered.loclCAT;\n} locl_latn_4;",
 			"kind": "feature",
 			"name": "locl",
 			"properties": { "tag": "locl" }
@@ -1234,10 +1235,10 @@
 			"properties": { "automatic": 1, "tag": "case" }
 		},
 		{
-			"importedCode": "lookupflag IgnoreMarks;\nsub upWhiteArrow optionKey by upWhiteArrow_optionKey;\n",
+			"importedCode": "",
 			"kind": "feature",
 			"name": "dlig",
-			"properties": { "automatic": 1, "tag": "dlig" }
+			"properties": { "tag": "dlig" }
 		},
 		{
 			"importedCode": "sub parenright by parenright.full;\n",
@@ -1977,7 +1978,8 @@
 		"glyph:Hcircumflex",
 		"glyph:Ubreve",
 		"glyph:estroke",
-		"glyph:sobliquestroke"
+		"glyph:sobliquestroke",
+		"glyph:periodcentered.loclCAT"
 	],
 	"glyphsFormatVersion": 3,
 	"importedFont": {

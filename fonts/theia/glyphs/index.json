@@ -1604,5 +1604,9 @@
 	{
 		"id": "glyph:sobliquestroke",
 		"path": "glyphs/glyph%3Asobliquestroke~3cc7c27d.json"
+	},
+	{
+		"id": "glyph:periodcentered.loclCAT",
+		"path": "glyphs/glyph%3Aperiodcentered.loclCAT~4baf19c8.json"
 	}
 ]

@@ -290,8 +290,9 @@ feature locl {
   script latn;
   language CAT;
   lookup locl_latn_4 {
-    sub l' periodcentered' l by ldot;
-    sub L' periodcentered' L by Ldot;
+    # Catalan l·l keeps a cell per character: only the dot changes, raised
+    # to the height ldot gives it. L·L already sits right in three cells.
+    sub l periodcentered' l by periodcentered.loclCAT;
   } locl_latn_4;
 } locl;
 
@@ -485,8 +486,6 @@ feature case {
 
 # @glyphs feature dlig
 feature dlig {
-  lookupflag IgnoreMarks;
-  sub upWhiteArrow optionKey by upWhiteArrow_optionKey;
 } dlig;
 
 # @glyphs feature fwid
