@@ -440,8 +440,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@atom.io/react':
-        specifier: 0.3.1
-        version: 0.3.1(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
+        specifier: 0.4.0
+        version: 0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -588,8 +588,8 @@ importers:
   packages/create-design/editor:
     dependencies:
       '@atom.io/react':
-        specifier: 0.3.1
-        version: 0.3.1(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
+        specifier: 0.4.0
+        version: 0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
       '@create-art/editor':
         specifier: workspace:*
         version: link:../../create-art/editor
@@ -774,8 +774,8 @@ importers:
         specifier: 0.2.0
         version: 0.2.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(typescript@7.0.2)
       '@atom.io/react':
-        specifier: 0.3.1
-        version: 0.3.1(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
+        specifier: 0.4.0
+        version: 0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
       '@radix-ui/react-icons':
         specifier: ^1.3.2
         version: 1.3.2(react@19.3.1)
@@ -924,11 +924,11 @@ packages:
       eslint: ^9.0.0 || ^10.0.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@atom.io/react@0.3.1':
-    resolution: {integrity: sha512-lfBHv4sh0zeapF29v2krl7IPD0Wda+4U4WDFc51QINYNRT5DbwZrBFFTCTNiOW9s0NW5LwJTM2EX7RLKRE6KUQ==}
+  '@atom.io/react@0.4.0':
+    resolution: {integrity: sha512-RFs5NmhE9zfx9YzEcYnI7slrajYN08oC+4ojS1TkbEbKII/jRC1oP1zJf58yn5oiC5YRjYPKK6GyBf+ZJuGtqg==}
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
-      atom.io: ^0.53.3 || ^0.54.0
+      atom.io: ^0.54.0
       react: ^18.0.0 || ^19.0.0
     peerDependenciesMeta:
       '@types/react':
@@ -4642,7 +4642,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@atom.io/react@0.3.1(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)':
+  '@atom.io/react@0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)':
     dependencies:
       atom.io: 0.54.22(happy-dom@21.0.4)
       react: 19.3.1
