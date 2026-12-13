@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": minor
+"@librefonts/theia": minor
 ---
 
 Theia drops ĳ (U+0133), which earlier versions drew as a double-width

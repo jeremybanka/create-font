@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": patch
+"@librefonts/theia": patch
 ---
 
 Theia drops glyphs that no character or feature rule could reach: the

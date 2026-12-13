@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": patch
+"@librefonts/theia": patch
 ---
 
 Combining accents now sit over every Theia letter. B F H J K M P Q V X and

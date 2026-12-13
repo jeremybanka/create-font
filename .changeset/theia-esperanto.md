@@ -1,5 +1,5 @@
 ---
-"@create-font/theia": patch
+"@librefonts/theia": patch
 ---
 
 Theia now covers Esperanto. Ĉ ĉ Ĥ ĥ Ŭ ŭ were missing, so those letters fell

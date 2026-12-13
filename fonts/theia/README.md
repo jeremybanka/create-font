@@ -20,7 +20,7 @@ From the repository root, build the variable TrueType font with
 `artifacts/theia/Theia040-Medium.ttf`.
 
 Theia's version is the `version` in `package.json`, so changesets bumps it
-like any package in the workspace: add a changeset for `@create-font/theia`,
+like any package in the workspace: add a changeset for `@librefonts/theia`,
 then run `pnpm release:version`. The build derives the font revision, the
 version string, and the unique ID from it. While Theia is in beta,
 `versionInFamilyName` in `names.json` adds the version to the family, so
