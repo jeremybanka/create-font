@@ -2,6 +2,7 @@
 _.path = ["{{config_root}}/node_modules/.bin"]
 
 [tools]
+"cargo:fontspector" = "1.9.3"
 "cargo:wasm-bindgen-cli" = "0.2.130"
 ni = "30.6.0"
 node = "26.15.0"

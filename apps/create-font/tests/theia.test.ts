@@ -23,19 +23,33 @@ function quietIo() {
 	}
 }
 
-/** What Theia keeps as a package beside its source, which no import writes. */
-const PACKAGE_ENTRIES = new Set([
-	`README.md`,
-	`LICENSE`,
-	`dist`,
-	`node_modules`,
+/**
+ * What a Glyphs import writes: the source format's own directories, the
+ * Glyphs-only data under interchange/, and the JSON units at the root. The
+ * rest of the directory is Theia's package: its README, license, tests and
+ * build output.
+ */
+const IMPORTED_DIRECTORIES = new Set([
+	`axes`,
+	`cmap`,
+	`features`,
+	`glyphs`,
+	`instances`,
+	`interchange`,
+	`masters`,
 ])
 
 async function projectFiles(root: string): Promise<Map<string, string>> {
 	const files = new Map<string, string>()
 	async function walk(directory: string): Promise<void> {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
-			if (directory === root && PACKAGE_ENTRIES.has(entry.name)) continue
+			if (
+				directory === root &&
+				(entry.isDirectory()
+					? !IMPORTED_DIRECTORIES.has(entry.name)
+					: !entry.name.endsWith(`.json`))
+			)
+				continue
 			const absolute = join(directory, entry.name)
 			if (entry.isDirectory()) await walk(absolute)
 			else
@@ -68,6 +82,7 @@ function verticalMetrics(font: Buffer) {
 		typo: [0, 2, 4].map((offset) => view.getInt16(os2 + 68 + offset)),
 		win: [0, 2].map((offset) => view.getUint16(os2 + 74 + offset)),
 		useTypoMetrics: (view.getUint16(os2 + 62) & 0x80) !== 0,
+		wws: (view.getUint16(os2 + 62) & 0x100) !== 0,
 	}
 }
 
@@ -239,8 +254,8 @@ describe(`Theia`, () => {
 		// Glyphs file carries as versionMajor and versionMinor.
 		const packageVersion = (text: string | undefined) =>
 			(JSON.parse(text ?? `{}`) as { version?: string }).version
-		expect(packageVersion(actual.get(`package.json`))).toBe(`0.4.0`)
-		expect(packageVersion(expected.get(`package.json`))).toBe(`0.4.0`)
+		expect(packageVersion(actual.get(`package.json`))).toBe(`0.3.0`)
+		expect(packageVersion(expected.get(`package.json`))).toBe(`0.3.0`)
 		expected.delete(`package.json`)
 		actual.delete(`package.json`)
 		expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort())
@@ -271,15 +286,16 @@ describe(`Theia`, () => {
 			typo: [1796, -752, 0],
 			win: [1756, 498],
 			useTypoMetrics: true,
+			wws: true,
 		})
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
 		expect(namedInstances(font)).toEqual([
-			{ name: `Thin`, wght: 100, postScriptName: `Theia040-Thin` },
-			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia040-ExtraLight` },
-			{ name: `Light`, wght: 300, postScriptName: `Theia040-Light` },
-			{ name: `Regular`, wght: 400, postScriptName: `Theia040-Regular` },
-			{ name: `Medium`, wght: 500, postScriptName: `Theia040-Medium` },
+			{ name: `Thin`, wght: 100, postScriptName: `Theia030-Thin` },
+			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia030-ExtraLight` },
+			{ name: `Light`, wght: 300, postScriptName: `Theia030-Light` },
+			{ name: `Regular`, wght: 400, postScriptName: `Theia030-Regular` },
+			{ name: `Medium`, wght: 500, postScriptName: `Theia030-Medium` },
 		])
 		expect(postVersion(font)).toBe(2)
 		// Legacy names link Regular/Italic/Bold/Bold Italic, so Medium moves into
@@ -287,13 +303,13 @@ describe(`Theia`, () => {
 		// package.json joins the family, and sets the unique ID and version string.
 		const names = nameStrings(font)
 		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
-			`Theia 0.4.0 Medium`,
+			`Theia 0.3.0 Medium`,
 			`Regular`,
-			`0.4.0;NONE;Theia040-Medium`,
-			`Theia 0.4.0 Medium`,
-			`Version 0.040; 0.4.0`,
-			`Theia040-Medium`,
-			`Theia 0.4.0`,
+			`0.3.0;LF;Theia030-Medium`,
+			`Theia 0.3.0 Medium`,
+			`Version 0.030; 0.3.0`,
+			`Theia030-Medium`,
+			`Theia 0.3.0`,
 			`Medium`,
 		])
 		// Masters sit at stem widths 30 and 140; users see weights 100–500, and
@@ -324,7 +340,7 @@ describe(`Theia`, () => {
 				``,
 			),
 		) as { version: string; features: string[] }
-		expect(description.version).toBe(`0.4.0`)
+		expect(description.version).toBe(`0.3.0`)
 		expect(description.features).toEqual(
 			expect.arrayContaining([`calt`, `ccmp`, `locl`, `mark`, `mkmk`]),
 		)

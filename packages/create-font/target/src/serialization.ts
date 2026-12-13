@@ -737,6 +737,9 @@ function serializeOs2(font: VariableFont): Uint8Array {
 		(font.style.bold ? 0x0020 : 0) |
 		(regular ? 0x0040 : 0) |
 		0x0080 |
+		// WWS: the name table never carries name IDs 21/22, so its family and
+		// subfamily names are the weight/width/slope names apps should group by.
+		0x0100 |
 		(font.style.oblique ? 0x0200 : 0)
 	writer.u16(4)
 	writer.i16(averageAdvance)

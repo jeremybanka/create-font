@@ -346,7 +346,11 @@ export function writeBackFontInfo(
 			["date", plistString(glyphsDateOf(source.createdAt))],
 		])
 	if (names.vendorId !== imported.names.vendorId)
-		root = withCustomParameter(root, "vendorID", plistString(names.vendorId))
+		root = withCustomParameter(
+			root,
+			"vendorID",
+			plistString(names.vendorId.trimEnd()),
+		)
 	for (const key of Object.keys(names) as (keyof typeof names)[]) {
 		if (
 			key === "typographicFamily" ||

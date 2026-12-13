@@ -193,11 +193,15 @@ export function versionedFontNames(
 	}
 }
 
-/** Name ID 3, as fontmake writes it: `0.4.0;NONE;Theia040-Medium`. */
+/**
+ * Name ID 3, as fontmake writes it: `0.4.0;NONE;Theia040-Medium`. A vendor
+ * ID shorter than four characters is padded with spaces only in the OS/2
+ * tag, so `LF  ` appears here as `LF`.
+ */
 export function uniqueIdOf(
 	version: FontVersion,
 	vendorId: string,
 	postScriptName: string,
 ): string {
-	return `${version.text};${vendorId};${postScriptName}`
+	return `${version.text};${vendorId.trimEnd()};${postScriptName}`
 }

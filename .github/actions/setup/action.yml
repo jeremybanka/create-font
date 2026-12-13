@@ -1,5 +1,12 @@
 name: Setup
 description: Download and install third-party software.
+inputs:
+  packages:
+    description: >-
+      Space-separated mise tools to install for this job. Tools that only
+      some jobs need, like cargo:fontspector, stay out of the default.
+    required: false
+    default: ni node pnpm rust cargo:wasm-bindgen-cli
 runs:
   using: composite
   steps:
@@ -7,6 +14,7 @@ runs:
       uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       with:
         version: 2026.11.16
+        install_args: ${{ inputs.packages }}
 
     - name: Install Dependencies
       shell: bash

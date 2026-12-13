@@ -7,7 +7,8 @@
 		"**/pnpm-lock.yaml",
 		"**/coverage/**",
 		"**/dist/**",
-		"**/node_modules/**"
+		"**/node_modules/**",
+		"**/__pdf_artifacts__/**"
 	],
 	"oxc": {
 		"associations": [
