@@ -6,5 +6,3 @@ documents:
     description: The Unified Toolchain for the Web
   - path: ./packages/create-font/editor/node_modules/lasertag/AGENTS.md
     description: zero-runtime structural css for jsx with css modules
-  - path: ./packages/create-font/states/node_modules/atom.io/AGENTS.md
-    description: Versatile state engine for TypeScript applications.

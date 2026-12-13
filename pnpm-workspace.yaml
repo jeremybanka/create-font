@@ -9,6 +9,15 @@ allowBuilds:
   dprint: true
   keytar: false
 
+permissions:
+  atom.io:
+    skills: [atom-io]
+
+skills:
+  dirs:
+    - .agents/skills
+    - .claude/skills
+
 blockExoticSubdeps: true
 enableGlobalVirtualStore: false
 minimumReleaseAge: 1440
