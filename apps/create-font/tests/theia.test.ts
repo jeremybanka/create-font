@@ -12,6 +12,42 @@ import { runFontCli } from "../src/font-cli.ts"
 // masters, 1,291 components, 350 anchors, and contextual feature code.
 const theiaRoot = join(import.meta.dirname, `../../../fonts/theia`)
 
+// Changesets bumps Theia's version on every release, so everything the
+// version decides is derived here: the font revision is minor × 10 + patch
+// in three decimals, and the PostScript names drop a zero major.
+const version = (
+	JSON.parse(await readFile(join(theiaRoot, `package.json`), `utf8`)) as {
+		version: string
+	}
+).version
+const [major = 0, minor = 0, patch = 0] = version
+	.split(/[-+]/)[0]!
+	.split(`.`)
+	.map(Number)
+const revision = String(minor * 10 + patch).padStart(3, `0`)
+const postScriptFamily = `Theia${major === 0 ? `` : major}${revision}`
+
+/**
+ * The Glyphs interchange records the version as of the last import, so after
+ * a release a fresh import differs from the checked-in snapshot there. The
+ * version is checked through package.json and the built font instead.
+ */
+function withoutVersion(interchange: string | undefined) {
+	const font = JSON.parse(interchange ?? `{}`) as {
+		document: {
+			userData: { "create-font": { version?: string } }
+			versionMajor?: number
+			versionMinor?: number
+		}
+		importedFont: { version?: string }
+	}
+	delete font.document.userData[`create-font`].version
+	delete font.document.versionMajor
+	delete font.document.versionMinor
+	delete font.importedFont.version
+	return font
+}
+
 function quietIo() {
 	const stderr: string[] = []
 	return {
@@ -254,11 +290,15 @@ describe(`Theia`, () => {
 		// Glyphs file carries as versionMajor and versionMinor.
 		const packageVersion = (text: string | undefined) =>
 			(JSON.parse(text ?? `{}`) as { version?: string }).version
-		expect(packageVersion(actual.get(`package.json`))).toBe(`0.3.0`)
-		expect(packageVersion(expected.get(`package.json`))).toBe(`0.3.0`)
+		expect(packageVersion(actual.get(`package.json`))).toBe(version)
 		expected.delete(`package.json`)
 		actual.delete(`package.json`)
 		expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort())
+		const interchange = `interchange/glyphs-app/font.json`
+		expect(withoutVersion(actual.get(interchange))).toEqual(
+			withoutVersion(expected.get(interchange)),
+		)
+		expected.delete(interchange)
 		for (const [path, value] of expected)
 			expect(actual.get(path) === value, path).toBe(true)
 
@@ -291,11 +331,23 @@ describe(`Theia`, () => {
 		// fvar lists instances in ascending order, each with a PostScript name,
 		// and post names every glyph.
 		expect(namedInstances(font)).toEqual([
-			{ name: `Thin`, wght: 100, postScriptName: `Theia030-Thin` },
-			{ name: `ExtraLight`, wght: 200, postScriptName: `Theia030-ExtraLight` },
-			{ name: `Light`, wght: 300, postScriptName: `Theia030-Light` },
-			{ name: `Regular`, wght: 400, postScriptName: `Theia030-Regular` },
-			{ name: `Medium`, wght: 500, postScriptName: `Theia030-Medium` },
+			{ name: `Thin`, wght: 100, postScriptName: `${postScriptFamily}-Thin` },
+			{
+				name: `ExtraLight`,
+				wght: 200,
+				postScriptName: `${postScriptFamily}-ExtraLight`,
+			},
+			{ name: `Light`, wght: 300, postScriptName: `${postScriptFamily}-Light` },
+			{
+				name: `Regular`,
+				wght: 400,
+				postScriptName: `${postScriptFamily}-Regular`,
+			},
+			{
+				name: `Medium`,
+				wght: 500,
+				postScriptName: `${postScriptFamily}-Medium`,
+			},
 		])
 		expect(postVersion(font)).toBe(2)
 		// Legacy names link Regular/Italic/Bold/Bold Italic, so Medium moves into
@@ -303,13 +355,13 @@ describe(`Theia`, () => {
 		// package.json joins the family, and sets the unique ID and version string.
 		const names = nameStrings(font)
 		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
-			`Theia 0.3.0 Medium`,
+			`Theia ${version} Medium`,
 			`Regular`,
-			`0.3.0;LF;Theia030-Medium`,
-			`Theia 0.3.0 Medium`,
-			`Version 0.030; 0.3.0`,
-			`Theia030-Medium`,
-			`Theia 0.3.0`,
+			`${version};LF;${postScriptFamily}-Medium`,
+			`Theia ${version} Medium`,
+			`Version ${major}.${revision}; ${version}`,
+			`${postScriptFamily}-Medium`,
+			`Theia ${version}`,
 			`Medium`,
 		])
 		// Masters sit at stem widths 30 and 140; users see weights 100–500, and
@@ -340,7 +392,7 @@ describe(`Theia`, () => {
 				``,
 			),
 		) as { version: string; features: string[] }
-		expect(description.version).toBe(`0.3.0`)
+		expect(description.version).toBe(version)
 		expect(description.features).toEqual(
 			expect.arrayContaining([`calt`, `ccmp`, `locl`, `mark`, `mkmk`]),
 		)
