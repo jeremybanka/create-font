@@ -1,0 +1,31 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Hcircumflex.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "87B2F496-3EB0-4E07-BC16-DB5B9FD0F46D",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "H" },
+				{ "alignment": -1, "pos": [276, 384], "ref": "circumflexcomb" }
+			],
+			"width": 1160
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "857630A2-C140-43E8-A990-7CEBCC87CE0A",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "H" },
+				{ "alignment": -1, "pos": [276, 384], "ref": "circumflexcomb" }
+			],
+			"width": 1160
+		}
+	],
+	"properties": { "lastChange": "2019-01-14 22:32:32 +0000" },
+	"version": 1
+}

@@ -1,0 +1,52 @@
+{
+	"export": true,
+	"id": "glyph:questiondown",
+	"layers": [
+		{
+			"advanceWidth": 544,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:question",
+					"id": "component:questiondown:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 544,
+					"y": 840
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -176,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 544,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:question",
+					"id": "component:questiondown:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 544,
+					"y": 840
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -146,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 628,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:question",
+					"id": "component:questiondown:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 628,
+					"y": 840
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -52,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "questiondown"
+}

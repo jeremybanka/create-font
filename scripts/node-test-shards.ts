@@ -52,7 +52,12 @@ const shards = {
 		},
 	],
 	// Each font package's own tests, such as its checked-in specimen.
-	fonts: [{ kind: `package-tests`, packages: [`@librefonts/theia`] }],
+	fonts: [
+		{
+			kind: `package-tests`,
+			packages: [`@librefonts/brahmin`, `@librefonts/theia`],
+		},
+	],
 	"feature-syntax-core": [
 		{
 			arguments: [`exec`, `--`, `cargo`, `test`, `--workspace`],

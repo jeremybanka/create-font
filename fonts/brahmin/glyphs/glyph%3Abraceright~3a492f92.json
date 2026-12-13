@@ -1,0 +1,52 @@
+{
+	"export": true,
+	"id": "glyph:braceright",
+	"layers": [
+		{
+			"advanceWidth": 518,
+			"components": [
+				{
+					"glyphId": "glyph:braceleft",
+					"id": "component:braceright:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"scaleX": -1,
+					"x": 518,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 518,
+			"components": [
+				{
+					"glyphId": "glyph:braceleft",
+					"id": "component:braceright:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"scaleX": -1,
+					"x": 518,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 548,
+			"components": [
+				{
+					"glyphId": "glyph:braceleft",
+					"id": "component:braceright:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"scaleX": -1,
+					"x": 548,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "braceright"
+}

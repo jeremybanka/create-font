@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Wcircumflex",
+	"layers": [
+		{
+			"advanceWidth": 1708,
+			"components": [
+				{
+					"glyphId": "glyph:W",
+					"id": "component:Wcircumflex:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:Wcircumflex:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 554,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1656,
+			"components": [
+				{
+					"glyphId": "glyph:W",
+					"id": "component:Wcircumflex:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:Wcircumflex:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 689,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 54,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1534,
+			"components": [
+				{
+					"glyphId": "glyph:W",
+					"id": "component:Wcircumflex:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:Wcircumflex:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 452,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 14,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "Wcircumflex"
+}

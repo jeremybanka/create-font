@@ -1,0 +1,69 @@
+{
+	"export": true,
+	"id": "glyph:zacute.loclPLK",
+	"layers": [
+		{
+			"advanceWidth": 836,
+			"components": [
+				{
+					"glyphId": "glyph:z",
+					"id": "component:zacute.loclPLK:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb.loclPLK",
+					"id": "component:zacute.loclPLK:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 13,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 98,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 836,
+			"components": [
+				{
+					"glyphId": "glyph:z",
+					"id": "component:zacute.loclPLK:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb.loclPLK",
+					"id": "component:zacute.loclPLK:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 13,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 98,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 674,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:z",
+					"id": "component:zacute.loclPLK:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:acutecomb.loclPLK",
+					"id": "component:zacute.loclPLK:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": -127,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "zacute.loclPLK"
+}

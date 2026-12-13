@@ -1,0 +1,25 @@
+[
+	{ "id": "instance:Thin", "path": "instances/instance%3AThin~dfb0ac3b.json" },
+	{
+		"id": "instance:ExtraLight",
+		"path": "instances/instance%3AExtraLight~e911a762.json"
+	},
+	{
+		"id": "instance:Light",
+		"path": "instances/instance%3ALight~91cdccac.json"
+	},
+	{ "id": "instance:Book", "path": "instances/instance%3ABook~2191a76d.json" },
+	{
+		"id": "instance:Regular",
+		"path": "instances/instance%3ARegular~92863544.json"
+	},
+	{
+		"id": "instance:Medium",
+		"path": "instances/instance%3AMedium~75e39ac7.json"
+	},
+	{
+		"id": "instance:SemiBold",
+		"path": "instances/instance%3ASemiBold~6d1301a9.json"
+	},
+	{ "id": "instance:Bold", "path": "instances/instance%3ABold~0498358b.json" }
+]

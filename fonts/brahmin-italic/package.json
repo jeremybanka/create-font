@@ -1,0 +1,7 @@
+{
+	"name": "@librefonts/brahmin-italic",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Italic sources for @librefonts/brahmin",
+	"license": "MPL-2.0"
+}

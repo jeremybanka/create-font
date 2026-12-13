@@ -1,0 +1,85 @@
+{
+	"export": true,
+	"id": "glyph:ecircumflexdotbelow",
+	"layers": [
+		{
+			"advanceWidth": 914,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:ecircumflexdotbelow:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotbelowcomb",
+					"id": "component:ecircumflexdotbelow:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 175,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:ecircumflexdotbelow:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:2",
+					"x": 175,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 874,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:ecircumflexdotbelow:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotbelowcomb",
+					"id": "component:ecircumflexdotbelow:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 145,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:ecircumflexdotbelow:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:2",
+					"x": 145,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 880,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:ecircumflexdotbelow:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotbelowcomb",
+					"id": "component:ecircumflexdotbelow:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 79,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:ecircumflexdotbelow:21D66A2E-3203-408D-B482-78BB09110413:2",
+					"x": 128,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "ecircumflexdotbelow"
+}

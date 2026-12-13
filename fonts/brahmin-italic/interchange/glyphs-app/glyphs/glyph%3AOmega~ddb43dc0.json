@@ -1,0 +1,43 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Omega",
+	"layers": [
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "6361D3BA-34A0-4165-9A1A-E9C6DA4C213B",
+			"name": "Original italic",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "97401819-4E73-4A7D-B22E-DFAAEEA07D2E",
+			"name": "Original italic",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
+			"layerId": "FB026951-9CD9-40DB-BFCA-495326885C4E",
+			"name": "Original italic",
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2019-01-15 08:30:06 +0000" },
+	"smoothNodes": [
+		"point:Omega:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+		"point:Omega:A3C9B703-72F4-4F0D-9958-30991330B555:0:8",
+		"point:Omega:A3C9B703-72F4-4F0D-9958-30991330B555:0:10",
+		"point:Omega:A3C9B703-72F4-4F0D-9958-30991330B555:0:17",
+		"point:Omega:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+		"point:Omega:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:8",
+		"point:Omega:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:10",
+		"point:Omega:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:17",
+		"point:Omega:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+		"point:Omega:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:8",
+		"point:Omega:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:10",
+		"point:Omega:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:17"
+	],
+	"version": 1
+}

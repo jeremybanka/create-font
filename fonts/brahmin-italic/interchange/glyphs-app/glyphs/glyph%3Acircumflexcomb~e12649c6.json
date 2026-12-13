@@ -1,0 +1,73 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:circumflexcomb",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"anchors": [
+				{ "name": "_top", "pos": [300, 768] },
+				{ "name": "top", "pos": [300, 1142] }
+			],
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "ADACC748-07EB-4C00-8460-AC5FB8C2337B",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[69, 920, "l"],
+						[123, 947, "o"],
+						[317, 1093, "o"],
+						[364, 1144, "c"],
+						[428, 1079, "o"],
+						[586, 945, "o"],
+						[623, 920, "c"],
+						[632, 952, "l"],
+						[592, 975, "o"],
+						[444, 1106, "o"],
+						[367, 1182, "c"],
+						[317, 1130, "o"],
+						[120, 982, "o"],
+						[62, 954, "c"]
+					]
+				}
+			],
+			"width": 600
+		},
+		{
+			"anchors": [
+				{ "name": "_top", "pos": [300, 768] },
+				{ "name": "top", "pos": [330, 1072] }
+			],
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "A6D63ACC-F32D-42FF-A302-18DB1659EDCB",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[110, 890, "l"],
+						[190, 916, "o"],
+						[302, 978, "o"],
+						[352, 1019, "c"],
+						[414, 978, "o"],
+						[506, 926, "o"],
+						[588, 890, "c"],
+						[645, 992, "l"],
+						[570, 1025, "o"],
+						[461, 1073, "o"],
+						[353, 1147, "c"],
+						[268, 1073, "o"],
+						[171, 1035, "o"],
+						[75, 1002, "c"]
+					]
+				}
+			],
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2020-10-26 21:45:44 +0000" },
+	"version": 1
+}

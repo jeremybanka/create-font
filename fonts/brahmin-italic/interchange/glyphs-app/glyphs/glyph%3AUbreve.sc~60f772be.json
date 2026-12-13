@@ -1,0 +1,28 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Ubreve.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "86BF98C2-D017-41E5-AC88-C11ABDFA1B3C",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "U" },
+				{ "alignment": -1, "pos": [288, 384], "ref": "brevecomb" }
+			],
+			"width": 1176
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "90DC61B1-B780-4BD3-9659-024C3DB379FE",
+			"name": "Original italic",
+			"shapes": [{ "ref": "U" }, { "pos": [305, 384], "ref": "brevecomb" }],
+			"width": 1110
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 22:05:46 +0000" },
+	"version": 1
+}

@@ -3,7 +3,7 @@
 	"changelog": "@changesets/cli/changelog",
 	"commit": false,
 	"format": "dprint",
-	"fixed": [],
+	"fixed": [["@librefonts/brahmin", "@librefonts/brahmin-italic"]],
 	"linked": [],
 	"access": "public",
 	"baseBranch": "main",

@@ -1,0 +1,55 @@
+{
+	"export": true,
+	"id": "glyph:Omega.sc",
+	"layers": [
+		{
+			"advanceWidth": 1450,
+			"components": [
+				{
+					"glyphId": "glyph:Omega",
+					"id": "component:Omega.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"scaleX": 0.90625,
+					"scaleY": 0.90625,
+					"x": 161,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 177.3125,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1302,
+			"components": [
+				{
+					"glyphId": "glyph:Omega",
+					"id": "component:Omega.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"scaleX": 0.90625,
+					"scaleY": 0.90625,
+					"x": 87,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 103.3125,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1300,
+			"components": [
+				{
+					"glyphId": "glyph:Omega",
+					"id": "component:Omega.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"scaleX": 0.90625,
+					"scaleY": 0.90625,
+					"x": 86,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 102.3125,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "Omega.sc"
+}

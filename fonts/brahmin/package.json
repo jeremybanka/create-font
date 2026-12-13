@@ -1,0 +1,40 @@
+{
+	"name": "@librefonts/brahmin",
+	"version": "1.0.0",
+	"description": "Brahmin, a variable sans serif by Jeremy Banka in upright and italic styles",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jeremybanka/create-font",
+		"directory": "fonts/brahmin"
+	},
+	"license": "MPL-2.0",
+	"sideEffects": ["*.css"],
+	"type": "module",
+	"exports": {
+		".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+		"./font.css": {
+			"types": "./dist/font.css.d.ts",
+			"default": "./dist/font.css"
+		},
+		"./brahmin.ttf": "./dist/brahmin.ttf",
+		"./package.json": "./package.json",
+		"./italic": {
+			"types": "./dist/italic.d.ts",
+			"default": "./dist/italic.js"
+		},
+		"./brahmin-italic.ttf": "./dist/Brahmin-Italic.ttf"
+	},
+	"files": ["dist", "LICENSE", "README.md"],
+	"scripts": {
+		"build": "font build && font build --root=../brahmin-italic && node package-family.ts",
+		"lint": "font check && font check --root=../brahmin-italic",
+		"test": "vp test",
+		"fontspector": "fontspector --error-code-on fail dist/brahmin.ttf dist/Brahmin-Italic.ttf"
+	},
+	"devDependencies": {
+		"create-font": "workspace:*",
+		"mondrian.pdf": "0.1.16",
+		"vitest": "catalog:"
+	},
+	"publishConfig": { "access": "public" }
+}

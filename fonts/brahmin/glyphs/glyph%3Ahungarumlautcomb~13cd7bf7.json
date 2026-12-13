@@ -1,0 +1,251 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:hungarumlautcomb",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 768
+				},
+				{
+					"id": "anchor:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:top",
+					"name": "top",
+					"x": 310,
+					"y": 1180
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": 238,
+							"y": 1216
+						},
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": 104,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 135,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 267,
+							"y": 1204
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:0",
+							"mode": "hard",
+							"x": 532,
+							"y": 1216
+						},
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:1",
+							"mode": "hard",
+							"x": 398,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:2",
+							"mode": "hard",
+							"x": 429,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:3",
+							"mode": "hard",
+							"x": 561,
+							"y": 1204
+						}
+					]
+				}
+			],
+			"leftSideBearing": 104,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 768
+				},
+				{
+					"id": "anchor:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:top",
+					"name": "top",
+					"x": 310,
+					"y": 1180
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": 178,
+							"y": 1216
+						},
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": 44,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 206,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 338,
+							"y": 1204
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:0",
+							"mode": "hard",
+							"x": 472,
+							"y": 1216
+						},
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:1",
+							"mode": "hard",
+							"x": 338,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:2",
+							"mode": "hard",
+							"x": 500,
+							"y": 932
+						},
+						{
+							"id": "point:hungarumlautcomb:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:3",
+							"mode": "hard",
+							"x": 632,
+							"y": 1204
+						}
+					]
+				}
+			],
+			"leftSideBearing": 44,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 768
+				},
+				{
+					"id": "anchor:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:top",
+					"name": "top",
+					"x": 310,
+					"y": 1180
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": 128,
+							"y": 1236
+						},
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": -6,
+							"y": 872
+						},
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 196,
+							"y": 872
+						},
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 328,
+							"y": 1204
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:1:0",
+							"mode": "hard",
+							"x": 472,
+							"y": 1236
+						},
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:1:1",
+							"mode": "hard",
+							"x": 338,
+							"y": 872
+						},
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:1:2",
+							"mode": "hard",
+							"x": 540,
+							"y": 872
+						},
+						{
+							"id": "point:hungarumlautcomb:21D66A2E-3203-408D-B482-78BB09110413:1:3",
+							"mode": "hard",
+							"x": 672,
+							"y": 1204
+						}
+					]
+				}
+			],
+			"leftSideBearing": -6,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "hungarumlautcomb"
+}

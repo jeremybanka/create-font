@@ -1,0 +1,1279 @@
+# @glyphs class Uppercase
+@Uppercase = [one two three four five six seven eight nine zero
+
+A Aacute Abreve Abreveacute Abrevedotbelow Abrevegrave Abrevehookabove
+Abrevetilde Acaron Acircumflex Acircumflexacute Acircumflexdotbelow
+Acircumflexgrave Acircumflexhookabove Acircumflextilde Adieresis Adotbelow
+Agrave Ahookabove Amacron Aogonek Aring Aringacute Atilde AE AEacute B C Cacute
+Ccaron Ccedilla Ccircumflex Cdotaccent D Eth Dcaron Dcroat E Eacute Ebreve
+Ecaron Ecircumflex Ecircumflexacute Ecircumflexdotbelow Ecircumflexgrave
+Ecircumflexhookabove Ecircumflextilde Edieresis Edotaccent Edotbelow Egrave
+Ehookabove Emacron Eogonek Etilde F G Gbreve Gcaron Gcommaaccent Gdotaccent H
+Hbar Hcircumflex I IJ IJacute Iacute Ibreve Icaron Icircumflex Idieresis
+Idotaccent Idotbelow Igrave Ihookabove Imacron Iogonek Itilde J Jcircumflex K
+Kcommaaccent L Lacute Lcaron Lcommaaccent Ldot Lslash M N Nacute Ncaron
+Ncommaaccent Eng Nhookleft Ntilde O Oacute Obreve Ocaron Ocircumflex
+Ocircumflexacute Ocircumflexdotbelow Ocircumflexgrave Ocircumflexhookabove
+Ocircumflextilde Odieresis Odotbelow Ograve Ohookabove Ohorn Ohornacute
+Ohorndotbelow Ohorngrave Ohornhookabove Ohorntilde Ohungarumlaut Omacron Oogonek
+Oslash Oslashacute Otilde OE P Thorn Q R Racute Rcaron Rcommaaccent S Sacute
+Scaron Scedilla Schwa Scircumflex Scommaaccent Germandbls T Tbar Tcaron Tcedilla
+Tcommaaccent U Uacute Ubreve Ucaron Ucircumflex Udieresis Udieresisacute
+Udieresiscaron Udieresisgrave Udieresismacron Udotbelow Ugrave Uhookabove Uhorn
+Uhornacute Uhorndotbelow Uhorngrave Uhornhookabove Uhorntilde Uhungarumlaut
+Umacron Uogonek Uring Utilde V W Wacute Wcircumflex Wdieresis Wgrave X Y Yacute
+Ycircumflex Ydieresis Ydotbelow Ygrave Yhookabove Ymacron Ytilde Z Zacute Zcaron
+Zdotaccent Cacute.loclPLK Nacute.loclPLK Oacute.loclPLK Sacute.loclPLK
+Zacute.loclPLK
+
+];
+
+# @glyphs class Thirdcase
+@Thirdcase = [space.case
+
+one two three four five six seven eight nine zero
+
+A.sc Aacute.sc Abreve.sc Abreveacute.sc Abrevedotbelow.sc Abrevegrave.sc
+Abrevehookabove.sc Abrevetilde.sc Acaron.sc Acircumflex.sc Acircumflexacute.sc
+Acircumflexdotbelow.sc Acircumflexgrave.sc Acircumflexhookabove.sc
+Acircumflextilde.sc Adieresis.sc Adotbelow.sc Agrave.sc Ahookabove.sc Amacron.sc
+Aogonek.sc Aring.sc Aringacute.sc Atilde.sc
+
+AE.sc AEacute.sc
+
+B.sc
+
+C.sc Cacute.sc Ccaron.sc Ccedilla.sc Ccircumflex.sc Cdotaccent.sc
+
+D.sc Eth.sc Dcaron.sc Dcroat.sc
+
+E.sc Eacute.sc Ebreve.sc Ecaron.sc Ecircumflex.sc Ecircumflexacute.sc
+Ecircumflexdotbelow.sc Ecircumflexgrave.sc Ecircumflexhookabove.sc
+Ecircumflextilde.sc Edieresis.sc Edotaccent.sc Edotbelow.sc Egrave.sc
+Ehookabove.sc Emacron.sc Eogonek.sc Etilde.sc
+
+F.sc
+
+G.sc Gbreve.sc Gcaron.sc Gcommaaccent.sc Gdotaccent.sc
+
+H.sc Hbar.sc Hcircumflex.sc
+
+I.sc IJ.sc Iacute.sc Ibreve.sc Icaron.sc Icircumflex.sc Idieresis.sc
+Idotaccent.sc Idotbelow.sc Igrave.sc Ihookabove.sc Imacron.sc Iogonek.sc
+Itilde.sc
+
+J.sc Jcircumflex.sc
+
+K.sc Kcommaaccent.sc
+
+L.sc Lacute.sc Lcaron.sc Lcommaaccent.sc Ldot.sc Lslash.sc
+
+M.sc
+
+N.sc Nacute.sc Ncaron.sc Ncommaaccent.sc Nhookleft.sc Eng.sc Ntilde.sc
+
+O.sc Oacute.sc Obreve.sc Ocaron.sc Ocircumflex.sc Ocircumflexacute.sc
+Ocircumflexdotbelow.sc Ocircumflexgrave.sc Ocircumflexhookabove.sc
+Ocircumflextilde.sc Odieresis.sc Odotbelow.sc Ograve.sc Ohookabove.sc Ohorn.sc
+Ohornacute.sc Ohorndotbelow.sc Ohorngrave.sc Ohornhookabove.sc Ohorntilde.sc
+Ohungarumlaut.sc Omacron.sc Oogonek.sc Oslash.sc Oslashacute.sc Otilde.sc
+
+OE.sc
+
+P.sc
+
+Thorn.sc
+
+Q.sc
+
+R.sc Racute.sc Rcaron.sc Rcommaaccent.sc
+
+S.sc Sacute.sc Scaron.sc Scedilla.sc Scircumflex.sc Scommaaccent.sc
+
+Schwa.sc
+
+Germandbls.sc
+
+T.sc Tbar.sc Tcaron.sc Tcedilla.sc Tcommaaccent.sc
+
+U.sc Uacute.sc Ubreve.sc Ucaron.sc Ucircumflex.sc Udieresis.sc Udieresisacute.sc
+Udieresiscaron.sc Udieresisgrave.sc Udieresismacron.sc Udotbelow.sc Ugrave.sc
+Uhookabove.sc Uhorn.sc Uhornacute.sc Uhorndotbelow.sc Uhorngrave.sc
+Uhornhookabove.sc Uhorntilde.sc Uhungarumlaut.sc Umacron.sc Uogonek.sc Uring.sc
+Utilde.sc
+
+V.sc
+
+W.sc Wacute.sc Wcircumflex.sc Wdieresis.sc Wgrave.sc
+
+X.sc
+
+Y.sc Yacute.sc Ycircumflex.sc Ydieresis.sc Ydotbelow.sc Ygrave.sc Yhookabove.sc
+Ymacron.sc Ytilde.sc
+
+Z.sc Zacute.sc Zcaron.sc Zdotaccent.sc
+
+backslash.case exclamdown.case questiondown.case quotedbl.case quotesingle.case
+slash.case braceleft.case braceright.case bracketleft.case bracketright.case
+parenleft.case parenright.case emdash.case endash.case hyphen.case
+guillemetleft.case guillemetright.case guilsinglleft.case guilsinglright.case
+at.case bar.case
+
+Cacute.sc.loclPLK Nacute.sc.loclPLK Oacute.sc.loclPLK Sacute.sc.loclPLK
+Zacute.sc.loclPLK IJacute.sc];
+
+# @glyphs class num
+@num = [one two three four five six seven eight nine zero];
+
+# @glyphs class ftof
+@ftof = [ #ftof
+# ftof clients used in liga
+
+f f_i.liga f_j.liga f_t.liga ftof
+
+];
+
+# @glyphs class fx
+@fx = [ #fx
+# f connexion clients used in liga
+
+b h k l
+
+];
+
+# @glyphs class rx
+@rx = [ #rx
+# r connexion clients used in liga
+
+f t f_i.liga f_j.liga f_t.liga t_t.liga fx ftof
+
+v w y
+
+];
+
+# @glyphs prefix Languagesystems
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+languagesystem latn TAT;
+languagesystem latn TRK;
+languagesystem latn MOL;
+languagesystem latn ROM;
+languagesystem latn KAZ;
+languagesystem latn PLK;
+languagesystem latn AZE;
+languagesystem latn CAT;
+languagesystem latn CRT;
+
+languagesystem latn NLD;
+
+# @glyphs feature aalt
+feature aalt {
+  feature locl;
+  feature frac;
+  feature ordn;
+  feature c2sc;
+  feature case;
+  feature subs;
+  feature sinf;
+  feature sups;
+  feature numr;
+  feature dnom;
+  feature smcp;
+  feature zero;
+  feature salt;
+  feature ss01;
+} aalt;
+
+# @glyphs feature ccmp
+feature ccmp {
+  lookup ccmp_Other_1 {
+    @CombiningTopAccents = [acutecomb brevecomb caroncomb circumflexcomb
+    commaturnedabovecomb dieresiscomb dotaccentcomb gravecomb hookabovecomb
+    hungarumlautcomb macroncomb ringcomb tildecomb];
+    @CombiningNonTopAccents = [cedillacomb dotbelowcomb ogonekcomb horncomb
+    slashlongcomb slashshortcomb strokelongcomb strokeshortcomb];
+    sub [i j]' @CombiningTopAccents by [idotless jdotless];
+    sub [i j]' @CombiningNonTopAccents @CombiningTopAccents by [idotless
+    jdotless];
+  } ccmp_Other_1;
+
+  lookup ccmp_latn_1 {
+    lookupflag 0;
+    sub brevecomb acutecomb by brevecomb_acutecomb;
+    sub brevecomb gravecomb by brevecomb_gravecomb;
+    sub brevecomb hookabovecomb by brevecomb_hookabovecomb;
+    sub brevecomb tildecomb by brevecomb_tildecomb;
+    sub circumflexcomb acutecomb by circumflexcomb_acutecomb;
+    sub circumflexcomb gravecomb by circumflexcomb_gravecomb;
+    sub circumflexcomb hookabovecomb by circumflexcomb_hookabovecomb;
+    sub circumflexcomb tildecomb by circumflexcomb_tildecomb;
+  } ccmp_latn_1;
+
+  script latn;
+} ccmp;
+
+# @glyphs feature locl
+feature locl {
+  script latn;
+  language TAT;
+  sub i by idotaccent;
+  language TRK;
+  sub i by idotaccent;
+  language MOL;
+  sub Scedilla by Scommaaccent;
+  sub scedilla by scommaaccent;
+  sub Tcedilla by Tcommaaccent;
+  sub tcedilla by tcommaaccent;
+  language ROM;
+  sub Scedilla by Scommaaccent;
+  sub scedilla by scommaaccent;
+  sub Tcedilla by Tcommaaccent;
+  sub tcedilla by tcommaaccent;
+  language KAZ;
+  sub i by idotaccent;
+  language PLK;
+  sub Cacute by Cacute.loclPLK;
+  sub Nacute by Nacute.loclPLK;
+  sub Oacute by Oacute.loclPLK;
+  sub Sacute by Sacute.loclPLK;
+  sub Zacute by Zacute.loclPLK;
+  sub cacute by cacute.loclPLK;
+  sub nacute by nacute.loclPLK;
+  sub oacute by oacute.loclPLK;
+  sub sacute by sacute.loclPLK;
+  sub zacute by zacute.loclPLK;
+  sub acutecomb by acutecomb.loclPLK;
+  sub acute by acute.loclPLK;
+  language AZE;
+  sub i by idotaccent;
+  language CAT;
+  sub l' periodcentered' l by ldot;
+  sub L' periodcentered' L by Ldot;
+  language CRT;
+  sub i by idotaccent;
+
+  language NLD;
+  sub Iacute J acutecomb by IJacute;
+  sub iacute j acutecomb by ijacute;
+} locl;
+
+# @glyphs feature frac
+feature frac {
+  lookup FRAC {
+    sub slash by fraction;
+  } FRAC;
+  lookup UP {
+    sub [zero one two three four five six seven eight nine] by [zero.numr
+    one.numr two.numr three.numr four.numr five.numr six.numr seven.numr
+    eight.numr nine.numr];
+  } UP;
+  lookup DOWN {
+    sub fraction [zero.numr one.numr two.numr three.numr four.numr five.numr
+    six.numr seven.numr eight.numr nine.numr]' by [zero.dnom one.dnom two.dnom
+    three.dnom four.dnom five.dnom six.dnom seven.dnom eight.dnom nine.dnom];
+    sub [zero.dnom one.dnom two.dnom three.dnom four.dnom five.dnom six.dnom
+    seven.dnom eight.dnom nine.dnom] [zero.numr one.numr two.numr three.numr
+    four.numr five.numr six.numr seven.numr eight.numr nine.numr]' by [zero.dnom
+    one.dnom two.dnom three.dnom four.dnom five.dnom six.dnom seven.dnom
+    eight.dnom nine.dnom];
+  } DOWN;
+} frac;
+
+# @glyphs feature ordn
+feature ordn {
+  sub [zero one two three four five six seven eight nine] [A a]' by ordfeminine;
+  sub [zero one two three four five six seven eight nine] [O o]' by
+  ordmasculine;
+} ordn;
+
+# @glyphs feature c2sc
+feature c2sc {
+  sub A by A.sc;
+  sub Aacute by Aacute.sc;
+  sub Abreve by Abreve.sc;
+  sub Abreveacute by Abreveacute.sc;
+  sub Abrevedotbelow by Abrevedotbelow.sc;
+  sub Abrevegrave by Abrevegrave.sc;
+  sub Abrevehookabove by Abrevehookabove.sc;
+  sub Abrevetilde by Abrevetilde.sc;
+  sub Acaron by Acaron.sc;
+  sub Acircumflex by Acircumflex.sc;
+  sub Acircumflexacute by Acircumflexacute.sc;
+  sub Acircumflexdotbelow by Acircumflexdotbelow.sc;
+  sub Acircumflexgrave by Acircumflexgrave.sc;
+  sub Acircumflexhookabove by Acircumflexhookabove.sc;
+  sub Acircumflextilde by Acircumflextilde.sc;
+  sub Adieresis by Adieresis.sc;
+  sub Adotbelow by Adotbelow.sc;
+  sub Agrave by Agrave.sc;
+  sub Ahookabove by Ahookabove.sc;
+  sub Amacron by Amacron.sc;
+  sub Aogonek by Aogonek.sc;
+  sub Aring by Aring.sc;
+  sub Aringacute by Aringacute.sc;
+  sub Atilde by Atilde.sc;
+  sub AE by AE.sc;
+  sub AEacute by AEacute.sc;
+  sub B by B.sc;
+  sub C by C.sc;
+  sub Cacute by Cacute.sc;
+  sub Ccaron by Ccaron.sc;
+  sub Ccedilla by Ccedilla.sc;
+  sub Ccircumflex by Ccircumflex.sc;
+  sub Cdotaccent by Cdotaccent.sc;
+  sub D by D.sc;
+  sub Eth by Eth.sc;
+  sub Dcaron by Dcaron.sc;
+  sub Dcroat by Dcroat.sc;
+  sub E by E.sc;
+  sub Eacute by Eacute.sc;
+  sub Ebreve by Ebreve.sc;
+  sub Ecaron by Ecaron.sc;
+  sub Ecircumflex by Ecircumflex.sc;
+  sub Ecircumflexacute by Ecircumflexacute.sc;
+  sub Ecircumflexdotbelow by Ecircumflexdotbelow.sc;
+  sub Ecircumflexgrave by Ecircumflexgrave.sc;
+  sub Ecircumflexhookabove by Ecircumflexhookabove.sc;
+  sub Ecircumflextilde by Ecircumflextilde.sc;
+  sub Edieresis by Edieresis.sc;
+  sub Edotaccent by Edotaccent.sc;
+  sub Edotbelow by Edotbelow.sc;
+  sub Egrave by Egrave.sc;
+  sub Ehookabove by Ehookabove.sc;
+  sub Emacron by Emacron.sc;
+  sub Eogonek by Eogonek.sc;
+  sub Etilde by Etilde.sc;
+  sub F by F.sc;
+  sub G by G.sc;
+  sub Gbreve by Gbreve.sc;
+  sub Gcaron by Gcaron.sc;
+  sub Gcircumflex by Gcircumflex.sc;
+  sub Gcommaaccent by Gcommaaccent.sc;
+  sub Gdotaccent by Gdotaccent.sc;
+  sub H by H.sc;
+  sub Hbar by Hbar.sc;
+  sub Hcircumflex by Hcircumflex.sc;
+  sub I by I.sc;
+  sub IJ by IJ.sc;
+  sub Iacute by Iacute.sc;
+  sub Ibreve by Ibreve.sc;
+  sub Icaron by Icaron.sc;
+  sub Icircumflex by Icircumflex.sc;
+  sub Idieresis by Idieresis.sc;
+  sub Idotaccent by Idotaccent.sc;
+  sub Idotbelow by Idotbelow.sc;
+  sub Igrave by Igrave.sc;
+  sub Ihookabove by Ihookabove.sc;
+  sub Imacron by Imacron.sc;
+  sub Iogonek by Iogonek.sc;
+  sub Itilde by Itilde.sc;
+  sub J by J.sc;
+  sub Jcircumflex by Jcircumflex.sc;
+  sub K by K.sc;
+  sub Kcommaaccent by Kcommaaccent.sc;
+  sub L by L.sc;
+  sub Lacute by Lacute.sc;
+  sub Lcaron by Lcaron.sc;
+  sub Lcommaaccent by Lcommaaccent.sc;
+  sub Ldot by Ldot.sc;
+  sub Lslash by Lslash.sc;
+  sub M by M.sc;
+  sub N by N.sc;
+  sub Nacute by Nacute.sc;
+  sub Ncaron by Ncaron.sc;
+  sub Ncommaaccent by Ncommaaccent.sc;
+  sub Eng by Eng.sc;
+  sub Nhookleft by Nhookleft.sc;
+  sub Ntilde by Ntilde.sc;
+  sub O by O.sc;
+  sub Oacute by Oacute.sc;
+  sub Obreve by Obreve.sc;
+  sub Ocaron by Ocaron.sc;
+  sub Ocircumflex by Ocircumflex.sc;
+  sub Ocircumflexacute by Ocircumflexacute.sc;
+  sub Ocircumflexdotbelow by Ocircumflexdotbelow.sc;
+  sub Ocircumflexgrave by Ocircumflexgrave.sc;
+  sub Ocircumflexhookabove by Ocircumflexhookabove.sc;
+  sub Ocircumflextilde by Ocircumflextilde.sc;
+  sub Odieresis by Odieresis.sc;
+  sub Odotbelow by Odotbelow.sc;
+  sub Ograve by Ograve.sc;
+  sub Ohookabove by Ohookabove.sc;
+  sub Ohorn by Ohorn.sc;
+  sub Ohornacute by Ohornacute.sc;
+  sub Ohorndotbelow by Ohorndotbelow.sc;
+  sub Ohorngrave by Ohorngrave.sc;
+  sub Ohornhookabove by Ohornhookabove.sc;
+  sub Ohorntilde by Ohorntilde.sc;
+  sub Ohungarumlaut by Ohungarumlaut.sc;
+  sub Omacron by Omacron.sc;
+  sub Oogonek by Oogonek.sc;
+  sub Oslash by Oslash.sc;
+  sub Oslashacute by Oslashacute.sc;
+  sub Otilde by Otilde.sc;
+  sub OE by OE.sc;
+  sub P by P.sc;
+  sub Thorn by Thorn.sc;
+  sub Q by Q.sc;
+  sub R by R.sc;
+  sub Racute by Racute.sc;
+  sub Rcaron by Rcaron.sc;
+  sub Rcommaaccent by Rcommaaccent.sc;
+  sub S by S.sc;
+  sub Sacute by Sacute.sc;
+  sub Scaron by Scaron.sc;
+  sub Scedilla by Scedilla.sc;
+  sub Scircumflex by Scircumflex.sc;
+  sub Scommaaccent by Scommaaccent.sc;
+  sub Germandbls by Germandbls.sc;
+  sub Schwa by Schwa.sc;
+  sub T by T.sc;
+  sub Tbar by Tbar.sc;
+  sub Tcaron by Tcaron.sc;
+  sub Tcedilla by Tcedilla.sc;
+  sub Tcommaaccent by Tcommaaccent.sc;
+  sub U by U.sc;
+  sub Uacute by Uacute.sc;
+  sub Ubreve by Ubreve.sc;
+  sub Ucaron by Ucaron.sc;
+  sub Ucircumflex by Ucircumflex.sc;
+  sub Udieresis by Udieresis.sc;
+  sub Udieresisacute by Udieresisacute.sc;
+  sub Udieresiscaron by Udieresiscaron.sc;
+  sub Udieresisgrave by Udieresisgrave.sc;
+  sub Udieresismacron by Udieresismacron.sc;
+  sub Udotbelow by Udotbelow.sc;
+  sub Ugrave by Ugrave.sc;
+  sub Uhookabove by Uhookabove.sc;
+  sub Uhorn by Uhorn.sc;
+  sub Uhornacute by Uhornacute.sc;
+  sub Uhorndotbelow by Uhorndotbelow.sc;
+  sub Uhorngrave by Uhorngrave.sc;
+  sub Uhornhookabove by Uhornhookabove.sc;
+  sub Uhorntilde by Uhorntilde.sc;
+  sub Uhungarumlaut by Uhungarumlaut.sc;
+  sub Umacron by Umacron.sc;
+  sub Uogonek by Uogonek.sc;
+  sub Uring by Uring.sc;
+  sub Utilde by Utilde.sc;
+  sub V by V.sc;
+  sub W by W.sc;
+  sub Wacute by Wacute.sc;
+  sub Wcircumflex by Wcircumflex.sc;
+  sub Wdieresis by Wdieresis.sc;
+  sub Wgrave by Wgrave.sc;
+  sub X by X.sc;
+  sub Y by Y.sc;
+  sub Yacute by Yacute.sc;
+  sub Ycircumflex by Ycircumflex.sc;
+  sub Ydieresis by Ydieresis.sc;
+  sub Ydotbelow by Ydotbelow.sc;
+  sub Ygrave by Ygrave.sc;
+  sub Yhookabove by Yhookabove.sc;
+  sub Ymacron by Ymacron.sc;
+  sub Ytilde by Ytilde.sc;
+  sub Z by Z.sc;
+  sub Zacute by Zacute.sc;
+  sub Zcaron by Zcaron.sc;
+  sub Zdotaccent by Zdotaccent.sc;
+  sub IJacute by IJacute.sc;
+
+  sub Omega by Omega.sc;
+  sub Cacute.loclPLK by Cacute.sc.loclPLK;
+  sub Nacute.loclPLK by Nacute.sc.loclPLK;
+  sub Oacute.loclPLK by Oacute.sc.loclPLK;
+  sub Sacute.loclPLK by Sacute.sc.loclPLK;
+  sub Zacute.loclPLK by Zacute.sc.loclPLK;
+} c2sc;
+
+# @glyphs feature case
+feature case {
+  sub exclamdown by exclamdown.case;
+  sub questiondown by questiondown.case;
+  sub slash by slash.case;
+  sub backslash by backslash.case;
+  sub parenleft by parenleft.case;
+  sub parenright by parenright.case;
+  sub braceleft by braceleft.case;
+  sub braceright by braceright.case;
+  sub bracketleft by bracketleft.case;
+  sub bracketright by bracketright.case;
+  sub hyphen by hyphen.case;
+  sub endash by endash.case;
+  sub emdash by emdash.case;
+  sub guillemetleft by guillemetleft.case;
+  sub guillemetright by guillemetright.case;
+  sub guilsinglleft by guilsinglleft.case;
+  sub guilsinglright by guilsinglright.case;
+  sub quotedbl by quotedbl.case;
+  sub quotesingle by quotesingle.case;
+  sub space by space.case;
+  sub at by at.case;
+  sub bar by bar.case;
+} case;
+
+# @glyphs feature smcp
+feature smcp {
+  sub a by A.sc;
+  sub aacute by Aacute.sc;
+  sub abreve by Abreve.sc;
+  sub abreveacute by Abreveacute.sc;
+  sub abrevedotbelow by Abrevedotbelow.sc;
+  sub abrevegrave by Abrevegrave.sc;
+  sub abrevehookabove by Abrevehookabove.sc;
+  sub abrevetilde by Abrevetilde.sc;
+  sub acaron by Acaron.sc;
+  sub acircumflex by Acircumflex.sc;
+  sub acircumflexacute by Acircumflexacute.sc;
+  sub acircumflexdotbelow by Acircumflexdotbelow.sc;
+  sub acircumflexgrave by Acircumflexgrave.sc;
+  sub acircumflexhookabove by Acircumflexhookabove.sc;
+  sub acircumflextilde by Acircumflextilde.sc;
+  sub adieresis by Adieresis.sc;
+  sub adotbelow by Adotbelow.sc;
+  sub agrave by Agrave.sc;
+  sub ahookabove by Ahookabove.sc;
+  sub amacron by Amacron.sc;
+  sub aogonek by Aogonek.sc;
+  sub aring by Aring.sc;
+  sub aringacute by Aringacute.sc;
+  sub atilde by Atilde.sc;
+  sub ae by AE.sc;
+  sub aeacute by AEacute.sc;
+  sub b by B.sc;
+  sub c by C.sc;
+  sub cacute by Cacute.sc;
+  sub ccaron by Ccaron.sc;
+  sub ccedilla by Ccedilla.sc;
+  sub ccircumflex by Ccircumflex.sc;
+  sub cdotaccent by Cdotaccent.sc;
+  sub d by D.sc;
+  sub eth by Eth.sc;
+  sub dcaron by Dcaron.sc;
+  sub dcroat by Dcroat.sc;
+  sub e by E.sc;
+  sub eacute by Eacute.sc;
+  sub ebreve by Ebreve.sc;
+  sub ecaron by Ecaron.sc;
+  sub ecircumflex by Ecircumflex.sc;
+  sub ecircumflexacute by Ecircumflexacute.sc;
+  sub ecircumflexdotbelow by Ecircumflexdotbelow.sc;
+  sub ecircumflexgrave by Ecircumflexgrave.sc;
+  sub ecircumflexhookabove by Ecircumflexhookabove.sc;
+  sub ecircumflextilde by Ecircumflextilde.sc;
+  sub edieresis by Edieresis.sc;
+  sub edotaccent by Edotaccent.sc;
+  sub edotbelow by Edotbelow.sc;
+  sub egrave by Egrave.sc;
+  sub ehookabove by Ehookabove.sc;
+  sub emacron by Emacron.sc;
+  sub eogonek by Eogonek.sc;
+  sub etilde by Etilde.sc;
+  sub schwa by Schwa.sc;
+  sub f by F.sc;
+  sub g by G.sc;
+  sub gbreve by Gbreve.sc;
+  sub gcaron by Gcaron.sc;
+  sub gcircumflex by Gcircumflex.sc;
+  sub gcommaaccent by Gcommaaccent.sc;
+  sub gdotaccent by Gdotaccent.sc;
+  sub h by H.sc;
+  sub hbar by Hbar.sc;
+  sub hcircumflex by Hcircumflex.sc;
+  sub i by I.sc;
+  sub idotless by I.sc;
+  sub iacute by Iacute.sc;
+  sub ibreve by Ibreve.sc;
+  sub icaron by Icaron.sc;
+  sub icircumflex by Icircumflex.sc;
+  sub idieresis by Idieresis.sc;
+  sub idotbelow by Idotbelow.sc;
+  sub igrave by Igrave.sc;
+  sub ihookabove by Ihookabove.sc;
+  sub ij by IJ.sc;
+  sub imacron by Imacron.sc;
+  sub iogonek by Iogonek.sc;
+  sub itilde by Itilde.sc;
+  sub j by J.sc;
+  sub jdotless by J.sc;
+  sub jcircumflex by Jcircumflex.sc;
+  sub k by K.sc;
+  sub kcommaaccent by Kcommaaccent.sc;
+  sub kgreenlandic by K.sc;
+  sub l by L.sc;
+  sub lacute by Lacute.sc;
+  sub lcaron by Lcaron.sc;
+  sub lcommaaccent by Lcommaaccent.sc;
+  sub ldot by Ldot.sc;
+  sub lslash by Lslash.sc;
+  sub m by M.sc;
+  sub n by N.sc;
+  sub nacute by Nacute.sc;
+  sub napostrophe by quoteright N.sc;
+  sub ncaron by Ncaron.sc;
+  sub ncommaaccent by Ncommaaccent.sc;
+  sub nhookleft by Nhookleft.sc;
+  sub ntilde by Ntilde.sc;
+  sub eng by Eng.sc;
+  sub o by O.sc;
+  sub oacute by Oacute.sc;
+  sub obreve by Obreve.sc;
+  sub ocaron by Ocaron.sc;
+  sub ocircumflex by Ocircumflex.sc;
+  sub ocircumflexacute by Ocircumflexacute.sc;
+  sub ocircumflexdotbelow by Ocircumflexdotbelow.sc;
+  sub ocircumflexgrave by Ocircumflexgrave.sc;
+  sub ocircumflexhookabove by Ocircumflexhookabove.sc;
+  sub ocircumflextilde by Ocircumflextilde.sc;
+  sub odieresis by Odieresis.sc;
+  sub odotbelow by Odotbelow.sc;
+  sub ograve by Ograve.sc;
+  sub ohookabove by Ohookabove.sc;
+  sub ohorn by Ohorn.sc;
+  sub ohornacute by Ohornacute.sc;
+  sub ohorndotbelow by Ohorndotbelow.sc;
+  sub ohorngrave by Ohorngrave.sc;
+  sub ohornhookabove by Ohornhookabove.sc;
+  sub ohorntilde by Ohorntilde.sc;
+  sub ohungarumlaut by Ohungarumlaut.sc;
+  sub omacron by Omacron.sc;
+  sub oogonek by Oogonek.sc;
+  sub oslash by Oslash.sc;
+  sub oslashacute by Oslashacute.sc;
+  sub otilde by Otilde.sc;
+  sub oe by OE.sc;
+  sub p by P.sc;
+  sub thorn by Thorn.sc;
+  sub q by Q.sc;
+  sub r by R.sc;
+  sub racute by Racute.sc;
+  sub rcaron by Rcaron.sc;
+  sub rcommaaccent by Rcommaaccent.sc;
+  sub s by S.sc;
+  sub sacute by Sacute.sc;
+  sub scaron by Scaron.sc;
+  sub scedilla by Scedilla.sc;
+  sub scircumflex by Scircumflex.sc;
+  sub scommaaccent by Scommaaccent.sc;
+  sub germandbls by Germandbls.sc;
+  sub longs by S.sc;
+  sub t by T.sc;
+  sub tbar by Tbar.sc;
+  sub tcaron by Tcaron.sc;
+  sub tcedilla by Tcedilla.sc;
+  sub tcommaaccent by Tcommaaccent.sc;
+  sub u by U.sc;
+  sub uacute by Uacute.sc;
+  sub ubreve by Ubreve.sc;
+  sub ucaron by Ucaron.sc;
+  sub ucircumflex by Ucircumflex.sc;
+  sub udieresis by Udieresis.sc;
+  sub udieresisacute by Udieresisacute.sc;
+  sub udieresiscaron by Udieresiscaron.sc;
+  sub udieresisgrave by Udieresisgrave.sc;
+  sub udieresismacron by Udieresismacron.sc;
+  sub udotbelow by Udotbelow.sc;
+  sub ugrave by Ugrave.sc;
+  sub uhookabove by Uhookabove.sc;
+  sub uhorn by Uhorn.sc;
+  sub uhornacute by Uhornacute.sc;
+  sub uhorndotbelow by Uhorndotbelow.sc;
+  sub uhorngrave by Uhorngrave.sc;
+  sub uhornhookabove by Uhornhookabove.sc;
+  sub uhorntilde by Uhorntilde.sc;
+  sub uhungarumlaut by Uhungarumlaut.sc;
+  sub umacron by Umacron.sc;
+  sub uogonek by Uogonek.sc;
+  sub uring by Uring.sc;
+  sub utilde by Utilde.sc;
+  sub v by V.sc;
+  sub w by W.sc;
+  sub wacute by Wacute.sc;
+  sub wcircumflex by Wcircumflex.sc;
+  sub wdieresis by Wdieresis.sc;
+  sub wgrave by Wgrave.sc;
+  sub x by X.sc;
+  sub y by Y.sc;
+  sub yacute by Yacute.sc;
+  sub ycircumflex by Ycircumflex.sc;
+  sub ydieresis by Ydieresis.sc;
+  sub ydotbelow by Ydotbelow.sc;
+  sub ygrave by Ygrave.sc;
+  sub yhookabove by Yhookabove.sc;
+  sub ymacron by Ymacron.sc;
+  sub ytilde by Ytilde.sc;
+  sub z by Z.sc;
+  sub zacute by Zacute.sc;
+  sub zcaron by Zcaron.sc;
+  sub zdotaccent by Zdotaccent.sc;
+  sub idotaccent by Idotaccent.sc;
+  sub ijacute by IJacute.sc;
+  sub cacute.loclPLK by Cacute.sc.loclPLK;
+  sub nacute.loclPLK by Nacute.sc.loclPLK;
+  sub oacute.loclPLK by Oacute.sc.loclPLK;
+  sub sacute.loclPLK by Sacute.sc.loclPLK;
+  sub zacute.loclPLK by Zacute.sc.loclPLK;
+} smcp;
+
+# @glyphs feature liga
+feature liga {
+  # linkways
+
+  # hardlinks
+  sub f i by f_i.liga;
+  sub f j by f_j.liga;
+  sub f t by f_t.liga;
+  sub t t by t_t.liga;
+
+  # softlinks
+  sub f' @ftof by ftof;
+  sub f' @fx by fx;
+  sub r' @rx by rx;
+
+  # fixes
+
+  # alternative order to convention offers unconventional alternative
+  sub exclam question by interrobang;
+
+  # move to thirdcase
+  sub colon' @num by colon.num;
+
+  # substitute every contextual symbol followed by any uppercase for its thirdcase version
+
+  sub backslash' @Uppercase by backslash.case;
+  sub exclamdown' @Uppercase by exclamdown.case;
+  sub questiondown' @Uppercase by questiondown.case;
+  sub quotedbl' @Uppercase by quotedbl.case;
+  sub quotesingle' @Uppercase by quotesingle.case;
+  sub slash' @Uppercase by slash.case;
+  sub braceleft' @Uppercase by braceleft.case;
+  sub braceright' @Uppercase by braceright.case;
+  sub bracketleft' @Uppercase by bracketleft.case;
+  sub bracketright' @Uppercase by bracketright.case;
+  sub parenleft' @Uppercase by parenleft.case;
+  sub parenright' @Uppercase by parenright.case;
+  sub emdash' @Uppercase by emdash.case;
+  sub endash' @Uppercase by endash.case;
+  sub hyphen' @Uppercase by hyphen.case;
+  sub guillemetleft' @Uppercase by guillemetleft.case;
+  sub guillemetright' @Uppercase by guillemetright.case;
+  sub guilsinglleft' @Uppercase by guilsinglleft.case;
+  sub guilsinglright' @Uppercase by guilsinglright.case;
+  sub at' @Uppercase by at.case;
+  sub bar' @Uppercase by bar.case;
+
+  # substitute every uppercase followed by any uppercase for its thirdcase version
+
+  sub A' @Uppercase by A.sc;
+  sub Aacute' @Uppercase by Aacute.sc;
+  sub Abreve' @Uppercase by Abreve.sc;
+  sub Abreveacute' @Uppercase by Abreveacute.sc;
+  sub Abrevedotbelow' @Uppercase by Abrevedotbelow.sc;
+  sub Abrevegrave' @Uppercase by Abrevegrave.sc;
+  sub Abrevehookabove' @Uppercase by Abrevehookabove.sc;
+  sub Abrevetilde' @Uppercase by Abrevetilde.sc;
+  sub Acaron' @Uppercase by Acaron.sc;
+  sub Acircumflex' @Uppercase by Acircumflex.sc;
+  sub Acircumflexacute' @Uppercase by Acircumflexacute.sc;
+  sub Acircumflexdotbelow' @Uppercase by Acircumflexdotbelow.sc;
+  sub Acircumflexgrave' @Uppercase by Acircumflexgrave.sc;
+  sub Acircumflexhookabove' @Uppercase by Acircumflexhookabove.sc;
+  sub Acircumflextilde' @Uppercase by Acircumflextilde.sc;
+  sub Adieresis' @Uppercase by Adieresis.sc;
+  sub Adotbelow' @Uppercase by Adotbelow.sc;
+  sub Agrave' @Uppercase by Agrave.sc;
+  sub Ahookabove' @Uppercase by Ahookabove.sc;
+  sub Amacron' @Uppercase by Amacron.sc;
+  sub Aogonek' @Uppercase by Aogonek.sc;
+  sub Aring' @Uppercase by Aring.sc;
+  sub Aringacute' @Uppercase by Aringacute.sc;
+  sub Atilde' @Uppercase by Atilde.sc;
+  sub AE' @Uppercase by AE.sc;
+  sub AEacute' @Uppercase by AEacute.sc;
+  sub B' @Uppercase by B.sc;
+  sub C' @Uppercase by C.sc;
+  sub Cacute' @Uppercase by Cacute.sc;
+  sub Ccaron' @Uppercase by Ccaron.sc;
+  sub Ccedilla' @Uppercase by Ccedilla.sc;
+  sub Cdotaccent' @Uppercase by Cdotaccent.sc;
+  sub Ccircumflex' @Uppercase by Ccircumflex.sc;
+  sub D' @Uppercase by D.sc;
+  sub Eth' @Uppercase by Eth.sc;
+  sub Dcaron' @Uppercase by Dcaron.sc;
+  sub Dcroat' @Uppercase by Dcroat.sc;
+  sub E' @Uppercase by E.sc;
+  sub Eacute' @Uppercase by Eacute.sc;
+  sub Ebreve' @Uppercase by Ebreve.sc;
+  sub Ecaron' @Uppercase by Ecaron.sc;
+  sub Ecircumflex' @Uppercase by Ecircumflex.sc;
+  sub Ecircumflexacute' @Uppercase by Ecircumflexacute.sc;
+  sub Ecircumflexdotbelow' @Uppercase by Ecircumflexdotbelow.sc;
+  sub Ecircumflexgrave' @Uppercase by Ecircumflexgrave.sc;
+  sub Ecircumflexhookabove' @Uppercase by Ecircumflexhookabove.sc;
+  sub Ecircumflextilde' @Uppercase by Ecircumflextilde.sc;
+  sub Edieresis' @Uppercase by Edieresis.sc;
+  sub Edotaccent' @Uppercase by Edotaccent.sc;
+  sub Edotbelow' @Uppercase by Edotbelow.sc;
+  sub Egrave' @Uppercase by Egrave.sc;
+  sub Ehookabove' @Uppercase by Ehookabove.sc;
+  sub Emacron' @Uppercase by Emacron.sc;
+  sub Eogonek' @Uppercase by Eogonek.sc;
+  sub Etilde' @Uppercase by Etilde.sc;
+  sub F' @Uppercase by F.sc;
+  sub G' @Uppercase by G.sc;
+  sub Gbreve' @Uppercase by Gbreve.sc;
+  sub Gcaron' @Uppercase by Gcaron.sc;
+  sub Gcircumflex' @Uppercase by G.sc;
+  sub Gcommaaccent' @Uppercase by Gcommaaccent.sc;
+  sub Gdotaccent' @Uppercase by Gdotaccent.sc;
+  sub H' @Uppercase by H.sc;
+  sub Hbar' @Uppercase by Hbar.sc;
+  sub Hcircumflex' @Uppercase by Hcircumflex.sc;
+  sub I' @Uppercase by I.sc;
+  sub IJ' @Uppercase by IJ.sc;
+  sub Iacute.sc' by Iacute.sc;
+  sub Ibreve.sc' by Ibreve.sc;
+  sub Icaron' @Uppercase by Icaron.sc;
+  sub Icircumflex' @Uppercase by Icircumflex.sc;
+  sub Idieresis' @Uppercase by Idieresis.sc;
+  sub Idotaccent' @Uppercase by Idotaccent.sc;
+  sub Idotbelow' @Uppercase by Idotbelow.sc;
+  sub Igrave' @Uppercase by Igrave.sc;
+  sub Ihookabove' @Uppercase by Ihookabove.sc;
+  sub Imacron' @Uppercase by Imacron.sc;
+  sub Iogonek' @Uppercase by Iogonek.sc;
+  sub Itilde' @Uppercase by Itilde.sc;
+  sub J' @Uppercase by J.sc;
+  sub Jcircumflex' @Uppercase by Jcircumflex.sc;
+  sub K' @Uppercase by K.sc;
+  sub Kcommaaccent' @Uppercase by Kcommaaccent.sc;
+  sub L' @Uppercase by L.sc;
+  sub Lacute' @Uppercase by Lacute.sc;
+  sub Lcaron' @Uppercase by Lcaron.sc;
+  sub Lcommaaccent' @Uppercase by Lcommaaccent.sc;
+  sub Ldot' @Uppercase by Ldot.sc;
+  sub Lslash' @Uppercase by Lslash.sc;
+  sub M' @Uppercase by M.sc;
+  sub N' @Uppercase by N.sc;
+  sub Nacute' @Uppercase by Nacute.sc;
+  sub Ncaron' @Uppercase by Ncaron.sc;
+  sub Ncommaaccent' @Uppercase by Ncommaaccent.sc;
+  sub Nhookleft' @Uppercase by Nhookleft.sc;
+  sub Eng' @Uppercase by Eng.sc;
+  sub Ntilde' @Uppercase by Ntilde.sc;
+  sub O' @Uppercase by O.sc;
+  sub Oacute' @Uppercase by Oacute.sc;
+  sub Obreve' @Uppercase by Obreve.sc;
+  sub Ocaron' @Uppercase by Ocaron.sc;
+  sub Ocircumflex' @Uppercase by Ocircumflex.sc;
+  sub Ocircumflexacute' @Uppercase by Ocircumflexacute.sc;
+  sub Ocircumflexdotbelow' @Uppercase by Ocircumflexdotbelow.sc;
+  sub Ocircumflexgrave' @Uppercase by Ocircumflexgrave.sc;
+  sub Ocircumflexhookabove' @Uppercase by Ocircumflexhookabove.sc;
+  sub Ocircumflextilde' @Uppercase by Ocircumflextilde.sc;
+  sub Odieresis' @Uppercase by Odieresis.sc;
+  sub Odotbelow' @Uppercase by Odotbelow.sc;
+  sub Ograve' @Uppercase by Ograve.sc;
+  sub Ohookabove' @Uppercase by Ohookabove.sc;
+  sub Ohorn' @Uppercase by Ohorn.sc;
+  sub Ohornacute' @Uppercase by Ohornacute.sc;
+  sub Ohorndotbelow' @Uppercase by Ohorndotbelow.sc;
+  sub Ohorngrave' @Uppercase by Ohorngrave.sc;
+  sub Ohornhookabove' @Uppercase by Ohornhookabove.sc;
+  sub Ohorntilde' @Uppercase by Ohorntilde.sc;
+  sub Ohungarumlaut' @Uppercase by Ohungarumlaut.sc;
+  sub Omacron' @Uppercase by Omacron.sc;
+  sub Oogonek' @Uppercase by Oogonek.sc;
+  sub Oslash' @Uppercase by Oslash.sc;
+  sub Oslashacute' @Uppercase by Oslashacute.sc;
+  sub Otilde' @Uppercase by Otilde.sc;
+  sub OE' @Uppercase by OE.sc;
+  sub P' @Uppercase by P.sc;
+  sub Thorn' @Uppercase by Thorn.sc;
+  sub Q' @Uppercase by Q.sc;
+  sub R' @Uppercase by R.sc;
+  sub Racute' @Uppercase by Racute.sc;
+  sub Rcaron' @Uppercase by Rcaron.sc;
+  sub Rcommaaccent' @Uppercase by Rcommaaccent.sc;
+  sub S' @Uppercase by S.sc;
+  sub Sacute' @Uppercase by Sacute.sc;
+  sub Scaron' @Uppercase by Scaron.sc;
+  sub Scedilla' @Uppercase by Scedilla.sc;
+  sub Scircumflex' @Uppercase by Scircumflex.sc;
+  sub Scommaaccent' @Uppercase by Scommaaccent.sc;
+  sub Schwa' @Uppercase by Schwa.sc;
+  sub germandbls' @Uppercase by Germandbls.sc;
+  sub T' @Uppercase by T.sc;
+  sub Tbar' @Uppercase by Tbar.sc;
+  sub Tcaron' @Uppercase by Tcaron.sc;
+  sub Tcedilla' @Uppercase by Tcedilla.sc;
+  sub Tcommaaccent' @Uppercase by Tcommaaccent.sc;
+  sub U' @Uppercase by U.sc;
+  sub Uacute' @Uppercase by Uacute.sc;
+  sub Ubreve' @Uppercase by Ubreve.sc;
+  sub Ucaron' @Uppercase by Ucaron.sc;
+  sub Ucircumflex' @Uppercase by Ucircumflex.sc;
+  sub Udieresis' @Uppercase by Udieresis.sc;
+  sub Udieresisacute' @Uppercase by Udieresisacute.sc;
+  sub Udieresiscaron' @Uppercase by Udieresiscaron.sc;
+  sub Udieresisgrave' @Uppercase by Udieresisgrave.sc;
+  sub Udieresismacron' @Uppercase by Udieresismacron.sc;
+  sub Udotbelow' @Uppercase by Udotbelow.sc;
+  sub Ugrave' @Uppercase by Ugrave.sc;
+  sub Uhookabove' @Uppercase by Uhookabove.sc;
+  sub Uhorn' @Uppercase by Uhorn.sc;
+  sub Uhornacute' @Uppercase by Uhornacute.sc;
+  sub Uhorndotbelow' @Uppercase by Uhorndotbelow.sc;
+  sub Uhorngrave' @Uppercase by Uhorngrave.sc;
+  sub Uhornhookabove' @Uppercase by Uhornhookabove.sc;
+  sub Uhorntilde' @Uppercase by Uhorntilde.sc;
+  sub Uhungarumlaut' @Uppercase by Uhungarumlaut.sc;
+  sub Umacron' @Uppercase by Umacron.sc;
+  sub Uogonek' @Uppercase by Uogonek.sc;
+  sub Uring' @Uppercase by Uring.sc;
+  sub Utilde' @Uppercase by Utilde.sc;
+  sub V' @Uppercase by V.sc;
+  sub W' @Uppercase by W.sc;
+  sub Wacute' @Uppercase by Wacute.sc;
+  sub Wcircumflex' @Uppercase by Wcircumflex.sc;
+  sub Wdieresis' @Uppercase by Wdieresis.sc;
+  sub Wgrave' @Uppercase by Wgrave.sc;
+  sub X' @Uppercase by X.sc;
+  sub Y' @Uppercase by Y.sc;
+  sub Yacute' @Uppercase by Yacute.sc;
+  sub Ycircumflex' @Uppercase by Ycircumflex.sc;
+  sub Ydieresis' @Uppercase by Ydieresis.sc;
+  sub Ydotbelow' @Uppercase by Ydotbelow.sc;
+  sub Ygrave' @Uppercase by Ygrave.sc;
+  sub Yhookabove' @Uppercase by Yhookabove.sc;
+  sub Ymacron' @Uppercase by Ymacron.sc;
+  sub Ytilde' @Uppercase by Ytilde.sc;
+  sub Z' @Uppercase by Z.sc;
+  sub Zacute' @Uppercase by Zacute.sc;
+  sub Zcaron' @Uppercase by Zcaron.sc;
+  sub Zdotaccent' @Uppercase by Zdotaccent.sc;
+  sub Cacute.loclPLK' @Uppercase by Cacute.sc.loclPLK;
+  sub Nacute.loclPLK' @Uppercase by Nacute.sc.loclPLK;
+  sub Oacute.loclPLK' @Uppercase by Oacute.sc.loclPLK;
+  sub Sacute.loclPLK' @Uppercase by Sacute.sc.loclPLK;
+  sub Zacute.loclPLK' @Uppercase by Zacute.sc.loclPLK;
+  sub IJacute' @Uppercase by IJacute.sc;
+
+  # substitute a space preceded by any thirdcase for a space in the Thirdcase class
+  # this carries the effect to the first glyph of the next word, catching intrasentence single caps or symbols
+
+  sub @Thirdcase space' by space.case;
+
+  # substitute a given inflected symbol preceded by any thirdcase for its thirdcase version
+
+  sub @Thirdcase backslash' by backslash.case;
+  sub @Thirdcase exclamdown' by exclamdown.case;
+  sub @Thirdcase questiondown' by questiondown.case;
+  sub @Thirdcase quotedbl' by quotedbl.case;
+  sub @Thirdcase quotesingle' by quotesingle.case;
+  sub @Thirdcase slash' by slash.case;
+  sub @Thirdcase braceleft' by braceleft.case;
+  sub @Thirdcase braceright' by braceright.case;
+  sub @Thirdcase bracketleft' by bracketleft.case;
+  sub @Thirdcase bracketright' by bracketright.case;
+  sub @Thirdcase parenleft' by parenleft.case;
+  sub @Thirdcase parenright' by parenright.case;
+  sub @Thirdcase emdash' by emdash.case;
+  sub @Thirdcase endash' by endash.case;
+  sub @Thirdcase hyphen' by hyphen.case;
+  sub @Thirdcase guillemetleft' by guillemetleft.case;
+  sub @Thirdcase guillemetright' by guillemetright.case;
+  sub @Thirdcase guilsinglleft' by guilsinglleft.case;
+  sub @Thirdcase guilsinglright' by guilsinglright.case;
+  sub @Thirdcase at' by at.case;
+  sub @Thirdcase bar' by bar.case;
+
+  # substitute a given uppercase preceded by any thirdcase for its thirdcase version
+
+  sub @Thirdcase A' by A.sc;
+  sub @Thirdcase Aacute' by Aacute.sc;
+  sub @Thirdcase Abreve' by Abreve.sc;
+  sub @Thirdcase Abreveacute' by Abreveacute.sc;
+  sub @Thirdcase Abrevedotbelow' by Abrevedotbelow.sc;
+  sub @Thirdcase Abrevegrave' by Abrevegrave.sc;
+  sub @Thirdcase Abrevehookabove' by Abrevehookabove.sc;
+  sub @Thirdcase Abrevetilde' by Abrevetilde.sc;
+  sub @Thirdcase Acaron' by Acaron.sc;
+  sub @Thirdcase Acircumflex' by Acircumflex.sc;
+  sub @Thirdcase Acircumflexacute' by Acircumflexacute.sc;
+  sub @Thirdcase Acircumflexdotbelow' by Acircumflexdotbelow.sc;
+  sub @Thirdcase Acircumflexgrave' by Acircumflexgrave.sc;
+  sub @Thirdcase Acircumflexhookabove' by Acircumflexhookabove.sc;
+  sub @Thirdcase Acircumflextilde' by Acircumflextilde.sc;
+  sub @Thirdcase Adieresis' by Adieresis.sc;
+  sub @Thirdcase Adotbelow' by Adotbelow.sc;
+  sub @Thirdcase Agrave' by Agrave.sc;
+  sub @Thirdcase Ahookabove' by Ahookabove.sc;
+  sub @Thirdcase Amacron' by Amacron.sc;
+  sub @Thirdcase Aogonek' by Aogonek.sc;
+  sub @Thirdcase Aring' by Aring.sc;
+  sub @Thirdcase Aringacute' by Aringacute.sc;
+  sub @Thirdcase Atilde' by Atilde.sc;
+  sub @Thirdcase AE' by AE.sc;
+  sub @Thirdcase AEacute' by AEacute.sc;
+  sub @Thirdcase B' by B.sc;
+  sub @Thirdcase C' by C.sc;
+  sub @Thirdcase Cacute' by Cacute.sc;
+  sub @Thirdcase Ccaron' by Ccaron.sc;
+  sub @Thirdcase Ccedilla' by Ccedilla.sc;
+  sub @Thirdcase Ccircumflex' by Ccircumflex.sc;
+  sub @Thirdcase Cdotaccent' by Cdotaccent.sc;
+  sub @Thirdcase D' by D.sc;
+  sub @Thirdcase Eth' by Eth.sc;
+  sub @Thirdcase Dcaron' by Dcaron.sc;
+  sub @Thirdcase Dcroat' by Dcroat.sc;
+  sub @Thirdcase E' by E.sc;
+  sub @Thirdcase Eacute' by Eacute.sc;
+  sub @Thirdcase Ebreve' by Ebreve.sc;
+  sub @Thirdcase Ecaron' by Ecaron.sc;
+  sub @Thirdcase Ecircumflex' by Ecircumflex.sc;
+  sub @Thirdcase Ecircumflexacute' by Ecircumflexacute.sc;
+  sub @Thirdcase Ecircumflexdotbelow' by Ecircumflexdotbelow.sc;
+  sub @Thirdcase Ecircumflexgrave' by Ecircumflexgrave.sc;
+  sub @Thirdcase Ecircumflexhookabove' by Ecircumflexhookabove.sc;
+  sub @Thirdcase Ecircumflextilde' by Ecircumflextilde.sc;
+  sub @Thirdcase Edieresis' by Edieresis.sc;
+  sub @Thirdcase Edotaccent' by Edotaccent.sc;
+  sub @Thirdcase Edotbelow' by Edotbelow.sc;
+  sub @Thirdcase Egrave' by Egrave.sc;
+  sub @Thirdcase Ehookabove' by Ehookabove.sc;
+  sub @Thirdcase Emacron' by Emacron.sc;
+  sub @Thirdcase Eogonek' by Eogonek.sc;
+  sub @Thirdcase Etilde' by Etilde.sc;
+  sub @Thirdcase F' by F.sc;
+  sub @Thirdcase G' by G.sc;
+  sub @Thirdcase Gbreve' by Gbreve.sc;
+  sub @Thirdcase Gcaron' by Gcaron.sc;
+  sub @Thirdcase Gcircumflex' by Gcircumflex.sc;
+  sub @Thirdcase Gcommaaccent' by Gcommaaccent.sc;
+  sub @Thirdcase Gdotaccent' by Gdotaccent.sc;
+  sub @Thirdcase H' by H.sc;
+  sub @Thirdcase Hbar' by Hbar.sc;
+  sub @Thirdcase Hcircumflex' by Hcircumflex.sc;
+  sub @Thirdcase I' by I.sc;
+  sub @Thirdcase IJ' by IJ.sc;
+  sub @Thirdcase Iacute.sc' by Iacute.sc;
+  sub @Thirdcase Ibreve.sc' by Ibreve.sc;
+  sub @Thirdcase Icaron' by Icaron.sc;
+  sub @Thirdcase Icircumflex' by Icircumflex.sc;
+  sub @Thirdcase Idieresis' by Idieresis.sc;
+  sub @Thirdcase Idotaccent' by Idotaccent.sc;
+  sub @Thirdcase Idotbelow' by Idotbelow.sc;
+  sub @Thirdcase Igrave' by Igrave.sc;
+  sub @Thirdcase Ihookabove' by Ihookabove.sc;
+  sub @Thirdcase Imacron' by Imacron.sc;
+  sub @Thirdcase Iogonek' by Iogonek.sc;
+  sub @Thirdcase Itilde' by Itilde.sc;
+  sub @Thirdcase J' by J.sc;
+  sub @Thirdcase Jcircumflex' by Jcircumflex.sc;
+  sub @Thirdcase K' by K.sc;
+  sub @Thirdcase Kcommaaccent' by Kcommaaccent.sc;
+  sub @Thirdcase L' by L.sc;
+  sub @Thirdcase Lacute' by Lacute.sc;
+  sub @Thirdcase Lcaron' by Lcaron.sc;
+  sub @Thirdcase Lcommaaccent' by Lcommaaccent.sc;
+  sub @Thirdcase Ldot' by Ldot.sc;
+  sub @Thirdcase Lslash' by Lslash.sc;
+  sub @Thirdcase M' by M.sc;
+  sub @Thirdcase N' by N.sc;
+  sub @Thirdcase Nacute' by Nacute.sc;
+  sub @Thirdcase Ncaron' by Ncaron.sc;
+  sub @Thirdcase Ncommaaccent' by Ncommaaccent.sc;
+  sub @Thirdcase Nhookleft' by Nhookleft.sc;
+  sub @Thirdcase Eng' by Eng.sc;
+  sub @Thirdcase Ntilde' by Ntilde.sc;
+  sub @Thirdcase O' by O.sc;
+  sub @Thirdcase Oacute' by Oacute.sc;
+  sub @Thirdcase Obreve' by Obreve.sc;
+  sub @Thirdcase Ocaron' by Ocaron.sc;
+  sub @Thirdcase Ocircumflex' by Ocircumflex.sc;
+  sub @Thirdcase Ocircumflexacute' by Ocircumflexacute.sc;
+  sub @Thirdcase Ocircumflexdotbelow' by Ocircumflexdotbelow.sc;
+  sub @Thirdcase Ocircumflexgrave' by Ocircumflexgrave.sc;
+  sub @Thirdcase Ocircumflexhookabove' by Ocircumflexhookabove.sc;
+  sub @Thirdcase Ocircumflextilde' by Ocircumflextilde.sc;
+  sub @Thirdcase Odieresis' by Odieresis.sc;
+  sub @Thirdcase Odotbelow' by Odotbelow.sc;
+  sub @Thirdcase Ograve' by Ograve.sc;
+  sub @Thirdcase Ohookabove' by Ohookabove.sc;
+  sub @Thirdcase Ohorn' by Ohorn.sc;
+  sub @Thirdcase Ohornacute' by Ohornacute.sc;
+  sub @Thirdcase Ohorndotbelow' by Ohorndotbelow.sc;
+  sub @Thirdcase Ohorngrave' by Ohorngrave.sc;
+  sub @Thirdcase Ohornhookabove' by Ohornhookabove.sc;
+  sub @Thirdcase Ohorntilde' by Ohorntilde.sc;
+  sub @Thirdcase Ohungarumlaut' by Ohungarumlaut.sc;
+  sub @Thirdcase Omacron' by Omacron.sc;
+  sub @Thirdcase Oogonek' by Oogonek.sc;
+  sub @Thirdcase Oslash' by Oslash.sc;
+  sub @Thirdcase Oslashacute' by Oslashacute.sc;
+  sub @Thirdcase Otilde' by Otilde.sc;
+  sub @Thirdcase OE' by OE.sc;
+  sub @Thirdcase P' by P.sc;
+  sub @Thirdcase Thorn' by Thorn.sc;
+  sub @Thirdcase Q' by Q.sc;
+  sub @Thirdcase R' by R.sc;
+  sub @Thirdcase Racute' by Racute.sc;
+  sub @Thirdcase Rcaron' by Rcaron.sc;
+  sub @Thirdcase Rcommaaccent' by Rcommaaccent.sc;
+  sub @Thirdcase S' by S.sc;
+  sub @Thirdcase Sacute' by Sacute.sc;
+  sub @Thirdcase Scaron' by Scaron.sc;
+  sub @Thirdcase Scedilla' by Scedilla.sc;
+  sub @Thirdcase Scircumflex' by Scircumflex.sc;
+  sub @Thirdcase Scommaaccent' by Scommaaccent.sc;
+  sub @Thirdcase Schwa' by Schwa.sc;
+  sub @Thirdcase germandbls' by Germandbls.sc;
+  sub @Thirdcase T' by T.sc;
+  sub @Thirdcase Tbar' by Tbar.sc;
+  sub @Thirdcase Tcaron' by Tcaron.sc;
+  sub @Thirdcase Tcedilla' by Tcedilla.sc;
+  sub @Thirdcase Tcommaaccent' by Tcommaaccent.sc;
+  sub @Thirdcase U' by U.sc;
+  sub @Thirdcase Uacute' by Uacute.sc;
+  sub @Thirdcase Ubreve' by Ubreve.sc;
+  sub @Thirdcase Ucaron' by Ucaron.sc;
+  sub @Thirdcase Ucircumflex' by Ucircumflex.sc;
+  sub @Thirdcase Udieresis' by Udieresis.sc;
+  sub @Thirdcase Udieresisacute' by Udieresisacute.sc;
+  sub @Thirdcase Udieresiscaron' by Udieresiscaron.sc;
+  sub @Thirdcase Udieresisgrave' by Udieresisgrave.sc;
+  sub @Thirdcase Udieresismacron' by Udieresismacron.sc;
+  sub @Thirdcase Udotbelow' by Udotbelow.sc;
+  sub @Thirdcase Ugrave' by Ugrave.sc;
+  sub @Thirdcase Uhookabove' by Uhookabove.sc;
+  sub @Thirdcase Uhorn' by Uhorn.sc;
+  sub @Thirdcase Uhornacute' by Uhornacute.sc;
+  sub @Thirdcase Uhorndotbelow' by Uhorndotbelow.sc;
+  sub @Thirdcase Uhorngrave' by Uhorngrave.sc;
+  sub @Thirdcase Uhornhookabove' by Uhornhookabove.sc;
+  sub @Thirdcase Uhorntilde' by Uhorntilde.sc;
+  sub @Thirdcase Uhungarumlaut' by Uhungarumlaut.sc;
+  sub @Thirdcase Umacron' by Umacron.sc;
+  sub @Thirdcase Uogonek' by Uogonek.sc;
+  sub @Thirdcase Uring' by Uring.sc;
+  sub @Thirdcase Utilde' by Utilde.sc;
+  sub @Thirdcase V' by V.sc;
+  sub @Thirdcase W' by W.sc;
+  sub @Thirdcase Wacute' by Wacute.sc;
+  sub @Thirdcase Wcircumflex' by Wcircumflex.sc;
+  sub @Thirdcase Wdieresis' by Wdieresis.sc;
+  sub @Thirdcase Wgrave' by Wgrave.sc;
+  sub @Thirdcase X' by X.sc;
+  sub @Thirdcase Y' by Y.sc;
+  sub @Thirdcase Yacute' by Yacute.sc;
+  sub @Thirdcase Ycircumflex' by Ycircumflex.sc;
+  sub @Thirdcase Ydieresis' by Ydieresis.sc;
+  sub @Thirdcase Ydotbelow' by Ydotbelow.sc;
+  sub @Thirdcase Ygrave' by Ygrave.sc;
+  sub @Thirdcase Yhookabove' by Yhookabove.sc;
+  sub @Thirdcase Ymacron' by Ymacron.sc;
+  sub @Thirdcase Ytilde' by Ytilde.sc;
+  sub @Thirdcase Z' by Z.sc;
+  sub @Thirdcase Zacute' by Zacute.sc;
+  sub @Thirdcase Zcaron' by Zcaron.sc;
+  sub @Thirdcase Zdotaccent' by Zdotaccent.sc;
+  sub @Thirdcase Cacute.loclPLK' by Cacute.sc.loclPLK;
+  sub @Thirdcase Nacute.loclPLK' by Nacute.sc.loclPLK;
+  sub @Thirdcase Oacute.loclPLK' by Oacute.sc.loclPLK;
+  sub @Thirdcase Sacute.loclPLK' by Sacute.sc.loclPLK;
+  sub @Thirdcase Zacute.loclPLK' by Zacute.sc.loclPLK;
+  sub @Thirdcase IJacute' by IJacute.sc;
+
+  sub @num space.case' by space.num;
+} liga;
+
+# @glyphs feature subs
+feature subs {
+  sub zero by zero.subs;
+  sub one by one.subs;
+  sub two by two.subs;
+  sub three by three.subs;
+  sub four by four.subs;
+  sub five by five.subs;
+  sub six by six.subs;
+  sub seven by seven.subs;
+  sub eight by eight.subs;
+  sub nine by nine.subs;
+} subs;
+
+# @glyphs feature sinf
+feature sinf {
+  sub zero by zero.subs;
+  sub one by one.subs;
+  sub two by two.subs;
+  sub three by three.subs;
+  sub four by four.subs;
+  sub five by five.subs;
+  sub six by six.subs;
+  sub seven by seven.subs;
+  sub eight by eight.subs;
+  sub nine by nine.subs;
+} sinf;
+
+# @glyphs feature sups
+feature sups {
+  sub zero by zerosuperior;
+  sub one by onesuperior;
+  sub two by twosuperior;
+  sub three by threesuperior;
+  sub four by foursuperior;
+  sub five by fivesuperior;
+  sub six by sixsuperior;
+  sub seven by sevensuperior;
+  sub eight by eightsuperior;
+  sub nine by ninesuperior;
+} sups;
+
+# @glyphs feature numr
+feature numr {
+  sub zero by zero.numr;
+  sub one by one.numr;
+  sub two by two.numr;
+  sub three by three.numr;
+  sub four by four.numr;
+  sub five by five.numr;
+  sub six by six.numr;
+  sub seven by seven.numr;
+  sub eight by eight.numr;
+  sub nine by nine.numr;
+} numr;
+
+# @glyphs feature dnom
+feature dnom {
+  sub zero by zero.dnom;
+  sub one by one.dnom;
+  sub two by two.dnom;
+  sub three by three.dnom;
+  sub four by four.dnom;
+  sub five by five.dnom;
+  sub six by six.dnom;
+  sub seven by seven.dnom;
+  sub eight by eight.dnom;
+  sub nine by nine.dnom;
+} dnom;
+
+# @glyphs feature zero
+feature zero {
+  sub zero by zero.zero;
+} zero;
+
+# @glyphs feature cpsp
+feature cpsp {
+  pos @Uppercase <5 0 10 0>;
+} cpsp;
+
+# @glyphs feature salt
+feature salt {
+  sub four by four.ss01;
+} salt;
+
+# @glyphs feature ss01
+feature ss01 {
+  sub four by four.ss01;
+} ss01;

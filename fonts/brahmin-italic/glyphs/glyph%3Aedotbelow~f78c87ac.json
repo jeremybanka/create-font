@@ -1,0 +1,69 @@
+{
+	"export": true,
+	"id": "glyph:edotbelow",
+	"layers": [
+		{
+			"advanceWidth": 874,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:e",
+					"id": "component:edotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:dotbelowcomb",
+					"id": "component:edotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 145,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 109.07299183977639,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 830,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:edotbelow:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotbelowcomb",
+					"id": "component:edotbelow:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 157,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 91.31312567926847,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 900,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:edotbelow:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotbelowcomb",
+					"id": "component:edotbelow:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 27,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 42.17187916150685,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "edotbelow"
+}

@@ -1,0 +1,330 @@
+{
+	"export": true,
+	"id": "glyph:question",
+	"layers": [
+		{
+			"advanceWidth": 900,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 58,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"incoming": { "x": -101, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 236, "y": 0 },
+							"x": 317,
+							"y": 1046
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"incoming": { "x": 0, "y": 157 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -200 },
+							"x": 687,
+							"y": 788
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"incoming": { "x": 209, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -9, "y": 0 },
+							"x": 261,
+							"y": 519
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"incoming": { "x": 8, "y": 0 },
+							"mode": "hard",
+							"x": 234,
+							"y": 519
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"mode": "hard",
+							"x": 234,
+							"y": 306
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"mode": "hard",
+							"x": 266,
+							"y": 306
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"mode": "hard",
+							"x": 266,
+							"y": 503
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 214, "y": -2 },
+							"x": 257,
+							"y": 490
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:8",
+							"incoming": { "x": 0, "y": -227 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 170 },
+							"x": 720,
+							"y": 789
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:9",
+							"incoming": { "x": 265, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -99, "y": 0 },
+							"x": 316,
+							"y": 1074
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:10",
+							"incoming": { "x": 51, "y": 15 },
+							"mode": "hard",
+							"x": 80,
+							"y": 1043
+						},
+						{
+							"id": "point:question:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:11",
+							"mode": "hard",
+							"outgoing": { "x": 46, "y": 14 },
+							"x": 80,
+							"y": 1013
+						}
+					]
+				}
+			],
+			"leftSideBearing": 80,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 800,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 56,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"incoming": { "x": -64, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 137, "y": 0 },
+							"x": 274,
+							"y": 951
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"incoming": { "x": 0, "y": 134 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -132 },
+							"x": 554,
+							"y": 761
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"incoming": { "x": 153, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -20, "y": 0 },
+							"x": 259,
+							"y": 572
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"incoming": { "x": 21, "y": -7 },
+							"mode": "hard",
+							"x": 199,
+							"y": 580
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"mode": "hard",
+							"x": 199,
+							"y": 274
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"mode": "hard",
+							"x": 319,
+							"y": 274
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"mode": "hard",
+							"x": 319,
+							"y": 513
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 219, "y": -10 },
+							"x": 275,
+							"y": 456
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:8",
+							"incoming": { "x": 0, "y": -209 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 206 },
+							"x": 690,
+							"y": 761
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:9",
+							"incoming": { "x": 206, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -72, "y": 0 },
+							"x": 293,
+							"y": 1074
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:10",
+							"incoming": { "x": 62, "y": 22 },
+							"mode": "hard",
+							"x": 90,
+							"y": 1039
+						},
+						{
+							"id": "point:question:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:11",
+							"mode": "hard",
+							"outgoing": { "x": 55, "y": 29 },
+							"x": 90,
+							"y": 910
+						}
+					]
+				}
+			],
+			"leftSideBearing": 90,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 700,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:question:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"scaleX": 1.06,
+					"scaleY": 1.06,
+					"x": 39,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:question:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"incoming": { "x": -51, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 119, "y": 0 },
+							"x": 255,
+							"y": 872
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"incoming": { "x": 0, "y": 85 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -96 },
+							"x": 457,
+							"y": 739
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"incoming": { "x": 108, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -24, "y": 0 },
+							"x": 242,
+							"y": 604
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"incoming": { "x": 25, "y": -4 },
+							"mode": "hard",
+							"x": 149,
+							"y": 610
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"mode": "hard",
+							"x": 149,
+							"y": 344
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"mode": "hard",
+							"x": 355,
+							"y": 344
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"mode": "hard",
+							"x": 355,
+							"y": 537
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 226, "y": -28 },
+							"x": 275,
+							"y": 442
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:8",
+							"incoming": { "x": 0, "y": -210 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 209 },
+							"x": 680,
+							"y": 750
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:9",
+							"incoming": { "x": 219, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -59, "y": 0 },
+							"x": 281,
+							"y": 1074
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:10",
+							"incoming": { "x": 72, "y": 20 },
+							"mode": "hard",
+							"x": 80,
+							"y": 1046
+						},
+						{
+							"id": "point:question:21D66A2E-3203-408D-B482-78BB09110413:0:11",
+							"mode": "hard",
+							"outgoing": { "x": 62, "y": 17 },
+							"x": 86,
+							"y": 846
+						}
+					]
+				}
+			],
+			"leftSideBearing": 80,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "question"
+}

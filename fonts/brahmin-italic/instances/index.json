@@ -1,0 +1,34 @@
+[
+	{
+		"id": "instance:Thin Italic",
+		"path": "instances/instance%3AThin%20Italic~ca041399.json"
+	},
+	{
+		"id": "instance:ExtraLight Italic",
+		"path": "instances/instance%3AExtraLight%20Italic~75df1eca.json"
+	},
+	{
+		"id": "instance:Light Italic",
+		"path": "instances/instance%3ALight%20Italic~353fe8d4.json"
+	},
+	{
+		"id": "instance:Book Italic",
+		"path": "instances/instance%3ABook%20Italic~09252ceb.json"
+	},
+	{
+		"id": "instance:Italic",
+		"path": "instances/instance%3AItalic~0fa93968.json"
+	},
+	{
+		"id": "instance:Medium Italic",
+		"path": "instances/instance%3AMedium%20Italic~6dd6562d.json"
+	},
+	{
+		"id": "instance:SemiBold Italic",
+		"path": "instances/instance%3ASemiBold%20Italic~9179b0cf.json"
+	},
+	{
+		"id": "instance:Bold Italic",
+		"path": "instances/instance%3ABold%20Italic~9b417429.json"
+	}
+]

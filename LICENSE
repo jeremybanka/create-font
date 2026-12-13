@@ -49,8 +49,12 @@ implementations are licensed under the Mozilla Public License, version 2.0
 - packages/create-font/target/**
 - packages/create-art/vector-geometry/**
 
-The Theia font, including its source and its notice at fonts/theia/LICENSE,
-is also licensed under the Mozilla Public License, version 2.0.
+Brahmin and Theia are also licensed under the Mozilla Public License,
+version 2.0. This covers the sources and notices in these directories.
+
+- fonts/brahmin/**
+- fonts/brahmin-italic/**
+- fonts/theia/**
 
 The full license is in LICENSES/MPL-2.0.txt.
 

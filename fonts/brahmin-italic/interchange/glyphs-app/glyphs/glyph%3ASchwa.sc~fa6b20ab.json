@@ -1,0 +1,29 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Schwa.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "95B9651A-7F8E-4DC9-8A56-D9E2F2C902AD",
+			"name": "Original italic",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "BFEFB642-83E9-4142-BF9D-D5BA0B3C5D2B",
+			"name": "Original italic",
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2018-11-29 13:07:24 +0000" },
+	"smoothNodes": [
+		"point:Schwa.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+		"point:Schwa.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:12",
+		"point:Schwa.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+		"point:Schwa.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:12"
+	],
+	"version": 1
+}

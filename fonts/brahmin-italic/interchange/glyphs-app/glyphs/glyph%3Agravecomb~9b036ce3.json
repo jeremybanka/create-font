@@ -1,0 +1,61 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:gravecomb",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"anchors": [
+				{ "name": "_top", "pos": [300, 768] },
+				{ "name": "top", "pos": [305, 1180] }
+			],
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "950EA840-682B-4BA2-BB38-C79AFFF9B3B4",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[183, 1125, "o"],
+						[257, 945, "o"],
+						[310, 862, "c"],
+						[344, 862, "l"],
+						[301, 945, "o"],
+						[209, 1132, "o"],
+						[214, 1152, "c"],
+						[180, 1152, "l"]
+					]
+				}
+			],
+			"width": 600
+		},
+		{
+			"anchors": [
+				{ "name": "_top", "pos": [300, 768] },
+				{ "name": "top", "pos": [305, 1180] }
+			],
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "999F74A7-7D86-450B-9E05-586DB3A034DB",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[103, 1114, "o"],
+						[197, 985, "o"],
+						[270, 902, "c"],
+						[434, 902, "l"],
+						[371, 985, "o"],
+						[278, 1120, "o"],
+						[274, 1152, "c"],
+						[90, 1152, "l"]
+					]
+				}
+			],
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 22:02:40 +0000" },
+	"version": 1
+}

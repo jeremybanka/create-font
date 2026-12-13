@@ -1,0 +1,68 @@
+{
+	"export": true,
+	"id": "glyph:Eth.sc",
+	"layers": [
+		{
+			"advanceWidth": 1364,
+			"components": [
+				{
+					"glyphId": "glyph:D.sc",
+					"id": "component:Eth.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:strokeshortcomb",
+					"id": "component:Eth.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 122,
+					"y": -18
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 167,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1250,
+			"components": [
+				{
+					"glyphId": "glyph:D.sc",
+					"id": "component:Eth.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:strokeshortcomb",
+					"id": "component:Eth.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 84,
+					"y": -18
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 134,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1250,
+			"components": [
+				{
+					"glyphId": "glyph:D.sc",
+					"id": "component:Eth.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:strokeshortcomb",
+					"id": "component:Eth.sc:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": -44,
+					"y": 49
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 6,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"metricsKeys": { "right": "D" },
+	"name": "Eth.sc"
+}

@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:tilde",
+	"layers": [
+		{
+			"advanceWidth": 818,
+			"components": [
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:tilde:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 109,
+					"y": -384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 117.59725428088473,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 818,
+			"components": [
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:tilde:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 109,
+					"y": -384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 109,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 818,
+			"components": [
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:tilde:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 100,
+					"y": -384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "tilde"
+}

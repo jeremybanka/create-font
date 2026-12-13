@@ -1,3 +1,4 @@
+import { createNamePlan, type NamePlan } from "./name-plan.ts"
 import {
 	createLoweringPlan,
 	type Bounds,
@@ -88,7 +89,6 @@ function serializeGpos(font: VariableFont): Uint8Array {
 
 const SFNT_CHECKSUM_MAGIC = 0xb1b0_afba
 const HEAD_MAGIC = 0x5f0f_3cf5
-const NAME_ID_START = 256
 
 class BinaryWriter {
 	readonly #bytes: number[] = []
@@ -158,52 +158,6 @@ class BinaryWriter {
 	toUint8Array(): Uint8Array {
 		return Uint8Array.from(this.#bytes)
 	}
-}
-
-interface NameRecordPlan {
-	readonly id: number
-	readonly value: string
-}
-
-interface NamePlan {
-	readonly records: readonly NameRecordPlan[]
-	readonly axisNameIds: readonly number[]
-	readonly instanceNameIds: readonly number[]
-	readonly instancePostScriptNameIds: readonly (number | null)[]
-}
-
-function createNamePlan(font: VariableFont): NamePlan {
-	const records: NameRecordPlan[] = [
-		{ id: 1, value: String(font.names.family) },
-		{ id: 2, value: String(font.names.subfamily) },
-		{ id: 3, value: String(font.names.uniqueId) },
-		{ id: 4, value: String(font.names.fullName) },
-		{ id: 5, value: String(font.names.version) },
-		{ id: 6, value: String(font.names.postScriptName) },
-		{ id: 16, value: String(font.names.typographicFamily) },
-		{ id: 17, value: String(font.names.typographicSubfamily) },
-	]
-	let nextId = NAME_ID_START
-	const axisNameIds = font.axes.map((axis) => {
-		const id = nextId
-		nextId += 1
-		records.push({ id, value: String(axis.name) })
-		return id
-	})
-	const instanceNameIds = font.instances.map((instance) => {
-		const id = nextId
-		nextId += 1
-		records.push({ id, value: String(instance.name) })
-		return id
-	})
-	const instancePostScriptNameIds = font.instances.map((instance) => {
-		if (instance.postScriptName === null) return null
-		const id = nextId
-		nextId += 1
-		records.push({ id, value: String(instance.postScriptName) })
-		return id
-	})
-	return { records, axisNameIds, instanceNameIds, instancePostScriptNameIds }
 }
 
 function assertLength(
@@ -297,17 +251,19 @@ function serializeFvar(font: VariableFont, names: NamePlan): Uint8Array {
 
 function serializeStat(font: VariableFont, names: NamePlan): Uint8Array {
 	const writer = new BinaryWriter()
-	const axisValueOffsetsStart = 20 + font.axes.length * 8
+	const axisCount = font.axes.length + Number(names.italicNameId !== null)
+	const axisValueOffsetsStart = 20 + axisCount * 8
 	const valueSizes = font.instances.map(() =>
 		font.axes.length === 1 ? 12 : 8 + font.axes.length * 6,
 	)
+	if (names.italicNameId !== null) valueSizes.push(12)
 	writer.u16(1)
 	writer.u16(2)
 	writer.u16(8)
-	writer.u16(font.axes.length)
+	writer.u16(axisCount)
 	writer.u32(20)
-	writer.u16(font.instances.length)
-	writer.u32(font.instances.length === 0 ? 0 : axisValueOffsetsStart)
+	writer.u16(valueSizes.length)
+	writer.u32(valueSizes.length === 0 ? 0 : axisValueOffsetsStart)
 	writer.u16(2)
 	for (let index = 0; index < font.axes.length; index += 1) {
 		const axis = font.axes[index]
@@ -316,7 +272,12 @@ function serializeStat(font: VariableFont, names: NamePlan): Uint8Array {
 		writer.u16(names.axisNameIds[index] ?? 0)
 		writer.u16(index)
 	}
-	let valueOffset = font.instances.length * 2
+	if (names.italicNameId !== null) {
+		writer.tag("ital")
+		writer.u16(names.italicNameId)
+		writer.u16(1)
+	}
+	let valueOffset = valueSizes.length * 2
 	for (const size of valueSizes) {
 		writer.u16(valueOffset)
 		valueOffset += size
@@ -333,7 +294,7 @@ function serializeStat(font: VariableFont, names: NamePlan): Uint8Array {
 			writer.u16(1)
 			writer.u16(0)
 			writer.u16(flags)
-			writer.u16(names.instanceNameIds[instanceIndex] ?? 0)
+			writer.u16(names.weightNameIds[instanceIndex] ?? 0)
 			writer.fixed(Number(instance.coordinates[0] ?? 0))
 			continue
 		}
@@ -345,6 +306,13 @@ function serializeStat(font: VariableFont, names: NamePlan): Uint8Array {
 			writer.u16(axisIndex)
 			writer.fixed(Number(instance.coordinates[axisIndex] ?? 0))
 		}
+	}
+	if (names.italicNameId !== null) {
+		writer.u16(1) // AxisValue format 1
+		writer.u16(1) // ital follows wght
+		writer.u16(font.style.italic ? 0 : 2) // elide Roman
+		writer.u16(names.romanNameId ?? names.italicNameId)
+		writer.fixed(font.style.italic ? 1 : 0)
 	}
 	return writer.toUint8Array()
 }
@@ -646,8 +614,18 @@ function serializeHhea(font: VariableFont, plan: LoweringPlan): Uint8Array {
 	writer.i16(plan.hhea.minLeftSideBearing)
 	writer.i16(plan.hhea.minRightSideBearing)
 	writer.i16(plan.hhea.xMaxExtent)
-	writer.i16(1)
-	writer.i16(0)
+	const angle = Number(font.style.italicAngle)
+	const slope = Math.tan((-angle * Math.PI) / 180)
+	// Keep both signed 16-bit fields in range even for steep slants.
+	const rise =
+		angle === 0
+			? 1
+			: Math.min(
+					Number(font.metadata.unitsPerEm),
+					Math.floor(32767 / Math.abs(slope)),
+				)
+	writer.i16(rise)
+	writer.i16(rise === 0 ? Math.sign(slope) * 32767 : Math.round(rise * slope))
 	writer.i16(0)
 	for (let index = 0; index < 4; index += 1) writer.i16(0)
 	writer.i16(0)

@@ -1,0 +1,103 @@
+{
+	"export": true,
+	"id": "glyph:Oslash",
+	"layers": [
+		{
+			"advanceWidth": 1140,
+			"anchors": [
+				{
+					"id": "anchor:Oslash:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
+					"name": "bottom",
+					"x": 351,
+					"y": 0
+				},
+				{
+					"id": "anchor:Oslash:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 605,
+					"y": 1152
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Oslash:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:slashlongcomb",
+					"id": "component:Oslash:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 144,
+					"y": 126
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -31,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Oslash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
+					"name": "bottom",
+					"x": 351,
+					"y": 0
+				},
+				{
+					"id": "anchor:Oslash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 605,
+					"y": 1152
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Oslash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:slashlongcomb",
+					"id": "component:Oslash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 74,
+					"y": 126
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 59.75470798230385,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1100,
+			"anchors": [
+				{
+					"id": "anchor:Oslash:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 645,
+					"y": 1152
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Oslash:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:slashlongcomb",
+					"id": "component:Oslash:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 366,
+					"y": 55
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 65.37716835183139,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "Oslash"
+}

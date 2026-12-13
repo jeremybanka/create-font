@@ -1,0 +1,269 @@
+{
+	"export": true,
+	"id": "glyph:N",
+	"layers": [
+		{
+			"advanceWidth": 1180,
+			"anchors": [
+				{
+					"id": "anchor:N:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
+					"name": "bottom",
+					"x": 534,
+					"y": 0
+				},
+				{
+					"id": "anchor:N:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 534,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:N:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": 240,
+							"y": 1065
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": 996,
+							"y": -100
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 1045,
+							"y": 1152
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 1015,
+							"y": 1152
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:4",
+							"mode": "hard",
+							"x": 967,
+							"y": 7
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:5",
+							"mode": "hard",
+							"x": 963,
+							"y": 7
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:6",
+							"mode": "hard",
+							"x": 207,
+							"y": 1202
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:7",
+							"mode": "hard",
+							"x": 165,
+							"y": 0
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:8",
+							"mode": "hard",
+							"x": 195,
+							"y": 0
+						},
+						{
+							"id": "point:N:A3C9B703-72F4-4F0D-9958-30991330B555:0:9",
+							"mode": "hard",
+							"x": 236,
+							"y": 1065
+						}
+					]
+				}
+			],
+			"leftSideBearing": 165,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1060,
+			"anchors": [
+				{
+					"id": "anchor:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
+					"name": "bottom",
+					"x": 484,
+					"y": 0
+				},
+				{
+					"id": "anchor:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 484,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": 280,
+							"y": 755
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": 926,
+							"y": -100
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 995,
+							"y": 1152
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 855,
+							"y": 1152
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:4",
+							"mode": "hard",
+							"x": 807,
+							"y": 327
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:5",
+							"mode": "hard",
+							"x": 803,
+							"y": 327
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:6",
+							"mode": "hard",
+							"x": 157,
+							"y": 1202
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:7",
+							"mode": "hard",
+							"x": 115,
+							"y": 0
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:8",
+							"mode": "hard",
+							"x": 255,
+							"y": 0
+						},
+						{
+							"id": "point:N:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:9",
+							"mode": "hard",
+							"x": 276,
+							"y": 755
+						}
+					]
+				}
+			],
+			"leftSideBearing": 115,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1140,
+			"anchors": [
+				{
+					"id": "anchor:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
+					"name": "bottom",
+					"x": 469,
+					"y": 0
+				},
+				{
+					"id": "anchor:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 569,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 670
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 1014,
+							"y": -88
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 1080,
+							"y": 1152
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 860,
+							"y": 1152
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:4",
+							"mode": "hard",
+							"x": 825,
+							"y": 482
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:5",
+							"mode": "hard",
+							"x": 821,
+							"y": 482
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:6",
+							"mode": "hard",
+							"x": 147,
+							"y": 1240
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:7",
+							"mode": "hard",
+							"x": 81,
+							"y": 0
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:8",
+							"mode": "hard",
+							"x": 301,
+							"y": 0
+						},
+						{
+							"id": "point:N:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:9",
+							"mode": "hard",
+							"x": 336,
+							"y": 670
+						}
+					]
+				}
+			],
+			"leftSideBearing": 81,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"metricsKeys": { "left": "H", "right": "H" },
+	"name": "N"
+}

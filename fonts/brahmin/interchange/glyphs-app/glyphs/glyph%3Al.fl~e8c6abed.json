@@ -1,0 +1,90 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:l.fl",
+	"layers": [
+		{ "layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524" },
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{ "layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2" }
+	],
+	"original": {
+		"fingerprint": "07b73ab8c9c054",
+		"glyph": {
+			"$entries": [
+				["glyphname", 0, "l.fl"],
+				["lastChange", 0, "2018-11-29 13:07:24 +0000"],
+				[
+					"layers",
+					0,
+					[
+						{
+							"anchors": [
+								{ "name": "bottom", "pos": [192, 0] },
+								{ "name": "center", "pos": [314, 554] },
+								{ "name": "top", "pos": [192, 1178] },
+								{ "name": "topright", "pos": [246, 768] }
+							],
+							"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[144, 0, "l"],
+										[274, 0, "l"],
+										[274, 1280, "l"],
+										[144, 1280, "l"]
+									]
+								}
+							],
+							"width": 418
+						},
+						{
+							"anchors": [
+								{ "name": "bottom", "pos": [208, 0] },
+								{ "name": "center", "pos": [205, 630] },
+								{ "name": "top", "pos": [208, 1222] },
+								{ "name": "topright", "pos": [360, 768] }
+							],
+							"layerId": "21D66A2E-3203-408D-B482-78BB09110413",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[100, 0, "l"],
+										[310, 0, "l"],
+										[310, 1280, "l"],
+										[100, 1280, "l"]
+									]
+								}
+							],
+							"width": 410
+						},
+						{
+							"anchors": [
+								{ "name": "bottom", "pos": [192, 0] },
+								{ "name": "center", "pos": [314, 554] },
+								{ "name": "top", "pos": [192, 1178] },
+								{ "name": "topright", "pos": [319, 768] }
+							],
+							"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[194, 0, "l"],
+										[224, 0, "l"],
+										[224, 1280, "l"],
+										[194, 1280, "l"]
+									]
+								}
+							],
+							"width": 418
+						}
+					]
+				],
+				["export", 0, 0]
+			]
+		}
+	},
+	"properties": { "lastChange": "2018-11-29 13:07:24 +0000" },
+	"version": 1
+}

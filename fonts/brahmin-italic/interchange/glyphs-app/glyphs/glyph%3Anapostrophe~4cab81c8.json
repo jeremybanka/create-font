@@ -1,0 +1,45 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:napostrophe",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "82D802DB-9549-48A0-8F0D-44C596B1B147",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[291, 1132, "o"],
+						[79, 894, "o"],
+						[40, 876, "c"],
+						[62, 856, "l"],
+						[111, 884, "o"],
+						[321, 1142, "o"],
+						[326, 1280, "c"],
+						[296, 1280, "l"]
+					]
+				},
+				{ "ref": "n" }
+			],
+			"width": 970
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "A48A5A3A-9B7A-4842-B1DC-1C664BF2BDDC",
+			"name": "Original italic",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
+			"layerId": "07621CFE-8431-4E3B-BB45-E9DC697622A8",
+			"name": "Original italic",
+			"width": 920
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 23:34:04 +0000" },
+	"version": 1
+}

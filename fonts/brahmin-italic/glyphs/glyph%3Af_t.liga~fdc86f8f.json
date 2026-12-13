@@ -1,0 +1,149 @@
+{
+	"export": true,
+	"id": "glyph:f_t.liga",
+	"layers": [
+		{
+			"advanceWidth": 1410,
+			"anchors": [
+				{
+					"id": "anchor:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
+					"name": "bottom",
+					"x": 918,
+					"y": 0
+				},
+				{
+					"id": "anchor:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:center",
+					"name": "center",
+					"x": 918,
+					"y": 384
+				},
+				{
+					"id": "anchor:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 858,
+					"y": 968
+				},
+				{
+					"id": "anchor:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:topright",
+					"name": "topright",
+					"x": 910,
+					"y": 768
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:f",
+					"id": "component:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:t",
+					"id": "component:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 510,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -136,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1320,
+			"anchors": [
+				{
+					"id": "anchor:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
+					"name": "bottom",
+					"x": 918,
+					"y": 0
+				},
+				{
+					"id": "anchor:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:center",
+					"name": "center",
+					"x": 918,
+					"y": 384
+				},
+				{
+					"id": "anchor:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 858,
+					"y": 968
+				},
+				{
+					"id": "anchor:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:topright",
+					"name": "topright",
+					"x": 910,
+					"y": 768
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:f",
+					"id": "component:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:t",
+					"id": "component:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 510,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -76,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1330,
+			"anchors": [
+				{
+					"id": "anchor:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
+					"name": "bottom",
+					"x": 918,
+					"y": 0
+				},
+				{
+					"id": "anchor:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:center",
+					"name": "center",
+					"x": 918,
+					"y": 384
+				},
+				{
+					"id": "anchor:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 858,
+					"y": 968
+				},
+				{
+					"id": "anchor:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:topright",
+					"name": "topright",
+					"x": 910,
+					"y": 768
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:f",
+					"id": "component:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:t",
+					"id": "component:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 510,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -166,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"metricsKeys": { "left": "f", "right": "t" },
+	"name": "f_t.liga"
+}

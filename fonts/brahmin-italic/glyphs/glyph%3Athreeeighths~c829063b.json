@@ -1,0 +1,86 @@
+{
+	"export": true,
+	"id": "glyph:threeeighths",
+	"layers": [
+		{
+			"advanceWidth": 1300,
+			"components": [
+				{
+					"glyphId": "glyph:three.numr",
+					"id": "component:threeeighths:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:threeeighths:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:threeeighths:A3C9B703-72F4-4F0D-9958-30991330B555:2",
+					"x": 800,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 114,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1300,
+			"components": [
+				{
+					"glyphId": "glyph:three.numr",
+					"id": "component:threeeighths:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:threeeighths:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:threeeighths:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2",
+					"x": 800,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 114,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1700,
+			"components": [
+				{
+					"glyphId": "glyph:three.numr",
+					"id": "component:threeeighths:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:threeeighths:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 700,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:threeeighths:59F31D40-6FCC-412D-85D2-AC9268FECF70:2",
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 133,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"metricsKeys": { "left": "three.numr", "right": "three.numr" },
+	"name": "threeeighths"
+}

@@ -1,0 +1,84 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Iacute_J.loclNLD.sc",
+	"layers": [
+		{ "layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524" },
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{ "layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2" }
+	],
+	"original": {
+		"fingerprint": "137ad399008845",
+		"glyph": {
+			"$entries": [
+				["glyphname", 0, "Iacute_J.loclNLD.sc"],
+				["lastChange", 0, "2019-01-14 22:32:32 +0000"],
+				[
+					"layers",
+					0,
+					[
+						{
+							"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[1555, 914, "l"],
+										[1555, 1044, "l"],
+										[997, 1044, "l"],
+										[997, 914, "l"]
+									]
+								},
+								{ "ref": "I.sc" },
+								{ "pos": [109, 276], "ref": "acutecomb" },
+								{ "pos": [818, 0], "ref": "J.sc" },
+								{ "pos": [1008, 276], "ref": "acutecomb" }
+							],
+							"width": 1770
+						},
+						{
+							"layerId": "21D66A2E-3203-408D-B482-78BB09110413",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[1565, 814, "l"],
+										[1565, 1044, "l"],
+										[1007, 1044, "l"],
+										[1007, 814, "l"]
+									]
+								},
+								{ "ref": "I.sc" },
+								{ "pos": [158, 276], "ref": "acutecomb" },
+								{ "pos": [918, 0], "ref": "J.sc" },
+								{ "pos": [1082, 276], "ref": "acutecomb" }
+							],
+							"width": 1858
+						},
+						{
+							"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[1755, 1014, "l"],
+										[1755, 1044, "l"],
+										[1197, 1044, "l"],
+										[1197, 1014, "l"]
+									]
+								},
+								{ "ref": "I.sc" },
+								{ "pos": [189, 252], "ref": "acutecomb" },
+								{ "pos": [978, 0], "ref": "J.sc" },
+								{ "pos": [1206, 252], "ref": "acutecomb" }
+							],
+							"width": 2008
+						}
+					]
+				],
+				["export", 0, 0]
+			]
+		}
+	},
+	"properties": { "lastChange": "2019-01-14 22:32:32 +0000" },
+	"version": 1
+}

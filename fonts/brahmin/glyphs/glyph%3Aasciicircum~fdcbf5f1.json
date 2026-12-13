@@ -1,0 +1,172 @@
+{
+	"export": true,
+	"id": "glyph:asciicircum",
+	"layers": [
+		{
+			"advanceWidth": 900,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": 790,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": 826,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 450,
+							"y": 1195
+						},
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 74,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"mode": "hard",
+							"x": 110,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"mode": "hard",
+							"x": 449,
+							"y": 1132
+						},
+						{
+							"id": "point:asciicircum:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"mode": "hard",
+							"x": 451,
+							"y": 1132
+						}
+					]
+				}
+			],
+			"leftSideBearing": 74,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 900,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": 678,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": 826,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 450,
+							"y": 1195
+						},
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 74,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"mode": "hard",
+							"x": 222,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"mode": "hard",
+							"x": 448,
+							"y": 950
+						},
+						{
+							"id": "point:asciicircum:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"mode": "hard",
+							"x": 452,
+							"y": 950
+						}
+					]
+				}
+			],
+			"leftSideBearing": 74,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 900,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": 588,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": 826,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 450,
+							"y": 1217
+						},
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 74,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"mode": "hard",
+							"x": 312,
+							"y": 540
+						},
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"mode": "hard",
+							"x": 448,
+							"y": 810
+						},
+						{
+							"id": "point:asciicircum:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"mode": "hard",
+							"x": 452,
+							"y": 810
+						}
+					]
+				}
+			],
+			"leftSideBearing": 74,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "asciicircum"
+}

@@ -1,0 +1,42 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:eng",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "DF8F8418-27CB-4093-BD13-EE6E28AAE079",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[123, 0, "l"],
+						[155, 0, "l"],
+						[269, 355, "o"],
+						[587, 756, "o"],
+						[713, 756, "cs"],
+						[854, 756, "o"],
+						[795, 250, "o"],
+						[748, 0, "c"],
+						[780, 0, "l"],
+						[854, 427, "o"],
+						[868, 783, "o"],
+						[717, 783, "cs"],
+						[550, 783, "o"],
+						[225, 336, "o"],
+						[136, 32, "c"],
+						[153, 32, "l"],
+						[221, 768, "l"],
+						[191, 768, "l"]
+					]
+				}
+			],
+			"width": 946
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 23:28:50 +0000" },
+	"version": 1
+}

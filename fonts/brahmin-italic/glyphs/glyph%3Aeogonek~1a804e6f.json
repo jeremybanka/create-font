@@ -1,0 +1,73 @@
+{
+	"export": true,
+	"id": "glyph:eogonek",
+	"layers": [
+		{
+			"advanceWidth": 874,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:e",
+					"id": "component:eogonek:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:eogonek:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 334,
+					"y": 31
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 109.07299183977639,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 874,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:e",
+					"id": "component:eogonek:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:eogonek:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 334,
+					"y": 31
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 91.31312567926847,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 836,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:e",
+					"id": "component:eogonek:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:eogonek:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 344,
+					"y": 40
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 42.17187916150685,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "eogonek"
+}

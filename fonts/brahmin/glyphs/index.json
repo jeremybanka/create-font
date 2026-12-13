@@ -1,0 +1,1920 @@
+[
+	{ "id": "glyph:.notdef", "path": "glyphs/glyph%3A.notdef~b88a7b05.json" },
+	{ "id": "glyph:A", "path": "glyphs/glyph%3AA~ee8ddfe4.json" },
+	{ "id": "glyph:Aacute", "path": "glyphs/glyph%3AAacute~98f35040.json" },
+	{ "id": "glyph:Abreve", "path": "glyphs/glyph%3AAbreve~3ea5deca.json" },
+	{
+		"id": "glyph:Abreveacute",
+		"path": "glyphs/glyph%3AAbreveacute~5051d3b6.json"
+	},
+	{
+		"id": "glyph:Abrevedotbelow",
+		"path": "glyphs/glyph%3AAbrevedotbelow~e7324846.json"
+	},
+	{
+		"id": "glyph:Abrevegrave",
+		"path": "glyphs/glyph%3AAbrevegrave~872fc893.json"
+	},
+	{
+		"id": "glyph:Abrevehookabove",
+		"path": "glyphs/glyph%3AAbrevehookabove~b0c4068a.json"
+	},
+	{
+		"id": "glyph:Abrevetilde",
+		"path": "glyphs/glyph%3AAbrevetilde~ff64836c.json"
+	},
+	{ "id": "glyph:Acaron", "path": "glyphs/glyph%3AAcaron~34841bf3.json" },
+	{
+		"id": "glyph:Acircumflex",
+		"path": "glyphs/glyph%3AAcircumflex~829a777a.json"
+	},
+	{
+		"id": "glyph:Acircumflexacute",
+		"path": "glyphs/glyph%3AAcircumflexacute~afd59fc6.json"
+	},
+	{
+		"id": "glyph:Acircumflexdotbelow",
+		"path": "glyphs/glyph%3AAcircumflexdotbelow~a9764a36.json"
+	},
+	{
+		"id": "glyph:Acircumflexgrave",
+		"path": "glyphs/glyph%3AAcircumflexgrave~091244e3.json"
+	},
+	{
+		"id": "glyph:Acircumflexhookabove",
+		"path": "glyphs/glyph%3AAcircumflexhookabove~11d93cfa.json"
+	},
+	{
+		"id": "glyph:Acircumflextilde",
+		"path": "glyphs/glyph%3AAcircumflextilde~e1c8495c.json"
+	},
+	{ "id": "glyph:Adieresis", "path": "glyphs/glyph%3AAdieresis~dc096d84.json" },
+	{ "id": "glyph:Adotbelow", "path": "glyphs/glyph%3AAdotbelow~7723cad0.json" },
+	{ "id": "glyph:Agrave", "path": "glyphs/glyph%3AAgrave~52d44e15.json" },
+	{
+		"id": "glyph:Ahookabove",
+		"path": "glyphs/glyph%3AAhookabove~8a86ebc8.json"
+	},
+	{ "id": "glyph:Amacron", "path": "glyphs/glyph%3AAmacron~2da5a38a.json" },
+	{ "id": "glyph:Aogonek", "path": "glyphs/glyph%3AAogonek~6318a483.json" },
+	{ "id": "glyph:Aring", "path": "glyphs/glyph%3AAring~143c773e.json" },
+	{
+		"id": "glyph:Aringacute",
+		"path": "glyphs/glyph%3AAringacute~1ab55c3a.json"
+	},
+	{ "id": "glyph:Atilde", "path": "glyphs/glyph%3AAtilde~82a7c3b2.json" },
+	{ "id": "glyph:AE", "path": "glyphs/glyph%3AAE~2a570a73.json" },
+	{ "id": "glyph:AEacute", "path": "glyphs/glyph%3AAEacute~cdb73a51.json" },
+	{ "id": "glyph:B", "path": "glyphs/glyph%3AB~f18de49d.json" },
+	{ "id": "glyph:C", "path": "glyphs/glyph%3AC~f08de30a.json" },
+	{ "id": "glyph:Cacute", "path": "glyphs/glyph%3ACacute~be6381f6.json" },
+	{ "id": "glyph:Ccaron", "path": "glyphs/glyph%3ACcaron~733a96cd.json" },
+	{ "id": "glyph:Ccedilla", "path": "glyphs/glyph%3ACcedilla~d1bf1588.json" },
+	{
+		"id": "glyph:Ccircumflex",
+		"path": "glyphs/glyph%3ACcircumflex~3eea1a38.json"
+	},
+	{
+		"id": "glyph:Cdotaccent",
+		"path": "glyphs/glyph%3ACdotaccent~b8a755eb.json"
+	},
+	{ "id": "glyph:D", "path": "glyphs/glyph%3AD~eb8ddb2b.json" },
+	{ "id": "glyph:Eth", "path": "glyphs/glyph%3AEth~f1e17d84.json" },
+	{ "id": "glyph:Dcaron", "path": "glyphs/glyph%3ADcaron~c719a886.json" },
+	{ "id": "glyph:Dcroat", "path": "glyphs/glyph%3ADcroat~42bfaf96.json" },
+	{ "id": "glyph:E", "path": "glyphs/glyph%3AE~ea8dd998.json" },
+	{ "id": "glyph:Eacute", "path": "glyphs/glyph%3AEacute~fff64004.json" },
+	{ "id": "glyph:Ebreve", "path": "glyphs/glyph%3AEbreve~2ad7757e.json" },
+	{ "id": "glyph:Ecaron", "path": "glyphs/glyph%3AEcaron~a753c62f.json" },
+	{
+		"id": "glyph:Ecircumflex",
+		"path": "glyphs/glyph%3AEcircumflex~9d628736.json"
+	},
+	{
+		"id": "glyph:Ecircumflexacute",
+		"path": "glyphs/glyph%3AEcircumflexacute~b89013c2.json"
+	},
+	{
+		"id": "glyph:Ecircumflexdotbelow",
+		"path": "glyphs/glyph%3AEcircumflexdotbelow~18108f5a.json"
+	},
+	{
+		"id": "glyph:Ecircumflexgrave",
+		"path": "glyphs/glyph%3AEcircumflexgrave~206c398f.json"
+	},
+	{
+		"id": "glyph:Ecircumflexhookabove",
+		"path": "glyphs/glyph%3AEcircumflexhookabove~88c00df6.json"
+	},
+	{
+		"id": "glyph:Ecircumflextilde",
+		"path": "glyphs/glyph%3AEcircumflextilde~94644ca0.json"
+	},
+	{ "id": "glyph:Edieresis", "path": "glyphs/glyph%3AEdieresis~ae1f43d0.json" },
+	{
+		"id": "glyph:Edotaccent",
+		"path": "glyphs/glyph%3AEdotaccent~a29e27cd.json"
+	},
+	{ "id": "glyph:Edotbelow", "path": "glyphs/glyph%3AEdotbelow~7d78fe4c.json" },
+	{ "id": "glyph:Egrave", "path": "glyphs/glyph%3AEgrave~d87704a9.json" },
+	{
+		"id": "glyph:Ehookabove",
+		"path": "glyphs/glyph%3AEhookabove~09a0935c.json"
+	},
+	{ "id": "glyph:Emacron", "path": "glyphs/glyph%3AEmacron~164c14d6.json" },
+	{ "id": "glyph:Eogonek", "path": "glyphs/glyph%3AEogonek~87d46e0f.json" },
+	{ "id": "glyph:Etilde", "path": "glyphs/glyph%3AEtilde~da0f200e.json" },
+	{ "id": "glyph:F", "path": "glyphs/glyph%3AF~ed8dde51.json" },
+	{ "id": "glyph:G", "path": "glyphs/glyph%3AG~ec8ddcbe.json" },
+	{ "id": "glyph:Gbreve", "path": "glyphs/glyph%3AGbreve~314d1ff4.json" },
+	{ "id": "glyph:Gcaron", "path": "glyphs/glyph%3AGcaron~380f00a9.json" },
+	{
+		"id": "glyph:Gcircumflex",
+		"path": "glyphs/glyph%3AGcircumflex~695afec4.json"
+	},
+	{
+		"id": "glyph:Gcommaaccent",
+		"path": "glyphs/glyph%3AGcommaaccent~45005177.json"
+	},
+	{
+		"id": "glyph:Gdotaccent",
+		"path": "glyphs/glyph%3AGdotaccent~69657d57.json"
+	},
+	{ "id": "glyph:H", "path": "glyphs/glyph%3AH~e78dd4df.json" },
+	{ "id": "glyph:Hbar", "path": "glyphs/glyph%3AHbar~53076220.json" },
+	{
+		"id": "glyph:Hcircumflex",
+		"path": "glyphs/glyph%3AHcircumflex~e073aa8d.json"
+	},
+	{ "id": "glyph:I", "path": "glyphs/glyph%3AI~e68dd34c.json" },
+	{ "id": "glyph:IJ", "path": "glyphs/glyph%3AIJ~f7433272.json" },
+	{ "id": "glyph:Iacute", "path": "glyphs/glyph%3AIacute~5a10d798.json" },
+	{ "id": "glyph:Ibreve", "path": "glyphs/glyph%3AIbreve~98941d22.json" },
+	{ "id": "glyph:Icaron", "path": "glyphs/glyph%3AIcaron~1b6d690b.json" },
+	{
+		"id": "glyph:Icircumflex",
+		"path": "glyphs/glyph%3AIcircumflex~55c46ee2.json"
+	},
+	{ "id": "glyph:Idieresis", "path": "glyphs/glyph%3AIdieresis~ce21192c.json" },
+	{
+		"id": "glyph:Idotaccent",
+		"path": "glyphs/glyph%3AIdotaccent~b3197c29.json"
+	},
+	{ "id": "glyph:Idotbelow", "path": "glyphs/glyph%3AIdotbelow~b0fdb6e8.json" },
+	{ "id": "glyph:Igrave", "path": "glyphs/glyph%3AIgrave~2d401d6d.json" },
+	{
+		"id": "glyph:Ihookabove",
+		"path": "glyphs/glyph%3AIhookabove~6e7e41f0.json"
+	},
+	{ "id": "glyph:Imacron", "path": "glyphs/glyph%3AImacron~2ff20402.json" },
+	{ "id": "glyph:Iogonek", "path": "glyphs/glyph%3AIogonek~81b6798b.json" },
+	{ "id": "glyph:Itilde", "path": "glyphs/glyph%3AItilde~c2b5638a.json" },
+	{ "id": "glyph:J", "path": "glyphs/glyph%3AJ~e98dd805.json" },
+	{
+		"id": "glyph:Jcircumflex",
+		"path": "glyphs/glyph%3AJcircumflex~415197eb.json"
+	},
+	{ "id": "glyph:K", "path": "glyphs/glyph%3AK~e88dd672.json" },
+	{
+		"id": "glyph:Kcommaaccent",
+		"path": "glyphs/glyph%3AKcommaaccent~8ef01c33.json"
+	},
+	{ "id": "glyph:L", "path": "glyphs/glyph%3AL~e38dce93.json" },
+	{ "id": "glyph:Lacute", "path": "glyphs/glyph%3ALacute~24fd01f1.json" },
+	{ "id": "glyph:Lcaron", "path": "glyphs/glyph%3ALcaron~dd169ade.json" },
+	{
+		"id": "glyph:Lcommaaccent",
+		"path": "glyphs/glyph%3ALcommaaccent~704afbb4.json"
+	},
+	{ "id": "glyph:Ldot", "path": "glyphs/glyph%3ALdot~7fe94ece.json" },
+	{ "id": "glyph:Lslash", "path": "glyphs/glyph%3ALslash~979c1d84.json" },
+	{ "id": "glyph:M", "path": "glyphs/glyph%3AM~e28dcd00.json" },
+	{ "id": "glyph:N", "path": "glyphs/glyph%3AN~e58dd1b9.json" },
+	{ "id": "glyph:Nacute", "path": "glyphs/glyph%3ANacute~89d27637.json" },
+	{ "id": "glyph:Ncaron", "path": "glyphs/glyph%3ANcaron~b8a6dfa8.json" },
+	{
+		"id": "glyph:Ncommaaccent",
+		"path": "glyphs/glyph%3ANcommaaccent~5dfaa072.json"
+	},
+	{ "id": "glyph:Nhookleft", "path": "glyphs/glyph%3ANhookleft~7caeabbb.json" },
+	{ "id": "glyph:Ntilde", "path": "glyphs/glyph%3ANtilde~3ceaad75.json" },
+	{ "id": "glyph:Eng", "path": "glyphs/glyph%3AEng~e8f9743f.json" },
+	{ "id": "glyph:O", "path": "glyphs/glyph%3AO~e48dd026.json" },
+	{ "id": "glyph:Oacute", "path": "glyphs/glyph%3AOacute~d92e3e52.json" },
+	{ "id": "glyph:Obreve", "path": "glyphs/glyph%3AObreve~a9f57dac.json" },
+	{ "id": "glyph:Ocaron", "path": "glyphs/glyph%3AOcaron~5e380441.json" },
+	{
+		"id": "glyph:Ocircumflex",
+		"path": "glyphs/glyph%3AOcircumflex~b395978c.json"
+	},
+	{
+		"id": "glyph:Ocircumflexacute",
+		"path": "glyphs/glyph%3AOcircumflexacute~9009b8d8.json"
+	},
+	{
+		"id": "glyph:Ocircumflexdotbelow",
+		"path": "glyphs/glyph%3AOcircumflexdotbelow~98daf328.json"
+	},
+	{
+		"id": "glyph:Ocircumflexgrave",
+		"path": "glyphs/glyph%3AOcircumflexgrave~3972c3ad.json"
+	},
+	{
+		"id": "glyph:Ocircumflexhookabove",
+		"path": "glyphs/glyph%3AOcircumflexhookabove~778b5e30.json"
+	},
+	{
+		"id": "glyph:Ocircumflextilde",
+		"path": "glyphs/glyph%3AOcircumflextilde~cc6f33ca.json"
+	},
+	{ "id": "glyph:Odieresis", "path": "glyphs/glyph%3AOdieresis~76b406ca.json" },
+	{ "id": "glyph:Odotbelow", "path": "glyphs/glyph%3AOdotbelow~d19e684a.json" },
+	{ "id": "glyph:Ograve", "path": "glyphs/glyph%3AOgrave~2f9a065f.json" },
+	{
+		"id": "glyph:Ohookabove",
+		"path": "glyphs/glyph%3AOhookabove~30747a26.json"
+	},
+	{ "id": "glyph:Ohorn", "path": "glyphs/glyph%3AOhorn~5fe1049b.json" },
+	{
+		"id": "glyph:Ohornacute",
+		"path": "glyphs/glyph%3AOhornacute~5eaeac29.json"
+	},
+	{
+		"id": "glyph:Ohorndotbelow",
+		"path": "glyphs/glyph%3AOhorndotbelow~0c51361b.json"
+	},
+	{
+		"id": "glyph:Ohorngrave",
+		"path": "glyphs/glyph%3AOhorngrave~b78c9d38.json"
+	},
+	{
+		"id": "glyph:Ohornhookabove",
+		"path": "glyphs/glyph%3AOhornhookabove~15c8bb5d.json"
+	},
+	{
+		"id": "glyph:Ohorntilde",
+		"path": "glyphs/glyph%3AOhorntilde~14c91ddb.json"
+	},
+	{
+		"id": "glyph:Ohungarumlaut",
+		"path": "glyphs/glyph%3AOhungarumlaut~8f52e2ad.json"
+	},
+	{ "id": "glyph:Omacron", "path": "glyphs/glyph%3AOmacron~d87481ec.json" },
+	{ "id": "glyph:Oogonek", "path": "glyphs/glyph%3AOogonek~7fb78b49.json" },
+	{ "id": "glyph:Oslash", "path": "glyphs/glyph%3AOslash~1b83c7cb.json" },
+	{
+		"id": "glyph:Oslashacute",
+		"path": "glyphs/glyph%3AOslashacute~3a430fb9.json"
+	},
+	{ "id": "glyph:Otilde", "path": "glyphs/glyph%3AOtilde~cb143d90.json" },
+	{ "id": "glyph:OE", "path": "glyphs/glyph%3AOE~2e3f0bd9.json" },
+	{ "id": "glyph:P", "path": "glyphs/glyph%3AP~ff8dfaa7.json" },
+	{ "id": "glyph:Thorn", "path": "glyphs/glyph%3AThorn~3442d78a.json" },
+	{ "id": "glyph:Q", "path": "glyphs/glyph%3AQ~fe8df914.json" },
+	{ "id": "glyph:R", "path": "glyphs/glyph%3AR~018dfdcd.json" },
+	{ "id": "glyph:Racute", "path": "glyphs/glyph%3ARacute~714c63cb.json" },
+	{ "id": "glyph:Rcaron", "path": "glyphs/glyph%3ARcaron~4c0c3444.json" },
+	{
+		"id": "glyph:Rcommaaccent",
+		"path": "glyphs/glyph%3ARcommaaccent~ab7b8ede.json"
+	},
+	{ "id": "glyph:S", "path": "glyphs/glyph%3AS~008dfc3a.json" },
+	{ "id": "glyph:Sacute", "path": "glyphs/glyph%3ASacute~757f6786.json" },
+	{ "id": "glyph:Scaron", "path": "glyphs/glyph%3AScaron~411fe1fd.json" },
+	{ "id": "glyph:Scedilla", "path": "glyphs/glyph%3AScedilla~5aa49218.json" },
+	{
+		"id": "glyph:Scircumflex",
+		"path": "glyphs/glyph%3AScircumflex~c9a3be08.json"
+	},
+	{
+		"id": "glyph:Scommaaccent",
+		"path": "glyphs/glyph%3AScommaaccent~93cd9d6b.json"
+	},
+	{
+		"id": "glyph:Germandbls",
+		"path": "glyphs/glyph%3AGermandbls~e4ea33b0.json"
+	},
+	{ "id": "glyph:Schwa", "path": "glyphs/glyph%3ASchwa~09430be1.json" },
+	{ "id": "glyph:T", "path": "glyphs/glyph%3AT~fb8df45b.json" },
+	{ "id": "glyph:Tbar", "path": "glyphs/glyph%3ATbar~f5dd82d4.json" },
+	{ "id": "glyph:Tcaron", "path": "glyphs/glyph%3ATcaron~d7d259b6.json" },
+	{ "id": "glyph:Tcedilla", "path": "glyphs/glyph%3ATcedilla~13f0f2db.json" },
+	{
+		"id": "glyph:Tcommaaccent",
+		"path": "glyphs/glyph%3ATcommaaccent~eab64b6c.json"
+	},
+	{ "id": "glyph:U", "path": "glyphs/glyph%3AU~fa8df2c8.json" },
+	{ "id": "glyph:Uacute", "path": "glyphs/glyph%3AUacute~6ec87e94.json" },
+	{ "id": "glyph:Ubreve", "path": "glyphs/glyph%3AUbreve~4fca818e.json" },
+	{ "id": "glyph:Ucaron", "path": "glyphs/glyph%3AUcaron~c28af9df.json" },
+	{
+		"id": "glyph:Ucircumflex",
+		"path": "glyphs/glyph%3AUcircumflex~024a9fc6.json"
+	},
+	{ "id": "glyph:Udieresis", "path": "glyphs/glyph%3AUdieresis~11c515e0.json" },
+	{
+		"id": "glyph:Udieresisacute",
+		"path": "glyphs/glyph%3AUdieresisacute~39ae4c9c.json"
+	},
+	{
+		"id": "glyph:Udieresiscaron",
+		"path": "glyphs/glyph%3AUdieresiscaron~41712467.json"
+	},
+	{
+		"id": "glyph:Udieresisgrave",
+		"path": "glyphs/glyph%3AUdieresisgrave~afa479a1.json"
+	},
+	{
+		"id": "glyph:Udieresismacron",
+		"path": "glyphs/glyph%3AUdieresismacron~8661758e.json"
+	},
+	{ "id": "glyph:Udotbelow", "path": "glyphs/glyph%3AUdotbelow~729d753c.json" },
+	{ "id": "glyph:Ugrave", "path": "glyphs/glyph%3AUgrave~f852e9b9.json" },
+	{
+		"id": "glyph:Uhookabove",
+		"path": "glyphs/glyph%3AUhookabove~45a00a4c.json"
+	},
+	{ "id": "glyph:Uhorn", "path": "glyphs/glyph%3AUhorn~a16f1a29.json" },
+	{
+		"id": "glyph:Uhornacute",
+		"path": "glyphs/glyph%3AUhornacute~c85d11c7.json"
+	},
+	{
+		"id": "glyph:Uhorndotbelow",
+		"path": "glyphs/glyph%3AUhorndotbelow~e9721a41.json"
+	},
+	{
+		"id": "glyph:Uhorngrave",
+		"path": "glyphs/glyph%3AUhorngrave~43ae3766.json"
+	},
+	{
+		"id": "glyph:Uhornhookabove",
+		"path": "glyphs/glyph%3AUhornhookabove~253bb13f.json"
+	},
+	{
+		"id": "glyph:Uhorntilde",
+		"path": "glyphs/glyph%3AUhorntilde~e21a0865.json"
+	},
+	{
+		"id": "glyph:Uhungarumlaut",
+		"path": "glyphs/glyph%3AUhungarumlaut~d2041e5b.json"
+	},
+	{ "id": "glyph:Umacron", "path": "glyphs/glyph%3AUmacron~5741e3a6.json" },
+	{ "id": "glyph:Uogonek", "path": "glyphs/glyph%3AUogonek~8ab7a2bf.json" },
+	{ "id": "glyph:Uring", "path": "glyphs/glyph%3AUring~5d1c6082.json" },
+	{ "id": "glyph:Utilde", "path": "glyphs/glyph%3AUtilde~8675cc7e.json" },
+	{ "id": "glyph:V", "path": "glyphs/glyph%3AV~fd8df781.json" },
+	{ "id": "glyph:W", "path": "glyphs/glyph%3AW~fc8df5ee.json" },
+	{ "id": "glyph:Wacute", "path": "glyphs/glyph%3AWacute~c36a3c4a.json" },
+	{
+		"id": "glyph:Wcircumflex",
+		"path": "glyphs/glyph%3AWcircumflex~9655c354.json"
+	},
+	{ "id": "glyph:Wdieresis", "path": "glyphs/glyph%3AWdieresis~e01986b2.json" },
+	{ "id": "glyph:Wgrave", "path": "glyphs/glyph%3AWgrave~83300477.json" },
+	{ "id": "glyph:X", "path": "glyphs/glyph%3AX~f78dee0f.json" },
+	{ "id": "glyph:Y", "path": "glyphs/glyph%3AY~f68dec7c.json" },
+	{ "id": "glyph:Yacute", "path": "glyphs/glyph%3AYacute~4eb44be8.json" },
+	{
+		"id": "glyph:Ycircumflex",
+		"path": "glyphs/glyph%3AYcircumflex~7a972cb2.json"
+	},
+	{ "id": "glyph:Ydieresis", "path": "glyphs/glyph%3AYdieresis~b9b8007c.json" },
+	{ "id": "glyph:Ydotbelow", "path": "glyphs/glyph%3AYdotbelow~eccab9d8.json" },
+	{ "id": "glyph:Ygrave", "path": "glyphs/glyph%3AYgrave~c6ba4e7d.json" },
+	{
+		"id": "glyph:Yhookabove",
+		"path": "glyphs/glyph%3AYhookabove~68ce0fe0.json"
+	},
+	{ "id": "glyph:Ymacron", "path": "glyphs/glyph%3AYmacron~41a7b0d2.json" },
+	{ "id": "glyph:Ytilde", "path": "glyphs/glyph%3AYtilde~db5b85ba.json" },
+	{ "id": "glyph:Z", "path": "glyphs/glyph%3AZ~f98df135.json" },
+	{ "id": "glyph:Zacute", "path": "glyphs/glyph%3AZacute~2f96e9e3.json" },
+	{ "id": "glyph:Zcaron", "path": "glyphs/glyph%3AZcaron~1d02c55c.json" },
+	{
+		"id": "glyph:Zdotaccent",
+		"path": "glyphs/glyph%3AZdotaccent~8890ca2e.json"
+	},
+	{
+		"id": "glyph:Cacute.loclPLK",
+		"path": "glyphs/glyph%3ACacute.loclPLK~05c50d93.json"
+	},
+	{
+		"id": "glyph:Nacute.loclPLK",
+		"path": "glyphs/glyph%3ANacute.loclPLK~164a4082.json"
+	},
+	{
+		"id": "glyph:Oacute.loclPLK",
+		"path": "glyphs/glyph%3AOacute.loclPLK~1b9e8767.json"
+	},
+	{
+		"id": "glyph:Sacute.loclPLK",
+		"path": "glyphs/glyph%3ASacute.loclPLK~a14f7bc3.json"
+	},
+	{
+		"id": "glyph:Zacute.loclPLK",
+		"path": "glyphs/glyph%3AZacute.loclPLK~7a3766b6.json"
+	},
+	{ "id": "glyph:A.001", "path": "glyphs/glyph%3AA.001~de6c352d.json" },
+	{ "id": "glyph:W.001", "path": "glyphs/glyph%3AW.001~0e50bec3.json" },
+	{ "id": "glyph:A.ss01", "path": "glyphs/glyph%3AA.ss01~9434c55f.json" },
+	{ "id": "glyph:E.ss01", "path": "glyphs/glyph%3AE.ss01~3a14e023.json" },
+	{ "id": "glyph:N.ss01", "path": "glyphs/glyph%3AN.ss01~a544f6b8.json" },
+	{
+		"id": "glyph:Iacute_J.loclNLD.sc",
+		"path": "glyphs/glyph%3AIacute_J.loclNLD.sc~db9d9155.json"
+	},
+	{ "id": "glyph:a", "path": "glyphs/glyph%3Aa~0e8e1244.json" },
+	{ "id": "glyph:aacute", "path": "glyphs/glyph%3Aaacute~50656d20.json" },
+	{ "id": "glyph:abreve", "path": "glyphs/glyph%3Aabreve~11df19aa.json" },
+	{
+		"id": "glyph:abreveacute",
+		"path": "glyphs/glyph%3Aabreveacute~04d80816.json"
+	},
+	{
+		"id": "glyph:abrevedotbelow",
+		"path": "glyphs/glyph%3Aabrevedotbelow~bfa4f826.json"
+	},
+	{
+		"id": "glyph:abrevegrave",
+		"path": "glyphs/glyph%3Aabrevegrave~226947f3.json"
+	},
+	{
+		"id": "glyph:abrevehookabove",
+		"path": "glyphs/glyph%3Aabrevehookabove~2e6a90ea.json"
+	},
+	{
+		"id": "glyph:abrevetilde",
+		"path": "glyphs/glyph%3Aabrevetilde~87aa13cc.json"
+	},
+	{ "id": "glyph:acaron", "path": "glyphs/glyph%3Aacaron~c23190d3.json" },
+	{
+		"id": "glyph:acircumflex",
+		"path": "glyphs/glyph%3Aacircumflex~d51303da.json"
+	},
+	{
+		"id": "glyph:acircumflexacute",
+		"path": "glyphs/glyph%3Aacircumflexacute~c6240fa6.json"
+	},
+	{
+		"id": "glyph:acircumflexdotbelow",
+		"path": "glyphs/glyph%3Aacircumflexdotbelow~c9d28e96.json"
+	},
+	{
+		"id": "glyph:acircumflexgrave",
+		"path": "glyphs/glyph%3Aacircumflexgrave~4b9fc5c3.json"
+	},
+	{
+		"id": "glyph:acircumflexhookabove",
+		"path": "glyphs/glyph%3Aacircumflexhookabove~a31944da.json"
+	},
+	{
+		"id": "glyph:acircumflextilde",
+		"path": "glyphs/glyph%3Aacircumflextilde~f8184c3c.json"
+	},
+	{ "id": "glyph:adieresis", "path": "glyphs/glyph%3Aadieresis~621d89e4.json" },
+	{ "id": "glyph:adotbelow", "path": "glyphs/glyph%3Aadotbelow~fd37e730.json" },
+	{ "id": "glyph:agrave", "path": "glyphs/glyph%3Aagrave~260d88f5.json" },
+	{
+		"id": "glyph:ahookabove",
+		"path": "glyphs/glyph%3Aahookabove~635e41a8.json"
+	},
+	{ "id": "glyph:amacron", "path": "glyphs/glyph%3Aamacron~fcfcc7ea.json" },
+	{ "id": "glyph:aogonek", "path": "glyphs/glyph%3Aaogonek~1f7d6ce3.json" },
+	{ "id": "glyph:aring", "path": "glyphs/glyph%3Aaring~6c069c9e.json" },
+	{
+		"id": "glyph:aringacute",
+		"path": "glyphs/glyph%3Aaringacute~ac21811a.json"
+	},
+	{ "id": "glyph:atilde", "path": "glyphs/glyph%3Aatilde~55e0fe92.json" },
+	{ "id": "glyph:ae", "path": "glyphs/glyph%3Aae~0aa689f3.json" },
+	{ "id": "glyph:aeacute", "path": "glyphs/glyph%3Aaeacute~e321d8d1.json" },
+	{ "id": "glyph:b", "path": "glyphs/glyph%3Ab~118e16fd.json" },
+	{ "id": "glyph:c", "path": "glyphs/glyph%3Ac~108e156a.json" },
+	{ "id": "glyph:cacute", "path": "glyphs/glyph%3Acacute~ce8c48d6.json" },
+	{ "id": "glyph:ccaron", "path": "glyphs/glyph%3Accaron~9cb1a5ad.json" },
+	{ "id": "glyph:ccedilla", "path": "glyphs/glyph%3Accedilla~5651b168.json" },
+	{
+		"id": "glyph:ccircumflex",
+		"path": "glyphs/glyph%3Accircumflex~16533798.json"
+	},
+	{
+		"id": "glyph:cdotaccent",
+		"path": "glyphs/glyph%3Acdotaccent~2d9198cb.json"
+	},
+	{ "id": "glyph:d", "path": "glyphs/glyph%3Ad~0b8e0d8b.json" },
+	{ "id": "glyph:eth", "path": "glyphs/glyph%3Aeth~8cdae9e4.json" },
+	{ "id": "glyph:dcaron", "path": "glyphs/glyph%3Adcaron~81062e66.json" },
+	{ "id": "glyph:dcroat", "path": "glyphs/glyph%3Adcroat~15f8ea76.json" },
+	{ "id": "glyph:e", "path": "glyphs/glyph%3Ae~0a8e0bf8.json" },
+	{ "id": "glyph:eacute", "path": "glyphs/glyph%3Aeacute~101f06e4.json" },
+	{ "id": "glyph:ebreve", "path": "glyphs/glyph%3Aebreve~0ec2be5e.json" },
+	{ "id": "glyph:ecaron", "path": "glyphs/glyph%3Aecaron~b9f6f60f.json" },
+	{
+		"id": "glyph:ecircumflex",
+		"path": "glyphs/glyph%3Aecircumflex~bcdfa396.json"
+	},
+	{
+		"id": "glyph:ecircumflexacute",
+		"path": "glyphs/glyph%3Aecircumflexacute~598744a2.json"
+	},
+	{
+		"id": "glyph:ecircumflexdotbelow",
+		"path": "glyphs/glyph%3Aecircumflexdotbelow~019f5eba.json"
+	},
+	{
+		"id": "glyph:ecircumflexgrave",
+		"path": "glyphs/glyph%3Aecircumflexgrave~9525ec6f.json"
+	},
+	{
+		"id": "glyph:ecircumflexhookabove",
+		"path": "glyphs/glyph%3Aecircumflexhookabove~a2340bd6.json"
+	},
+	{
+		"id": "glyph:ecircumflextilde",
+		"path": "glyphs/glyph%3Aecircumflextilde~4ea83280.json"
+	},
+	{ "id": "glyph:edieresis", "path": "glyphs/glyph%3Aedieresis~417def30.json" },
+	{
+		"id": "glyph:edotaccent",
+		"path": "glyphs/glyph%3Aedotaccent~c8180bad.json"
+	},
+	{ "id": "glyph:edotbelow", "path": "glyphs/glyph%3Aedotbelow~f78c87ac.json" },
+	{ "id": "glyph:egrave", "path": "glyphs/glyph%3Aegrave~eb1bc789.json" },
+	{
+		"id": "glyph:ehookabove",
+		"path": "glyphs/glyph%3Aehookabove~d6623a3c.json"
+	},
+	{ "id": "glyph:emacron", "path": "glyphs/glyph%3Aemacron~a8f7f536.json" },
+	{ "id": "glyph:eogonek", "path": "glyphs/glyph%3Aeogonek~1a804e6f.json" },
+	{ "id": "glyph:etilde", "path": "glyphs/glyph%3Aetilde~d9bff3ee.json" },
+	{ "id": "glyph:schwa", "path": "glyphs/glyph%3Aschwa~7a59e641.json" },
+	{ "id": "glyph:f", "path": "glyphs/glyph%3Af~0d8e10b1.json" },
+	{ "id": "glyph:g", "path": "glyphs/glyph%3Ag~0c8e0f1e.json" },
+	{ "id": "glyph:gbreve", "path": "glyphs/glyph%3Agbreve~e8bf3cd4.json" },
+	{ "id": "glyph:gcaron", "path": "glyphs/glyph%3Agcaron~ef811d89.json" },
+	{
+		"id": "glyph:gcircumflex",
+		"path": "glyphs/glyph%3Agcircumflex~04947e24.json"
+	},
+	{
+		"id": "glyph:gcommaaccent",
+		"path": "glyphs/glyph%3Agcommaaccent~be4d3057.json"
+	},
+	{
+		"id": "glyph:gdotaccent",
+		"path": "glyphs/glyph%3Agdotaccent~7c6dae37.json"
+	},
+	{ "id": "glyph:h", "path": "glyphs/glyph%3Ah~078e073f.json" },
+	{ "id": "glyph:hbar", "path": "glyphs/glyph%3Ahbar~d05f1a00.json" },
+	{
+		"id": "glyph:hcircumflex",
+		"path": "glyphs/glyph%3Ahcircumflex~dd0c4aed.json"
+	},
+	{ "id": "glyph:i", "path": "glyphs/glyph%3Ai~068e05ac.json" },
+	{ "id": "glyph:idotless", "path": "glyphs/glyph%3Aidotless~bc1c09c6.json" },
+	{ "id": "glyph:iacute", "path": "glyphs/glyph%3Aiacute~1182f478.json" },
+	{ "id": "glyph:ibreve", "path": "glyphs/glyph%3Aibreve~5280a302.json" },
+	{ "id": "glyph:icaron", "path": "glyphs/glyph%3Aicaron~ec2c3aeb.json" },
+	{
+		"id": "glyph:icircumflex",
+		"path": "glyphs/glyph%3Aicircumflex~55b85142.json"
+	},
+	{ "id": "glyph:idieresis", "path": "glyphs/glyph%3Aidieresis~a993c38c.json" },
+	{
+		"id": "glyph:idotaccent",
+		"path": "glyphs/glyph%3Aidotaccent~c89c1609.json"
+	},
+	{ "id": "glyph:idotbelow", "path": "glyphs/glyph%3Aidotbelow~8c6ece48.json" },
+	{ "id": "glyph:igrave", "path": "glyphs/glyph%3Aigrave~e72b104d.json" },
+	{
+		"id": "glyph:ihookabove",
+		"path": "glyphs/glyph%3Aihookabove~8400dbd0.json"
+	},
+	{ "id": "glyph:ij", "path": "glyphs/glyph%3Aij~179316b2.json" },
+	{ "id": "glyph:imacron", "path": "glyphs/glyph%3Aimacron~ff492862.json" },
+	{ "id": "glyph:iogonek", "path": "glyphs/glyph%3Aiogonek~a74b71eb.json" },
+	{ "id": "glyph:itilde", "path": "glyphs/glyph%3Aitilde~7ca1e96a.json" },
+	{ "id": "glyph:j", "path": "glyphs/glyph%3Aj~098e0a65.json" },
+	{ "id": "glyph:jdotless", "path": "glyphs/glyph%3Ajdotless~422f8489.json" },
+	{
+		"id": "glyph:jcircumflex",
+		"path": "glyphs/glyph%3Ajcircumflex~6d6abc4b.json"
+	},
+	{ "id": "glyph:k", "path": "glyphs/glyph%3Ak~088e08d2.json" },
+	{
+		"id": "glyph:kcommaaccent",
+		"path": "glyphs/glyph%3Akcommaaccent~dfcc0513.json"
+	},
+	{
+		"id": "glyph:kgreenlandic",
+		"path": "glyphs/glyph%3Akgreenlandic~b95b0954.json"
+	},
+	{ "id": "glyph:l", "path": "glyphs/glyph%3Al~038e00f3.json" },
+	{ "id": "glyph:lacute", "path": "glyphs/glyph%3Alacute~4e727dd1.json" },
+	{ "id": "glyph:lcaron", "path": "glyphs/glyph%3Alcaron~ed3f61be.json" },
+	{
+		"id": "glyph:lcommaaccent",
+		"path": "glyphs/glyph%3Alcommaaccent~ada4a094.json"
+	},
+	{ "id": "glyph:ldot", "path": "glyphs/glyph%3Aldot~1909b7ae.json" },
+	{ "id": "glyph:lslash", "path": "glyphs/glyph%3Alslash~a7c4e464.json" },
+	{ "id": "glyph:m", "path": "glyphs/glyph%3Am~028dff60.json" },
+	{ "id": "glyph:n", "path": "glyphs/glyph%3An~058e0419.json" },
+	{ "id": "glyph:nacute", "path": "glyphs/glyph%3Anacute~177feb17.json" },
+	{
+		"id": "glyph:napostrophe",
+		"path": "glyphs/glyph%3Anapostrophe~4cab81c8.json"
+	},
+	{ "id": "glyph:ncaron", "path": "glyphs/glyph%3Ancaron~72936588.json" },
+	{
+		"id": "glyph:ncommaaccent",
+		"path": "glyphs/glyph%3Ancommaaccent~b2e54d52.json"
+	},
+	{ "id": "glyph:nhookleft", "path": "glyphs/glyph%3Anhookleft~accc621b.json" },
+	{ "id": "glyph:ntilde", "path": "glyphs/glyph%3Antilde~f6d73355.json" },
+	{ "id": "glyph:eng", "path": "glyphs/glyph%3Aeng~83f4739f.json" },
+	{ "id": "glyph:o", "path": "glyphs/glyph%3Ao~048e0286.json" },
+	{ "id": "glyph:oacute", "path": "glyphs/glyph%3Aoacute~931ac432.json" },
+	{ "id": "glyph:obreve", "path": "glyphs/glyph%3Aobreve~37a2f28c.json" },
+	{ "id": "glyph:ocaron", "path": "glyphs/glyph%3Aocaron~ebe57921.json" },
+	{
+		"id": "glyph:ocircumflex",
+		"path": "glyphs/glyph%3Aocircumflex~8fd93fec.json"
+	},
+	{
+		"id": "glyph:ocircumflexacute",
+		"path": "glyphs/glyph%3Aocircumflexacute~a6d901b8.json"
+	},
+	{
+		"id": "glyph:ocircumflexdotbelow",
+		"path": "glyphs/glyph%3Aocircumflexdotbelow~6f22ef88.json"
+	},
+	{
+		"id": "glyph:ocircumflexgrave",
+		"path": "glyphs/glyph%3Aocircumflexgrave~60b9ff8d.json"
+	},
+	{
+		"id": "glyph:ocircumflexhookabove",
+		"path": "glyphs/glyph%3Aocircumflexhookabove~da22bc10.json"
+	},
+	{
+		"id": "glyph:ocircumflextilde",
+		"path": "glyphs/glyph%3Aocircumflextilde~0f7d8daa.json"
+	},
+	{ "id": "glyph:odieresis", "path": "glyphs/glyph%3Aodieresis~f9b44f2a.json" },
+	{ "id": "glyph:odotbelow", "path": "glyphs/glyph%3Aodotbelow~1f1604aa.json" },
+	{ "id": "glyph:ograve", "path": "glyphs/glyph%3Aograve~e9868c3f.json" },
+	{
+		"id": "glyph:ohookabove",
+		"path": "glyphs/glyph%3Aohookabove~9eaf5106.json"
+	},
+	{ "id": "glyph:ohorn", "path": "glyphs/glyph%3Aohorn~ba2592fb.json" },
+	{
+		"id": "glyph:ohornacute",
+		"path": "glyphs/glyph%3Aohornacute~b9f72709.json"
+	},
+	{
+		"id": "glyph:ohorndotbelow",
+		"path": "glyphs/glyph%3Aohorndotbelow~6fd1c77b.json"
+	},
+	{
+		"id": "glyph:ohorngrave",
+		"path": "glyphs/glyph%3Aohorngrave~25c5e118.json"
+	},
+	{
+		"id": "glyph:ohornhookabove",
+		"path": "glyphs/glyph%3Aohornhookabove~9d37313d.json"
+	},
+	{
+		"id": "glyph:ohorntilde",
+		"path": "glyphs/glyph%3Aohorntilde~8303f4bb.json"
+	},
+	{
+		"id": "glyph:ohungarumlaut",
+		"path": "glyphs/glyph%3Aohungarumlaut~3e8bb50d.json"
+	},
+	{ "id": "glyph:omacron", "path": "glyphs/glyph%3Aomacron~0082504c.json" },
+	{ "id": "glyph:oogonek", "path": "glyphs/glyph%3Aoogonek~4f0eafa9.json" },
+	{ "id": "glyph:oslash", "path": "glyphs/glyph%3Aoslash~eebb6fab.json" },
+	{
+		"id": "glyph:oslashacute",
+		"path": "glyphs/glyph%3Aoslashacute~53458519.json"
+	},
+	{ "id": "glyph:otilde", "path": "glyphs/glyph%3Aotilde~56474970.json" },
+	{ "id": "glyph:oe", "path": "glyphs/glyph%3Aoe~0e8e8b59.json" },
+	{ "id": "glyph:p", "path": "glyphs/glyph%3Ap~1f8e2d07.json" },
+	{ "id": "glyph:thorn", "path": "glyphs/glyph%3Athorn~8e8765ea.json" },
+	{ "id": "glyph:q", "path": "glyphs/glyph%3Aq~1e8e2b74.json" },
+	{ "id": "glyph:r", "path": "glyphs/glyph%3Ar~218e302d.json" },
+	{ "id": "glyph:racute", "path": "glyphs/glyph%3Aracute~2b3756ab.json" },
+	{ "id": "glyph:rcaron", "path": "glyphs/glyph%3Arcaron~037e5124.json" },
+	{
+		"id": "glyph:rcommaaccent",
+		"path": "glyphs/glyph%3Arcommaaccent~487714be.json"
+	},
+	{ "id": "glyph:s", "path": "glyphs/glyph%3As~208e2e9a.json" },
+	{ "id": "glyph:sacute", "path": "glyphs/glyph%3Asacute~463e3966.json" },
+	{ "id": "glyph:scaron", "path": "glyphs/glyph%3Ascaron~e81a0bdd.json" },
+	{ "id": "glyph:scedilla", "path": "glyphs/glyph%3Ascedilla~f7e8e4f8.json" },
+	{
+		"id": "glyph:scircumflex",
+		"path": "glyphs/glyph%3Ascircumflex~d3b93f68.json"
+	},
+	{
+		"id": "glyph:scommaaccent",
+		"path": "glyphs/glyph%3Ascommaaccent~afbb994b.json"
+	},
+	{
+		"id": "glyph:germandbls",
+		"path": "glyphs/glyph%3Agermandbls~cbb35390.json"
+	},
+	{ "id": "glyph:longs", "path": "glyphs/glyph%3Alongs~893143a8.json" },
+	{ "id": "glyph:t", "path": "glyphs/glyph%3At~1b8e26bb.json" },
+	{ "id": "glyph:tbar", "path": "glyphs/glyph%3Atbar~75b136b4.json" },
+	{ "id": "glyph:tcaron", "path": "glyphs/glyph%3Atcaron~91bedf96.json" },
+	{ "id": "glyph:tcedilla", "path": "glyphs/glyph%3Atcedilla~1a1f9abb.json" },
+	{
+		"id": "glyph:tcommaaccent",
+		"path": "glyphs/glyph%3Atcommaaccent~4ba18b4c.json"
+	},
+	{ "id": "glyph:u", "path": "glyphs/glyph%3Au~1a8e2528.json" },
+	{ "id": "glyph:uacute", "path": "glyphs/glyph%3Auacute~fc75f374.json" },
+	{ "id": "glyph:ubreve", "path": "glyphs/glyph%3Aubreve~f6c3186e.json" },
+	{ "id": "glyph:ucaron", "path": "glyphs/glyph%3Aucaron~7c777fbf.json" },
+	{
+		"id": "glyph:ucircumflex",
+		"path": "glyphs/glyph%3Aucircumflex~f22d9826.json"
+	},
+	{ "id": "glyph:udieresis", "path": "glyphs/glyph%3Audieresis~c0f8af40.json" },
+	{
+		"id": "glyph:udieresisacute",
+		"path": "glyphs/glyph%3Audieresisacute~4e12a37c.json"
+	},
+	{
+		"id": "glyph:udieresiscaron",
+		"path": "glyphs/glyph%3Audieresiscaron~98e86b47.json"
+	},
+	{
+		"id": "glyph:udieresisgrave",
+		"path": "glyphs/glyph%3Audieresisgrave~c408d081.json"
+	},
+	{
+		"id": "glyph:udieresismacron",
+		"path": "glyphs/glyph%3Audieresismacron~6a1735ee.json"
+	},
+	{ "id": "glyph:udotbelow", "path": "glyphs/glyph%3Audotbelow~c015119c.json" },
+	{ "id": "glyph:ugrave", "path": "glyphs/glyph%3Augrave~cb8c2499.json" },
+	{
+		"id": "glyph:uhookabove",
+		"path": "glyphs/glyph%3Auhookabove~05c5a92c.json"
+	},
+	{ "id": "glyph:uhorn", "path": "glyphs/glyph%3Auhorn~f9393f89.json" },
+	{
+		"id": "glyph:uhornacute",
+		"path": "glyphs/glyph%3Auhornacute~88811da7.json"
+	},
+	{
+		"id": "glyph:uhorndotbelow",
+		"path": "glyphs/glyph%3Auhorndotbelow~bd6ed3a1.json"
+	},
+	{
+		"id": "glyph:uhorngrave",
+		"path": "glyphs/glyph%3Auhorngrave~03d3d646.json"
+	},
+	{
+		"id": "glyph:uhornhookabove",
+		"path": "glyphs/glyph%3Auhornhookabove~a7b7fb1f.json"
+	},
+	{
+		"id": "glyph:uhorntilde",
+		"path": "glyphs/glyph%3Auhorntilde~b911f345.json"
+	},
+	{
+		"id": "glyph:uhungarumlaut",
+		"path": "glyphs/glyph%3Auhungarumlaut~e2f1f6bb.json"
+	},
+	{ "id": "glyph:umacron", "path": "glyphs/glyph%3Aumacron~241e9f06.json" },
+	{ "id": "glyph:uogonek", "path": "glyphs/glyph%3Auogonek~5a0ec71f.json" },
+	{ "id": "glyph:uring", "path": "glyphs/glyph%3Auring~b760eee2.json" },
+	{ "id": "glyph:utilde", "path": "glyphs/glyph%3Autilde~3de7e95e.json" },
+	{ "id": "glyph:v", "path": "glyphs/glyph%3Av~1d8e29e1.json" },
+	{ "id": "glyph:w", "path": "glyphs/glyph%3Aw~1c8e284e.json" },
+	{ "id": "glyph:wacute", "path": "glyphs/glyph%3Awacute~5117b12a.json" },
+	{
+		"id": "glyph:wcircumflex",
+		"path": "glyphs/glyph%3Awcircumflex~92ee63b4.json"
+	},
+	{ "id": "glyph:wdieresis", "path": "glyphs/glyph%3Awdieresis~bb8c3112.json" },
+	{ "id": "glyph:wgrave", "path": "glyphs/glyph%3Awgrave~53eed657.json" },
+	{ "id": "glyph:x", "path": "glyphs/glyph%3Ax~178e206f.json" },
+	{ "id": "glyph:y", "path": "glyphs/glyph%3Ay~168e1edc.json" },
+	{ "id": "glyph:yacute", "path": "glyphs/glyph%3Ayacute~21ebf3c8.json" },
+	{
+		"id": "glyph:ycircumflex",
+		"path": "glyphs/glyph%3Aycircumflex~4af0bc12.json"
+	},
+	{ "id": "glyph:ydieresis", "path": "glyphs/glyph%3Aydieresis~ae775fdc.json" },
+	{ "id": "glyph:ydotbelow", "path": "glyphs/glyph%3Aydotbelow~c83d6438.json" },
+	{ "id": "glyph:ygrave", "path": "glyphs/glyph%3Aygrave~6db4785d.json" },
+	{
+		"id": "glyph:yhookabove",
+		"path": "glyphs/glyph%3Ayhookabove~7e50a9c0.json"
+	},
+	{ "id": "glyph:ymacron", "path": "glyphs/glyph%3Aymacron~e4bfc432.json" },
+	{ "id": "glyph:ytilde", "path": "glyphs/glyph%3Aytilde~668e919a.json" },
+	{ "id": "glyph:z", "path": "glyphs/glyph%3Az~198e2395.json" },
+	{ "id": "glyph:zacute", "path": "glyphs/glyph%3Azacute~02ce91c3.json" },
+	{ "id": "glyph:zcaron", "path": "glyphs/glyph%3Azcaron~d474e23c.json" },
+	{
+		"id": "glyph:zdotaccent",
+		"path": "glyphs/glyph%3Azdotaccent~00a3fd0e.json"
+	},
+	{ "id": "glyph:l.fl", "path": "glyphs/glyph%3Al.fl~e8c6abed.json" },
+	{
+		"id": "glyph:cacute.loclPLK",
+		"path": "glyphs/glyph%3Acacute.loclPLK~5a665933.json"
+	},
+	{
+		"id": "glyph:nacute.loclPLK",
+		"path": "glyphs/glyph%3Anacute.loclPLK~70b29322.json"
+	},
+	{
+		"id": "glyph:oacute.loclPLK",
+		"path": "glyphs/glyph%3Aoacute.loclPLK~a4105087.json"
+	},
+	{
+		"id": "glyph:sacute.loclPLK",
+		"path": "glyphs/glyph%3Asacute.loclPLK~d273c2e3.json"
+	},
+	{
+		"id": "glyph:zacute.loclPLK",
+		"path": "glyphs/glyph%3Azacute.loclPLK~02f88a56.json"
+	},
+	{ "id": "glyph:a.001", "path": "glyphs/glyph%3Aa.001~b772c58d.json" },
+	{ "id": "glyph:b.001", "path": "glyphs/glyph%3Ab.001~3f0d95c0.json" },
+	{ "id": "glyph:d.001", "path": "glyphs/glyph%3Ad.001~460ca312.json" },
+	{ "id": "glyph:e.ehi", "path": "glyphs/glyph%3Ae.ehi~0d21145a.json" },
+	{ "id": "glyph:n.001", "path": "glyphs/glyph%3An.001~17e02944.json" },
+	{ "id": "glyph:n.002", "path": "glyphs/glyph%3An.002~1ae02dfd.json" },
+	{ "id": "glyph:v.ss01", "path": "glyphs/glyph%3Av.ss01~60f44c40.json" },
+	{ "id": "glyph:u.001", "path": "glyphs/glyph%3Au.001~c12b9329.json" },
+	{ "id": "glyph:n.002.003", "path": "glyphs/glyph%3An.002.003~072a1fe6.json" },
+	{ "id": "glyph:f_i.liga", "path": "glyphs/glyph%3Af_i.liga~0ffdee46.json" },
+	{ "id": "glyph:f_j.liga", "path": "glyphs/glyph%3Af_j.liga~675ed8c9.json" },
+	{ "id": "glyph:f_t.liga", "path": "glyphs/glyph%3Af_t.liga~fdc86f8f.json" },
+	{ "id": "glyph:t_t.liga", "path": "glyphs/glyph%3At_t.liga~abb4e8d1.json" },
+	{ "id": "glyph:A.sc", "path": "glyphs/glyph%3AA.sc~e86e29fc.json" },
+	{ "id": "glyph:Aacute.sc", "path": "glyphs/glyph%3AAacute.sc~2ece85e8.json" },
+	{ "id": "glyph:Abreve.sc", "path": "glyphs/glyph%3AAbreve.sc~408ab66a.json" },
+	{
+		"id": "glyph:Abreveacute.sc",
+		"path": "glyphs/glyph%3AAbreveacute.sc~5c5b78a6.json"
+	},
+	{
+		"id": "glyph:Abrevedotbelow.sc",
+		"path": "glyphs/glyph%3AAbrevedotbelow.sc~54fb9cf6.json"
+	},
+	{
+		"id": "glyph:Abrevegrave.sc",
+		"path": "glyphs/glyph%3AAbrevegrave.sc~b638b0ed.json"
+	},
+	{
+		"id": "glyph:Abrevehookabove.sc",
+		"path": "glyphs/glyph%3AAbrevehookabove.sc~7ce999aa.json"
+	},
+	{
+		"id": "glyph:Abrevetilde.sc",
+		"path": "glyphs/glyph%3AAbrevetilde.sc~59bd7184.json"
+	},
+	{ "id": "glyph:Acaron.sc", "path": "glyphs/glyph%3AAcaron.sc~a0ef6e4d.json" },
+	{
+		"id": "glyph:Acircumflex.sc",
+		"path": "glyphs/glyph%3AAcircumflex.sc~8557969a.json"
+	},
+	{
+		"id": "glyph:Acircumflexacute.sc",
+		"path": "glyphs/glyph%3AAcircumflexacute.sc~f004bf76.json"
+	},
+	{
+		"id": "glyph:Acircumflexdotbelow.sc",
+		"path": "glyphs/glyph%3AAcircumflexdotbelow.sc~6fe5b026.json"
+	},
+	{
+		"id": "glyph:Acircumflexgrave.sc",
+		"path": "glyphs/glyph%3AAcircumflexgrave.sc~35c4523d.json"
+	},
+	{
+		"id": "glyph:Acircumflexhookabove.sc",
+		"path": "glyphs/glyph%3AAcircumflexhookabove.sc~d1d3f31a.json"
+	},
+	{
+		"id": "glyph:Acircumflextilde.sc",
+		"path": "glyphs/glyph%3AAcircumflextilde.sc~df5bfaf4.json"
+	},
+	{
+		"id": "glyph:Adieresis.sc",
+		"path": "glyphs/glyph%3AAdieresis.sc~d8f1579c.json"
+	},
+	{
+		"id": "glyph:Adotbelow.sc",
+		"path": "glyphs/glyph%3AAdotbelow.sc~e92736b8.json"
+	},
+	{ "id": "glyph:Agrave.sc", "path": "glyphs/glyph%3AAgrave.sc~6e2431ef.json" },
+	{
+		"id": "glyph:Ahookabove.sc",
+		"path": "glyphs/glyph%3AAhookabove.sc~68e0e270.json"
+	},
+	{
+		"id": "glyph:Amacron.sc",
+		"path": "glyphs/glyph%3AAmacron.sc~e1c998aa.json"
+	},
+	{
+		"id": "glyph:Aogonek.sc",
+		"path": "glyphs/glyph%3AAogonek.sc~ad4d09dd.json"
+	},
+	{ "id": "glyph:Aring.sc", "path": "glyphs/glyph%3AAring.sc~808591ee.json" },
+	{
+		"id": "glyph:Aringacute.sc",
+		"path": "glyphs/glyph%3AAringacute.sc~666e6fda.json"
+	},
+	{ "id": "glyph:Atilde.sc", "path": "glyphs/glyph%3AAtilde.sc~8ee246b2.json" },
+	{ "id": "glyph:AE.sc", "path": "glyphs/glyph%3AAE.sc~697ecdcd.json" },
+	{
+		"id": "glyph:AEacute.sc",
+		"path": "glyphs/glyph%3AAEacute.sc~16eb5a9b.json"
+	},
+	{ "id": "glyph:B.sc", "path": "glyphs/glyph%3AB.sc~7327c957.json" },
+	{ "id": "glyph:C.sc", "path": "glyphs/glyph%3AC.sc~6d3ab32a.json" },
+	{ "id": "glyph:Cacute.sc", "path": "glyphs/glyph%3ACacute.sc~871e4366.json" },
+	{ "id": "glyph:Ccaron.sc", "path": "glyphs/glyph%3ACcaron.sc~a82909c7.json" },
+	{
+		"id": "glyph:Ccedilla.sc",
+		"path": "glyphs/glyph%3ACcedilla.sc~0cc85fb0.json"
+	},
+	{
+		"id": "glyph:Ccircumflex.sc",
+		"path": "glyphs/glyph%3ACcircumflex.sc~3a0c1220.json"
+	},
+	{
+		"id": "glyph:Cdotaccent.sc",
+		"path": "glyphs/glyph%3ACdotaccent.sc~b0bc4d25.json"
+	},
+	{ "id": "glyph:D.sc", "path": "glyphs/glyph%3AD.sc~7fb318e5.json" },
+	{ "id": "glyph:Eth.sc", "path": "glyphs/glyph%3AEth.sc~b26e079c.json" },
+	{ "id": "glyph:Dcaron.sc", "path": "glyphs/glyph%3ADcaron.sc~2e5391b6.json" },
+	{ "id": "glyph:Dcroat.sc", "path": "glyphs/glyph%3ADcroat.sc~78d45506.json" },
+	{ "id": "glyph:E.sc", "path": "glyphs/glyph%3AE.sc~ac5f8200.json" },
+	{ "id": "glyph:Eacute.sc", "path": "glyphs/glyph%3AEacute.sc~1582831c.json" },
+	{ "id": "glyph:Ebreve.sc", "path": "glyphs/glyph%3AEbreve.sc~ebf863ae.json" },
+	{ "id": "glyph:Ecaron.sc", "path": "glyphs/glyph%3AEcaron.sc~4da2bdf9.json" },
+	{
+		"id": "glyph:Ecircumflex.sc",
+		"path": "glyphs/glyph%3AEcircumflex.sc~e2c28f26.json"
+	},
+	{
+		"id": "glyph:Ecircumflexacute.sc",
+		"path": "glyphs/glyph%3AEcircumflexacute.sc~d248a682.json"
+	},
+	{
+		"id": "glyph:Ecircumflexdotbelow.sc",
+		"path": "glyphs/glyph%3AEcircumflexdotbelow.sc~0f2e06fa.json"
+	},
+	{
+		"id": "glyph:Ecircumflexgrave.sc",
+		"path": "glyphs/glyph%3AEcircumflexgrave.sc~408a13d9.json"
+	},
+	{
+		"id": "glyph:Ecircumflexhookabove.sc",
+		"path": "glyphs/glyph%3AEcircumflexhookabove.sc~4e1f4766.json"
+	},
+	{
+		"id": "glyph:Ecircumflextilde.sc",
+		"path": "glyphs/glyph%3AEcircumflextilde.sc~de902f48.json"
+	},
+	{
+		"id": "glyph:Edieresis.sc",
+		"path": "glyphs/glyph%3AEdieresis.sc~906ea9b8.json"
+	},
+	{
+		"id": "glyph:Edotaccent.sc",
+		"path": "glyphs/glyph%3AEdotaccent.sc~6eb784c7.json"
+	},
+	{
+		"id": "glyph:Edotbelow.sc",
+		"path": "glyphs/glyph%3AEdotbelow.sc~bb324fe4.json"
+	},
+	{ "id": "glyph:Egrave.sc", "path": "glyphs/glyph%3AEgrave.sc~0c6a8cf3.json" },
+	{
+		"id": "glyph:Ehookabove.sc",
+		"path": "glyphs/glyph%3AEhookabove.sc~4377a8f4.json"
+	},
+	{
+		"id": "glyph:Emacron.sc",
+		"path": "glyphs/glyph%3AEmacron.sc~940553c6.json"
+	},
+	{
+		"id": "glyph:Eogonek.sc",
+		"path": "glyphs/glyph%3AEogonek.sc~93c6f559.json"
+	},
+	{ "id": "glyph:Etilde.sc", "path": "glyphs/glyph%3AEtilde.sc~44e5623e.json" },
+	{ "id": "glyph:F.sc", "path": "glyphs/glyph%3AF.sc~d779669b.json" },
+	{ "id": "glyph:G.sc", "path": "glyphs/glyph%3AG.sc~fb56ce6e.json" },
+	{ "id": "glyph:Gbreve.sc", "path": "glyphs/glyph%3AGbreve.sc~602da04c.json" },
+	{ "id": "glyph:Gcaron.sc", "path": "glyphs/glyph%3AGcaron.sc~bb2560f3.json" },
+	{
+		"id": "glyph:Gcircumflex.sc",
+		"path": "glyphs/glyph%3AGcircumflex.sc~c6a8a75c.json"
+	},
+	{
+		"id": "glyph:Gcommaaccent.sc",
+		"path": "glyphs/glyph%3AGcommaaccent.sc~a5ae18c1.json"
+	},
+	{
+		"id": "glyph:Gdotaccent.sc",
+		"path": "glyphs/glyph%3AGdotaccent.sc~3010fc21.json"
+	},
+	{ "id": "glyph:H.sc", "path": "glyphs/glyph%3AH.sc~812a6ca9.json" },
+	{ "id": "glyph:Hbar.sc", "path": "glyphs/glyph%3AHbar.sc~115ffbc8.json" },
+	{
+		"id": "glyph:Hcircumflex.sc",
+		"path": "glyphs/glyph%3AHcircumflex.sc~506d7e07.json"
+	},
+	{ "id": "glyph:I.sc", "path": "glyphs/glyph%3AI.sc~733bb6e4.json" },
+	{ "id": "glyph:IJ.sc", "path": "glyphs/glyph%3AIJ.sc~e61dfaf2.json" },
+	{ "id": "glyph:Iacute.sc", "path": "glyphs/glyph%3AIacute.sc~2359ec00.json" },
+	{ "id": "glyph:Ibreve.sc", "path": "glyphs/glyph%3AIbreve.sc~f6bd48e2.json" },
+	{ "id": "glyph:Icaron.sc", "path": "glyphs/glyph%3AIcaron.sc~07f11b45.json" },
+	{
+		"id": "glyph:Icircumflex.sc",
+		"path": "glyphs/glyph%3AIcircumflex.sc~a0cae722.json"
+	},
+	{
+		"id": "glyph:Idieresis.sc",
+		"path": "glyphs/glyph%3AIdieresis.sc~536efbc4.json"
+	},
+	{
+		"id": "glyph:Idotaccent.sc",
+		"path": "glyphs/glyph%3AIdotaccent.sc~10920f73.json"
+	},
+	{
+		"id": "glyph:Idotbelow.sc",
+		"path": "glyphs/glyph%3AIdotbelow.sc~8229f310.json"
+	},
+	{ "id": "glyph:Igrave.sc", "path": "glyphs/glyph%3AIgrave.sc~3e5d88e7.json" },
+	{
+		"id": "glyph:Ihookabove.sc",
+		"path": "glyphs/glyph%3AIhookabove.sc~ee67ab58.json"
+	},
+	{
+		"id": "glyph:Imacron.sc",
+		"path": "glyphs/glyph%3AImacron.sc~1f3a5e42.json"
+	},
+	{
+		"id": "glyph:Iogonek.sc",
+		"path": "glyphs/glyph%3AIogonek.sc~e8e270c5.json"
+	},
+	{ "id": "glyph:Itilde.sc", "path": "glyphs/glyph%3AItilde.sc~10a6d8aa.json" },
+	{ "id": "glyph:J.sc", "path": "glyphs/glyph%3AJ.sc~607feddf.json" },
+	{
+		"id": "glyph:Jcircumflex.sc",
+		"path": "glyphs/glyph%3AJcircumflex.sc~12c3a325.json"
+	},
+	{ "id": "glyph:K.sc", "path": "glyphs/glyph%3AK.sc~1fa806f2.json" },
+	{
+		"id": "glyph:Kcommaaccent.sc",
+		"path": "glyphs/glyph%3AKcommaaccent.sc~dd7e3f0d.json"
+	},
+	{ "id": "glyph:L.sc", "path": "glyphs/glyph%3AL.sc~e7f672ed.json" },
+	{ "id": "glyph:Lacute.sc", "path": "glyphs/glyph%3ALacute.sc~14e04dbb.json" },
+	{ "id": "glyph:Lcaron.sc", "path": "glyphs/glyph%3ALcaron.sc~9a26488e.json" },
+	{
+		"id": "glyph:Lcommaaccent.sc",
+		"path": "glyphs/glyph%3ALcommaaccent.sc~c277d68c.json"
+	},
+	{ "id": "glyph:Ldot.sc", "path": "glyphs/glyph%3ALdot.sc~6c3f527e.json" },
+	{ "id": "glyph:Lslash.sc", "path": "glyphs/glyph%3ALslash.sc~7dfae79c.json" },
+	{ "id": "glyph:M.sc", "path": "glyphs/glyph%3AM.sc~d78d5428.json" },
+	{ "id": "glyph:N.sc", "path": "glyphs/glyph%3AN.sc~eeed4e03.json" },
+	{ "id": "glyph:Nacute.sc", "path": "glyphs/glyph%3ANacute.sc~c2331f01.json" },
+	{ "id": "glyph:Ncaron.sc", "path": "glyphs/glyph%3ANcaron.sc~a37ab850.json" },
+	{
+		"id": "glyph:Ncommaaccent.sc",
+		"path": "glyphs/glyph%3ANcommaaccent.sc~13c534f2.json"
+	},
+	{
+		"id": "glyph:Nhookleft.sc",
+		"path": "glyphs/glyph%3ANhookleft.sc~3911c975.json"
+	},
+	{ "id": "glyph:Ntilde.sc", "path": "glyphs/glyph%3ANtilde.sc~9e946f4f.json" },
+	{ "id": "glyph:Eng.sc", "path": "glyphs/glyph%3AEng.sc~a3546a09.json" },
+	{ "id": "glyph:O.sc", "path": "glyphs/glyph%3AO.sc~e8fea4d6.json" },
+	{ "id": "glyph:Oacute.sc", "path": "glyphs/glyph%3AOacute.sc~d4d3e752.json" },
+	{ "id": "glyph:Obreve.sc", "path": "glyphs/glyph%3AObreve.sc~87eded44.json" },
+	{ "id": "glyph:Ocaron.sc", "path": "glyphs/glyph%3AOcaron.sc~0866d68b.json" },
+	{
+		"id": "glyph:Ocircumflex.sc",
+		"path": "glyphs/glyph%3AOcircumflex.sc~4578f3a4.json"
+	},
+	{
+		"id": "glyph:Ocircumflexacute.sc",
+		"path": "glyphs/glyph%3AOcircumflexacute.sc~57073ec0.json"
+	},
+	{
+		"id": "glyph:Ocircumflexdotbelow.sc",
+		"path": "glyphs/glyph%3AOcircumflexdotbelow.sc~415eeed0.json"
+	},
+	{
+		"id": "glyph:Ocircumflexgrave.sc",
+		"path": "glyphs/glyph%3AOcircumflexgrave.sc~9a2f68a7.json"
+	},
+	{
+		"id": "glyph:Ocircumflexhookabove.sc",
+		"path": "glyphs/glyph%3AOcircumflexhookabove.sc~22bc1d18.json"
+	},
+	{
+		"id": "glyph:Ocircumflextilde.sc",
+		"path": "glyphs/glyph%3AOcircumflextilde.sc~eef59d6a.json"
+	},
+	{
+		"id": "glyph:Odieresis.sc",
+		"path": "glyphs/glyph%3AOdieresis.sc~82a86e6a.json"
+	},
+	{
+		"id": "glyph:Odotbelow.sc",
+		"path": "glyphs/glyph%3AOdotbelow.sc~a07f7eea.json"
+	},
+	{ "id": "glyph:Ograve.sc", "path": "glyphs/glyph%3AOgrave.sc~9c596d29.json" },
+	{
+		"id": "glyph:Ohookabove.sc",
+		"path": "glyphs/glyph%3AOhookabove.sc~2a7072d6.json"
+	},
+	{ "id": "glyph:Ohorn.sc", "path": "glyphs/glyph%3AOhorn.sc~8e07dbd5.json" },
+	{
+		"id": "glyph:Ohornacute.sc",
+		"path": "glyphs/glyph%3AOhornacute.sc~c5d71f73.json"
+	},
+	{
+		"id": "glyph:Ohorndotbelow.sc",
+		"path": "glyphs/glyph%3AOhorndotbelow.sc~fe82dc55.json"
+	},
+	{
+		"id": "glyph:Ohorngrave.sc",
+		"path": "glyphs/glyph%3AOhorngrave.sc~e5417320.json"
+	},
+	{
+		"id": "glyph:Ohornhookabove.sc",
+		"path": "glyphs/glyph%3AOhornhookabove.sc~264af197.json"
+	},
+	{
+		"id": "glyph:Ohorntilde.sc",
+		"path": "glyphs/glyph%3AOhorntilde.sc~886b6c95.json"
+	},
+	{
+		"id": "glyph:Ohungarumlaut.sc",
+		"path": "glyphs/glyph%3AOhungarumlaut.sc~52857da7.json"
+	},
+	{
+		"id": "glyph:Omacron.sc",
+		"path": "glyphs/glyph%3AOmacron.sc~c7608104.json"
+	},
+	{
+		"id": "glyph:Oogonek.sc",
+		"path": "glyphs/glyph%3AOogonek.sc~d741b193.json"
+	},
+	{ "id": "glyph:Oslash.sc", "path": "glyphs/glyph%3AOslash.sc~d2011f85.json" },
+	{
+		"id": "glyph:Oslashacute.sc",
+		"path": "glyphs/glyph%3AOslashacute.sc~2e607803.json"
+	},
+	{ "id": "glyph:Otilde.sc", "path": "glyphs/glyph%3AOtilde.sc~ba917ff8.json" },
+	{ "id": "glyph:OE.sc", "path": "glyphs/glyph%3AOE.sc~184b8923.json" },
+	{ "id": "glyph:P.sc", "path": "glyphs/glyph%3AP.sc~7b4c5171.json" },
+	{ "id": "glyph:Thorn.sc", "path": "glyphs/glyph%3AThorn.sc~7533d4aa.json" },
+	{ "id": "glyph:Q.sc", "path": "glyphs/glyph%3AQ.sc~a5ce036c.json" },
+	{ "id": "glyph:R.sc", "path": "glyphs/glyph%3AR.sc~359d36c7.json" },
+	{ "id": "glyph:Racute.sc", "path": "glyphs/glyph%3ARacute.sc~60dad385.json" },
+	{ "id": "glyph:Rcaron.sc", "path": "glyphs/glyph%3ARcaron.sc~29fbd3dc.json" },
+	{
+		"id": "glyph:Rcommaaccent.sc",
+		"path": "glyphs/glyph%3ARcommaaccent.sc~e055c48e.json"
+	},
+	{ "id": "glyph:S.sc", "path": "glyphs/glyph%3AS.sc~f4c54fda.json" },
+	{ "id": "glyph:Sacute.sc", "path": "glyphs/glyph%3ASacute.sc~04af86b6.json" },
+	{ "id": "glyph:Scaron.sc", "path": "glyphs/glyph%3AScaron.sc~c24950b7.json" },
+	{
+		"id": "glyph:Scedilla.sc",
+		"path": "glyphs/glyph%3AScedilla.sc~29090f80.json"
+	},
+	{
+		"id": "glyph:Scircumflex.sc",
+		"path": "glyphs/glyph%3AScircumflex.sc~f1973d30.json"
+	},
+	{
+		"id": "glyph:Scommaaccent.sc",
+		"path": "glyphs/glyph%3AScommaaccent.sc~e5f1bfa5.json"
+	},
+	{
+		"id": "glyph:Germandbls.sc",
+		"path": "glyphs/glyph%3AGermandbls.sc~4dcd2998.json"
+	},
+	{ "id": "glyph:Schwa.sc", "path": "glyphs/glyph%3ASchwa.sc~fa6b20ab.json" },
+	{ "id": "glyph:T.sc", "path": "glyphs/glyph%3AT.sc~7d11c415.json" },
+	{ "id": "glyph:Tbar.sc", "path": "glyphs/glyph%3ATbar.sc~7b2909ac.json" },
+	{ "id": "glyph:Tcaron.sc", "path": "glyphs/glyph%3ATcaron.sc~50b4baa6.json" },
+	{
+		"id": "glyph:Tcedilla.sc",
+		"path": "glyphs/glyph%3ATcedilla.sc~8105d395.json"
+	},
+	{
+		"id": "glyph:Tcommaaccent.sc",
+		"path": "glyphs/glyph%3ATcommaaccent.sc~298b0984.json"
+	},
+	{ "id": "glyph:U.sc", "path": "glyphs/glyph%3AU.sc~6ed4ef70.json" },
+	{ "id": "glyph:Uacute.sc", "path": "glyphs/glyph%3AUacute.sc~634b9fec.json" },
+	{ "id": "glyph:Ubreve.sc", "path": "glyphs/glyph%3AUbreve.sc~60f772be.json" },
+	{ "id": "glyph:Ucaron.sc", "path": "glyphs/glyph%3AUcaron.sc~e83343a9.json" },
+	{
+		"id": "glyph:Ucircumflex.sc",
+		"path": "glyphs/glyph%3AUcircumflex.sc~e74bbf76.json"
+	},
+	{
+		"id": "glyph:Udieresis.sc",
+		"path": "glyphs/glyph%3AUdieresis.sc~14e67a08.json"
+	},
+	{
+		"id": "glyph:Udieresisacute.sc",
+		"path": "glyphs/glyph%3AUdieresisacute.sc~60c2acb4.json"
+	},
+	{
+		"id": "glyph:Udieresiscaron.sc",
+		"path": "glyphs/glyph%3AUdieresiscaron.sc~204cceb1.json"
+	},
+	{
+		"id": "glyph:Udieresisgrave.sc",
+		"path": "glyphs/glyph%3AUdieresisgrave.sc~747185eb.json"
+	},
+	{
+		"id": "glyph:Udieresismacron.sc",
+		"path": "glyphs/glyph%3AUdieresismacron.sc~23cceebe.json"
+	},
+	{
+		"id": "glyph:Udotbelow.sc",
+		"path": "glyphs/glyph%3AUdotbelow.sc~0dafa1d4.json"
+	},
+	{ "id": "glyph:Ugrave.sc", "path": "glyphs/glyph%3AUgrave.sc~ce735603.json" },
+	{
+		"id": "glyph:Uhookabove.sc",
+		"path": "glyphs/glyph%3AUhookabove.sc~7406d3e4.json"
+	},
+	{ "id": "glyph:Uhorn.sc", "path": "glyphs/glyph%3AUhorn.sc~b5215973.json" },
+	{
+		"id": "glyph:Uhornacute.sc",
+		"path": "glyphs/glyph%3AUhornacute.sc~9cf14b91.json"
+	},
+	{
+		"id": "glyph:Uhorndotbelow.sc",
+		"path": "glyphs/glyph%3AUhorndotbelow.sc~33cd488b.json"
+	},
+	{
+		"id": "glyph:Uhorngrave.sc",
+		"path": "glyphs/glyph%3AUhorngrave.sc~31f23996.json"
+	},
+	{
+		"id": "glyph:Uhornhookabove.sc",
+		"path": "glyphs/glyph%3AUhornhookabove.sc~69634909.json"
+	},
+	{
+		"id": "glyph:Uhorntilde.sc",
+		"path": "glyphs/glyph%3AUhorntilde.sc~f497663f.json"
+	},
+	{
+		"id": "glyph:Uhungarumlaut.sc",
+		"path": "glyphs/glyph%3AUhungarumlaut.sc~ad0e1215.json"
+	},
+	{
+		"id": "glyph:Umacron.sc",
+		"path": "glyphs/glyph%3AUmacron.sc~f262db56.json"
+	},
+	{
+		"id": "glyph:Uogonek.sc",
+		"path": "glyphs/glyph%3AUogonek.sc~c78f8989.json"
+	},
+	{ "id": "glyph:Uring.sc", "path": "glyphs/glyph%3AUring.sc~1450f7c2.json" },
+	{ "id": "glyph:Utilde.sc", "path": "glyphs/glyph%3AUtilde.sc~a430e0ae.json" },
+	{ "id": "glyph:V.sc", "path": "glyphs/glyph%3AV.sc~59ee6f4b.json" },
+	{ "id": "glyph:W.sc", "path": "glyphs/glyph%3AW.sc~7dcbd71e.json" },
+	{ "id": "glyph:Wacute.sc", "path": "glyphs/glyph%3AWacute.sc~74729aea.json" },
+	{
+		"id": "glyph:Wcircumflex.sc",
+		"path": "glyphs/glyph%3AWcircumflex.sc~867d6f2c.json"
+	},
+	{
+		"id": "glyph:Wdieresis.sc",
+		"path": "glyphs/glyph%3AWdieresis.sc~ac8f67b2.json"
+	},
+	{ "id": "glyph:Wgrave.sc", "path": "glyphs/glyph%3AWgrave.sc~09d089c1.json" },
+	{ "id": "glyph:X.sc", "path": "glyphs/glyph%3AX.sc~039f7559.json" },
+	{ "id": "glyph:Y.sc", "path": "glyphs/glyph%3AY.sc~fd40bc94.json" },
+	{ "id": "glyph:Yacute.sc", "path": "glyphs/glyph%3AYacute.sc~3ed69a10.json" },
+	{
+		"id": "glyph:Ycircumflex.sc",
+		"path": "glyphs/glyph%3AYcircumflex.sc~ee7109b2.json"
+	},
+	{
+		"id": "glyph:Ydieresis.sc",
+		"path": "glyphs/glyph%3AYdieresis.sc~8e909894.json"
+	},
+	{
+		"id": "glyph:Ydotbelow.sc",
+		"path": "glyphs/glyph%3AYdotbelow.sc~5d4589c0.json"
+	},
+	{ "id": "glyph:Ygrave.sc", "path": "glyphs/glyph%3AYgrave.sc~5b649a37.json" },
+	{
+		"id": "glyph:Yhookabove.sc",
+		"path": "glyphs/glyph%3AYhookabove.sc~7755b808.json"
+	},
+	{
+		"id": "glyph:Ymacron.sc",
+		"path": "glyphs/glyph%3AYmacron.sc~3a77f2d2.json"
+	},
+	{ "id": "glyph:Ytilde.sc", "path": "glyphs/glyph%3AYtilde.sc~4f21185a.json" },
+	{ "id": "glyph:Z.sc", "path": "glyphs/glyph%3AZ.sc~ea84f38f.json" },
+	{ "id": "glyph:Zacute.sc", "path": "glyphs/glyph%3AZacute.sc~7bffa93d.json" },
+	{ "id": "glyph:Zcaron.sc", "path": "glyphs/glyph%3AZcaron.sc~86324ef4.json" },
+	{
+		"id": "glyph:Zdotaccent.sc",
+		"path": "glyphs/glyph%3AZdotaccent.sc~2fc6c3de.json"
+	},
+	{
+		"id": "glyph:Cacute.sc.loclPLK",
+		"path": "glyphs/glyph%3ACacute.sc.loclPLK~1d0b0ce3.json"
+	},
+	{
+		"id": "glyph:Nacute.sc.loclPLK",
+		"path": "glyphs/glyph%3ANacute.sc.loclPLK~8a36f4d4.json"
+	},
+	{
+		"id": "glyph:Oacute.sc.loclPLK",
+		"path": "glyphs/glyph%3AOacute.sc.loclPLK~0eb05067.json"
+	},
+	{
+		"id": "glyph:Sacute.sc.loclPLK",
+		"path": "glyphs/glyph%3ASacute.sc.loclPLK~60bc39d3.json"
+	},
+	{
+		"id": "glyph:Zacute.sc.loclPLK",
+		"path": "glyphs/glyph%3AZacute.sc.loclPLK~84887838.json"
+	},
+	{
+		"id": "glyph:ordfeminine",
+		"path": "glyphs/glyph%3Aordfeminine~a8f6d263.json"
+	},
+	{
+		"id": "glyph:ordmasculine",
+		"path": "glyphs/glyph%3Aordmasculine~9a5d5305.json"
+	},
+	{ "id": "glyph:Omega", "path": "glyphs/glyph%3AOmega~ddb43dc0.json" },
+	{ "id": "glyph:Omega.sc", "path": "glyphs/glyph%3AOmega.sc~9a649a68.json" },
+	{ "id": "glyph:alpha", "path": "glyphs/glyph%3Aalpha~f9b27f23.json" },
+	{ "id": "glyph:beta", "path": "glyphs/glyph%3Abeta~73de940f.json" },
+	{ "id": "glyph:zero", "path": "glyphs/glyph%3Azero~d7f3f44b.json" },
+	{ "id": "glyph:one", "path": "glyphs/glyph%3Aone~2671fb67.json" },
+	{ "id": "glyph:two", "path": "glyphs/glyph%3Atwo~c8635f11.json" },
+	{ "id": "glyph:three", "path": "glyphs/glyph%3Athree~8409d56b.json" },
+	{ "id": "glyph:four", "path": "glyphs/glyph%3Afour~a8d5823d.json" },
+	{ "id": "glyph:five", "path": "glyphs/glyph%3Afive~2a9a392d.json" },
+	{ "id": "glyph:six", "path": "glyphs/glyph%3Asix~f497b363.json" },
+	{ "id": "glyph:seven", "path": "glyphs/glyph%3Aseven~0de521a6.json" },
+	{ "id": "glyph:eight", "path": "glyphs/glyph%3Aeight~537fe168.json" },
+	{ "id": "glyph:nine", "path": "glyphs/glyph%3Anine~c329a06d.json" },
+	{ "id": "glyph:zero.zero", "path": "glyphs/glyph%3Azero.zero~e1e30c81.json" },
+	{ "id": "glyph:four.ss01", "path": "glyphs/glyph%3Afour.ss01~a84c34cc.json" },
+	{ "id": "glyph:zero.subs", "path": "glyphs/glyph%3Azero.subs~4b7cbf00.json" },
+	{ "id": "glyph:one.subs", "path": "glyphs/glyph%3Aone.subs~97c8be64.json" },
+	{ "id": "glyph:two.subs", "path": "glyphs/glyph%3Atwo.subs~db3287ba.json" },
+	{
+		"id": "glyph:three.subs",
+		"path": "glyphs/glyph%3Athree.subs~f13d82a0.json"
+	},
+	{ "id": "glyph:four.subs", "path": "glyphs/glyph%3Afour.subs~1999541e.json" },
+	{ "id": "glyph:five.subs", "path": "glyphs/glyph%3Afive.subs~ca4177ce.json" },
+	{ "id": "glyph:six.subs", "path": "glyphs/glyph%3Asix.subs~82094cf8.json" },
+	{
+		"id": "glyph:seven.subs",
+		"path": "glyphs/glyph%3Aseven.subs~a260865b.json"
+	},
+	{
+		"id": "glyph:eight.subs",
+		"path": "glyphs/glyph%3Aeight.subs~154370d9.json"
+	},
+	{ "id": "glyph:nine.subs", "path": "glyphs/glyph%3Anine.subs~7e57f88e.json" },
+	{ "id": "glyph:zero.dnom", "path": "glyphs/glyph%3Azero.dnom~6c8b3d21.json" },
+	{ "id": "glyph:one.dnom", "path": "glyphs/glyph%3Aone.dnom~55a35c6d.json" },
+	{ "id": "glyph:two.dnom", "path": "glyphs/glyph%3Atwo.dnom~b6acae47.json" },
+	{
+		"id": "glyph:three.dnom",
+		"path": "glyphs/glyph%3Athree.dnom~2b9722c1.json"
+	},
+	{ "id": "glyph:four.dnom", "path": "glyphs/glyph%3Afour.dnom~001cf023.json" },
+	{ "id": "glyph:five.dnom", "path": "glyphs/glyph%3Afive.dnom~74ffc533.json" },
+	{ "id": "glyph:six.dnom", "path": "glyphs/glyph%3Asix.dnom~de207409.json" },
+	{
+		"id": "glyph:seven.dnom",
+		"path": "glyphs/glyph%3Aseven.dnom~9643771a.json"
+	},
+	{
+		"id": "glyph:eight.dnom",
+		"path": "glyphs/glyph%3Aeight.dnom~0368f5f4.json"
+	},
+	{ "id": "glyph:nine.dnom", "path": "glyphs/glyph%3Anine.dnom~269a49f3.json" },
+	{ "id": "glyph:zero.numr", "path": "glyphs/glyph%3Azero.numr~cfd232dd.json" },
+	{ "id": "glyph:one.numr", "path": "glyphs/glyph%3Aone.numr~e191c0a1.json" },
+	{ "id": "glyph:two.numr", "path": "glyphs/glyph%3Atwo.numr~55e6df9b.json" },
+	{
+		"id": "glyph:three.numr",
+		"path": "glyphs/glyph%3Athree.numr~8ede187d.json"
+	},
+	{ "id": "glyph:four.numr", "path": "glyphs/glyph%3Afour.numr~1368bcaf.json" },
+	{ "id": "glyph:five.numr", "path": "glyphs/glyph%3Afive.numr~5f0c4e7f.json" },
+	{ "id": "glyph:six.numr", "path": "glyphs/glyph%3Asix.numr~b2773815.json" },
+	{
+		"id": "glyph:seven.numr",
+		"path": "glyphs/glyph%3Aseven.numr~52d7926e.json"
+	},
+	{
+		"id": "glyph:eight.numr",
+		"path": "glyphs/glyph%3Aeight.numr~39071458.json"
+	},
+	{ "id": "glyph:nine.numr", "path": "glyphs/glyph%3Anine.numr~10a6d33f.json" },
+	{
+		"id": "glyph:zerosuperior",
+		"path": "glyphs/glyph%3Azerosuperior~f943bb0c.json"
+	},
+	{
+		"id": "glyph:onesuperior",
+		"path": "glyphs/glyph%3Aonesuperior~a9208680.json"
+	},
+	{
+		"id": "glyph:twosuperior",
+		"path": "glyphs/glyph%3Atwosuperior~66283e22.json"
+	},
+	{
+		"id": "glyph:threesuperior",
+		"path": "glyphs/glyph%3Athreesuperior~039d1e2c.json"
+	},
+	{
+		"id": "glyph:foursuperior",
+		"path": "glyphs/glyph%3Afoursuperior~28e8d156.json"
+	},
+	{
+		"id": "glyph:fivesuperior",
+		"path": "glyphs/glyph%3Afivesuperior~83bf7826.json"
+	},
+	{
+		"id": "glyph:sixsuperior",
+		"path": "glyphs/glyph%3Asixsuperior~b3d71d64.json"
+	},
+	{
+		"id": "glyph:sevensuperior",
+		"path": "glyphs/glyph%3Asevensuperior~5035fb51.json"
+	},
+	{
+		"id": "glyph:eightsuperior",
+		"path": "glyphs/glyph%3Aeightsuperior~77af1693.json"
+	},
+	{
+		"id": "glyph:ninesuperior",
+		"path": "glyphs/glyph%3Aninesuperior~c8685966.json"
+	},
+	{ "id": "glyph:fraction", "path": "glyphs/glyph%3Afraction~4f310ebb.json" },
+	{ "id": "glyph:onehalf", "path": "glyphs/glyph%3Aonehalf~86e4bd2a.json" },
+	{
+		"id": "glyph:onequarter",
+		"path": "glyphs/glyph%3Aonequarter~33f8c68d.json"
+	},
+	{
+		"id": "glyph:threequarters",
+		"path": "glyphs/glyph%3Athreequarters~467bbf26.json"
+	},
+	{ "id": "glyph:oneeighth", "path": "glyphs/glyph%3Aoneeighth~93fabe4e.json" },
+	{
+		"id": "glyph:threeeighths",
+		"path": "glyphs/glyph%3Athreeeighths~c829063b.json"
+	},
+	{
+		"id": "glyph:fiveeighths",
+		"path": "glyphs/glyph%3Afiveeighths~2f4ac269.json"
+	},
+	{
+		"id": "glyph:seveneighths",
+		"path": "glyphs/glyph%3Aseveneighths~ab6eb460.json"
+	},
+	{ "id": "glyph:space", "path": "glyphs/glyph%3Aspace~84969a7d.json" },
+	{
+		"id": "glyph:space.case",
+		"path": "glyphs/glyph%3Aspace.case~4a9c9d6d.json"
+	},
+	{ "id": "glyph:space.num", "path": "glyphs/glyph%3Aspace.num~02145047.json" },
+	{ "id": "glyph:period", "path": "glyphs/glyph%3Aperiod~8f7c89ec.json" },
+	{ "id": "glyph:comma", "path": "glyphs/glyph%3Acomma~8c459960.json" },
+	{ "id": "glyph:colon", "path": "glyphs/glyph%3Acolon~2579f074.json" },
+	{ "id": "glyph:semicolon", "path": "glyphs/glyph%3Asemicolon~f9f96576.json" },
+	{ "id": "glyph:ellipsis", "path": "glyphs/glyph%3Aellipsis~d949b3ea.json" },
+	{ "id": "glyph:exclam", "path": "glyphs/glyph%3Aexclam~0e9ea025.json" },
+	{
+		"id": "glyph:exclamdown",
+		"path": "glyphs/glyph%3Aexclamdown~8d52ae75.json"
+	},
+	{ "id": "glyph:question", "path": "glyphs/glyph%3Aquestion~5018aa5d.json" },
+	{
+		"id": "glyph:questiondown",
+		"path": "glyphs/glyph%3Aquestiondown~4200b06d.json"
+	},
+	{
+		"id": "glyph:periodcentered",
+		"path": "glyphs/glyph%3Aperiodcentered~0d47944c.json"
+	},
+	{ "id": "glyph:bullet", "path": "glyphs/glyph%3Abullet~c788f301.json" },
+	{ "id": "glyph:asterisk", "path": "glyphs/glyph%3Aasterisk~0d048d29.json" },
+	{
+		"id": "glyph:interrobang",
+		"path": "glyphs/glyph%3Ainterrobang~62ac8f50.json"
+	},
+	{
+		"id": "glyph:numbersign",
+		"path": "glyphs/glyph%3Anumbersign~17a8fef9.json"
+	},
+	{ "id": "glyph:slash", "path": "glyphs/glyph%3Aslash~5a206e82.json" },
+	{ "id": "glyph:backslash", "path": "glyphs/glyph%3Abackslash~a7f6c19f.json" },
+	{
+		"id": "glyph:exclamdown.case",
+		"path": "glyphs/glyph%3Aexclamdown.case~3f3a3785.json"
+	},
+	{
+		"id": "glyph:questiondown.case",
+		"path": "glyphs/glyph%3Aquestiondown.case~d8dedd5d.json"
+	},
+	{
+		"id": "glyph:slash.case",
+		"path": "glyphs/glyph%3Aslash.case~220cdfd8.json"
+	},
+	{
+		"id": "glyph:backslash.case",
+		"path": "glyphs/glyph%3Abackslash.case~ea1bb17f.json"
+	},
+	{ "id": "glyph:colon.num", "path": "glyphs/glyph%3Acolon.num~4bd3c926.json" },
+	{ "id": "glyph:hyphen", "path": "glyphs/glyph%3Ahyphen~804eb1a9.json" },
+	{ "id": "glyph:endash", "path": "glyphs/glyph%3Aendash~c2b2fc32.json" },
+	{ "id": "glyph:emdash", "path": "glyphs/glyph%3Aemdash~20475243.json" },
+	{
+		"id": "glyph:underscore",
+		"path": "glyphs/glyph%3Aunderscore~0e376405.json"
+	},
+	{
+		"id": "glyph:hyphen.case",
+		"path": "glyphs/glyph%3Ahyphen.case~a2851a71.json"
+	},
+	{
+		"id": "glyph:endash.case",
+		"path": "glyphs/glyph%3Aendash.case~e274f0c8.json"
+	},
+	{
+		"id": "glyph:emdash.case",
+		"path": "glyphs/glyph%3Aemdash.case~f1988fbb.json"
+	},
+	{ "id": "glyph:parenleft", "path": "glyphs/glyph%3Aparenleft~467593da.json" },
+	{
+		"id": "glyph:parenright",
+		"path": "glyphs/glyph%3Aparenright~8154d627.json"
+	},
+	{ "id": "glyph:braceleft", "path": "glyphs/glyph%3Abraceleft~0eb31ef1.json" },
+	{
+		"id": "glyph:braceright",
+		"path": "glyphs/glyph%3Abraceright~3a492f92.json"
+	},
+	{
+		"id": "glyph:bracketleft",
+		"path": "glyphs/glyph%3Abracketleft~abaae362.json"
+	},
+	{
+		"id": "glyph:bracketright",
+		"path": "glyphs/glyph%3Abracketright~bac4854f.json"
+	},
+	{
+		"id": "glyph:parenleft.case",
+		"path": "glyphs/glyph%3Aparenleft.case~5bb82bf0.json"
+	},
+	{
+		"id": "glyph:parenright.case",
+		"path": "glyphs/glyph%3Aparenright.case~6b0e0387.json"
+	},
+	{
+		"id": "glyph:braceleft.case",
+		"path": "glyphs/glyph%3Abraceleft.case~5dc2e319.json"
+	},
+	{
+		"id": "glyph:braceright.case",
+		"path": "glyphs/glyph%3Abraceright.case~68ac28a8.json"
+	},
+	{
+		"id": "glyph:bracketleft.case",
+		"path": "glyphs/glyph%3Abracketleft.case~fe97abb8.json"
+	},
+	{
+		"id": "glyph:bracketright.case",
+		"path": "glyphs/glyph%3Abracketright.case~9d2ea52f.json"
+	},
+	{
+		"id": "glyph:quotesinglbase",
+		"path": "glyphs/glyph%3Aquotesinglbase~52aa79cd.json"
+	},
+	{
+		"id": "glyph:quotedblbase",
+		"path": "glyphs/glyph%3Aquotedblbase~26aaeb52.json"
+	},
+	{
+		"id": "glyph:quotedblleft",
+		"path": "glyphs/glyph%3Aquotedblleft~31e2c126.json"
+	},
+	{
+		"id": "glyph:quotedblright",
+		"path": "glyphs/glyph%3Aquotedblright~ac46835b.json"
+	},
+	{ "id": "glyph:quoteleft", "path": "glyphs/glyph%3Aquoteleft~2f595fd6.json" },
+	{
+		"id": "glyph:quoteright",
+		"path": "glyphs/glyph%3Aquoteright~f4d1ff8b.json"
+	},
+	{
+		"id": "glyph:guillemetleft",
+		"path": "glyphs/glyph%3Aguillemetleft~4d9eb9ae.json"
+	},
+	{
+		"id": "glyph:guillemetright",
+		"path": "glyphs/glyph%3Aguillemetright~44c9c783.json"
+	},
+	{
+		"id": "glyph:guilsinglleft",
+		"path": "glyphs/glyph%3Aguilsinglleft~ad5aba48.json"
+	},
+	{
+		"id": "glyph:guilsinglright",
+		"path": "glyphs/glyph%3Aguilsinglright~dc5479dd.json"
+	},
+	{ "id": "glyph:quotedbl", "path": "glyphs/glyph%3Aquotedbl~ab8ec62f.json" },
+	{
+		"id": "glyph:quotesingle",
+		"path": "glyphs/glyph%3Aquotesingle~bfb9c797.json"
+	},
+	{
+		"id": "glyph:guillemetleft.case",
+		"path": "glyphs/glyph%3Aguillemetleft.case~82b748ac.json"
+	},
+	{
+		"id": "glyph:guillemetright.case",
+		"path": "glyphs/glyph%3Aguillemetright.case~e4016f7b.json"
+	},
+	{
+		"id": "glyph:guilsinglleft.case",
+		"path": "glyphs/glyph%3Aguilsinglleft.case~72cdfc9e.json"
+	},
+	{
+		"id": "glyph:guilsinglright.case",
+		"path": "glyphs/glyph%3Aguilsinglright.case~effd574d.json"
+	},
+	{
+		"id": "glyph:quotedbl.case",
+		"path": "glyphs/glyph%3Aquotedbl.case~8ce4420f.json"
+	},
+	{
+		"id": "glyph:quotesingle.case",
+		"path": "glyphs/glyph%3Aquotesingle.case~add4a9b7.json"
+	},
+	{
+		"id": "glyph:flat-musical",
+		"path": "glyphs/glyph%3Aflat-musical~1073b121.json"
+	},
+	{
+		"id": "glyph:sharp-musical",
+		"path": "glyphs/glyph%3Asharp-musical~73556588.json"
+	},
+	{ "id": "glyph:at", "path": "glyphs/glyph%3Aat~19a6a190.json" },
+	{ "id": "glyph:ampersand", "path": "glyphs/glyph%3Aampersand~c9e12d1c.json" },
+	{ "id": "glyph:paragraph", "path": "glyphs/glyph%3Aparagraph~c8a0f301.json" },
+	{ "id": "glyph:section", "path": "glyphs/glyph%3Asection~b6cb81f4.json" },
+	{ "id": "glyph:copyright", "path": "glyphs/glyph%3Acopyright~9eda9f56.json" },
+	{
+		"id": "glyph:registered",
+		"path": "glyphs/glyph%3Aregistered~4af44d39.json"
+	},
+	{ "id": "glyph:trademark", "path": "glyphs/glyph%3Atrademark~21f21884.json" },
+	{ "id": "glyph:degree", "path": "glyphs/glyph%3Adegree~a3e02171.json" },
+	{ "id": "glyph:bar", "path": "glyphs/glyph%3Abar~91461f12.json" },
+	{ "id": "glyph:brokenbar", "path": "glyphs/glyph%3Abrokenbar~b3fa2d5d.json" },
+	{ "id": "glyph:dagger", "path": "glyphs/glyph%3Adagger~c3b80a83.json" },
+	{ "id": "glyph:daggerdbl", "path": "glyphs/glyph%3Adaggerdbl~b468cc8b.json" },
+	{ "id": "glyph:at.case", "path": "glyphs/glyph%3Aat.case~36f3cce6.json" },
+	{ "id": "glyph:bar.case", "path": "glyphs/glyph%3Abar.case~0e431728.json" },
+	{ "id": "glyph:cent", "path": "glyphs/glyph%3Acent~f8a97e47.json" },
+	{ "id": "glyph:dollar", "path": "glyphs/glyph%3Adollar~46638777.json" },
+	{ "id": "glyph:euro", "path": "glyphs/glyph%3Aeuro~d4442c90.json" },
+	{ "id": "glyph:sterling", "path": "glyphs/glyph%3Asterling~d4426e15.json" },
+	{ "id": "glyph:yen", "path": "glyphs/glyph%3Ayen~c860eccf.json" },
+	{ "id": "glyph:plus", "path": "glyphs/glyph%3Aplus~247cec2d.json" },
+	{ "id": "glyph:minus", "path": "glyphs/glyph%3Aminus~17e4ebd7.json" },
+	{ "id": "glyph:multiply", "path": "glyphs/glyph%3Amultiply~8aaba9dd.json" },
+	{ "id": "glyph:divide", "path": "glyphs/glyph%3Adivide~286a2778.json" },
+	{ "id": "glyph:equal", "path": "glyphs/glyph%3Aequal~4cdc7017.json" },
+	{ "id": "glyph:notequal", "path": "glyphs/glyph%3Anotequal~91e4e496.json" },
+	{ "id": "glyph:greater", "path": "glyphs/glyph%3Agreater~e231e7f1.json" },
+	{ "id": "glyph:less", "path": "glyphs/glyph%3Aless~973c32d0.json" },
+	{
+		"id": "glyph:greaterequal",
+		"path": "glyphs/glyph%3Agreaterequal~f47bc38b.json"
+	},
+	{ "id": "glyph:lessequal", "path": "glyphs/glyph%3Alessequal~ff983b48.json" },
+	{ "id": "glyph:plusminus", "path": "glyphs/glyph%3Aplusminus~a76d3837.json" },
+	{
+		"id": "glyph:asciitilde",
+		"path": "glyphs/glyph%3Aasciitilde~67032ebe.json"
+	},
+	{
+		"id": "glyph:asciicircum",
+		"path": "glyphs/glyph%3Aasciicircum~fdcbf5f1.json"
+	},
+	{ "id": "glyph:infinity", "path": "glyphs/glyph%3Ainfinity~e983c0c1.json" },
+	{ "id": "glyph:percent", "path": "glyphs/glyph%3Apercent~65d8df42.json" },
+	{
+		"id": "glyph:perthousand",
+		"path": "glyphs/glyph%3Aperthousand~4453446a.json"
+	},
+	{ "id": "glyph:upArrow", "path": "glyphs/glyph%3AupArrow~df9c4a01.json" },
+	{
+		"id": "glyph:northEastArrow",
+		"path": "glyphs/glyph%3AnorthEastArrow~e1503062.json"
+	},
+	{
+		"id": "glyph:rightArrow",
+		"path": "glyphs/glyph%3ArightArrow~4229877e.json"
+	},
+	{
+		"id": "glyph:southEastArrow",
+		"path": "glyphs/glyph%3AsouthEastArrow~4b261aa0.json"
+	},
+	{ "id": "glyph:downArrow", "path": "glyphs/glyph%3AdownArrow~a783983e.json" },
+	{
+		"id": "glyph:southWestArrow",
+		"path": "glyphs/glyph%3AsouthWestArrow~aba17552.json"
+	},
+	{ "id": "glyph:leftArrow", "path": "glyphs/glyph%3AleftArrow~7851efa1.json" },
+	{
+		"id": "glyph:northWestArrow",
+		"path": "glyphs/glyph%3AnorthWestArrow~008fe3b0.json"
+	},
+	{
+		"id": "glyph:leftRightArrow",
+		"path": "glyphs/glyph%3AleftRightArrow~c39b65c7.json"
+	},
+	{
+		"id": "glyph:upDownArrow",
+		"path": "glyphs/glyph%3AupDownArrow~049ac875.json"
+	},
+	{ "id": "glyph:lozenge", "path": "glyphs/glyph%3Alozenge~f998911d.json" },
+	{
+		"id": "glyph:brevecomb_acutecomb",
+		"path": "glyphs/glyph%3Abrevecomb_acutecomb~d97aad0a.json"
+	},
+	{
+		"id": "glyph:brevecomb_gravecomb",
+		"path": "glyphs/glyph%3Abrevecomb_gravecomb~1a4fce8f.json"
+	},
+	{
+		"id": "glyph:brevecomb_hookabovecomb",
+		"path": "glyphs/glyph%3Abrevecomb_hookabovecomb~198ba822.json"
+	},
+	{
+		"id": "glyph:brevecomb_tildecomb",
+		"path": "glyphs/glyph%3Abrevecomb_tildecomb~f4622c04.json"
+	},
+	{
+		"id": "glyph:circumflexcomb_acutecomb",
+		"path": "glyphs/glyph%3Acircumflexcomb_acutecomb~3382ab58.json"
+	},
+	{
+		"id": "glyph:circumflexcomb_gravecomb",
+		"path": "glyphs/glyph%3Acircumflexcomb_gravecomb~6de04165.json"
+	},
+	{
+		"id": "glyph:circumflexcomb_hookabovecomb",
+		"path": "glyphs/glyph%3Acircumflexcomb_hookabovecomb~fe355b8c.json"
+	},
+	{
+		"id": "glyph:circumflexcomb_tildecomb",
+		"path": "glyphs/glyph%3Acircumflexcomb_tildecomb~d3000eae.json"
+	},
+	{
+		"id": "glyph:dieresiscomb",
+		"path": "glyphs/glyph%3Adieresiscomb~c34c0c2c.json"
+	},
+	{
+		"id": "glyph:dotaccentcomb",
+		"path": "glyphs/glyph%3Adotaccentcomb~d65a32af.json"
+	},
+	{ "id": "glyph:gravecomb", "path": "glyphs/glyph%3Agravecomb~9b036ce3.json" },
+	{ "id": "glyph:acutecomb", "path": "glyphs/glyph%3Aacutecomb~6ed929de.json" },
+	{
+		"id": "glyph:hungarumlautcomb",
+		"path": "glyphs/glyph%3Ahungarumlautcomb~13cd7bf7.json"
+	},
+	{
+		"id": "glyph:circumflexcomb",
+		"path": "glyphs/glyph%3Acircumflexcomb~e12649c6.json"
+	},
+	{ "id": "glyph:caroncomb", "path": "glyphs/glyph%3Acaroncomb~d4fe6091.json" },
+	{ "id": "glyph:brevecomb", "path": "glyphs/glyph%3Abrevecomb~50709bfc.json" },
+	{ "id": "glyph:ringcomb", "path": "glyphs/glyph%3Aringcomb~65161de6.json" },
+	{ "id": "glyph:tildecomb", "path": "glyphs/glyph%3Atildecomb~3ccfc530.json" },
+	{
+		"id": "glyph:macroncomb",
+		"path": "glyphs/glyph%3Amacroncomb~566d4ff2.json"
+	},
+	{
+		"id": "glyph:hookabovecomb",
+		"path": "glyphs/glyph%3Ahookabovecomb~2b8f5786.json"
+	},
+	{
+		"id": "glyph:commaturnedabovecomb",
+		"path": "glyphs/glyph%3Acommaturnedabovecomb~37f097c2.json"
+	},
+	{ "id": "glyph:horncomb", "path": "glyphs/glyph%3Ahorncomb~8cd04dc5.json" },
+	{
+		"id": "glyph:dotbelowcomb",
+		"path": "glyphs/glyph%3Adotbelowcomb~7910a6dc.json"
+	},
+	{
+		"id": "glyph:commaaccentcomb",
+		"path": "glyphs/glyph%3Acommaaccentcomb~5afafdd7.json"
+	},
+	{
+		"id": "glyph:cedillacomb",
+		"path": "glyphs/glyph%3Acedillacomb~1e9c1654.json"
+	},
+	{
+		"id": "glyph:ogonekcomb",
+		"path": "glyphs/glyph%3Aogonekcomb~58327b27.json"
+	},
+	{
+		"id": "glyph:strokeshortcomb",
+		"path": "glyphs/glyph%3Astrokeshortcomb~dedd480c.json"
+	},
+	{
+		"id": "glyph:strokelongcomb",
+		"path": "glyphs/glyph%3Astrokelongcomb~9703da8e.json"
+	},
+	{
+		"id": "glyph:slashshortcomb",
+		"path": "glyphs/glyph%3Aslashshortcomb~e4c59371.json"
+	},
+	{
+		"id": "glyph:slashlongcomb",
+		"path": "glyphs/glyph%3Aslashlongcomb~8649a739.json"
+	},
+	{ "id": "glyph:dieresis", "path": "glyphs/glyph%3Adieresis~5cadc63d.json" },
+	{ "id": "glyph:dotaccent", "path": "glyphs/glyph%3Adotaccent~02553f56.json" },
+	{ "id": "glyph:grave", "path": "glyphs/glyph%3Agrave~a510544a.json" },
+	{ "id": "glyph:acute", "path": "glyphs/glyph%3Aacute~af33684b.json" },
+	{
+		"id": "glyph:hungarumlaut",
+		"path": "glyphs/glyph%3Ahungarumlaut~fbcd817e.json"
+	},
+	{
+		"id": "glyph:circumflex",
+		"path": "glyphs/glyph%3Acircumflex~b4ef65d3.json"
+	},
+	{ "id": "glyph:caron", "path": "glyphs/glyph%3Acaron~89f338c4.json" },
+	{ "id": "glyph:breve", "path": "glyphs/glyph%3Abreve~36db440d.json" },
+	{ "id": "glyph:ring", "path": "glyphs/glyph%3Aring~b55494f3.json" },
+	{ "id": "glyph:tilde", "path": "glyphs/glyph%3Atilde~341811e1.json" },
+	{ "id": "glyph:macron", "path": "glyphs/glyph%3Amacron~531d513f.json" },
+	{ "id": "glyph:cedilla", "path": "glyphs/glyph%3Acedilla~6bced325.json" },
+	{ "id": "glyph:ogonek", "path": "glyphs/glyph%3Aogonek~ac1100ae.json" },
+	{
+		"id": "glyph:acutecomb.loclPLK",
+		"path": "glyphs/glyph%3Aacutecomb.loclPLK~9e140a3b.json"
+	},
+	{
+		"id": "glyph:acute.loclPLK",
+		"path": "glyphs/glyph%3Aacute.loclPLK~eedd6d7e.json"
+	},
+	{ "id": "glyph:IJacute", "path": "glyphs/glyph%3AIJacute~5c92a86e.json" },
+	{ "id": "glyph:ftof", "path": "glyphs/glyph%3Aftof~021f3b02.json" },
+	{ "id": "glyph:fx", "path": "glyphs/glyph%3Afx~1fa46c6b.json" },
+	{ "id": "glyph:hacek", "path": "glyphs/glyph%3Ahacek~4bb55ae3.json" },
+	{ "id": "glyph:ijacute", "path": "glyphs/glyph%3Aijacute~fca89eae.json" },
+	{ "id": "glyph:rx", "path": "glyphs/glyph%3Arx~27d615cf.json" },
+	{
+		"id": "glyph:IJacute.sc",
+		"path": "glyphs/glyph%3AIJacute.sc~46fba29e.json"
+	}
+]

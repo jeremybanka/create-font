@@ -1,0 +1,52 @@
+{
+	"export": true,
+	"id": "glyph:exclamdown.case",
+	"layers": [
+		{
+			"advanceWidth": 378,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:exclam",
+					"id": "component:exclamdown.case:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 378,
+					"y": 1008
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 53,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 378,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:exclam",
+					"id": "component:exclamdown.case:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 378,
+					"y": 1008
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 19,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 504,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:exclam",
+					"id": "component:exclamdown.case:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 504,
+					"y": 1008
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 123,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "exclamdown.case"
+}

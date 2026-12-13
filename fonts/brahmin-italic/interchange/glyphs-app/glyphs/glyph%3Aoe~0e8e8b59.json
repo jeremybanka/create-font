@@ -1,0 +1,21 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:oe",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "45563F7B-EB39-4FA6-9E44-C9AC903F3D91",
+			"name": "Original italic",
+			"shapes": [
+				{ "ref": "o" },
+				{ "alignment": -1, "pos": [598, 0], "ref": "e" }
+			],
+			"width": 1498
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 23:28:33 +0000" },
+	"version": 1
+}

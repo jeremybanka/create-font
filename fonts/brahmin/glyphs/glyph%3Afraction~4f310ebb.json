@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:fraction",
+	"layers": [
+		{
+			"advanceWidth": 300,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:fraction:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": -300,
+							"y": 0
+						},
+						{
+							"id": "point:fraction:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": -264,
+							"y": 0
+						},
+						{
+							"id": "point:fraction:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 600,
+							"y": 1044
+						},
+						{
+							"id": "point:fraction:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 564,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": -300,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 300,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:fraction:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": -300,
+							"y": 0
+						},
+						{
+							"id": "point:fraction:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": -164,
+							"y": 0
+						},
+						{
+							"id": "point:fraction:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 600,
+							"y": 1044
+						},
+						{
+							"id": "point:fraction:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 464,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": -300,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 300,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:fraction:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": -350,
+							"y": 0
+						},
+						{
+							"id": "point:fraction:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": -114,
+							"y": 0
+						},
+						{
+							"id": "point:fraction:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 650,
+							"y": 1044
+						},
+						{
+							"id": "point:fraction:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 414,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": -350,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "fraction"
+}

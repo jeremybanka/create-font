@@ -149,6 +149,52 @@ function compile(source: VariableFontSource) {
 }
 
 describe(`target-v1 SFNT serialization`, () => {
+	it("keeps italic instance names separate from STAT weight names", () => {
+		const source = makeGeometricOFont()
+		const font = compile({
+			...source,
+			style: { ...source.style, italic: true, italicAngle: -4 },
+			names: {
+				...source.names,
+				subfamily: "Italic",
+				typographicSubfamily: "Italic",
+			},
+			instances: [
+				{ name: "Italic", coordinates: { wght: 100 } },
+				{ name: "Black Italic", coordinates: { wght: 900 } },
+			],
+		})
+		const bytes = serializeVariableFont(font)
+		const tables = tableDirectory(bytes)
+		const names = readNameStrings(bytes, tables.get("name")!)
+		const view = (tag: string) =>
+			new DataView(tableBytes(bytes, tables.get(tag)!).buffer)
+		const stat = view("STAT")
+		const fvar = view("fvar")
+		expect(fvar.getUint16(8)).toBe(1)
+		expect(names.get(fvar.getUint16(36))).toBe("Italic")
+		expect(names.get(fvar.getUint16(44))).toBe("Black Italic")
+		expect(stat.getUint16(6)).toBe(2)
+		expect(stat.getUint32(28)).toBe(0x6974616c) // ital
+		expect(stat.getUint16(12)).toBe(3)
+		const offsets = stat.getUint32(14)
+		const values = [0, 1, 2].map((index) => {
+			const start = offsets + stat.getUint16(offsets + 2 * index)
+			return [
+				stat.getUint16(start + 2),
+				names.get(stat.getUint16(start + 6)),
+				stat.getInt32(start + 8) / 65536,
+			]
+		})
+		expect(values).toEqual([
+			[0, "Regular", 100],
+			[0, "Black", 900],
+			[1, "Italic", 1],
+		])
+		const hhea = view("hhea")
+		expect([hhea.getInt16(18), hhea.getInt16(20)]).toEqual([1000, 70])
+	})
+
 	it(`serializes conventional GPOS kern Pair Adjustment`, () => {
 		const source = makeGeometricOFont()
 		const bytes = serializeVariableFont(

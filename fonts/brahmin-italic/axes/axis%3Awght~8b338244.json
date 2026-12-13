@@ -1,0 +1,18 @@
+{
+	"default": 130,
+	"id": "axis:wght",
+	"max": 210,
+	"min": 30,
+	"name": "Weight",
+	"tag": "wght",
+	"userMap": [
+		{ "design": 30, "user": 100 },
+		{ "design": 50, "user": 200 },
+		{ "design": 70, "user": 300 },
+		{ "design": 100, "user": 350 },
+		{ "design": 130, "user": 400 },
+		{ "design": 150, "user": 500 },
+		{ "design": 180, "user": 600 },
+		{ "design": 210, "user": 700 }
+	]
+}

@@ -1,0 +1,23 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Nhookleft.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "72ADDBCD-566C-4E96-BE04-C64A03D32232",
+			"name": "Original italic",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "92949EA8-9582-4506-A7CE-20850EE0221C",
+			"name": "Original italic",
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2018-11-29 13:07:24 +0000" },
+	"version": 1
+}

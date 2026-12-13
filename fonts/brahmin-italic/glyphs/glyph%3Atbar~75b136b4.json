@@ -1,0 +1,71 @@
+{
+	"export": true,
+	"id": "glyph:tbar",
+	"layers": [
+		{
+			"advanceWidth": 650,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:t",
+					"id": "component:tbar:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:strokeshortcomb",
+					"id": "component:tbar:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": -16,
+					"y": -36
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 34,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 830,
+			"components": [
+				{
+					"glyphId": "glyph:t",
+					"id": "component:tbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:strokeshortcomb",
+					"id": "component:tbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": -6,
+					"y": -36
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 44,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 708,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:t",
+					"id": "component:tbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:strokeshortcomb",
+					"id": "component:tbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": -27,
+					"y": -13
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 23,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "tbar"
+}

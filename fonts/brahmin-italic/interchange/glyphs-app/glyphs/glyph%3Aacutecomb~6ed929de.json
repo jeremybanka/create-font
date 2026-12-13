@@ -1,0 +1,36 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:acutecomb",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"anchors": [
+				{ "name": "_top", "pos": [300, 768] },
+				{ "name": "top", "pos": [305, 1180] }
+			],
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "99F53433-0173-4D5E-B2A8-DE6E59B180C0",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[426, 1182, "l"],
+						[404, 1127, "o"],
+						[283, 985, "o"],
+						[202, 902, "c"],
+						[242, 902, "l"],
+						[325, 985, "o"],
+						[447, 1125, "o"],
+						[470, 1182, "c"]
+					]
+				}
+			],
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 21:42:31 +0000" },
+	"version": 1
+}

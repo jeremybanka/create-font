@@ -1,0 +1,197 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:caroncomb",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 768
+				},
+				{
+					"id": "anchor:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 300,
+					"y": 1214
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": 300,
+							"y": 910
+						},
+						{
+							"id": "point:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": 580,
+							"y": 1138
+						},
+						{
+							"id": "point:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 557,
+							"y": 1160
+						},
+						{
+							"id": "point:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 300,
+							"y": 946
+						},
+						{
+							"id": "point:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0:4",
+							"mode": "hard",
+							"x": 43,
+							"y": 1160
+						},
+						{
+							"id": "point:caroncomb:A3C9B703-72F4-4F0D-9958-30991330B555:0:5",
+							"mode": "hard",
+							"x": 20,
+							"y": 1138
+						}
+					]
+				}
+			],
+			"leftSideBearing": 20,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 768
+				},
+				{
+					"id": "anchor:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 300,
+					"y": 1214
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": 300,
+							"y": 860
+						},
+						{
+							"id": "point:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": 587,
+							"y": 1054
+						},
+						{
+							"id": "point:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 487,
+							"y": 1144
+						},
+						{
+							"id": "point:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 300,
+							"y": 1020
+						},
+						{
+							"id": "point:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:4",
+							"mode": "hard",
+							"x": 113,
+							"y": 1144
+						},
+						{
+							"id": "point:caroncomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:5",
+							"mode": "hard",
+							"x": 13,
+							"y": 1054
+						}
+					]
+				}
+			],
+			"leftSideBearing": 13,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 768
+				},
+				{
+					"id": "anchor:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 300,
+					"y": 1214
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": 300,
+							"y": 844
+						},
+						{
+							"id": "point:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 596,
+							"y": 1044
+						},
+						{
+							"id": "point:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 534,
+							"y": 1212
+						},
+						{
+							"id": "point:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 300,
+							"y": 1062
+						},
+						{
+							"id": "point:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:4",
+							"mode": "hard",
+							"x": 66,
+							"y": 1212
+						},
+						{
+							"id": "point:caroncomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:5",
+							"mode": "hard",
+							"x": 4,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": 4,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "caroncomb"
+}

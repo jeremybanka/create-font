@@ -1,0 +1,69 @@
+{
+	"export": true,
+	"id": "glyph:abreve",
+	"layers": [
+		{
+			"advanceWidth": 847,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:a",
+					"id": "component:abreve:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:brevecomb",
+					"id": "component:abreve:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 118,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 103.71887357080615,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 890,
+			"components": [
+				{
+					"glyphId": "glyph:a",
+					"id": "component:abreve:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:abreve:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 274,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 88.70405986659907,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 950,
+			"components": [
+				{
+					"glyphId": "glyph:a",
+					"id": "component:abreve:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:abreve:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 40,
+					"y": 72
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 35,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "abreve"
+}

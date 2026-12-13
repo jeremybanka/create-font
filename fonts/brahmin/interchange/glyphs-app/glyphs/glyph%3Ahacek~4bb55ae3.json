@@ -1,0 +1,75 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:hacek",
+	"layers": [
+		{ "layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524" },
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{ "layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2" }
+	],
+	"original": {
+		"fingerprint": "14a8d3acf83b46",
+		"glyph": {
+			"$entries": [
+				["glyphname", 0, "hacek"],
+				["lastChange", 0, "2019-03-05 22:50:09 +0000"],
+				[
+					"layers",
+					0,
+					[
+						{
+							"anchors": [{ "name": "_topright", "pos": [100, 768] }],
+							"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[239, 889, "l"],
+										[371, 889, "l"],
+										[530, 1150, "l"],
+										[397, 1211, "l"]
+									]
+								}
+							],
+							"width": 600
+						},
+						{
+							"anchors": [{ "name": "_topright", "pos": [100, 768] }],
+							"layerId": "21D66A2E-3203-408D-B482-78BB09110413",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[139, 889, "l"],
+										[371, 889, "l"],
+										[530, 1150, "l"],
+										[297, 1211, "l"]
+									]
+								}
+							],
+							"width": 600
+						},
+						{
+							"anchors": [{ "name": "_topright", "pos": [100, 768] }],
+							"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[239, 889, "l"],
+										[271, 889, "l"],
+										[426, 1200, "l"],
+										[397, 1211, "l"]
+									]
+								}
+							],
+							"width": 600
+						}
+					]
+				],
+				["export", 0, 0]
+			]
+		}
+	},
+	"properties": { "lastChange": "2019-03-05 22:50:09 +0000" },
+	"version": 1
+}

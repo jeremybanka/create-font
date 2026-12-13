@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:slash",
+	"layers": [
+		{
+			"advanceWidth": 806,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slash:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:slash:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": -175,
+							"y": -408
+						},
+						{
+							"id": "point:slash:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": -138,
+							"y": -408
+						},
+						{
+							"id": "point:slash:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 989,
+							"y": 1280
+						},
+						{
+							"id": "point:slash:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 952,
+							"y": 1280
+						}
+					]
+				}
+			],
+			"leftSideBearing": -175,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 806,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:slash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -408
+						},
+						{
+							"id": "point:slash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": 129,
+							"y": -408
+						},
+						{
+							"id": "point:slash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 806,
+							"y": 1280
+						},
+						{
+							"id": "point:slash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 677,
+							"y": 1280
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 670,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slash:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:slash:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": -55,
+							"y": -238
+						},
+						{
+							"id": "point:slash:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 133,
+							"y": -238
+						},
+						{
+							"id": "point:slash:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 725,
+							"y": 1280
+						},
+						{
+							"id": "point:slash:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 537,
+							"y": 1280
+						}
+					]
+				}
+			],
+			"leftSideBearing": -55,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "slash"
+}

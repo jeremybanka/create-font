@@ -1,0 +1,56 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:acute.loclPLK",
+	"layers": [
+		{ "layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524" },
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{ "layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2" }
+	],
+	"original": {
+		"fingerprint": "1bc43c359fb3f2",
+		"glyph": {
+			"glyphname": "acute.loclPLK",
+			"lastChange": "2018-11-29 11:05:29 +0000",
+			"layers": [
+				{
+					"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
+					"shapes": [
+						{
+							"$entries": [
+								["ref", 0, "acutecomb.loclPLK"],
+								["pos", 0, [0, -384]]
+							]
+						}
+					],
+					"width": 818
+				},
+				{
+					"layerId": "21D66A2E-3203-408D-B482-78BB09110413",
+					"shapes": [
+						{
+							"$entries": [
+								["ref", 0, "acutecomb.loclPLK"],
+								["pos", 0, [0, -384]]
+							]
+						}
+					],
+					"width": 818
+				},
+				{
+					"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+					"shapes": [
+						{
+							"$entries": [
+								["ref", 0, "acutecomb.loclPLK"],
+								["pos", 0, [0, -384]]
+							]
+						}
+					],
+					"width": 818
+				}
+			]
+		}
+	},
+	"properties": { "lastChange": "2018-11-29 11:05:29 +0000" },
+	"version": 1
+}

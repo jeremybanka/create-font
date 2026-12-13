@@ -1,0 +1,388 @@
+{
+	"export": true,
+	"id": "glyph:six.dnom",
+	"layers": [
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"outgoing": { "x": -21, "y": 5 },
+							"x": 397,
+							"y": 503
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"incoming": { "x": 27, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -133, "y": 0 },
+							"x": 324,
+							"y": 512
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"incoming": { "x": 0, "y": 218 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -142 },
+							"x": 72,
+							"y": 202
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"incoming": { "x": -124, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 123, "y": 0 },
+							"x": 255,
+							"y": -12
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"incoming": { "x": 0, "y": -101 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 109 },
+							"x": 438,
+							"y": 160
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"incoming": { "x": 98, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -63, "y": 0 },
+							"x": 265,
+							"y": 317
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"incoming": { "x": 24, "y": 60 },
+							"mode": "hard",
+							"x": 104,
+							"y": 236
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 0, "y": 160 },
+							"x": 102,
+							"y": 236
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:8",
+							"incoming": { "x": -120, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 26, "y": 0 },
+							"x": 323,
+							"y": 485
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:9",
+							"incoming": { "x": -24, "y": 7 },
+							"mode": "hard",
+							"x": 397,
+							"y": 474
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"points": [
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:0",
+							"incoming": { "x": -85, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 80, "y": 0 },
+							"x": 265,
+							"y": 290
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:1",
+							"incoming": { "x": 0, "y": 100 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -86 },
+							"x": 408,
+							"y": 156
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:2",
+							"incoming": { "x": 106, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -105, "y": 0 },
+							"x": 256,
+							"y": 15
+						},
+						{
+							"id": "point:six.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1:3",
+							"incoming": { "x": 0, "y": -79 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 98 },
+							"x": 103,
+							"y": 157
+						}
+					]
+				}
+			],
+			"leftSideBearing": 72,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"outgoing": { "x": -36, "y": 6 },
+							"x": 622,
+							"y": 622
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"incoming": { "x": 48, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -237, "y": 0 },
+							"x": 493,
+							"y": 633
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"incoming": { "x": 0, "y": 265 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -185 },
+							"x": 82,
+							"y": 253
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"incoming": { "x": -181, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 180, "y": 0 },
+							"x": 348,
+							"y": -22
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"incoming": { "x": 0, "y": -132 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 143 },
+							"x": 615,
+							"y": 199
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"incoming": { "x": 127, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -73, "y": 0 },
+							"x": 387,
+							"y": 389
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"incoming": { "x": 37, "y": 22 },
+							"mode": "hard",
+							"x": 222,
+							"y": 351
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 0, "y": 87 },
+							"x": 218,
+							"y": 351
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:8",
+							"incoming": { "x": -183, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 51, "y": 0 },
+							"x": 507,
+							"y": 511
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:9",
+							"incoming": { "x": -22, "y": 7 },
+							"mode": "hard",
+							"x": 622,
+							"y": 497
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"points": [
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:0",
+							"incoming": { "x": -76, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 69, "y": 0 },
+							"x": 362,
+							"y": 274
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:1",
+							"incoming": { "x": 0, "y": 66 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -57 },
+							"x": 488,
+							"y": 186
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:2",
+							"incoming": { "x": 94, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -92, "y": 0 },
+							"x": 353,
+							"y": 93
+						},
+						{
+							"id": "point:six.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1:3",
+							"incoming": { "x": 0, "y": -53 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 65 },
+							"x": 218,
+							"y": 187
+						}
+					]
+				}
+			],
+			"leftSideBearing": 82,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"outgoing": { "x": -39, "y": 6 },
+							"x": 630,
+							"y": 622
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"incoming": { "x": 50, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -250, "y": 0 },
+							"x": 493,
+							"y": 633
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"incoming": { "x": 0, "y": 265 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -185 },
+							"x": 60,
+							"y": 253
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"incoming": { "x": -190, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 190, "y": 0 },
+							"x": 339,
+							"y": -22
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"incoming": { "x": 0, "y": -132 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 143 },
+							"x": 621,
+							"y": 199
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"incoming": { "x": 127, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -71, "y": 0 },
+							"x": 382,
+							"y": 388
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"incoming": { "x": 31, "y": 19 },
+							"mode": "hard",
+							"x": 230,
+							"y": 355
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 0, "y": 75 },
+							"x": 228,
+							"y": 355
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:8",
+							"incoming": { "x": -155, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 53, "y": 0 },
+							"x": 475,
+							"y": 481
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:9",
+							"incoming": { "x": -41, "y": 6 },
+							"mode": "hard",
+							"x": 630,
+							"y": 469
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"points": [
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:1:0",
+							"incoming": { "x": -62, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 62, "y": 0 },
+							"x": 346,
+							"y": 257
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:1:1",
+							"incoming": { "x": 0, "y": 52 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -45 },
+							"x": 455,
+							"y": 187
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:1:2",
+							"incoming": { "x": 76, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -81, "y": 0 },
+							"x": 344,
+							"y": 113
+						},
+						{
+							"id": "point:six.dnom:21D66A2E-3203-408D-B482-78BB09110413:1:3",
+							"incoming": { "x": 0, "y": -43 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 51 },
+							"x": 228,
+							"y": 188
+						}
+					]
+				}
+			],
+			"leftSideBearing": 60,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "six.dnom"
+}

@@ -1,0 +1,59 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:hungarumlautcomb",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[0, 1017, "l"],
+							[150, 1017, "l"],
+							[150, 1170, "l"],
+							[0, 1170, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[305, 1017, "l"],
+							[455, 1017, "l"],
+							[455, 1170, "l"],
+							[305, 1170, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[0, 1017, "l"],
+							[150, 1017, "l"],
+							[150, 1170, "l"],
+							[0, 1170, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[305, 1017, "l"],
+							[455, 1017, "l"],
+							[455, 1170, "l"],
+							[305, 1170, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 21:36:50 +0000" },
+	"version": 1
+}

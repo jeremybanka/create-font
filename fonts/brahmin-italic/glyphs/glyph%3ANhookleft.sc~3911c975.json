@@ -1,0 +1,323 @@
+{
+	"export": true,
+	"id": "glyph:Nhookleft.sc",
+	"layers": [
+		{
+			"advanceWidth": 1500,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "soft",
+							"outgoing": { "x": -9, "y": -134 },
+							"x": 206,
+							"y": -99
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"incoming": { "x": 112, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -44, "y": 0 },
+							"x": 40,
+							"y": -310
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"incoming": { "x": 36, "y": -22 },
+							"mode": "hard",
+							"x": -96,
+							"y": -276
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"outgoing": { "x": 37, "y": -19 },
+							"x": -98,
+							"y": -309
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:4",
+							"incoming": { "x": -48, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 129, "y": 0 },
+							"x": 38,
+							"y": -340
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:5",
+							"incoming": { "x": -10, "y": -152 },
+							"mode": "soft",
+							"x": 238,
+							"y": -99
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:6",
+							"mode": "hard",
+							"x": 314,
+							"y": 990
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:7",
+							"mode": "hard",
+							"x": 318,
+							"y": 990
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:8",
+							"mode": "hard",
+							"x": 1231,
+							"y": -30
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:9",
+							"mode": "hard",
+							"x": 1306,
+							"y": 1044
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:10",
+							"mode": "hard",
+							"x": 1274,
+							"y": 1044
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:11",
+							"mode": "hard",
+							"x": 1205,
+							"y": 54
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:12",
+							"mode": "hard",
+							"x": 1201,
+							"y": 54
+						},
+						{
+							"id": "point:Nhookleft.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:13",
+							"mode": "hard",
+							"x": 288,
+							"y": 1074
+						}
+					]
+				}
+			],
+			"leftSideBearing": -98,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1376,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "soft",
+							"outgoing": { "x": -6, "y": -93 },
+							"x": 166,
+							"y": -100
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"incoming": { "x": 58, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -44, "y": 0 },
+							"x": 60,
+							"y": -220
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"incoming": { "x": 48, "y": -20 },
+							"mode": "hard",
+							"x": -100,
+							"y": -185
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"outgoing": { "x": 46, "y": -19 },
+							"x": -108,
+							"y": -309
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:4",
+							"incoming": { "x": -55, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 147, "y": 0 },
+							"x": 59,
+							"y": -340
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:5",
+							"incoming": { "x": -10, "y": -152 },
+							"mode": "soft",
+							"x": 306,
+							"y": -100
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:6",
+							"mode": "hard",
+							"x": 365,
+							"y": 746
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:7",
+							"mode": "hard",
+							"x": 369,
+							"y": 746
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:8",
+							"mode": "hard",
+							"x": 1147,
+							"y": -30
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:9",
+							"mode": "hard",
+							"x": 1222,
+							"y": 1044
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:10",
+							"mode": "hard",
+							"x": 1082,
+							"y": 1044
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:11",
+							"mode": "hard",
+							"x": 1030,
+							"y": 298
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:12",
+							"mode": "hard",
+							"x": 1026,
+							"y": 298
+						},
+						{
+							"id": "point:Nhookleft.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:13",
+							"mode": "hard",
+							"x": 248,
+							"y": 1074
+						}
+					]
+				}
+			],
+			"leftSideBearing": -108,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1316,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -93 },
+							"x": 150,
+							"y": 0
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"incoming": { "x": 58, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -44, "y": 0 },
+							"x": 52,
+							"y": -120
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"incoming": { "x": 49, "y": -10 },
+							"mode": "hard",
+							"x": -110,
+							"y": -95
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"outgoing": { "x": 48, "y": -9 },
+							"x": -110,
+							"y": -319
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:4",
+							"incoming": { "x": -85, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 217, "y": 0 },
+							"x": 90,
+							"y": -340
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:5",
+							"incoming": { "x": 0, "y": -152 },
+							"mode": "soft",
+							"x": 370,
+							"y": -100
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:6",
+							"mode": "hard",
+							"x": 370,
+							"y": 596
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:7",
+							"mode": "hard",
+							"x": 374,
+							"y": 596
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:8",
+							"mode": "hard",
+							"x": 1166,
+							"y": -60
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:9",
+							"mode": "hard",
+							"x": 1166,
+							"y": 1044
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:10",
+							"mode": "hard",
+							"x": 946,
+							"y": 1044
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:11",
+							"mode": "hard",
+							"x": 946,
+							"y": 448
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:12",
+							"mode": "hard",
+							"x": 942,
+							"y": 448
+						},
+						{
+							"id": "point:Nhookleft.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:13",
+							"mode": "hard",
+							"x": 150,
+							"y": 1104
+						}
+					]
+				}
+			],
+			"leftSideBearing": -110,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"metricsKeys": { "right": "N.sc" },
+	"name": "Nhookleft.sc"
+}

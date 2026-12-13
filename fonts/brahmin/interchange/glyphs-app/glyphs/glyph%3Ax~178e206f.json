@@ -1,0 +1,59 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:x",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[174, 768, "l"],
+							[124, 768, "l"],
+							[716, 0, "l"],
+							[766, 0, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[157, 0, "l"],
+							[749, 768, "l"],
+							[699, 768, "l"],
+							[107, 0, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[228, 768, "l"],
+							[178, 768, "l"],
+							[770, 0, "l"],
+							[820, 0, "l"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[211, 0, "l"],
+							[803, 768, "l"],
+							[753, 768, "l"],
+							[161, 0, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		}
+	],
+	"properties": { "lastChange": "2018-12-03 23:07:24 +0000" },
+	"version": 1
+}

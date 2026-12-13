@@ -1,0 +1,146 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:l.fl",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[-77, 1280, "l"],
+							[-77, 1160, "l"],
+							[282, 1160, "l"],
+							[282, 1280, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[-77, 1280, "l"],
+							[-77, 1160, "l"],
+							[282, 1160, "l"],
+							[282, 1280, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "A3C9B703-72F4-4F0D-9958-30991330B555"
+		}
+	],
+	"original": {
+		"fingerprint": "05f79edcef3036",
+		"glyph": {
+			"$entries": [
+				["glyphname", 0, "l.fl"],
+				["lastChange", 0, "2018-11-29 13:07:24 +0000"],
+				[
+					"layers",
+					0,
+					[
+						{
+							"anchors": [
+								{ "name": "bottom", "pos": [197, 0] },
+								{ "name": "center", "pos": [319, 554] },
+								{ "name": "top", "pos": [197, 1178] },
+								{ "name": "topright", "pos": [251, 768] }
+							],
+							"background": {
+								"shapes": [
+									{
+										"closed": 1,
+										"nodes": [
+											[-77, 1280, "l"],
+											[-77, 1160, "l"],
+											[282, 1160, "l"],
+											[282, 1280, "l"]
+										]
+									}
+								]
+							},
+							"layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[119, 0, "l"],
+										[239, 0, "l"],
+										[307, 1280, "l"],
+										[187, 1280, "l"]
+									]
+								}
+							],
+							"width": 400
+						},
+						{
+							"anchors": [
+								{ "name": "bottom", "pos": [208, 0] },
+								{ "name": "center", "pos": [205, 630] },
+								{ "name": "top", "pos": [208, 1222] },
+								{ "name": "topright", "pos": [360, 768] }
+							],
+							"layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[100, 0, "l"],
+										[310, 0, "l"],
+										[310, 1280, "l"],
+										[100, 1280, "l"]
+									]
+								}
+							],
+							"width": 410
+						},
+						{
+							"anchors": [
+								{ "name": "bottom", "pos": [197, 0] },
+								{ "name": "center", "pos": [319, 554] },
+								{ "name": "top", "pos": [197, 1178] },
+								{ "name": "topright", "pos": [251, 768] }
+							],
+							"background": {
+								"shapes": [
+									{
+										"closed": 1,
+										"nodes": [
+											[-77, 1280, "l"],
+											[-77, 1160, "l"],
+											[282, 1160, "l"],
+											[282, 1280, "l"]
+										]
+									}
+								]
+							},
+							"layerId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[119, 0, "l"],
+										[239, 0, "l"],
+										[307, 1280, "l"],
+										[187, 1280, "l"]
+									]
+								}
+							],
+							"width": 400
+						}
+					]
+				],
+				["export", 0, 0]
+			]
+		}
+	},
+	"properties": { "lastChange": "2018-11-29 13:07:24 +0000" },
+	"version": 1
+}
