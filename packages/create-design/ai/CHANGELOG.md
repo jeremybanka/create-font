@@ -1,5 +1,11 @@
 # @create-design/ai
 
+## 0.0.24
+
+### Patch Changes
+
+- @create-design/source@0.4.23
+
 ## 0.0.23
 
 ### Patch Changes

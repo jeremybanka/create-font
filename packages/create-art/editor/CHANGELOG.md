@@ -1,5 +1,12 @@
 # @create-art/editor
 
+## 0.2.5
+
+### Patch Changes
+
+- Updated dependencies [8d95d93]
+  - @create-art/vector-geometry@0.0.6
+
 ## 0.2.4
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @create-art/source-format
 
+## 0.2.21
+
+### Patch Changes
+
+- f81b4e0: Canonical formatting keeps a package manifest's member order. Node and
+  TypeScript take the first matching condition in `exports`, so sorting
+  `default` ahead of `types` broke type resolution. Source units are formatted
+  under their own paths, so the editor writes a font's `package.json` in the
+  form `source-format check` accepts.
+- d4cec13: Update `SOURCE_FORMAT_DPRINT_VERSION` to report dprint 0.66.3 as the reference CLI.
+
 ## 0.2.20
 
 ### Patch Changes
