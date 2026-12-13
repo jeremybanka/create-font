@@ -70,6 +70,9 @@ export default {
 				"vscode",
 			],
 		},
+		"fonts/brahmin": {
+			entry: ["package-family.ts"],
+		},
 		"packages/create-art/editor": {
 			entry: ["src/index.ts!", "scripts/**/*.{ts,tsx,js,mjs,cjs}"],
 			project: [
