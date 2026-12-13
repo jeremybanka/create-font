@@ -111,6 +111,16 @@ describe(`font workspace discovery`, () => {
 		)
 	})
 
+	it(`selects the working directory when it is a font project`, async () => {
+		const { projectRoot } = await copyDevelopmentFont()
+
+		expect(await selectFontProject(projectRoot)).toEqual({
+			name: `workbench-sans`,
+			path: `.`,
+			root: projectRoot,
+		})
+	})
+
 	it(`ignores a symlinked font project that escapes the workspace`, async () => {
 		const workspaceRoot = await mkdtemp(
 			resolve(tmpdir(), `create-font-workspace-symlink-`),
@@ -336,6 +346,31 @@ describe(`filesystem font source service`, () => {
 		expect(
 			diagnostics.filter(({ trigger }) => trigger === `read-snapshot`),
 		).toHaveLength(1)
+	})
+
+	it(`reads only source directories, so the project can be a workspace package`, async () => {
+		const { projectRoot } = await copyDevelopmentFont()
+		const before = await (
+			await createFileSystemSourceService(projectRoot)
+		).readManifest()
+		// What a package manager, a build and a specimen test leave beside the
+		// source: linked dependencies, built files and JSON manifests.
+		await mkdir(resolve(projectRoot, `node_modules`), { recursive: true })
+		await symlink(projectRoot, resolve(projectRoot, `node_modules`, `self`))
+		await mkdir(resolve(projectRoot, `dist`), { recursive: true })
+		await writeFile(resolve(projectRoot, `dist`, `index.json`), `{}`)
+		await mkdir(resolve(projectRoot, `tests`, `specimen`), { recursive: true })
+		await writeFile(
+			resolve(projectRoot, `tests`, `specimen`, `manifest.json`),
+			`{}`,
+		)
+
+		const after = await (
+			await createFileSystemSourceService(projectRoot)
+		).readManifest()
+		expect(after.units.map(({ path }) => path)).toEqual(
+			before.units.map(({ path }) => path),
+		)
 	})
 
 	it(`reads a validated project and writes one revisioned unit`, async () => {

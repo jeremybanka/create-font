@@ -19,6 +19,14 @@ export const sourceFormatJsonConfiguration = Object.freeze({
 	"packageJson.applyConventions": true,
 } as const)
 
+/**
+ * Whether a path names a package manifest, whose member order is kept. dprint
+ * orders its top-level fields by package.json convention.
+ */
+export function isPackageManifestPath(filePath: string): boolean {
+	return /(?:^|[\\/])package\.json$/u.test(filePath)
+}
+
 export const sourceFormatFeaConfiguration = Object.freeze({
 	...sourceFormatConfiguration,
 	useTabs: false,
@@ -36,8 +44,15 @@ export type SourceJsonValue =
  * Produce the semantic seed supplied to dprint. Object names are recursively
  * sorted while array order, JSON string escaping, and finite number spellings
  * remain authored facts. Negative zero is retained explicitly.
+ *
+ * With `sortKeys: false`, object member order is an authored fact too. A
+ * package manifest needs that: Node and TypeScript take the first matching
+ * condition in `exports`, so `types` has to stay ahead of `default`.
  */
-export function stringifySourceJson(value: SourceJsonValue): string {
+export function stringifySourceJson(
+	value: SourceJsonValue,
+	options: Readonly<{ sortKeys?: boolean }> = {},
+): string {
 	if (value === null) return "null"
 	if (typeof value === "boolean") return value ? "true" : "false"
 	if (typeof value === "number") {
@@ -48,14 +63,14 @@ export function stringifySourceJson(value: SourceJsonValue): string {
 	}
 	if (typeof value === "string") return JSON.stringify(value)
 	if (Array.isArray(value)) {
-		return `[${value.map((item) => stringifySourceJson(item)).join(",")}]`
+		return `[${value.map((item) => stringifySourceJson(item, options)).join(",")}]`
 	}
 	const record = value as { readonly [key: string]: SourceJsonValue }
-	return `{${Object.keys(record)
-		.sort()
+	const keys = Object.keys(record)
+	return `{${(options.sortKeys === false ? keys : keys.sort())
 		.map(
 			(key) =>
-				`${JSON.stringify(key)}:${stringifySourceJson(record[key] ?? null)}`,
+				`${JSON.stringify(key)}:${stringifySourceJson(record[key] ?? null, options)}`,
 		)
 		.join(",")}}`
 }

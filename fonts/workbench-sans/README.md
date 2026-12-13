@@ -10,4 +10,4 @@ Regenerate the checked-in source with `node scripts/workbench-sans.ts`.
 
 From the repository root, build the installable variable TrueType artifact with
 `pnpm font build workbench-sans`. The deterministic output is written to
-`artifacts/workbench-sans/WorkbenchSans-Text.ttf`.
+`fonts/workbench-sans/dist/workbench-sans.ttf`.

@@ -15,9 +15,40 @@ The project was imported from Glyphs with
 writes the original Glyphs file back byte for byte. That makes it the
 repository's real-world round-trip and layout fixture.
 
-From the repository root, build the variable TrueType font with
-`pnpm font build theia`. The output is written to
-`artifacts/theia/Theia040-Medium.ttf`.
+## Using Theia
+
+Theia is published to npm as `@librefonts/theia`, so an application depends
+on an exact version of the font like any other package, and upgrades it the
+same way. The package holds the variable font, a stylesheet and a typed
+description of the font:
+
+```ts
+import "@librefonts/theia/font.css"
+import theia from "@librefonts/theia"
+
+document.body.style.fontFamily = `${theia.family}, monospace`
+```
+
+- `@librefonts/theia/font.css` declares `@font-face` for the family "Theia"
+  over its whole weight range, 100 to 500. Its `url()` is relative, so a
+  bundler such as Vite or webpack copies the font into the build with a
+  content hash, and a font upgrade changes the cache key.
+- The default export describes the font: family, version, weight axis, named
+  instances, layout features and vertical metrics. Its types are the literal
+  values, so a weight outside the axis or a feature the font lacks fails to
+  type-check.
+- `@librefonts/theia/theia.ttf` is the font itself, for desktop installs and
+  native apps.
+
+The npm version is the font's version: the build writes it into the font
+revision and version string, so the version in a lockfile is the version the
+font reports.
+
+## Building
+
+The package's `build` script, `font build`, writes `dist/`: the variable
+TrueType font, the stylesheet and the description. From the repository root,
+`pnpm font build theia` does the same.
 
 Theia's version is the `version` in `package.json`, so changesets bumps it
 like any package in the workspace: add a changeset for `@librefonts/theia`,
@@ -27,4 +58,4 @@ version string, and the unique ID from it. While Theia is in beta,
 0.4.0 installs as "Theia 0.4.0" beside earlier releases.
 
 Theia is licensed under the Mozilla Public License, version 2.0; see
-`fonts/theia.MPL.txt`.
+`LICENSE`.
