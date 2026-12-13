@@ -1,5 +1,19 @@
 # @create-design/editor
 
+## 0.3.25
+
+### Patch Changes
+
+- Updated dependencies [8d95d93]
+  - @create-art/vector-geometry@0.0.6
+  - @create-design/text@0.0.24
+  - @create-art/editor@0.2.5
+  - @create-design/model@0.2.23
+  - @create-design/source@0.4.23
+  - @create-design/pdf@0.1.25
+  - @create-design/png@0.1.23
+  - @create-design/svg@0.1.23
+
 ## 0.3.24
 
 ### Patch Changes

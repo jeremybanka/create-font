@@ -1,6 +1,6 @@
 {
 	"name": "@create-font/states",
-	"version": "0.7.4",
+	"version": "0.8.0",
 	"description": "Atom.io state and compilation model for variable-font editors",
 	"repository": {
 		"type": "git",
