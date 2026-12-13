@@ -16,6 +16,13 @@ runs:
         version: 2026.11.16
         install_args: ${{ inputs.packages }}
 
+    # `mise exec` otherwise installs every tool in mise.toml first, so a
+    # script that runs cargo through it would compile fontspector in jobs
+    # that never asked for it.
+    - name: Keep mise to the job's tools
+      shell: bash
+      run: echo "MISE_EXEC_AUTO_INSTALL=false" >> "$GITHUB_ENV"
+
     - name: Install Dependencies
       shell: bash
       run: pnpm install --frozen-lockfile

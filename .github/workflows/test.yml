@@ -245,6 +245,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+        with:
+          packages: ni node pnpm rust cargo:wasm-bindgen-cli bun@1.3.14
       - uses: ./.github/actions/setup-node-test-runtime
       - name: Build Create Font packages
         run: >-
