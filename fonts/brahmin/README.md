@@ -82,5 +82,8 @@ pnpm font export brahmin --glyphs=Brahmin.glyphs
 pnpm font export brahmin-italic --glyphs=Brahmin-Italic.glyphs
 ```
 
-The font and its sources are licensed under the Mozilla Public License,
-version 2.0. See [LICENSE](./LICENSE).
+## License
+
+You may use both styles of Brahmin and their sources under either the
+[Mozilla Public License 2.0](./LICENSE) or the
+[SIL Open Font License 1.1](./OFL.txt). No Reserved Font Names are declared.

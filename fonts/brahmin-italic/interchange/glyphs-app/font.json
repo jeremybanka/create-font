@@ -1867,8 +1867,14 @@
 					{ "key": "copyrights", "value": "Copyright 2017 Jeremy Banka" },
 					{ "key": "designers", "value": "Jeremy Banka" },
 					{ "key": "designerURL", "value": "jeremybanka.com" },
-					{ "key": "licenses", "value": "Mozilla Public License Version 2.0" },
-					{ "key": "licenseURL", "value": "https://www.mozilla.org/MPL/2.0/" }
+					{
+						"key": "licenses",
+						"value": "You may use this font under either the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/) or the SIL Open Font License 1.1 (https://openfontlicense.org/), at your choice. No Reserved Font Names are declared."
+					},
+					{
+						"key": "licenseURL",
+						"value": "https://github.com/jeremybanka/create-font/blob/main/fonts/brahmin-italic/LICENSE"
+					}
 				]
 			],
 			["stems", 0, []],

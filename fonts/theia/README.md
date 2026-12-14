@@ -12,7 +12,7 @@ values stay in the source for when the lowercase is drawn.
 The project was imported from Glyphs with
 `create-font theia --from=Theia.glyphs`. It keeps the Glyphs-only data under
 `interchange/glyphs-app/`, so `pnpm font export theia --glyphs=Theia.glyphs`
-writes the original Glyphs file back byte for byte. That makes it the
+exports the current project with its updated license notice. That makes it the
 repository's real-world round-trip and layout fixture.
 
 ## Using Theia
@@ -66,5 +66,8 @@ version string, and the unique ID from it. While Theia is in beta,
 `versionInFamilyName` in `names.json` adds the version to the family, so
 0.4.0 installs as "Theia 0.4.0" beside earlier releases.
 
-Theia is licensed under the Mozilla Public License, version 2.0; see
-`LICENSE`.
+## License
+
+You may use Theia and its sources under either the
+[Mozilla Public License 2.0](./LICENSE) or the
+[SIL Open Font License 1.1](./OFL.txt). No Reserved Font Names are declared.

@@ -14,3 +14,9 @@ drawings.
 To inspect the layers in Glyphs, run
 `pnpm font export brahmin-italic --glyphs=Brahmin-Italic.glyphs` at the
 repository root.
+
+## License
+
+You may use Brahmin Italic and its sources under either the
+[Mozilla Public License 2.0](./LICENSE) or the
+[SIL Open Font License 1.1](./OFL.txt). No Reserved Font Names are declared.

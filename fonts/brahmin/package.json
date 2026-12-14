@@ -7,7 +7,7 @@
 		"url": "https://github.com/jeremybanka/create-font",
 		"directory": "fonts/brahmin"
 	},
-	"license": "MPL-2.0",
+	"license": "(MPL-2.0 OR OFL-1.1)",
 	"sideEffects": ["*.css"],
 	"type": "module",
 	"exports": {
@@ -24,7 +24,7 @@
 		},
 		"./brahmin-italic.ttf": "./dist/Brahmin-Italic.ttf"
 	},
-	"files": ["dist", "LICENSE", "README.md"],
+	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
 	"scripts": {
 		"build": "font build && font build --root=../brahmin-italic && node package-family.ts",
 		"lint": "font check && font check --root=../brahmin-italic",

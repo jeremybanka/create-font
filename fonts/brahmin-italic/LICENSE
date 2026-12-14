@@ -1,14 +1,20 @@
 Copyright 2017 Jeremy Banka
 
-The Brahmin font, including its source under fonts/brahmin/** and
-fonts/brahmin-italic/**, is licensed under the Mozilla Public License,
-version 2.0 (SPDX: MPL-2.0).
+Brahmin (upright and italic) and its sources are available under either
+of the following licenses, at your choice.
+
+- Mozilla Public License, version 2.0 (full text below)
+- SIL Open Font License, version 1.1 (full text in OFL.txt)
+
+SPDX-License-Identifier: (MPL-2.0 OR OFL-1.1)
+
+No Reserved Font Names are declared under the SIL Open Font License.
+
+If you choose the Mozilla Public License, the following notice applies.
 
 This Source Code Form is subject to the terms of the Mozilla Public License,
 v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain
 one at https://mozilla.org/MPL/2.0/.
-
-The full license follows.
 
  Mozilla Public License Version 2.0
 ==================================
