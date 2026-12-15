@@ -29,7 +29,7 @@
 		"build": "font build && font build --root=../brahmin-italic && node package-family.ts",
 		"lint": "font check && font check --root=../brahmin-italic",
 		"test": "vp test",
-		"fontspector": "fontspector --error-code-on fail dist/brahmin.ttf dist/Brahmin-Italic.ttf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/brahmin.ttf dist/Brahmin-Italic.ttf && fontspector --error-code-on fail dist/brahmin.ttf dist/Brahmin-Italic.ttf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

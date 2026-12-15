@@ -53,6 +53,12 @@ export interface FontNamesSource {
 	readonly postScriptName: string
 	readonly typographicFamily: string
 	readonly typographicSubfamily: string
+	readonly copyright?: string
+	readonly designer?: string
+	readonly description?: string
+	readonly designerUrl?: string
+	readonly license?: string
+	readonly licenseUrl?: string
 }
 
 export interface FontMetricsSource {
@@ -211,6 +217,12 @@ export interface FontNames {
 	readonly postScriptName: PostScriptName
 	readonly typographicFamily: NonEmptyString
 	readonly typographicSubfamily: NonEmptyString
+	readonly copyright?: NonEmptyString
+	readonly designer?: NonEmptyString
+	readonly description?: NonEmptyString
+	readonly designerUrl?: NonEmptyString
+	readonly license?: NonEmptyString
+	readonly licenseUrl?: NonEmptyString
 }
 
 export interface FontMetrics {

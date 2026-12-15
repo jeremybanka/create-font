@@ -24,7 +24,7 @@
 		"build": "font build",
 		"lint": "font check",
 		"test": "vp test",
-		"fontspector": "fontspector --error-code-on fail dist/theia.ttf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/theia.ttf && fontspector --error-code-on fail dist/theia.ttf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

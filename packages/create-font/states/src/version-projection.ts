@@ -21,15 +21,9 @@ export function projectFontNames(
 	names: EditorFontNamesSource,
 	version: FontVersion,
 ): ProjectionResult<FontNamesSource> {
-	let named = {
-		family: names.family,
-		subfamily: names.subfamily,
-		fullName: names.fullName,
-		postScriptName: names.postScriptName,
-		typographicFamily: names.typographicFamily,
-		typographicSubfamily: names.typographicSubfamily,
-	}
-	if (names.versionInFamilyName === true) {
+	const { vendorId, versionInFamilyName, ...authored } = names
+	let named = authored
+	if (versionInFamilyName === true) {
 		const versioned = versionedFontNames(named, version)
 		if (!versioned.ok) {
 			return projectionFailure([
@@ -44,7 +38,7 @@ export function projectFontNames(
 	}
 	return projectionSuccess({
 		...named,
-		uniqueId: uniqueIdOf(version, names.vendorId, named.postScriptName),
+		uniqueId: uniqueIdOf(version, vendorId, named.postScriptName),
 		version: versionStringOf(version),
 	})
 }

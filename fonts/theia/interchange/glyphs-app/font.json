@@ -944,7 +944,7 @@
 				"values": [
 					{
 						"language": "dflt",
-						"value": "© Jeremy Banka"
+						"value": "Copyright 2020 The Theia Project Authors (https://github.com/jeremybanka/create-font)"
 					}
 				]
 			},
@@ -952,19 +952,25 @@
 				"key": "designers",
 				"values": [{ "language": "dflt", "value": "Jeremy Banka" }]
 			},
-			{ "key": "designerURL", "value": "www.jeremybanka.com" },
+			{ "key": "designerURL", "value": "https://jeremybanka.com" },
 			{
 				"key": "licenses",
 				"values": [
 					{
 						"language": "dflt",
-						"value": "You may use this font under either the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/) or the SIL Open Font License 1.1 (https://openfontlicense.org/), at your choice. No Reserved Font Names are declared."
+						"value": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
 					}
 				]
 			},
+			{ "key": "licenseURL", "value": "https://openfontlicense.org" },
 			{
-				"key": "licenseURL",
-				"value": "https://github.com/jeremybanka/create-font/blob/main/fonts/theia/LICENSE"
+				"key": "descriptions",
+				"values": [
+					{
+						"language": "dflt",
+						"value": "Theia is available under the SIL Open Font License 1.1 or Mozilla Public License 2.0. See https://github.com/jeremybanka/create-font/tree/main/fonts/theia"
+					}
+				]
 			}
 		],
 		"stems": [{ "horizontal": 1, "name": "hStem0" }, { "name": "vStem0" }],
@@ -2072,8 +2078,14 @@
 			"xHeight": 864
 		},
 		"names": {
+			"copyright": "Copyright 2020 The Theia Project Authors (https://github.com/jeremybanka/create-font)",
+			"description": "Theia is available under the SIL Open Font License 1.1 or Mozilla Public License 2.0. See https://github.com/jeremybanka/create-font/tree/main/fonts/theia",
+			"designer": "Jeremy Banka",
+			"designerUrl": "https://jeremybanka.com",
 			"family": "Theia Medium",
 			"fullName": "Theia Medium",
+			"license": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+			"licenseUrl": "https://openfontlicense.org",
 			"postScriptName": "Theia-Medium",
 			"subfamily": "Regular",
 			"typographicFamily": "Theia",

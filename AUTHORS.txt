@@ -1,0 +1,3 @@
+# Copyright holders for the Theia and Brahmin font projects, including Brahmin Italic.
+
+Jeremy Banka

@@ -21,6 +21,12 @@ released like any other. Theia (`fonts/theia`) is the model. Its
 | `test`        | `vp test`                                 | The checked-in specimens match the font as it renders now.              |
 | `fontspector` | `fontspector --error-code-on fail <font>` | The built font passes Google's quality checks with no FAIL diagnostics. |
 
+Theia and Brahmin also run the Google Fonts licensing checks before the
+universal profile. Pass the built fonts and the matching `OFL.txt` together
+in one directory so Fontspector checks the notice against the actual files.
+Name IDs 13 and 14 carry the standard OFL notice and URL. ID 10 explains
+the additional MPL option and links to the sources.
+
 The specimen test renders the font's standard specimens with
 `create-font/specimen` and compares each with the pages checked in under
 `tests/__pdf_artifacts__`, using `mondrian.pdf`'s artifact matcher:

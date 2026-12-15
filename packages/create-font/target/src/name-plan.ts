@@ -1,5 +1,14 @@
 import type { CanonicalEncodingInput } from "./encoding.ts"
 
+export const optionalNameIds = {
+	copyright: 0,
+	designer: 9,
+	description: 10,
+	designerUrl: 12,
+	license: 13,
+	licenseUrl: 14,
+} as const
+
 const NAME_ID_START = 256
 
 interface NameRecordPlan {
@@ -30,6 +39,13 @@ export function createNamePlan(
 		{ id: 16, value: String(font.names.typographicFamily) },
 		{ id: 17, value: String(font.names.typographicSubfamily) },
 	]
+	for (const key of Object.keys(
+		optionalNameIds,
+	) as (keyof typeof optionalNameIds)[]) {
+		const value = font.names[key]
+		if (value !== undefined) records.push({ id: optionalNameIds[key], value })
+	}
+	records.sort((a, b) => a.id - b.id)
 	let nextId = NAME_ID_START
 	const axisNameIds = font.axes.map((axis) => {
 		const id = nextId

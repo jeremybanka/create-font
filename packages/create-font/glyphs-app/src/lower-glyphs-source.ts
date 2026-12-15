@@ -41,6 +41,7 @@ import { automaticFeatureGlyphs } from "./automatic-features.ts"
 import {
 	CREATE_FONT_USER_DATA_KEY,
 	importedFontInfo,
+	nameProperties,
 } from "./font-info-write-back.ts"
 import { postScriptFamilyName } from "./postscript-names.ts"
 import {
@@ -259,6 +260,32 @@ function customParameters(root: PlistDictionary): Map<string, PlistValue> {
 				: [[name, parameter.value] as const]
 		}),
 	)
+}
+
+/** Keep translations in the interchange. Project only the default string. */
+function readFontNameProperties(
+	root: PlistDictionary,
+	format: 2 | 3 | 4,
+	parameters: ReadonlyMap<string, PlistValue>,
+) {
+	const metadata: Partial<Record<(typeof nameProperties)[number][0], string>> =
+		{}
+	const properties = dictionaries(root.properties)
+	for (const [key, property, legacy] of nameProperties) {
+		let value: string | undefined
+		if (format === 2) {
+			value = string(root[legacy] ?? parameters.get(legacy))
+		} else {
+			const item = properties.find((p) => p.key === property)
+			if (!item) continue
+			const translated = dictionaries(item.values).find(
+				(p) => p.language === "dflt",
+			)
+			value = string(translated?.value ?? item.value)
+		}
+		if (value?.trim()) metadata[key] = value
+	}
+	return metadata
 }
 
 function axisDefinitions(root: PlistDictionary): readonly {
@@ -1888,6 +1915,7 @@ export function lowerGlyphsSource(
 		createdAt: createdAt ?? "1970-01-01T00:00:00Z",
 		names: {
 			...legacy,
+			...readFontNameProperties(root, formatVersion, parameters),
 			...(versionInFamilyName ? { versionInFamilyName } : {}),
 			fullName: `${family} ${subfamily}`,
 			// Glyphs keeps a short vendor ID unpadded; OS/2 pads it to four bytes.
