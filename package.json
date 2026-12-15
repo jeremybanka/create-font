@@ -42,7 +42,7 @@
 		"@dprint/oxc": "0.55.0",
 		"@dprint/toml": "0.11.3",
 		"@types/node": "26.6.12",
-		"@types/react": "19.3.3",
+		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
 		"agents.yaml": "0.3.0",
 		"create-design": "workspace:*",
