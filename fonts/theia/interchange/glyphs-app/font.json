@@ -941,12 +941,7 @@
 		"properties": [
 			{
 				"key": "copyrights",
-				"values": [
-					{
-						"language": "dflt",
-						"value": "© Jeremy Banka"
-					}
-				]
+				"values": [{ "language": "dflt", "value": "© Jeremy Banka" }]
 			},
 			{
 				"key": "designers",
