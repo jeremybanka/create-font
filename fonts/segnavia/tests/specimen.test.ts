@@ -11,13 +11,13 @@ import { beforeAll, describe, expect, it } from "vitest"
 // The checked-in pages under __pdf_artifacts__ are the font as it renders
 // now. Running the tests locally redraws them; in CI a page that differs
 // fails, so a change to the font lands with its new specimens.
-describe.each(["brahmin", "brahmin-italic"])(`%s specimens`, (project) => {
+describe.each(["segnavia", "segnavia-italic"])(`%s specimens`, (project) => {
 	let specimens: Specimens
 
 	beforeAll(async () => {
 		specimens = await renderProjectSpecimens(
 			resolve(import.meta.dirname, `../..`, project),
-			{ theme: { color: `#d49862`, word: `Brahmin` } },
+			{ theme: { color: `#d49862`, word: `Segnavia` } },
 		)
 	}, 120_000)
 
@@ -32,7 +32,7 @@ describe.each(["brahmin", "brahmin-italic"])(`%s specimens`, (project) => {
 		`match the checked-in %s specimen`,
 		async (name) => {
 			await expect(specimens[name]).toMatchPdfArtifact(
-				project === "brahmin" ? name : `italic-${name}`,
+				project === "segnavia" ? name : `italic-${name}`,
 				{ resolution: 96 },
 			)
 		},

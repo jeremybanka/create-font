@@ -1,11 +1,11 @@
 {
-	"name": "@librefonts/brahmin",
+	"name": "@librefonts/segnavia",
 	"version": "1.0.0",
-	"description": "Brahmin, a variable sans serif by Jeremy Banka in upright and italic styles",
+	"description": "Segnavia, a variable sans serif by Jeremy Banka in upright and italic styles",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/jeremybanka/create-font",
-		"directory": "fonts/brahmin"
+		"directory": "fonts/segnavia"
 	},
 	"license": "(MPL-2.0 OR OFL-1.1)",
 	"sideEffects": ["*.css"],
@@ -16,20 +16,20 @@
 			"types": "./dist/font.css.d.ts",
 			"default": "./dist/font.css"
 		},
-		"./brahmin.ttf": "./dist/brahmin.ttf",
+		"./segnavia.ttf": "./dist/segnavia.ttf",
 		"./package.json": "./package.json",
 		"./italic": {
 			"types": "./dist/italic.d.ts",
 			"default": "./dist/italic.js"
 		},
-		"./brahmin-italic.ttf": "./dist/Brahmin-Italic.ttf"
+		"./segnavia-italic.ttf": "./dist/Segnavia-Italic.ttf"
 	},
 	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
 	"scripts": {
-		"build": "font build && font build --root=../brahmin-italic && node package-family.ts",
-		"lint": "font check && font check --root=../brahmin-italic",
+		"build": "font build && font build --root=../segnavia-italic && node package-family.ts",
+		"lint": "font check && font check --root=../segnavia-italic",
 		"test": "vp test",
-		"fontspector": "fontspector --error-code-on fail dist/brahmin.ttf dist/Brahmin-Italic.ttf"
+		"fontspector": "fontspector --error-code-on fail dist/segnavia.ttf dist/Segnavia-Italic.ttf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

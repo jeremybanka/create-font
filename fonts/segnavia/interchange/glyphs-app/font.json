@@ -834,1082 +834,884 @@
 		{ "name": "IJacute.sc" }
 	],
 	"document": {
-		"$entries": [
-			[".appVersion", 0, "3032"],
-			[".formatVersion", 0, 3],
-			[
-				"axes",
-				0,
-				[{
-					"$entries": [
-						["name", 0, "Weight"],
-						["tag", 0, "wght"],
-						["default", 0, 130]
-					]
-				}]
-			],
-			[
-				"customParameters",
-				0,
-				[
-					{ "name": "copyright", "value": "Copyright 2017 Jeremy Banka" },
-					{ "name": "designer", "value": "Jeremy Banka" },
-					{ "name": "vendorID", "value": "LF" }
-				]
-			],
-			["date", 0, "2015-01-11 01:20:28 +0000"],
-			["familyName", 0, "Brahmin"],
-			[
-				"fontMaster",
-				0,
-				[
-					{
-						"axesValues": [30],
-						"customParameters": [
-							{ "name": "Master Icon Glyph Name", "value": "e" },
-							{ "name": "smallCapHeight", "value": 840 },
-							{ "name": "typoAscender", "value": 1728 },
-							{ "name": "typoDescender", "value": -504 }
-						],
-						"id": "A3C9B703-72F4-4F0D-9958-30991330B555",
-						"metricValues": [
-							{ "over": 0, "pos": 1280 },
-							{ "over": 0, "pos": 1152 },
-							{ "over": 0, "pos": 768 },
-							{ "over": 0 },
-							{ "over": 0, "pos": -474 },
-							{ "over": 0, "pos": 4 }
-						],
-						"name": "Thin Italic",
-						"userData": {
-							"GSCornerRadius": 40,
-							"GSOffsetHorizontal": 36,
-							"GSOffsetMakeStroke": 1,
-							"GSOffsetPosition": 0.9,
-							"GSOffsetVertical": 36,
-							"noodleExtremesAndInflections": 1,
-							"noodleRemoveOverlap": 1,
-							"noodleThickness": "10.0, 20.0"
-						}
-					},
-					{
-						"axesValues": [130],
-						"customParameters": [
-							{ "name": "Master Icon Glyph Name", "value": "e" },
-							{ "name": "smallCapHeight", "value": 840 },
-							{ "name": "typoAscender", "value": 1728 },
-							{ "name": "typoDescender", "value": -504 }
-						],
-						"id": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
-						"metricValues": [
-							{ "over": 0, "pos": 1280 },
-							{ "over": 0, "pos": 1152 },
-							{ "over": 0, "pos": 768 },
-							{ "over": 0 },
-							{ "over": 0, "pos": -474 },
-							{ "over": 0, "pos": 4 }
-						],
-						"name": "Italic",
-						"userData": {
-							"GSCornerRadius": 40,
-							"GSOffsetHorizontal": 36,
-							"GSOffsetMakeStroke": 1,
-							"GSOffsetPosition": 0.9,
-							"GSOffsetVertical": 36,
-							"noodleExtremesAndInflections": 1,
-							"noodleRemoveOverlap": 1,
-							"noodleThickness": "10.0, 20.0"
-						}
-					},
-					{
-						"axesValues": [210],
-						"customParameters": [
-							{ "name": "Master Icon Glyph Name", "value": "e" },
-							{ "name": "smallCapHeight", "value": 840 },
-							{ "name": "typoAscender", "value": 1728 },
-							{ "name": "typoDescender", "value": -504 }
-						],
-						"id": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
-						"metricValues": [
-							{ "over": 0, "pos": 1280 },
-							{ "over": 0, "pos": 1152 },
-							{ "over": 0, "pos": 840 },
-							{ "over": 0 },
-							{ "over": 0, "pos": -474 },
-							{ "over": 0, "pos": 4 }
-						],
-						"name": "Bold Italic",
-						"userData": {
-							"GSCornerRadius": 15,
-							"GSOffsetHorizontal": 34,
-							"GSOffsetVertical": 30
-						}
-					}
-				]
-			],
-			[
-				"instances",
-				0,
-				[
-					{
-						"$entries": [
-							["axesValues", 0, [30]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 100 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{ "A3C9B703-72F4-4F0D-9958-30991330B555": 1 }
-							],
-							["name", 0, "Thin Italic"],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							["axesValues", 0, [50]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 200 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{
-									"8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 0.2,
-									"A3C9B703-72F4-4F0D-9958-30991330B555": 0.8
-								}
-							],
-							["name", 0, "ExtraLight Italic"],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							["axesValues", 0, [70]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 300 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{
-									"8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 0.4,
-									"A3C9B703-72F4-4F0D-9958-30991330B555": 0.6
-								}
-							],
-							["name", 0, "Light Italic"],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 350 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{
-									"8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 0.7,
-									"A3C9B703-72F4-4F0D-9958-30991330B555": 0.3
-								}
-							],
-							["name", 0, "Book Italic"],
-							["axesValues", 0, [100]],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							["axesValues", 0, [130]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 400 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{ "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 1 }
-							],
-							["name", 0, "Italic"],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							["axesValues", 0, [150]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 500 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{
-									"59F31D40-6FCC-412D-85D2-AC9268FECF70": 0.25,
-									"8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 0.75
-								}
-							],
-							["name", 0, "Medium Italic"],
-							["weightClass", 0, "Medium"],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							["axesValues", 0, [180]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 600 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{
-									"59F31D40-6FCC-412D-85D2-AC9268FECF70": 0.625,
-									"8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 0.375
-								}
-							],
-							["name", 0, "SemiBold Italic"],
-							["isItalic", 0, 1]
-						]
-					},
-					{
-						"$entries": [
-							["axesValues", 0, [210]],
-							[
-								"customParameters",
-								0,
-								[{
-									"name": "Axis Location",
-									"value": [{ "Axis": "Weight", "Location": 700 }]
-								}]
-							],
-							[
-								"instanceInterpolations",
-								0,
-								{ "59F31D40-6FCC-412D-85D2-AC9268FECF70": 1 }
-							],
-							["name", 0, "Bold Italic"],
-							["isItalic", 0, 1]
-						]
-					}
-				]
-			],
-			[
-				"kerningLTR",
-				0,
-				{
-					"$entries": [
-						[
-							"A3C9B703-72F4-4F0D-9958-30991330B555",
-							1,
-							{
-								"@MMK_L_A": {
-									"@MMK_R_O": -20,
-									"@MMK_R_V": -180,
-									"@MMK_R_qr": -100,
-									"@MMK_R_v": -70,
-									"T": -150,
-									"Y": -80,
-									"f_t.liga": -30,
-									"quotedblright": -140,
-									"y": -80
-								},
-								"@MMK_L_O": {
-									"@MMK_R_V": -40,
-									"A": -20,
-									"G": -10,
-									"T": -100,
-									"X": -40,
-									"Y": -90
-								},
-								"@MMK_L_V": {
-									"@MMK_R_A": -70,
-									"@MMK_R_O": -40,
-									"@MMK_R_o": -140,
-									"@MMK_R_v": -100,
-									"a": -100,
-									"period": -180
-								},
-								"@MMK_L_n": {
-									"@MMK_R_o": -10,
-									"@MMK_R_qr": -40,
-									"backslash": -80,
-									"comma": 20,
-									"quotesingle": -20,
-									"slash": -80
-								},
-								"@MMK_L_o": {
-									"@MMK_R_qr": -60,
-									"@MMK_R_t": -50,
-									"backslash": -120,
-									"f": -10,
-									"slash": -120,
-									"x": -20,
-									"y": -30,
-									"z": -40
-								},
-								"@MMK_L_o.sc": {
-									"A.sc": -50,
-									"J.sc": -30,
-									"V.sc": -40,
-									"W.sc": -50,
-									"X.sc": -50
-								},
-								"@MMK_L_ql": {
-									"@MMK_R_A": -100,
-									"@MMK_R_o": -40,
-									"a": -40,
-									"g": -20
-								},
-								"@MMK_L_qr": { "s": -80, "space": -80, "t": 40 },
-								"@MMK_L_t": { "@MMK_R_o": -10 },
-								"@MMK_L_v": {
-									"@MMK_R_o": -60,
-									"@MMK_R_qr": 40,
-									"backslash": -60,
-									"comma": -120,
-									"period": -10,
-									"slash": -120
-								},
-								"A": { "J": 57 },
-								"A.sc": {
-									"@MMK_R_o.sc": -40,
-									"T.sc": -160,
-									"V.sc": -120,
-									"W.sc": -60,
-									"Y.sc": -60
-								},
-								"B": { "@MMK_R_A": -40 },
-								"D": { "@MMK_R_O": -10, "A": -10, "J": -40 },
-								"E": { "@MMK_R_o": -20, "A": 23, "G": -30, "r": -20 },
-								"F": { "@MMK_R_o": -60, "A": -80, "a": -50, "period": -120 },
-								"F.sc": { "A.sc": -90 },
-								"J": { "A": -30 },
-								"K": { "@MMK_R_O": -50 },
-								"L": {
-									"@MMK_R_V": -130,
-									"A": -10,
-									"T": -200,
-									"U": -40,
-									"Y": -160
-								},
-								"L.sc": {
-									"@MMK_R_o.sc": -80,
-									"A.sc": -10,
-									"V.sc": -180,
-									"Y.sc": -160
-								},
-								"P": {
-									"@MMK_R_A": -70,
-									"@MMK_R_O": -20,
-									"@MMK_R_o": -60,
-									"a": -100,
-									"period": -240
-								},
-								"P.sc": { "A.sc": -120 },
-								"Q": { "u": -20 },
-								"R": {
-									"@MMK_R_V": -40,
-									"@MMK_R_o": -40,
-									"G": -20,
-									"Y": -60,
-									"u": -20
-								},
-								"R.sc": { "@MMK_R_o.sc": -30, "T.sc": -70, "V.sc": -40 },
-								"S": { "a": -10 },
-								"T": {
-									"@MMK_R_A": -60,
-									"@MMK_R_O": -30,
-									"@MMK_R_h.sc": -90,
-									"@MMK_R_n": -120,
-									"@MMK_R_o": -160,
-									"@MMK_R_o.sc": -80,
-									"@MMK_R_v": -180,
-									"Y": 20,
-									"a": -180,
-									"a.001": -180,
-									"ae": -240,
-									"i": -30,
-									"idotless": -160,
-									"j": -30,
-									"period": -140,
-									"u": -140,
-									"y": -120
-								},
-								"T.sc": { "@MMK_R_o.sc": -20, "A.sc": -100 },
-								"U": { "@MMK_R_A": -30, "@MMK_R_V": -10 },
-								"V.sc": { "A.sc": -80 },
-								"W.sc": { "@MMK_R_o.sc": -40, "A.sc": -140 },
-								"Y": {
-									"@MMK_R_O": -80,
-									"@MMK_R_h.sc": -50,
-									"@MMK_R_n": -120,
-									"@MMK_R_o": -200,
-									"A": -150,
-									"a": -160,
-									"g": -110,
-									"p": -90,
-									"period": -180,
-									"s": -100,
-									"u": -140
-								},
-								"Y.sc": { "@MMK_R_o.sc": -60, "A.sc": -100 },
-								"Z.sc": { "A.sc": -60 },
-								"a": {
-									"@MMK_R_qr": -40,
-									"@MMK_R_t": -20,
-									"@MMK_R_v": -20,
-									"backslash": -110,
-									"quotesingle": -30,
-									"slash": -70,
-									"y": -10
-								},
-								"ampersand": { "space": -100 },
-								"backslash": {
-									"@MMK_R_n": -80,
-									"@MMK_R_o": -120,
-									"@MMK_R_v": -120,
-									"a": -60,
-									"b": -80,
-									"f": -90,
-									"h": -80,
-									"i": -80,
-									"j": 50,
-									"k": -80,
-									"l": -90,
-									"s": -80,
-									"t": -90,
-									"u": -80,
-									"x": -90,
-									"z": -70
-								},
-								"c": {
-									"@MMK_R_qr": 0,
-									"a": -20,
-									"backslash": -80,
-									"slash": -20,
-									"z": -20
-								},
-								"colon": { "space": 0 },
-								"comma": { "@MMK_R_qr": -180, "degree": -560, "space": -200 },
-								"d": { "period": 0, "slash": -80 },
-								"e": {
-									"@MMK_R_qr": -30,
-									"@MMK_R_t": -60,
-									"@MMK_R_v": -20,
-									"backslash": -110,
-									"f": -50,
-									"s": -20,
-									"slash": -80,
-									"x": -20,
-									"z": -30
-								},
-								"ellipsis": { "space": -216 },
-								"f": {
-									"@MMK_R_o": -60,
-									"@MMK_R_qr": 150,
-									"backslash": 240,
-									"comma": -90,
-									"f": -190,
-									"period": -90,
-									"slash": -90
-								},
-								"g": { "@MMK_R_o": -20, "backslash": -100, "period": -60 },
-								"guillemetright": { "@MMK_R_V": -90, "T": -200, "Y": -140 },
-								"i": { "backslash": -20, "slash": -80 },
-								"j": { "backslash": -20, "slash": -50 },
-								"k": {
-									"@MMK_R_o": -10,
-									"@MMK_R_qr": -20,
-									"a": -40,
-									"slash": -70
-								},
-								"l": { "backslash": -10, "slash": -60 },
-								"longs": { "@MMK_R_o": -80, "s": -80 },
-								"period": {
-									"@MMK_R_qr": -220,
-									"degree": -240,
-									"space": -90,
-									"zero": -50
-								},
-								"quotedbl": { "space": -200 },
-								"quotedblleft": { "@MMK_R_A": -170 },
-								"quoteleft": { "t": 30 },
-								"quoteright": { "@MMK_R_o": -80 },
-								"quotesingle": { "h": 60, "s": -40 },
-								"r": {
-									"@MMK_R_o": -40,
-									"@MMK_R_qr": 20,
-									"a": -60,
-									"backslash": -80,
-									"comma": -160,
-									"guillemetleft": -20,
-									"period": -160,
-									"quotesingle": 40,
-									"s": -30,
-									"slash": -90,
-									"space": -130,
-									"t": 20,
-									"y": 20
-								},
-								"rx": { "@MMK_R_t": 40, "y": -20 },
-								"s": { "@MMK_R_t": -30, "backslash": -100, "slash": -60 },
-								"seven": { "degree": 40 },
-								"six": { "period": -40 },
-								"slash": {
-									"@MMK_R_n": -70,
-									"@MMK_R_o": -120,
-									"@MMK_R_v": -50,
-									"a": -150,
-									"g": -100,
-									"p": -70,
-									"s": -90,
-									"u": -70,
-									"x": -80,
-									"z": -110
-								},
-								"space": {
-									"@MMK_R_ql": -80,
-									"@MMK_R_qr": -80,
-									"ampersand": -100,
-									"colon": 0,
-									"ellipsis": -216,
-									"four.ss01": -70,
-									"quotedbl": -200
-								},
-								"t": { "@MMK_R_qr": -20, "backslash": -80, "slash": -40 },
-								"three.numr": { "fraction": 0 },
-								"u": { "T": -160, "backslash": -80, "slash": -70 },
-								"x": {
-									"@MMK_R_o": -20,
-									"backslash": -90,
-									"c": -20,
-									"slash": -80
-								},
-								"z": { "@MMK_R_o": -20, "backslash": -140, "slash": -90 }
-							}
-						],
-						[
-							"8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
-							1,
-							{
-								"@MMK_L_A": {
-									"@MMK_R_O": -20,
-									"@MMK_R_V": -180,
-									"@MMK_R_qr": -100,
-									"@MMK_R_v": -70,
-									"T": -150,
-									"Y": -80,
-									"f_t.liga": -30,
-									"quotedblright": -140,
-									"y": -80
-								},
-								"@MMK_L_O": {
-									"@MMK_R_V": -40,
-									"A": -20,
-									"G": -10,
-									"T": -100,
-									"X": -40,
-									"Y": -90
-								},
-								"@MMK_L_V": {
-									"@MMK_R_A": -70,
-									"@MMK_R_O": -40,
-									"@MMK_R_o": -140,
-									"@MMK_R_v": -100,
-									"a": -100,
-									"period": -180
-								},
-								"@MMK_L_n": {
-									"@MMK_R_o": -10,
-									"@MMK_R_qr": -40,
-									"backslash": -80,
-									"comma": 20,
-									"quotesingle": -20,
-									"slash": -80
-								},
-								"@MMK_L_o": {
-									"@MMK_R_qr": -60,
-									"@MMK_R_t": -10,
-									"backslash": -120,
-									"f": -10,
-									"slash": -120,
-									"x": -20,
-									"y": -30,
-									"z": -40
-								},
-								"@MMK_L_o.sc": {
-									"A.sc": -30,
-									"J.sc": -30,
-									"V.sc": -40,
-									"W.sc": -50
-								},
-								"@MMK_L_ql": {
-									"@MMK_R_A": -100,
-									"@MMK_R_o": -40,
-									"a": -40,
-									"g": -20
-								},
-								"@MMK_L_qr": { "s": -80, "space": -80, "t": 40 },
-								"@MMK_L_t": { "@MMK_R_o": -10 },
-								"@MMK_L_v": {
-									"@MMK_R_o": -20,
-									"@MMK_R_qr": 40,
-									"backslash": -60,
-									"comma": -120,
-									"period": -10,
-									"slash": -120
-								},
-								"A": { "J": 57 },
-								"A.sc": {
-									"@MMK_R_o.sc": -40,
-									"T.sc": -140,
-									"V.sc": -120,
-									"W.sc": -60,
-									"Y.sc": -60
-								},
-								"B": { "@MMK_R_A": -40 },
-								"D": { "@MMK_R_O": -10, "A": -10, "J": -40 },
-								"E": { "A": 23, "G": -30, "r": -20 },
-								"F": { "@MMK_R_o": -60, "A": -80, "a": -50, "period": -120 },
-								"F.sc": { "A.sc": -90 },
-								"G.sc": { "A.sc": -40 },
-								"J": { "A": -30 },
-								"K": { "@MMK_R_O": -50 },
-								"L": {
-									"@MMK_R_V": -130,
-									"A": -10,
-									"T": -200,
-									"U": -40,
-									"Y": -160
-								},
-								"L.sc": { "V.sc": -160, "Y.sc": -50 },
-								"P": {
-									"@MMK_R_A": -70,
-									"@MMK_R_O": -20,
-									"@MMK_R_o": -60,
-									"a": -100,
-									"period": -240
-								},
-								"P.sc": { "A.sc": -90 },
-								"Q": { "u": -20 },
-								"R": {
-									"@MMK_R_V": -40,
-									"@MMK_R_o": -40,
-									"G": -20,
-									"Y": -60,
-									"u": -20
-								},
-								"R.sc": { "@MMK_R_o.sc": -50, "T.sc": -40 },
-								"S": { "T": -20, "a": -10 },
-								"T": {
-									"@MMK_R_A": -60,
-									"@MMK_R_O": -30,
-									"@MMK_R_h.sc": -90,
-									"@MMK_R_n": -120,
-									"@MMK_R_o": -160,
-									"@MMK_R_o.sc": -80,
-									"@MMK_R_v": -180,
-									"Y": 20,
-									"a": -180,
-									"a.001": -180,
-									"ae": -240,
-									"i": -30,
-									"idotless": -160,
-									"j": -30,
-									"period": -140,
-									"u": -140,
-									"y": -120
-								},
-								"T.sc": { "@MMK_R_o.sc": -20, "A.sc": -100 },
-								"U": { "@MMK_R_A": -30, "@MMK_R_V": -10 },
-								"V.sc": { "A.sc": -80 },
-								"W.sc": { "@MMK_R_o.sc": -40, "A.sc": -140 },
-								"X.sc": { "@MMK_R_o.sc": -40 },
-								"Y": {
-									"@MMK_R_O": -80,
-									"@MMK_R_h.sc": -50,
-									"@MMK_R_n": -120,
-									"@MMK_R_o": -200,
-									"A": -150,
-									"a": -200,
-									"g": -110,
-									"p": -90,
-									"period": -180,
-									"s": -100,
-									"u": -140
-								},
-								"Y.sc": { "@MMK_R_o.sc": -60, "A.sc": -100 },
-								"a": {
-									"@MMK_R_qr": -40,
-									"@MMK_R_t": -20,
-									"@MMK_R_v": -20,
-									"backslash": -110,
-									"quotesingle": -30,
-									"slash": -70,
-									"y": -10
-								},
-								"ampersand": { "space": -100 },
-								"backslash": {
-									"@MMK_R_n": -80,
-									"@MMK_R_o": -120,
-									"@MMK_R_v": -120,
-									"a": -60,
-									"b": -80,
-									"f": -90,
-									"h": -80,
-									"i": -80,
-									"j": 50,
-									"k": -80,
-									"l": -90,
-									"s": -80,
-									"t": -90,
-									"u": -80,
-									"x": -90,
-									"z": -70
-								},
-								"c": {
-									"@MMK_R_qr": 0,
-									"a": -20,
-									"backslash": -80,
-									"slash": -20,
-									"z": -20
-								},
-								"colon": { "space": 0 },
-								"comma": { "@MMK_R_qr": -180, "degree": -560, "space": -200 },
-								"d": { "period": 0, "slash": -80 },
-								"e": {
-									"@MMK_R_qr": -30,
-									"@MMK_R_t": -30,
-									"@MMK_R_v": -20,
-									"backslash": -110,
-									"f": -50,
-									"s": -20,
-									"slash": -80,
-									"x": -20,
-									"z": -30
-								},
-								"ellipsis": { "space": -216 },
-								"f": {
-									"@MMK_R_o": -40,
-									"@MMK_R_qr": 150,
-									"backslash": 240,
-									"comma": -90,
-									"f": -100,
-									"period": -90,
-									"slash": -90
-								},
-								"g": { "@MMK_R_o": -20, "backslash": -100, "period": -60 },
-								"guillemetright": { "@MMK_R_V": -90, "T": -200, "Y": -140 },
-								"i": { "backslash": -20, "slash": -80 },
-								"j": { "backslash": -20, "slash": -50 },
-								"k": {
-									"@MMK_R_o": -10,
-									"@MMK_R_qr": -20,
-									"a": -40,
-									"slash": -70
-								},
-								"l": { "backslash": -10, "slash": -60 },
-								"longs": { "@MMK_R_o": -80, "s": -80 },
-								"period": {
-									"@MMK_R_qr": -220,
-									"degree": -240,
-									"space": -90,
-									"zero": -50
-								},
-								"quotedbl": { "space": -200 },
-								"quotedblleft": { "@MMK_R_A": -170 },
-								"quoteleft": { "t": 30 },
-								"quoteright": { "@MMK_R_o": -80 },
-								"quotesingle": { "h": 60, "s": -40 },
-								"r": {
-									"@MMK_R_o": -40,
-									"@MMK_R_qr": 20,
-									"a": -60,
-									"backslash": -80,
-									"comma": -160,
-									"guillemetleft": -20,
-									"period": -160,
-									"quotesingle": 40,
-									"s": -30,
-									"slash": -90,
-									"space": -130,
-									"t": 20,
-									"y": 20
-								},
-								"rx": { "@MMK_R_t": 40, "y": 30 },
-								"s": { "@MMK_R_t": -10, "backslash": -100, "slash": -60 },
-								"seven": { "degree": 40 },
-								"six": { "period": -40 },
-								"slash": {
-									"@MMK_R_n": -70,
-									"@MMK_R_o": -120,
-									"@MMK_R_v": -50,
-									"a": -150,
-									"g": -100,
-									"p": -70,
-									"s": -90,
-									"u": -70,
-									"x": -80,
-									"z": -110
-								},
-								"space": {
-									"@MMK_R_ql": -80,
-									"@MMK_R_qr": -80,
-									"ampersand": -100,
-									"colon": 0,
-									"ellipsis": -216,
-									"four.ss01": -70,
-									"quotedbl": -200
-								},
-								"t": { "@MMK_R_qr": -20, "backslash": -80, "slash": -40 },
-								"three.numr": { "fraction": 0 },
-								"u": { "T": -160, "backslash": -80, "slash": -70 },
-								"x": {
-									"@MMK_R_o": -20,
-									"backslash": -90,
-									"c": -20,
-									"slash": -80
-								},
-								"z": { "@MMK_R_o": -20, "backslash": -140, "slash": -90 }
-							}
-						],
-						[
-							"59F31D40-6FCC-412D-85D2-AC9268FECF70",
-							1,
-							{
-								"@MMK_L_A": {
-									"@MMK_R_O": -50,
-									"@MMK_R_V": -160,
-									"@MMK_R_qr": -120,
-									"@MMK_R_v": -10,
-									"T": -180,
-									"period": 20,
-									"trademark": -200
-								},
-								"@MMK_L_O": { "@MMK_R_V": -40, "U": -10 },
-								"@MMK_L_V": { "@MMK_R_o": -60, "a": -120, "period": -340 },
-								"@MMK_L_V.sc": { "I.sc": -60 },
-								"@MMK_L_e": { "@MMK_R_o": -20 },
-								"@MMK_L_n": {
-									"@MMK_R_o": 0,
-									"f_i.liga": -20,
-									"quoteright": -20,
-									"quotesingle": -70
-								},
-								"@MMK_L_o": {
-									"@MMK_R_v": -20,
-									"ftof": -20,
-									"s": -10,
-									"w": -10,
-									"x": -30,
-									"y": -100
-								},
-								"@MMK_L_o.sc": {
-									"A.sc": -40,
-									"I.sc": -40,
-									"J.sc": -40,
-									"S.sc": -20,
-									"V.sc": -40,
-									"W.sc": -40,
-									"X.sc": -80
-								},
-								"@MMK_L_ql": { "@MMK_R_A": -160, "@MMK_R_o": -40, "a": -40 },
-								"@MMK_L_qr": { "space": -120 },
-								"@MMK_L_v": {
-									"@MMK_R_o": -20,
-									"a": -10,
-									"comma": -120,
-									"period": -130
-								},
-								"A": { "U": -20 },
-								"A.sc": {
-									"T.sc": -120,
-									"U.sc": -20,
-									"V.sc": -50,
-									"W.sc": -100,
-									"Y.sc": -40
-								},
-								"B": { "@MMK_R_A": -20 },
-								"B.sc": { "@MMK_R_o.sc": -20 },
-								"E.sc": { "V.sc": -20 },
-								"F": {
-									"@MMK_R_A": -100,
-									"@MMK_R_n": -50,
-									"@MMK_R_o": -40,
-									"J": -210
-								},
-								"F.sc": { "A.sc": -80 },
-								"I.sc": { "@MMK_R_o.sc": -40, "T.sc": -120 },
-								"K": { "@MMK_R_O": -160 },
-								"L.sc": {
-									"@MMK_R_o.sc": -50,
-									"A.sc": -150,
-									"T.sc": -150,
-									"V.sc": -200,
-									"W.sc": -40,
-									"Y.sc": -80
-								},
-								"P": { "@MMK_R_o": -60 },
-								"P.sc": { "A.sc": -90 },
-								"R": { "@MMK_R_O": -60, "@MMK_R_o": -100, "Y": -90 },
-								"R.sc": { "@MMK_R_o.sc": -30 },
-								"S": { "T": -60 },
-								"S.sc": { "A.sc": -20, "T.sc": -50 },
-								"T": {
-									"@MMK_R_A": -160,
-									"@MMK_R_o": -180,
-									"@MMK_R_v": -80,
-									"a": -180,
-									"ae": -240,
-									"u": -160
-								},
-								"T.sc": { "@MMK_R_o": -230, "A.sc": -120, "u": -200 },
-								"U": { "@MMK_R_A": -30 },
-								"V.sc": { "@MMK_R_o": -190, "A.sc": -20, "a": -180 },
-								"W.sc": { "@MMK_R_o.sc": -60, "A.sc": -100 },
-								"X": { "@MMK_R_o": -40 },
-								"X.sc": { "@MMK_R_o.sc": -30 },
-								"Y": { "@MMK_R_A": -160, "@MMK_R_o": -210, "a": -240 },
-								"Y.sc": { "@MMK_R_o": -230, "@MMK_R_o.sc": -40, "A.sc": -70 },
-								"a": { "quotesingle": -40 },
-								"ampersand": { "space": -50 },
-								"c": { "@MMK_R_o": -10 },
-								"comma": { "@MMK_R_ql": -270, "@MMK_R_qr": -170 },
-								"e": { "@MMK_R_t": -20, "@MMK_R_v": 0, "f": -20, "s": -50 },
-								"endash": { "T": -210 },
-								"f": {
-									"@MMK_R_o": -70,
-									"f": -170,
-									"space": 20,
-									"y": -20,
-									"z": -80
-								},
-								"hyphen": { "T": -230 },
-								"k": { "@MMK_R_o": -20, "y": -150 },
-								"longs": { "s": -140 },
-								"period": {
-									"@MMK_R_A": 90,
-									"@MMK_R_V": -150,
-									"@MMK_R_qr": -200
-								},
-								"quoteright": { "s": -90 },
-								"quotesingle": { "@MMK_R_t": 20 },
-								"r": { "@MMK_R_o": -30, "@MMK_R_v": 30 },
-								"rx": { "@MMK_R_t": -50, "@MMK_R_v": -20, "y": -50 },
-								"s": { "@MMK_R_t": -20 },
-								"space": {
-									"@MMK_R_ql": -120,
-									"ampersand": -50,
-									"four.ss01": -50
-								},
-								"space.case": { "ampersand": -200 },
-								"t": { "@MMK_R_o": -10 },
-								"u": { "T": -160 },
-								"x": { "@MMK_R_o": -20 },
-								"z": { "@MMK_R_o": -20 }
-							}
-						]
-					]
+		".appVersion": "3032",
+		".formatVersion": 3,
+		"axes": [{ "name": "Weight", "tag": "wght" }],
+		"customParameters": [
+			{ "name": "copyright", "value": "Copyright 2017 Jeremy Banka" },
+			{ "name": "designer", "value": "Jeremy Banka" },
+			{ "name": "vendorID", "value": "LF" }
+		],
+		"date": "2015-01-11 01:20:28 +0000",
+		"familyName": "Segnavia",
+		"fontMaster": [
+			{
+				"axesValues": [30],
+				"customParameters": [
+					{ "name": "Master Icon Glyph Name", "value": "a" },
+					{ "name": "smallCapHeight", "value": 840 },
+					{ "name": "typoAscender", "value": 1728 },
+					{ "name": "typoDescender", "value": -504 }
+				],
+				"id": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+				"metricValues": [
+					{ "over": 0, "pos": 1280 },
+					{ "over": 0, "pos": 1152 },
+					{ "over": 0, "pos": 768 },
+					{ "over": 0 },
+					{ "over": 0, "pos": -474 }
+				],
+				"name": "Thin",
+				"userData": {
+					"GSCornerRadius": 40,
+					"GSOffsetHorizontal": 36,
+					"GSOffsetMakeStroke": 1,
+					"GSOffsetPosition": 0.9,
+					"GSOffsetVertical": 36,
+					"noodleExtremesAndInflections": 1,
+					"noodleRemoveOverlap": 1,
+					"noodleThickness": "10.0, 20.0"
 				}
-			],
-			[
-				"metrics",
-				0,
-				[
-					{ "type": "ascender" },
-					{ "type": "cap height" },
-					{ "type": "x-height" },
-					{ "type": "baseline" },
-					{ "type": "descender" },
-					{ "type": "italic angle" }
-				]
-			],
-			[
-				"properties",
-				0,
-				[
-					{ "key": "copyrights", "value": "Copyright 2017 Jeremy Banka" },
-					{ "key": "designers", "value": "Jeremy Banka" },
-					{ "key": "designerURL", "value": "jeremybanka.com" },
+			},
+			{
+				"axesValues": [130],
+				"customParameters": [
+					{ "name": "Master Icon Glyph Name", "value": "a" },
+					{ "name": "smallCapHeight", "value": 840 },
+					{ "name": "typoAscender", "value": 1728 },
+					{ "name": "typoDescender", "value": -504 }
+				],
+				"id": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
+				"metricValues": [
+					{ "over": 0, "pos": 1280 },
+					{ "over": 0, "pos": 1152 },
+					{ "over": 0, "pos": 768 },
+					{ "over": 0 },
+					{ "over": 0, "pos": -474 }
+				],
+				"name": "Regular",
+				"userData": {
+					"GSCornerRadius": 40,
+					"GSOffsetHorizontal": 36,
+					"GSOffsetMakeStroke": 1,
+					"GSOffsetPosition": 0.9,
+					"GSOffsetVertical": 36,
+					"noodleExtremesAndInflections": 1,
+					"noodleRemoveOverlap": 1,
+					"noodleThickness": "10.0, 20.0"
+				}
+			},
+			{
+				"axesValues": [210],
+				"customParameters": [
+					{ "name": "Master Icon Glyph Name", "value": "a" },
+					{ "name": "smallCapHeight", "value": 840 },
+					{ "name": "typoAscender", "value": 1728 },
+					{ "name": "typoDescender", "value": -504 }
+				],
+				"id": "21D66A2E-3203-408D-B482-78BB09110413",
+				"metricValues": [
+					{ "over": 0, "pos": 1280 },
+					{ "over": 0, "pos": 1152 },
+					{ "over": 0, "pos": 840 },
+					{ "over": 0 },
+					{ "over": 0, "pos": -474 }
+				],
+				"name": "Bold",
+				"userData": {
+					"GSCornerRadius": 15,
+					"GSOffsetHorizontal": 34,
+					"GSOffsetVertical": 30
+				}
+			}
+		],
+		"instances": [
+			{
+				"axesValues": [30],
+				"customParameters": [
 					{
-						"key": "licenses",
-						"value": "You may use this font under either the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/) or the SIL Open Font License 1.1 (https://openfontlicense.org/), at your choice. No Reserved Font Names are declared."
-					},
-					{
-						"key": "licenseURL",
-						"value": "https://github.com/jeremybanka/create-font/blob/main/fonts/brahmin-italic/LICENSE"
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 100 }]
 					}
+				],
+				"instanceInterpolations": { "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2": 1 },
+				"name": "Thin"
+			},
+			{
+				"axesValues": [50],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 200 }]
+					}
+				],
+				"instanceInterpolations": {
+					"4CECAF9F-8433-4C1D-B398-9C9ECB761FA2": 0.8,
+					"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": 0.2
+				},
+				"name": "ExtraLight"
+			},
+			{
+				"axesValues": [70],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 300 }]
+					}
+				],
+				"instanceInterpolations": {
+					"4CECAF9F-8433-4C1D-B398-9C9ECB761FA2": 0.6,
+					"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": 0.4
+				},
+				"name": "Light"
+			},
+			{
+				"$entries": [
+					[
+						"customParameters",
+						0,
+						[{
+							"name": "Axis Location",
+							"value": [{ "Axis": "Weight", "Location": 350 }]
+						}]
+					],
+					[
+						"instanceInterpolations",
+						0,
+						{
+							"4CECAF9F-8433-4C1D-B398-9C9ECB761FA2": 0.3,
+							"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": 0.7
+						}
+					],
+					["name", 0, "Book"],
+					["axesValues", 0, [100]]
 				]
-			],
-			["stems", 0, []],
-			["unitsPerEm", 0, 1728],
-			[
-				"userData",
-				0,
-				{
-					"GSDimensionPlugin.Dimensions": {
-						"21D66A2E-3203-408D-B482-78BB09110413": {
-							"HH": 92,
-							"HV": "v  ",
-							"OH": 96,
-							"OV": 128,
-							"nV": 120,
-							"nd": 90
+			},
+			{
+				"axesValues": [130],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 400 }]
+					}
+				],
+				"instanceInterpolations": { "B520048A-B5B0-4F8C-90F0-FFAF6C62D524": 1 },
+				"name": "Regular"
+			},
+			{
+				"axesValues": [150],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 500 }]
+					}
+				],
+				"instanceInterpolations": {
+					"21D66A2E-3203-408D-B482-78BB09110413": 0.25,
+					"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": 0.75
+				},
+				"name": "Medium"
+			},
+			{
+				"axesValues": [180],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 600 }]
+					}
+				],
+				"instanceInterpolations": {
+					"21D66A2E-3203-408D-B482-78BB09110413": 0.625,
+					"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": 0.375
+				},
+				"name": "SemiBold"
+			},
+			{
+				"axesValues": [210],
+				"customParameters": [
+					{
+						"name": "Axis Location",
+						"value": [{ "Axis": "Weight", "Location": 700 }]
+					}
+				],
+				"instanceInterpolations": { "21D66A2E-3203-408D-B482-78BB09110413": 1 },
+				"name": "Bold"
+			}
+		],
+		"kerningLTR": {
+			"$entries": [
+				[
+					"4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+					1,
+					{
+						"@MMK_L_A": {
+							"@MMK_R_O": -50,
+							"@MMK_R_V": -180,
+							"@MMK_R_qr": -100,
+							"@MMK_R_v": -70,
+							"T": -150,
+							"Y": -80,
+							"f_t.liga": -30,
+							"quotedblright": -140,
+							"y": -80
 						},
-						"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": {
-							"HH": 108,
-							"HV": 148,
-							"OH": 106,
-							"OV": 170,
-							"nV": 134,
-							"nd": 110,
-							"oH": 101,
-							"oV": 147,
-							"tH": 90
-						}
+						"@MMK_L_O": {
+							"@MMK_R_V": -40,
+							"A": -20,
+							"G": -10,
+							"T": -100,
+							"X": -40,
+							"Y": -90
+						},
+						"@MMK_L_V": {
+							"@MMK_R_A": -70,
+							"@MMK_R_O": -40,
+							"@MMK_R_o": -140,
+							"@MMK_R_v": -100,
+							"a": -100,
+							"period": -180
+						},
+						"@MMK_L_n": {
+							"@MMK_R_qr": -40,
+							"@MMK_R_v": -20,
+							"backslash": -80,
+							"comma": 20,
+							"quotesingle": -50,
+							"slash": -80,
+							"y": -10
+						},
+						"@MMK_L_o": {
+							"@MMK_R_qr": -60,
+							"@MMK_R_v": -30,
+							"backslash": -120,
+							"slash": -120,
+							"x": -20,
+							"y": -70
+						},
+						"@MMK_L_o.sc": {
+							"A.sc": -20,
+							"J.sc": -30,
+							"V.sc": -40,
+							"W.sc": -50
+						},
+						"@MMK_L_ql": {
+							"@MMK_R_A": -100,
+							"@MMK_R_o": -40,
+							"J": -240,
+							"a": -40,
+							"g": -20
+						},
+						"@MMK_L_qr": { "s": -10, "space": -80, "t": 40 },
+						"@MMK_L_t": { "@MMK_R_o": -10 },
+						"@MMK_L_v": {
+							"@MMK_R_o": -20,
+							"a": -20,
+							"backslash": -60,
+							"comma": -120,
+							"period": -110,
+							"slash": -120
+						},
+						"A": { "J": 57 },
+						"A.sc": {
+							"@MMK_R_o.sc": -40,
+							"T.sc": -140,
+							"V.sc": -120,
+							"W.sc": -60,
+							"Y.sc": -120
+						},
+						"B": { "@MMK_R_A": -40 },
+						"D": { "@MMK_R_O": -10, "A": -10, "J": -40 },
+						"E": { "A": 23, "G": -30, "r": -20 },
+						"F": { "@MMK_R_o": -60, "A": -80, "a": -50, "period": -120 },
+						"F.sc": { "A.sc": -90 },
+						"J": { "A": -30 },
+						"K": { "@MMK_R_O": -50 },
+						"L": { "@MMK_R_V": -140, "A": -10, "T": -200, "U": -40, "Y": -160 },
+						"L.sc": { "T.sc": -100, "V.sc": -160, "Y.sc": -160 },
+						"P": {
+							"@MMK_R_A": -70,
+							"@MMK_R_O": -20,
+							"@MMK_R_o": -60,
+							"a": -70,
+							"period": -240
+						},
+						"P.sc": { "A.sc": -80 },
+						"Q": { "u": -20 },
+						"R": {
+							"@MMK_R_V": -40,
+							"@MMK_R_o": -40,
+							"G": -20,
+							"Y": -60,
+							"u": -20
+						},
+						"R.sc": { "T.sc": -40 },
+						"S": { "a": -10 },
+						"T": {
+							"@MMK_R_A": -60,
+							"@MMK_R_O": -30,
+							"@MMK_R_h.sc": -90,
+							"@MMK_R_n": -120,
+							"@MMK_R_o": -160,
+							"@MMK_R_o.sc": -80,
+							"@MMK_R_v": -180,
+							"Y": 20,
+							"a": -200,
+							"ae": -200,
+							"i": -30,
+							"idotless": -160,
+							"j": -30,
+							"period": -140,
+							"u": -120,
+							"y": -120
+						},
+						"T.sc": {
+							"@MMK_R_o": -240,
+							"@MMK_R_o.sc": -20,
+							"A.sc": -100,
+							"u": -240
+						},
+						"U": { "@MMK_R_A": -30, "@MMK_R_V": -10 },
+						"V.sc": { "@MMK_R_o": -170, "A.sc": -90, "a": -180 },
+						"W.sc": { "@MMK_R_o.sc": -40, "A.sc": -140 },
+						"X": { "@MMK_R_o": -70 },
+						"Y": {
+							"@MMK_R_O": -80,
+							"@MMK_R_h.sc": -50,
+							"@MMK_R_n": -120,
+							"@MMK_R_o": -200,
+							"A": -150,
+							"a": -200,
+							"p": -180,
+							"period": -200,
+							"s": -140,
+							"u": -150
+						},
+						"Y.sc": { "@MMK_R_o": -220, "@MMK_R_o.sc": -90, "A.sc": -100 },
+						"a": {
+							"@MMK_R_qr": -40,
+							"@MMK_R_v": -20,
+							"backslash": -110,
+							"quotesingle": -30,
+							"slash": -70,
+							"y": -10
+						},
+						"ampersand": { "space": -100 },
+						"backslash": {
+							"@MMK_R_n": -80,
+							"@MMK_R_o": -120,
+							"@MMK_R_v": -120,
+							"a": -60,
+							"b": -80,
+							"f": -90,
+							"h": -80,
+							"i": -80,
+							"j": 50,
+							"k": -80,
+							"l": -90,
+							"s": -80,
+							"t": -90,
+							"u": -80,
+							"x": -90,
+							"z": -70
+						},
+						"c": { "@MMK_R_qr": 0, "backslash": -80, "slash": -20 },
+						"colon": { "space": 0 },
+						"comma": { "@MMK_R_qr": -130, "degree": -560, "space": -200 },
+						"d": { "period": 0, "slash": -80 },
+						"e": {
+							"@MMK_R_qr": -30,
+							"@MMK_R_v": -20,
+							"backslash": -110,
+							"slash": -80
+						},
+						"ellipsis": { "space": -216 },
+						"f": {
+							"@MMK_R_o": -60,
+							"@MMK_R_qr": 150,
+							"@MMK_R_t": -42,
+							"backslash": 240,
+							"comma": -90,
+							"period": -90,
+							"slash": -90,
+							"y": -151
+						},
+						"g": { "@MMK_R_o": -20, "backslash": -100, "period": -60 },
+						"germandbls": { "t": -20 },
+						"guillemetright": { "@MMK_R_V": -90, "T": -200, "Y": -140 },
+						"i": { "backslash": -20, "slash": -80 },
+						"j": { "backslash": -20, "slash": -50 },
+						"k": { "@MMK_R_o": -10, "@MMK_R_qr": -20, "slash": -70 },
+						"l": { "backslash": -10, "slash": -60 },
+						"period": {
+							"@MMK_R_qr": -260,
+							"degree": -240,
+							"space": -90,
+							"zero": -50
+						},
+						"quotedbl": { "space": -200 },
+						"quotedblbase": { "@MMK_R_V": -150, "T": -180, "Y": -50 },
+						"quotedblleft": { "@MMK_R_A": -170 },
+						"quoteleft": { "t": 30 },
+						"quoteright": { "@MMK_R_o": -80 },
+						"quotesinglbase": { "@MMK_R_V": -150, "T": -180, "Y": -40 },
+						"quotesingle": { "h": 60 },
+						"r": {
+							"@MMK_R_o": -10,
+							"@MMK_R_qr": 20,
+							"backslash": -80,
+							"comma": -160,
+							"guillemetleft": -20,
+							"period": -160,
+							"slash": -90,
+							"space": -130,
+							"t": 20,
+							"y": 20
+						},
+						"rx": { "y": -40 },
+						"s": { "backslash": -100, "slash": -60 },
+						"seven": { "comma": -180, "degree": 40, "period": -180 },
+						"six": { "period": -40 },
+						"slash": {
+							"@MMK_R_n": -70,
+							"@MMK_R_o": -120,
+							"@MMK_R_v": -50,
+							"a": -150,
+							"g": -100,
+							"p": -70,
+							"s": -90,
+							"u": -70,
+							"x": -80,
+							"z": -110
+						},
+						"space": {
+							"@MMK_R_ql": -80,
+							"@MMK_R_qr": -80,
+							"ampersand": -100,
+							"colon": 0,
+							"ellipsis": -216,
+							"four.ss01": -90,
+							"quotedbl": -200
+						},
+						"t": { "@MMK_R_qr": -20, "backslash": -80, "slash": -40 },
+						"three.numr": { "fraction": 0 },
+						"u": { "backslash": -80, "slash": -70 },
+						"x": { "backslash": -90, "c": -20, "slash": -80 },
+						"z": { "backslash": -140, "slash": -90 }
 					}
+				],
+				[
+					"B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
+					1,
+					{
+						"@MMK_L_A": {
+							"@MMK_R_O": -20,
+							"@MMK_R_V": -180,
+							"@MMK_R_qr": -100,
+							"@MMK_R_v": -70,
+							"T": -150,
+							"Y": -80,
+							"f_t.liga": -30,
+							"quotedblright": -140,
+							"y": -80
+						},
+						"@MMK_L_O": {
+							"@MMK_R_V": -40,
+							"A": -20,
+							"G": -10,
+							"T": -100,
+							"X": -40,
+							"Y": -90
+						},
+						"@MMK_L_V": {
+							"@MMK_R_A": -70,
+							"@MMK_R_O": -40,
+							"@MMK_R_o": -140,
+							"@MMK_R_v": -100,
+							"a": -100,
+							"period": -180
+						},
+						"@MMK_L_n": {
+							"@MMK_R_qr": -40,
+							"@MMK_R_v": -20,
+							"backslash": -80,
+							"comma": 20,
+							"quotesingle": -50,
+							"slash": -80
+						},
+						"@MMK_L_o": {
+							"@MMK_R_qr": -60,
+							"@MMK_R_v": -30,
+							"backslash": -120,
+							"slash": -120,
+							"x": -20,
+							"y": -30
+						},
+						"@MMK_L_o.sc": {
+							"A.sc": -20,
+							"J.sc": -30,
+							"V.sc": -40,
+							"W.sc": -50
+						},
+						"@MMK_L_ql": {
+							"@MMK_R_A": -100,
+							"@MMK_R_o": -40,
+							"a": -40,
+							"g": -20
+						},
+						"@MMK_L_qr": { "s": -80, "space": -80, "t": 40 },
+						"@MMK_L_t": { "@MMK_R_o": -10 },
+						"@MMK_L_v": {
+							"@MMK_R_o": -20,
+							"@MMK_R_qr": 40,
+							"a": -20,
+							"backslash": -60,
+							"comma": -120,
+							"period": -110,
+							"slash": -120
+						},
+						"A": { "J": 57 },
+						"A.sc": {
+							"@MMK_R_o.sc": -40,
+							"T.sc": -120,
+							"V.sc": -120,
+							"W.sc": -60,
+							"Y.sc": -60
+						},
+						"B": { "@MMK_R_A": -40 },
+						"D": { "@MMK_R_O": -10, "A": -10, "J": -40 },
+						"E": { "A": 23, "G": -30, "r": -20 },
+						"F": { "@MMK_R_o": -60, "A": -80, "a": -50, "period": -120 },
+						"F.sc": { "A.sc": -90 },
+						"J": { "A": -30 },
+						"K": { "@MMK_R_O": -50 },
+						"L": { "@MMK_R_V": -130, "A": -10, "T": -200, "U": -40, "Y": -160 },
+						"L.sc": { "V.sc": -160, "Y.sc": -160 },
+						"P": {
+							"@MMK_R_A": -70,
+							"@MMK_R_O": -20,
+							"@MMK_R_o": -60,
+							"a": -70,
+							"period": -240
+						},
+						"P.sc": { "A.sc": -120 },
+						"Q": { "u": -20 },
+						"R": {
+							"@MMK_R_V": -40,
+							"@MMK_R_o": -40,
+							"G": -20,
+							"Y": -60,
+							"u": -20
+						},
+						"R.sc": { "@MMK_R_o.sc": -30, "T.sc": -40 },
+						"S": { "a": -10 },
+						"T": {
+							"@MMK_R_A": -60,
+							"@MMK_R_O": -30,
+							"@MMK_R_h.sc": -90,
+							"@MMK_R_n": -120,
+							"@MMK_R_o": -160,
+							"@MMK_R_o.sc": -80,
+							"@MMK_R_v": -180,
+							"Y": 20,
+							"a": -180,
+							"a.001": -180,
+							"ae": -240,
+							"i": -30,
+							"idotless": -160,
+							"j": -30,
+							"period": -140,
+							"u": -140,
+							"y": -120
+						},
+						"T.sc": {
+							"@MMK_R_o": -190,
+							"@MMK_R_o.sc": -20,
+							"A.sc": -100,
+							"u": -210
+						},
+						"U": { "@MMK_R_A": -30, "@MMK_R_V": -10 },
+						"V.sc": { "@MMK_R_o": -210, "A.sc": -80, "a": -140 },
+						"W.sc": { "@MMK_R_o.sc": -40, "A.sc": -140 },
+						"X": { "@MMK_R_o": -60 },
+						"Y": {
+							"@MMK_R_O": -80,
+							"@MMK_R_h.sc": -50,
+							"@MMK_R_n": -120,
+							"@MMK_R_o": -200,
+							"A": -150,
+							"a": -200,
+							"g": -110,
+							"p": -90,
+							"period": -180,
+							"s": -100,
+							"u": -140
+						},
+						"Y.sc": { "@MMK_R_o": -210, "@MMK_R_o.sc": -60, "A.sc": -100 },
+						"a": {
+							"@MMK_R_qr": -40,
+							"@MMK_R_v": -20,
+							"backslash": -110,
+							"quotesingle": -30,
+							"slash": -70,
+							"y": -10
+						},
+						"ampersand": { "space": -100 },
+						"backslash": {
+							"@MMK_R_n": -80,
+							"@MMK_R_o": -120,
+							"@MMK_R_v": -120,
+							"a": -60,
+							"b": -80,
+							"f": -90,
+							"h": -80,
+							"i": -80,
+							"j": 50,
+							"k": -80,
+							"l": -90,
+							"s": -80,
+							"t": -90,
+							"u": -80,
+							"x": -90,
+							"z": -70
+						},
+						"c": { "@MMK_R_qr": 0, "backslash": -80, "slash": -20 },
+						"colon": { "space": 0 },
+						"comma": { "@MMK_R_qr": -180, "degree": -560, "space": -200 },
+						"d": { "period": 0, "slash": -80 },
+						"e": {
+							"@MMK_R_qr": -30,
+							"@MMK_R_v": -20,
+							"backslash": -110,
+							"slash": -80
+						},
+						"ellipsis": { "space": -216 },
+						"f": {
+							"@MMK_R_o": -40,
+							"@MMK_R_qr": 150,
+							"@MMK_R_t": -42,
+							"backslash": 240,
+							"comma": -90,
+							"period": -90,
+							"slash": -90,
+							"y": -130
+						},
+						"g": { "@MMK_R_o": -20, "backslash": -100, "period": -60 },
+						"guillemetright": { "@MMK_R_V": -90, "T": -200, "Y": -140 },
+						"i": { "backslash": -20, "slash": -80 },
+						"j": { "backslash": -20, "slash": -50 },
+						"k": { "@MMK_R_o": -10, "@MMK_R_qr": -20, "slash": -70 },
+						"l": { "backslash": -10, "slash": -60 },
+						"longs": { "@MMK_R_o": -80, "s": -80 },
+						"period": {
+							"@MMK_R_qr": -220,
+							"degree": -240,
+							"space": -90,
+							"zero": -50
+						},
+						"quotedbl": { "space": -200 },
+						"quotedblleft": { "@MMK_R_A": -170 },
+						"quoteleft": { "t": 30 },
+						"quoteright": { "@MMK_R_o": -80 },
+						"quotesingle": { "h": 60 },
+						"r": {
+							"@MMK_R_o": -10,
+							"@MMK_R_qr": 20,
+							"backslash": -80,
+							"comma": -160,
+							"guillemetleft": -20,
+							"period": -160,
+							"slash": -90,
+							"space": -130,
+							"t": 20,
+							"y": 20
+						},
+						"rx": { "y": -40 },
+						"s": { "backslash": -100, "slash": -60 },
+						"seven": { "degree": 40 },
+						"six": { "period": -40 },
+						"slash": {
+							"@MMK_R_n": -70,
+							"@MMK_R_o": -120,
+							"@MMK_R_v": -50,
+							"a": -150,
+							"g": -100,
+							"p": -70,
+							"s": -90,
+							"u": -70,
+							"x": -80,
+							"z": -110
+						},
+						"space": {
+							"@MMK_R_ql": -80,
+							"@MMK_R_qr": -80,
+							"ampersand": -100,
+							"colon": 0,
+							"ellipsis": -216,
+							"four.ss01": -70,
+							"quotedbl": -200
+						},
+						"t": { "@MMK_R_qr": -20, "backslash": -80, "slash": -40 },
+						"three.numr": { "fraction": 0 },
+						"u": { "T": -160, "backslash": -80, "slash": -70 },
+						"x": { "backslash": -90, "c": -20, "slash": -80 },
+						"z": { "backslash": -140, "slash": -90 }
+					}
+				],
+				[
+					"21D66A2E-3203-408D-B482-78BB09110413",
+					1,
+					{
+						"@MMK_L_A": {
+							"@MMK_R_V": -160,
+							"@MMK_R_o": -40,
+							"@MMK_R_qr": -120,
+							"@MMK_R_v": -140,
+							"T": -180,
+							"trademark": -200
+						},
+						"@MMK_L_O": { "@MMK_R_V": -40, "U": -10 },
+						"@MMK_L_V": { "@MMK_R_o": -120, "a": -60 },
+						"@MMK_L_n": {
+							"@MMK_R_v": -80,
+							"quoteright": -20,
+							"quotesingle": -70
+						},
+						"@MMK_L_o": {
+							"@MMK_R_o": 0,
+							"@MMK_R_v": -60,
+							"ftof": -20,
+							"w": -50,
+							"x": -30,
+							"y": -100
+						},
+						"@MMK_L_o.sc": {
+							"A.sc": -40,
+							"I.sc": -40,
+							"J.sc": -40,
+							"V.sc": -40,
+							"W.sc": -40,
+							"X.sc": -60
+						},
+						"@MMK_L_ql": { "@MMK_R_A": -160, "@MMK_R_o": -40, "a": -40 },
+						"@MMK_L_qr": { "space": -120 },
+						"@MMK_L_v": {
+							"@MMK_R_o": -40,
+							"a": -30,
+							"comma": -120,
+							"period": -130
+						},
+						"A": { "U": -20 },
+						"A.sc": {
+							"T.sc": -120,
+							"U.sc": -20,
+							"V.sc": -120,
+							"W.sc": -100,
+							"Y.sc": -40
+						},
+						"B": { "@MMK_R_A": -20 },
+						"E.sc": { "V.sc": -20 },
+						"F": {
+							"@MMK_R_A": -100,
+							"@MMK_R_n": -60,
+							"@MMK_R_o": -70,
+							"J": -210
+						},
+						"F.sc": { "A.sc": -80 },
+						"K": { "@MMK_R_O": -160 },
+						"L.sc": { "T.sc": -150, "V.sc": -220, "W.sc": -40, "Y.sc": -80 },
+						"P": { "@MMK_R_o": -60 },
+						"P.sc": { "A.sc": -90 },
+						"R": { "@MMK_R_O": -60, "Y": -90 },
+						"R.sc": { "@MMK_R_o.sc": -30 },
+						"S.sc": { "A.sc": -20, "T.sc": -50 },
+						"T": {
+							"@MMK_R_A": -160,
+							"@MMK_R_o": -180,
+							"@MMK_R_v": -80,
+							"a": -180,
+							"ae": -240,
+							"u": -160
+						},
+						"T.sc": { "@MMK_R_o": -230, "A.sc": -120, "u": -200 },
+						"U": { "@MMK_R_A": -30 },
+						"V.sc": { "@MMK_R_o": -190, "A.sc": -120, "a": -180 },
+						"W.sc": { "@MMK_R_o.sc": -60, "A.sc": -100 },
+						"X": { "@MMK_R_o": -40 },
+						"Y": { "@MMK_R_o": -210, "a": -240 },
+						"Y.sc": { "@MMK_R_o": -230, "@MMK_R_o.sc": -80 },
+						"a": { "quotesingle": -40 },
+						"ampersand": { "space": -50 },
+						"c": { "@MMK_R_o": -20 },
+						"comma": { "@MMK_R_ql": -270, "@MMK_R_qr": -170 },
+						"e": { "@MMK_R_v": -20, "s": -10 },
+						"endash": { "T": -210 },
+						"f": { "@MMK_R_o": -50, "space": 20, "y": -122, "z": -80 },
+						"hyphen": { "T": -230 },
+						"k": { "@MMK_R_o": -50, "y": -150 },
+						"longs": { "s": -140 },
+						"period": { "@MMK_R_qr": -200 },
+						"quoteright": { "s": -90 },
+						"quotesingle": { "@MMK_R_t": 20 },
+						"r": { "@MMK_R_o": -20, "@MMK_R_v": 30 },
+						"rx": { "@MMK_R_t": -50, "@MMK_R_v": -20, "y": -50 },
+						"s": { "@MMK_R_t": -20 },
+						"space": { "@MMK_R_ql": -120, "ampersand": -50, "four.ss01": -50 },
+						"space.case": { "ampersand": -200 },
+						"t": { "@MMK_R_o": -60 },
+						"u": { "T": -160 },
+						"x": { "@MMK_R_o": -20 }
+					}
+				]
+			]
+		},
+		"metrics": [
+			{ "type": "ascender" },
+			{ "type": "cap height" },
+			{ "type": "x-height" },
+			{ "type": "baseline" },
+			{ "type": "descender" },
+			{ "type": "italic angle" }
+		],
+		"properties": [
+			{ "key": "copyrights", "value": "Copyright 2017 Jeremy Banka" },
+			{ "key": "designers", "value": "Jeremy Banka" },
+			{ "key": "designerURL", "value": "jeremybanka.com" },
+			{
+				"key": "licenses",
+				"value": "You may use this font under either the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/) or the SIL Open Font License 1.1 (https://openfontlicense.org/), at your choice. No Reserved Font Names are declared."
+			},
+			{
+				"key": "licenseURL",
+				"value": "https://github.com/jeremybanka/create-font/blob/main/fonts/segnavia/LICENSE"
+			}
+		],
+		"stems": [],
+		"unitsPerEm": 1728,
+		"userData": {
+			"GSDimensionPlugin.Dimensions": {
+				"21D66A2E-3203-408D-B482-78BB09110413": {
+					"HH": 92,
+					"HV": "v  ",
+					"OH": 96,
+					"OV": 128,
+					"nV": 120,
+					"nd": 90
+				},
+				"B520048A-B5B0-4F8C-90F0-FFAF6C62D524": {
+					"HH": 108,
+					"HV": 148,
+					"OH": 106,
+					"OV": 170,
+					"nV": 134,
+					"nd": 110,
+					"oH": 101,
+					"oV": 147,
+					"tH": 90
 				}
-			],
-			["versionMajor", 0, 1],
-			["versionMinor", 0, 0],
-			["italicAngle", 0, -4]
-		]
+			}
+		},
+		"versionMajor": 1,
+		"versionMinor": 0
 	},
 	"featurePath": "features/glyphs.fea",
 	"features": [
@@ -2922,67 +2724,67 @@
 			}
 		],
 		"createdAt": "2015-01-11T01:20:28Z",
-		"defaultMasterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+		"defaultMasterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 		"instances": [
 			{
 				"coordinates": { "axis:wght": 30 },
-				"id": "instance:Thin Italic",
-				"name": "Thin Italic"
+				"id": "instance:Thin",
+				"name": "Thin"
 			},
 			{
 				"coordinates": { "axis:wght": 50 },
-				"id": "instance:ExtraLight Italic",
-				"name": "ExtraLight Italic"
+				"id": "instance:ExtraLight",
+				"name": "ExtraLight"
 			},
 			{
 				"coordinates": { "axis:wght": 70 },
-				"id": "instance:Light Italic",
-				"name": "Light Italic"
+				"id": "instance:Light",
+				"name": "Light"
 			},
 			{
 				"coordinates": { "axis:wght": 100 },
-				"id": "instance:Book Italic",
-				"name": "Book Italic"
+				"id": "instance:Book",
+				"name": "Book"
 			},
 			{
 				"coordinates": { "axis:wght": 130 },
-				"id": "instance:Italic",
-				"name": "Italic"
+				"id": "instance:Regular",
+				"name": "Regular"
 			},
 			{
 				"coordinates": { "axis:wght": 150 },
-				"id": "instance:Medium Italic",
-				"name": "Medium Italic"
+				"id": "instance:Medium",
+				"name": "Medium"
 			},
 			{
 				"coordinates": { "axis:wght": 180 },
-				"id": "instance:SemiBold Italic",
-				"name": "SemiBold Italic"
+				"id": "instance:SemiBold",
+				"name": "SemiBold"
 			},
 			{
 				"coordinates": { "axis:wght": 210 },
-				"id": "instance:Bold Italic",
-				"name": "Bold Italic"
+				"id": "instance:Bold",
+				"name": "Bold"
 			}
 		],
 		"masters": [
 			{
-				"id": "master:A3C9B703-72F4-4F0D-9958-30991330B555",
+				"id": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
 				"kind": "source",
 				"location": { "axis:wght": 30 },
-				"name": "Thin Italic",
+				"name": "Thin",
 				"support": { "kind": "non-intermediate" }
 			},
 			{
-				"id": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+				"id": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 				"kind": "default",
-				"name": "Italic"
+				"name": "Regular"
 			},
 			{
-				"id": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70",
+				"id": "master:21D66A2E-3203-408D-B482-78BB09110413",
 				"kind": "source",
 				"location": { "axis:wght": 210 },
-				"name": "Bold Italic",
+				"name": "Bold",
 				"support": { "kind": "non-intermediate" }
 			}
 		],
@@ -3012,29 +2814,29 @@
 			"xHeight": 768
 		},
 		"names": {
-			"family": "Brahmin",
-			"fullName": "Brahmin Italic",
-			"postScriptName": "Brahmin-Italic",
-			"subfamily": "Italic",
-			"typographicFamily": "Brahmin",
-			"typographicSubfamily": "Italic",
+			"family": "Segnavia",
+			"fullName": "Segnavia Regular",
+			"postScriptName": "Segnavia-Regular",
+			"subfamily": "Regular",
+			"typographicFamily": "Segnavia",
+			"typographicSubfamily": "Regular",
 			"vendorId": "LF  "
 		},
 		"style": {
 			"bold": false,
-			"italic": true,
-			"italicAngle": -4,
+			"italic": false,
+			"italicAngle": 0,
 			"oblique": false,
 			"weightClass": 400,
 			"widthClass": 5
 		},
 		"version": "1.0.0"
 	},
-	"kerningFingerprint": "1e29b1fca0944c",
+	"kerningFingerprint": "1250ede98ba1a7",
 	"masters": {
-		"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
-		"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
-		"master:A3C9B703-72F4-4F0D-9958-30991330B555": "A3C9B703-72F4-4F0D-9958-30991330B555"
+		"master:21D66A2E-3203-408D-B482-78BB09110413": "21D66A2E-3203-408D-B482-78BB09110413",
+		"master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
+		"master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
 	},
 	"synthesizedCodePoints": [{ "codePoint": 160, "glyphId": "glyph:space" }],
 	"version": 1

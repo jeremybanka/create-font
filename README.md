@@ -129,10 +129,10 @@ schemas and codecs. Its novel palette code does not become MPL-covered merely
 because it consumes that package. Independently implementing one of the
 documented source formats does not require using any repository code at all.
 
-### Theia and Brahmin
+### Theia and Segnavia
 
-You can use [Theia](fonts/theia/) and [Brahmin](fonts/brahmin/), including
-[Brahmin Italic](fonts/brahmin-italic/), under either
+You can use [Theia](fonts/theia/) and [Segnavia](fonts/segnavia/), including
+[Segnavia Italic](fonts/segnavia-italic/), under either
 [MPL-2.0](LICENSES/MPL-2.0.txt) or [OFL-1.1](LICENSES/OFL-1.1.txt).
 The choice covers the source files and built fonts. Each font package
 includes both licenses. No Reserved Font Names are declared.

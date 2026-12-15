@@ -55,7 +55,7 @@ const shards = {
 	fonts: [
 		{
 			kind: `package-tests`,
-			packages: [`@librefonts/brahmin`, `@librefonts/theia`],
+			packages: [`@librefonts/segnavia`, `@librefonts/theia`],
 		},
 	],
 	"feature-syntax-core": [
