@@ -3,7 +3,7 @@
 	"changelog": "@changesets/cli/changelog",
 	"commit": false,
 	"format": "dprint",
-	"fixed": [["@librefonts/brahmin", "@librefonts/brahmin-italic"]],
+	"fixed": [["@librefonts/segnavia", "@librefonts/segnavia-italic"]],
 	"linked": [],
 	"access": "public",
 	"baseBranch": "main",
