@@ -228,11 +228,11 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       agents.yaml:
         specifier: 0.3.0
         version: 0.3.0
@@ -331,8 +331,8 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@typescript-eslint/parser':
         specifier: 8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0))
@@ -350,7 +350,7 @@ importers:
         version: 2.7.0
       lasertag:
         specifier: 0.10.1
-        version: 0.10.1(@types/react@19.3.3)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
+        version: 0.10.1(@types/react@19.3.4)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
       mondrian.pdf:
         specifier: 0.1.16
         version: 0.1.16(vitest@5.1.2)
@@ -441,16 +441,16 @@ importers:
     devDependencies:
       '@atom.io/react':
         specifier: 0.4.0
-        version: 0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
+        version: 0.4.0(@types/react@19.3.4)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
         specifier: 6.3.1
         version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -494,23 +494,23 @@ importers:
         version: 10.14.0(@napi-rs/canvas@1.1.0)
       react-konva:
         specifier: 19.3.2
-        version: 19.3.2(@types/react@19.3.3)(konva@10.14.0(@napi-rs/canvas@1.1.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 19.3.2(@types/react@19.3.4)(konva@10.14.0(@napi-rs/canvas@1.1.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       happy-dom:
         specifier: 21.0.4
         version: 21.0.4
       lasertag:
         specifier: 0.10.1
-        version: 0.10.1(@types/react@19.3.3)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
+        version: 0.10.1(@types/react@19.3.4)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -589,7 +589,7 @@ importers:
     dependencies:
       '@atom.io/react':
         specifier: 0.4.0
-        version: 0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
+        version: 0.4.0(@types/react@19.3.4)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
       '@create-art/editor':
         specifier: workspace:*
         version: link:../../create-art/editor
@@ -637,11 +637,11 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@typescript-eslint/parser':
         specifier: 8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0))
@@ -656,7 +656,7 @@ importers:
         version: 2.7.0
       lasertag:
         specifier: 0.10.1
-        version: 0.10.1(@types/react@19.3.3)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
+        version: 0.10.1(@types/react@19.3.4)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)'
@@ -775,16 +775,16 @@ importers:
         version: 0.2.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(typescript@7.0.2)
       '@atom.io/react':
         specifier: 0.4.0
-        version: 0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
+        version: 0.4.0(@types/react@19.3.4)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)
       '@radix-ui/react-icons':
         specifier: ^1.3.2
         version: 1.3.2(react@19.3.1)
       '@types/react':
-        specifier: 19.3.3
-        version: 19.3.3
+        specifier: 19.3.4
+        version: 19.3.4
       '@types/react-dom':
         specifier: 19.3.0
-        version: 19.3.0(@types/react@19.3.3)
+        version: 19.3.0(@types/react@19.3.4)
       '@typescript-eslint/parser':
         specifier: 8.75.0
         version: 8.75.0(eslint@10.17.0(jiti@2.7.0))
@@ -805,7 +805,7 @@ importers:
         version: 2.7.0
       lasertag:
         specifier: 0.10.1
-        version: 0.10.1(@types/react@19.3.3)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
+        version: 0.10.1(@types/react@19.3.4)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
       treetrunks:
         specifier: 0.1.13
         version: 0.1.13
@@ -2401,8 +2401,8 @@ packages:
     peerDependencies:
       '@types/react': '*'
 
-  '@types/react@19.3.3':
-    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+  '@types/react@19.3.4':
+    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
 
   '@types/whatwg-mimetype@3.0.2':
     resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
@@ -4639,12 +4639,12 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@atom.io/react@0.4.0(@types/react@19.3.3)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)':
+  '@atom.io/react@0.4.0(@types/react@19.3.4)(atom.io@0.54.22(happy-dom@21.0.4))(react@19.3.1)':
     dependencies:
       atom.io: 0.54.22(happy-dom@21.0.4)
       react: 19.3.1
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
   '@azure/abort-controller@2.1.2':
     dependencies:
@@ -5685,19 +5685,19 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
-  '@types/react-dom@19.3.0(@types/react@19.3.3)':
+  '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react-reconciler@0.28.9(@types/react@19.3.3)':
+  '@types/react-reconciler@0.28.9(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react-reconciler@0.34.0(@types/react@19.3.3)':
+  '@types/react-reconciler@0.34.0(@types/react@19.3.4)':
     dependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
 
-  '@types/react@19.3.3':
+  '@types/react@19.3.4':
     dependencies:
       csstype: 3.2.3
 
@@ -6975,9 +6975,9 @@ snapshots:
       editions: 6.22.0
       textextensions: 6.11.0
 
-  its-fine@2.1.1(@types/react@19.3.3)(react@19.3.1):
+  its-fine@2.1.1(@types/react@19.3.4)(react@19.3.1):
     dependencies:
-      '@types/react-reconciler': 0.28.9(@types/react@19.3.3)
+      '@types/react-reconciler': 0.28.9(@types/react@19.3.4)
       react: 19.3.1
     transitivePeerDependencies:
       - '@types/react'
@@ -7048,7 +7048,7 @@ snapshots:
     optionalDependencies:
       '@napi-rs/canvas': 1.1.0
 
-  lasertag@0.10.1(@types/react@19.3.3)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4):
+  lasertag@0.10.1(@types/react@19.3.4)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4):
     dependencies:
       '@astrojs/compiler': 4.0.0
       '@vscode/vsce': 4.1.1
@@ -7063,7 +7063,7 @@ snapshots:
       vscode-languageserver-textdocument: 1.0.16
       zod: 4.6.7
     optionalDependencies:
-      '@types/react': 19.3.3
+      '@types/react': 19.3.4
       eslint: 10.17.0(jiti@2.7.0)
     transitivePeerDependencies:
       - arktype
@@ -7472,10 +7472,10 @@ snapshots:
 
   react-is@17.0.2: {}
 
-  react-konva@19.3.2(@types/react@19.3.3)(konva@10.14.0(@napi-rs/canvas@1.1.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-konva@19.3.2(@types/react@19.3.4)(konva@10.14.0(@napi-rs/canvas@1.1.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      '@types/react-reconciler': 0.34.0(@types/react@19.3.3)
-      its-fine: 2.1.1(@types/react@19.3.3)(react@19.3.1)
+      '@types/react-reconciler': 0.34.0(@types/react@19.3.4)
+      its-fine: 2.1.1(@types/react@19.3.4)(react@19.3.1)
       konva: 10.14.0(@napi-rs/canvas@1.1.0)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
