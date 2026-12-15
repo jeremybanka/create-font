@@ -71,7 +71,8 @@ export default {
 			],
 		},
 		"fonts/segnavia": {
-			entry: ["package-family.ts"],
+			entry: ["package-family.ts", "field-manual/book.ts"],
+			project: ["*.ts", "{tests,field-manual}/**/*.ts"],
 		},
 		"packages/create-art/editor": {
 			entry: ["src/index.ts!", "scripts/**/*.{ts,tsx,js,mjs,cjs}"],
