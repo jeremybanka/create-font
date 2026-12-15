@@ -28,10 +28,12 @@
 	"scripts": {
 		"build": "font build && font build --root=../segnavia-italic && node package-family.ts",
 		"lint": "font check && font check --root=../segnavia-italic",
-		"test": "vp test",
+		"test": "vp test && node --conditions=development field-manual/book.ts --check",
+		"field-manual": "node --conditions=development field-manual/book.ts",
 		"fontspector": "node ../../scripts/check-font-license.ts dist/segnavia.ttf dist/Segnavia-Italic.ttf && fontspector --error-code-on fail dist/segnavia.ttf dist/Segnavia-Italic.ttf"
 	},
 	"devDependencies": {
+		"@create-font/font-service": "workspace:*",
 		"create-font": "workspace:*",
 		"mondrian.pdf": "0.1.16",
 		"vitest": "catalog:"
