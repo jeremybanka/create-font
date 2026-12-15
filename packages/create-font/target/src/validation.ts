@@ -2418,7 +2418,7 @@ function validateNameAndStatCapacity(
 		instances,
 	})
 	const recordCount = records.length
-	if (recordCount - 8 > 32_512) {
+	if (records.some(({ id }) => id > 32_767)) {
 		error(
 			context,
 			"scalar.range",
