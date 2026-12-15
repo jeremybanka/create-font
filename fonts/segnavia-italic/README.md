@@ -1,6 +1,6 @@
-# Brahmin Italic
+# Segnavia Italic
 
-This is the editable italic source for [Brahmin](../brahmin/README.md).
+This is the editable italic source for [Segnavia](../segnavia/README.md).
 The family package builds, tests and publishes both styles together.
 
 The original Glyphs project had italic masters at three weights. Some
@@ -12,11 +12,11 @@ interchange data. The main italic alphabet uses the original italic
 drawings.
 
 To inspect the layers in Glyphs, run
-`pnpm font export brahmin-italic --glyphs=Brahmin-Italic.glyphs` at the
+`pnpm font export segnavia-italic --glyphs=Segnavia-Italic.glyphs` at the
 repository root.
 
 ## License
 
-You may use Brahmin Italic and its sources under either the
+You may use Segnavia Italic and its sources under either the
 [Mozilla Public License 2.0](./LICENSE) or the
 [SIL Open Font License 1.1](./OFL.txt). No Reserved Font Names are declared.

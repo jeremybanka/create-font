@@ -70,7 +70,7 @@ export default {
 				"vscode",
 			],
 		},
-		"fonts/brahmin": {
+		"fonts/segnavia": {
 			entry: ["package-family.ts"],
 		},
 		"packages/create-art/editor": {
