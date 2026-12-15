@@ -5,6 +5,13 @@ styles each span weights 100–700. Try “Waffle”, “NATO” and “4:30” 
 the contextual connections, capitals and punctuation. The standard
 ligatures include `fi`, `fj`, `ft`, `tt` and `!?`.
 
+## Tipografia per l’orientamento
+
+[Read the field manual](https://github.com/jeremybanka/create-font/blob/main/fonts/segnavia/field-manual/Segnavia.pdf)
+or [print a pocket copy](https://github.com/jeremybanka/create-font/tree/main/fonts/segnavia/field-manual).
+Follow the signs from Overlake Village to the SR 520 Trail through 16 pages
+of station lettering, departures, field notes and all eight weights in both styles.
+
 ## Use Segnavia
 
 Install `@librefonts/segnavia` and import its stylesheet once.
@@ -67,7 +74,8 @@ pnpm --filter @librefonts/segnavia fontspector
 
 The build writes both styles to `fonts/segnavia/dist`. The tests render
 the sample, pangram, NATO alphabet, Cicero text and glyph inventory for
-each style. Review and commit changed pages under `tests/__pdf_artifacts__`.
+each style. The field manual check uses both built TTFs, so build before testing.
+Review and commit changed pages under `tests/__pdf_artifacts__`.
 
 The original Glyphs 2 project was split into two Glyphs 3 sources. Each
 uses three masters at design coordinates 30, 130 and 210. The weight map
