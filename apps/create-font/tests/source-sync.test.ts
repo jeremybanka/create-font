@@ -87,10 +87,11 @@ describe(`direct source synchronization`, () => {
 		// Units whose keys come back in another order are unchanged.
 		expect(sourceUnitWrites(state, font)).toEqual([])
 
-		const writes = sourceUnitWrites(state, { ...font, version: `0.4.1` })
+		const version = font.version === `1.0.0` ? `1.0.1` : `1.0.0`
+		const writes = sourceUnitWrites(state, { ...font, version })
 		expect(writes.map(({ path }) => path)).toEqual([`package.json`])
 		const current = state.units.get(`package.json`)?.value as object
-		expect(writes[0]?.value).toEqual({ ...current, version: `0.4.1` })
+		expect(writes[0]?.value).toEqual({ ...current, version })
 		expect(Object.keys(writes[0]?.value as object)).toEqual(
 			Object.keys(current),
 		)
