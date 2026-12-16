@@ -90,5 +90,8 @@ pnpm font export segnavia --glyphs=Segnavia.glyphs
 pnpm font export segnavia-italic --glyphs=Segnavia-Italic.glyphs
 ```
 
-The font and its sources are licensed under the Mozilla Public License,
-version 2.0. See [LICENSE](./LICENSE).
+## License
+
+You may use both styles of Segnavia and their sources under either the
+[Mozilla Public License 2.0](./LICENSE) or the
+[SIL Open Font License 1.1](./OFL.txt). No Reserved Font Names are declared.

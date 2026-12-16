@@ -14,3 +14,9 @@ drawings.
 To inspect the layers in Glyphs, run
 `pnpm font export segnavia-italic --glyphs=Segnavia-Italic.glyphs` at the
 repository root.
+
+## License
+
+You may use Segnavia Italic and its sources under either the
+[Mozilla Public License 2.0](./LICENSE) or the
+[SIL Open Font License 1.1](./OFL.txt). No Reserved Font Names are declared.

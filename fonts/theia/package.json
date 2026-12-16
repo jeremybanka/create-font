@@ -7,7 +7,7 @@
 		"url": "https://github.com/jeremybanka/create-font",
 		"directory": "fonts/theia"
 	},
-	"license": "MPL-2.0",
+	"license": "(MPL-2.0 OR OFL-1.1)",
 	"sideEffects": ["*.css"],
 	"type": "module",
 	"exports": {
@@ -19,7 +19,7 @@
 		"./theia.ttf": "./dist/theia.ttf",
 		"./package.json": "./package.json"
 	},
-	"files": ["dist", "LICENSE", "README.md"],
+	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
 	"scripts": {
 		"build": "font build",
 		"lint": "font check",

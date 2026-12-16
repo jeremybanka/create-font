@@ -941,12 +941,7 @@
 		"properties": [
 			{
 				"key": "copyrights",
-				"values": [
-					{
-						"language": "dflt",
-						"value": "© Jeremy Banka. Licensed under the Mozilla Public License, version 2.0."
-					}
-				]
+				"values": [{ "language": "dflt", "value": "© Jeremy Banka" }]
 			},
 			{
 				"key": "designers",
@@ -958,11 +953,14 @@
 				"values": [
 					{
 						"language": "dflt",
-						"value": "This Font Software is licensed under the Mozilla Public License, version 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/."
+						"value": "You may use this font under either the Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/) or the SIL Open Font License 1.1 (https://openfontlicense.org/), at your choice. No Reserved Font Names are declared."
 					}
 				]
 			},
-			{ "key": "licenseURL", "value": "https://mozilla.org/MPL/2.0/" }
+			{
+				"key": "licenseURL",
+				"value": "https://github.com/jeremybanka/create-font/blob/main/fonts/theia/LICENSE"
+			}
 		],
 		"stems": [{ "horizontal": 1, "name": "hStem0" }, { "name": "vStem0" }],
 		"unitsPerEm": 1728,
