@@ -1,6 +1,6 @@
 {
 	"name": "@create-design/ai",
-	"version": "0.0.24",
+	"version": "0.0.25",
 	"description": "Adobe Illustrator interchange for create-design documents",
 	"repository": {
 		"type": "git",
