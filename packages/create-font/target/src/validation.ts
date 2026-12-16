@@ -1,6 +1,9 @@
+import { regionScalar } from "./variation.ts"
+import { getCubicBounds, isCubicContour, roundedCubicBounds } from "./cubic.ts"
 import { createNamePlan, optionalNameIds } from "./name-plan.ts"
 import {
 	CREATE_FONT_FORMAT,
+	CREATE_CUBIC_FONT_FORMAT,
 	CREATE_FONT_IR_VERSION,
 	type AdvanceWidth,
 	type AxisMapEntry,
@@ -53,6 +56,7 @@ import { markVariableFontValidated } from "./proof.ts"
 type UnknownRecord = Record<string, unknown>
 
 interface ValidationContext {
+	cubic?: boolean
 	readonly errors: Diagnostic[]
 	readonly warnings: Diagnostic[]
 }
@@ -126,6 +130,7 @@ function addDiagnostic(
 	message: string,
 	table: string,
 ): void {
+	if (context.cubic && (table === "glyf" || table === "gvar")) table = "CFF2"
 	const diagnostic = { severity, code, path, message, table } as const
 	if (severity === "error") {
 		context.errors.push(diagnostic)
@@ -375,11 +380,33 @@ function asFUnit(
 	return asInteger(value, MIN_INT16, MAX_INT16, path, context, table) as FUnit
 }
 
+function cubicCoordinate(
+	value: unknown,
+	path: string,
+	context: ValidationContext,
+	delta = false,
+): number {
+	const n = asFiniteNumber(value, path, context, "CFF2")
+	const min = delta ? MIN_INT16 : MIN_GLYPH_COORDINATE
+	const max = delta ? MAX_INT16 : MAX_GLYPH_COORDINATE
+	if (n < min || n > max)
+		error(
+			context,
+			"glyph.coordinate",
+			path,
+			"Cubic coordinate outside the supported range.",
+			"CFF2",
+		)
+	return Math.round(n * 65536) / 65536
+}
+
 function asGlyphCoordinate(
 	value: unknown,
 	path: string,
 	context: ValidationContext,
 ): GlyphCoordinate {
+	if (context.cubic)
+		return cubicCoordinate(value, path, context) as GlyphCoordinate
 	return asInteger(
 		value,
 		MIN_GLYPH_COORDINATE,
@@ -1553,7 +1580,7 @@ function parseRegion(
 			context,
 			"region.zero_peak",
 			`${path}.peak`,
-			"A gvar peak tuple must activate at least one axis.",
+			"A peak tuple must activate at least one axis.",
 			"gvar",
 		)
 	}
@@ -1627,9 +1654,15 @@ function parsePointDelta(
 ): PointDelta {
 	const record = asRecord(value, path, context, "gvar") ?? {}
 	exactKeys(record, ["x", "y"], path, context, "gvar")
+	const delta = (key: "x" | "y") => {
+		const field = path + "." + key
+		return context.cubic
+			? (cubicCoordinate(record[key], field, context, true) as VariationDelta)
+			: asVariationDelta(record[key], field, context)
+	}
 	return {
-		x: asVariationDelta(record.x, `${path}.x`, context),
-		y: asVariationDelta(record.y, `${path}.y`, context),
+		x: delta("x"),
+		y: delta("y"),
 	}
 }
 
@@ -1662,7 +1695,7 @@ function parseVariation(
 			context,
 			"glyph.glyf_delta",
 			`${path}.deltas.points`,
-			`Complete gvar coverage requires exactly ${pointCount} point deltas; received ${pointSource.length}.`,
+			`Complete variation coverage requires exactly ${pointCount} point deltas; received ${pointSource.length}.`,
 			"gvar",
 		)
 	}
@@ -1685,30 +1718,41 @@ function parseVariation(
 		top: asVariationDelta(phantom.top, `${phantomPath}.top`, context),
 		bottom: asVariationDelta(phantom.bottom, `${phantomPath}.bottom`, context),
 	}
-	const xDeltas = [
-		...points.map((delta) => delta.x as number),
-		phantomDeltas.left,
-		phantomDeltas.right,
-		0,
-		0,
-	]
-	const yDeltas = [
-		...points.map((delta) => delta.y as number),
-		0,
-		0,
-		phantomDeltas.top,
-		phantomDeltas.bottom,
-	]
-	const variationDataSize =
-		1 + packedDeltaSize(xDeltas) + packedDeltaSize(yDeltas)
-	if (variationDataSize > MAX_UINT16) {
-		error(
-			context,
-			"glyph.gvar_data_size",
-			`${path}.deltas`,
-			"The tuple's packed point and delta data exceeds gvar's 16-bit variationDataSize field.",
-			"gvar",
-		)
+	if (context.cubic) {
+		if (phantomDeltas.left || phantomDeltas.top || phantomDeltas.bottom)
+			error(
+				context,
+				"glyph.metric_variation",
+				phantomPath,
+				"Cubic outlines position their own origin. Only the horizontal advance delta is supported.",
+				"HVAR",
+			)
+	} else {
+		const xDeltas = [
+			...points.map((delta) => delta.x as number),
+			phantomDeltas.left,
+			phantomDeltas.right,
+			0,
+			0,
+		]
+		const yDeltas = [
+			...points.map((delta) => delta.y as number),
+			0,
+			0,
+			phantomDeltas.top,
+			phantomDeltas.bottom,
+		]
+		const variationDataSize =
+			1 + packedDeltaSize(xDeltas) + packedDeltaSize(yDeltas)
+		if (variationDataSize > MAX_UINT16) {
+			error(
+				context,
+				"glyph.gvar_data_size",
+				`${path}.deltas`,
+				"The tuple's packed point and delta data exceeds gvar's 16-bit variationDataSize field.",
+				"gvar",
+			)
+		}
 	}
 	return {
 		region: parseRegion(record.region, axes, `${path}.region`, context),
@@ -1803,7 +1847,7 @@ function parseGlyphs(
 				context,
 				"scalar.type",
 				`${path}.kind`,
-				"Version 1 accepts only unhinted simple TrueType glyphs.",
+				"Version 1 accepts only unhinted simple glyphs.",
 				"glyf",
 			)
 		}
@@ -1842,7 +1886,7 @@ function parseGlyphs(
 			context,
 			"glyf",
 		)
-		if (contourSource.length > MAX_INT16) {
+		if (!context.cubic && contourSource.length > MAX_INT16) {
 			error(
 				context,
 				"glyph.contour_count",
@@ -1868,7 +1912,7 @@ function parseGlyphs(
 			) as unknown as NonEmptyReadonlyArray<Point>
 		})
 		const flattened = contours.flat()
-		if (flattened.length > MAX_UINT16) {
+		if (!context.cubic && flattened.length > MAX_UINT16) {
 			error(
 				context,
 				"glyph.point_count",
@@ -1877,7 +1921,17 @@ function parseGlyphs(
 				"maxp",
 			)
 		}
-		validateRelativeCoordinates(flattened, `${path}.contours`, context)
+		const validCubics = context.cubic && contours.every(isCubicContour)
+		if (context.cubic && !validCubics)
+			error(
+				context,
+				"glyph.cubic",
+				`${path}.contours`,
+				"Start each cubic contour on curve and supply exactly two handles per curve.",
+				"CFF2",
+			)
+		if (!context.cubic)
+			validateRelativeCoordinates(flattened, `${path}.contours`, context)
 		if (flattened.length === 0) {
 			if (leftSideBearing !== 0) {
 				error(
@@ -1889,13 +1943,15 @@ function parseGlyphs(
 				)
 			}
 		} else {
-			const { xMin } = getXBounds(flattened)
+			const { xMin } = validCubics
+				? roundedCubicBounds(contours)
+				: getXBounds(flattened)
 			if (leftSideBearing !== xMin) {
 				error(
 					context,
 					"glyph.lsb",
 					`${path}.leftSideBearing`,
-					`Variable TrueType glyphs require leftSideBearing (${leftSideBearing}) to equal xMin (${xMin}).`,
+					`Variable glyphs require leftSideBearing (${leftSideBearing}) to equal xMin (${xMin}).`,
 					"hmtx",
 				)
 			}
@@ -1906,7 +1962,7 @@ function parseGlyphs(
 			context,
 			"gvar",
 		)
-		if (variationSource.length > MAX_GVAR_TUPLES) {
+		if (!context.cubic && variationSource.length > MAX_GVAR_TUPLES) {
 			error(
 				context,
 				"glyph.gvar_count",
@@ -1932,7 +1988,7 @@ function parseGlyphs(
 			variations.length * 4 +
 			variations.length * axes.length * 2 +
 			intermediateCount * axes.length * 4
-		if (embeddedHeaderSize > MAX_UINT16) {
+		if (!context.cubic && embeddedHeaderSize > MAX_UINT16) {
 			error(
 				context,
 				"glyph.gvar_count",
@@ -1944,7 +2000,7 @@ function parseGlyphs(
 		const overlap = own(record, "overlap")
 			? asBoolean(record.overlap, `${path}.overlap`, context, "glyf")
 			: false
-		if (overlap && flattened.length === 0) {
+		if (!context.cubic && overlap && flattened.length === 0) {
 			error(
 				context,
 				"glyph.overlap",
@@ -2242,7 +2298,10 @@ function validateDerivedMetrics(
 		const glyph = glyphs[glyphIndex]
 		if (glyph === undefined) continue
 		const points = glyph.contours.flat()
-		const bounds = getXBounds(points)
+		const bounds =
+			context.cubic && glyph.contours.every(isCubicContour)
+				? roundedCubicBounds(glyph.contours)
+				: getXBounds(points)
 		const xMin = points.length === 0 ? 0 : bounds.xMin
 		const xMax = points.length === 0 ? 0 : bounds.xMax
 		if (points.length > 0) {
@@ -2295,8 +2354,34 @@ function validateDerivedMetrics(
 				) {
 					coordinateVariationOutOfRange = true
 				}
-				conservativeYMin = Math.min(conservativeYMin, y.minimum)
-				conservativeYMax = Math.max(conservativeYMax, y.maximum)
+				if (!context.cubic) {
+					conservativeYMin = Math.min(conservativeYMin, y.minimum)
+					conservativeYMax = Math.max(conservativeYMax, y.maximum)
+				}
+			}
+			if (context.cubic && glyph.contours.every(isCubicContour)) {
+				// For each fixed Bézier parameter, y is linear between variation
+				// breakpoints. Check the ink at those locations, excluding handles.
+				for (const coordinate of breakpoints) {
+					const scalars = glyph.variations.map((v) =>
+						regionScalar(v.region, [coordinate as F2Dot14]),
+					)
+					let i = 0
+					const contours = glyph.contours.map((contour) =>
+						contour.map((point) => {
+							const index = i++
+							const y = glyph.variations.reduce(
+								(value, v, j) =>
+									value + (v.deltas.points[index]?.y ?? 0) * scalars[j]!,
+								Number(point.y),
+							)
+							return { ...point, y }
+						}),
+					)
+					const ink = getCubicBounds(contours)
+					conservativeYMin = Math.min(conservativeYMin, ink.yMin)
+					conservativeYMax = Math.max(conservativeYMax, ink.yMax)
+				}
 			}
 		} else {
 			minimumAdvance = Number(glyph.advanceWidth)
@@ -2343,7 +2428,7 @@ function validateDerivedMetrics(
 				`$.glyphs[${glyphIndex}].variations`,
 				axisCount === 1
 					? "The exact one-axis variation support must keep advance width within the unsigned 16-bit metric range."
-					: "Conservative multi-axis gvar bounds must keep advance width within the unsigned 16-bit metric range.",
+					: "Conservative multi-axis variation bounds must keep advance width within the unsigned 16-bit metric range.",
 				"gvar",
 			)
 		}
@@ -2353,8 +2438,8 @@ function validateDerivedMetrics(
 				"glyph.coordinate",
 				`$.glyphs[${glyphIndex}].variations`,
 				axisCount === 1
-					? "The exact one-axis variation support must keep every outline point within the TrueType grid [-16384, 16383]."
-					: "Conservative multi-axis variation bounds must keep every outline point within the TrueType grid [-16384, 16383].",
+					? "The exact one-axis variation support must keep every outline point within the supported grid [-16384, 16383]."
+					: "Conservative multi-axis variation bounds must keep every outline point within the supported grid [-16384, 16383].",
 				"gvar",
 			)
 		}
@@ -2582,7 +2667,8 @@ function ingestVariableFontData(value: unknown): IngestResult {
 		context,
 		"sfnt",
 	)
-	if (source.format !== CREATE_FONT_FORMAT) {
+	context.cubic = source.format === CREATE_CUBIC_FONT_FORMAT
+	if (!context.cubic && source.format !== CREATE_FONT_FORMAT) {
 		error(
 			context,
 			"font.format",
@@ -2616,15 +2702,16 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	validateDefaultInstanceNames(names, axes, instances, context)
 	validateCmapCapacity(cmap, context)
 	validateNameAndStatCapacity(style, names, axes, instances, context)
-	validateTopLevelTableSizes(
-		style,
-		glyphs,
-		axes,
-		instances,
-		cmap,
-		names,
-		context,
-	)
+	if (!context.cubic)
+		validateTopLevelTableSizes(
+			style,
+			glyphs,
+			axes,
+			instances,
+			cmap,
+			names,
+			context,
+		)
 
 	const warnings = sortDiagnostics(context.warnings)
 	if (context.errors.length > 0) {
@@ -2635,7 +2722,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	}
 
 	const font = {
-		format: CREATE_FONT_FORMAT,
+		format: context.cubic ? CREATE_CUBIC_FONT_FORMAT : CREATE_FONT_FORMAT,
 		irVersion: CREATE_FONT_IR_VERSION,
 		metadata,
 		names,

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Manufab · Variable export proof</title>
+<style>
+@font-face {
+ font-family: ManufabTT;
+ src: url("../fonts/manufab/dist/manufab.ttf") format("truetype");
+ font-weight: 10 700;
+}
+@font-face {
+ font-family: ManufabOT;
+ src: url("../fonts/manufab/dist/manufab.otf") format("opentype");
+ font-weight: 10 700;
+}
+body { background:#faf9f5;color:#18191d;margin:0;padding:40px;font:16px/1.25 system-ui }
+main {margin:auto;max-width:1200px}
+h1 {font-size:22px;letter-spacing:-.5px;margin:0 0 30px}
+section {display:grid;grid-template-columns:120px repeat(2,minmax(0,1fr));gap:16px;border-top:1px solid #c4c3bd;padding:20px 0;align-items:center}
+header {display:grid;grid-template-columns:120px repeat(2,minmax(0,1fr));gap:16px;font-size:13px;color:#4d525c;padding-bottom:12px}
+b {color:#176451;font-weight:600;font-size:15px}
+small {display:block;color:#595f67;margin-top:4px;font-weight:400}
+div {font:var(--weight) clamp(22px,5.4vw,68px)/1.25 ManufabTT;white-space:nowrap;font-synthesis:none}
+div+div {font-family:ManufabOT}
+span {display:block;font-size:.61em;line-height:1.6}
+</style>
+<main>
+<h1>Manufab &nbsp; / &nbsp; Variable export proof</h1>
+<header><strong>Weight</strong><strong>TrueType · TTF</strong><strong>CFF2 · OTF</strong></header>
+<section style="--weight:10">
+<b>Razor<small>wght 10</small></b>
+<div>Manufab 4O<span>AV To fi · 0123456789</span></div>
+<div>Manufab 4O<span>AV To fi · 0123456789</span></div>
+</section>
+<section style="--weight:400">
+<b>Regular<small>wght 400</small></b>
+<div>Manufab 4O<span>AV To fi · 0123456789</span></div>
+<div>Manufab 4O<span>AV To fi · 0123456789</span></div>
+</section>
+<section style="--weight:700">
+<b>Bold<small>wght 700</small></b>
+<div>Manufab 4O<span>AV To fi · 0123456789</span></div>
+<div>Manufab 4O<span>AV To fi · 0123456789</span></div>
+</section>
+</main>
+</html>

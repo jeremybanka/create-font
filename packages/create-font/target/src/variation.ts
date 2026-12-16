@@ -1,4 +1,5 @@
 import {
+	CREATE_CUBIC_FONT_FORMAT,
 	type Diagnostic,
 	type F2Dot14,
 	type GlyphId,
@@ -11,6 +12,7 @@ import {
 	type VariableFont,
 	type VariationRegion,
 } from "./model.ts"
+import { getCubicBounds } from "./cubic.ts"
 import { assertVariableFontValidated } from "./proof.ts"
 
 const MIN_INT16 = -32_768
@@ -348,7 +350,10 @@ export function instantiateGlyph(
 	const baseXMin = getMinimumX(basePoints)
 	const xMin = getMinimumX(instantiatedPoints)
 	const originalLeftPhantom = baseXMin - Number(glyph.leftSideBearing)
-	const leftSideBearing = xMin - (originalLeftPhantom + left)
+	const leftSideBearing =
+		font.format === CREATE_CUBIC_FONT_FORMAT
+			? getCubicBounds(contours).xMin
+			: xMin - (originalLeftPhantom + left)
 	const advanceWidth = Number(glyph.advanceWidth) + right - left
 
 	return deepFreeze({

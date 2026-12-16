@@ -575,11 +575,12 @@ export function buildMasterScalarMatrix(
 	)
 }
 
-/** Solves one A * delta = raw vector and enforces the gvar int16 domain. */
+/** Solves one A * delta = raw vector and uses integer deltas unless solving cubic coordinates. */
 export function solveMasterDeltaVector(
 	scalarMatrix: MasterScalarMatrix,
 	rawVector: readonly number[],
 	path = "$.delta",
+	fractional = false,
 ): ProjectionResult<readonly number[]> {
 	if (rawVector.length !== scalarMatrix.size) {
 		return projectionFailure(
@@ -627,9 +628,11 @@ export function solveMasterDeltaVector(
 		}
 
 		if (!Number.isFinite(value)) continue
-		const integer = Math.round(value)
+		const quantized = fractional
+			? Math.round(value * 65536) / 65536
+			: Math.round(value)
 		const tolerance = INTEGER_SOLUTION_EPSILON * Math.max(1, Math.abs(value))
-		if (Math.abs(value - integer) > tolerance) {
+		if (!fractional && Math.abs(value - quantized) > tolerance) {
 			errors.push(
 				issue(
 					"variation.delta.nonintegral",
@@ -639,17 +642,17 @@ export function solveMasterDeltaVector(
 			)
 			continue
 		}
-		if (integer < MIN_VARIATION_DELTA || integer > MAX_VARIATION_DELTA) {
+		if (quantized < MIN_VARIATION_DELTA || quantized > MAX_VARIATION_DELTA) {
 			errors.push(
 				issue(
 					"variation.delta.range",
 					`${path}.solution[${rowIndex}]`,
-					`Solved tuple delta ${integer} is outside the signed 16-bit gvar range.`,
+					`Solved tuple delta ${quantized} is outside the supported delta range.`,
 				),
 			)
 			continue
 		}
-		solved[rowIndex] = integer
+		solved[rowIndex] = quantized
 	}
 
 	if (errors.length > 0) return failureFrom(errors)
@@ -664,6 +667,7 @@ export function solveMasterDeltaVectors(
 	scalarMatrix: MasterScalarMatrix,
 	rawVectors: readonly (readonly number[])[],
 	path = "$.deltas",
+	fractionalVectorCount = 0,
 ): ProjectionResult<readonly (readonly number[])[]> {
 	const solved: (readonly number[])[] = []
 	const errors: ProjectionError[] = []
@@ -672,6 +676,7 @@ export function solveMasterDeltaVectors(
 			scalarMatrix,
 			rawVectors[index] ?? [],
 			`${path}[${index}]`,
+			index < fractionalVectorCount,
 		)
 		if (result.ok) solved[index] = result.value
 		else errors.push(...result.errors)

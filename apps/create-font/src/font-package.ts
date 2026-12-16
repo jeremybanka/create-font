@@ -94,7 +94,7 @@ export function fontPackageFiles(
 	const css = [
 		`@font-face {`,
 		`\tfont-family: ${JSON.stringify(description.family)};`,
-		`\tsrc: url(${JSON.stringify(`./${fontFile}`)}) format("truetype");`,
+		`\tsrc: url(${JSON.stringify(`./${fontFile}`)}) format("${fontFile.endsWith(".otf") ? "opentype" : "truetype"}");`,
 		`\tfont-weight: ${weight === undefined ? weightClass : `${weight.min} ${weight.max}`};`,
 		...(width === undefined
 			? []

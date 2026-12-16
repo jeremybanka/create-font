@@ -25,7 +25,7 @@ export function createFontRpc(options: CreateFontRpcOptions = {}) {
 	const adapter = options.adapter ?? runtimeElysiaAdapter
 	return createWorkspaceRpc({
 		adapter,
-		build: () => buildProject(options.root),
+		build: (format) => buildProject(options.root, format),
 		...(options.name === undefined ? {} : { name: options.name }),
 		...(options.root === undefined ? {} : { root: options.root }),
 		...(options.source === undefined ? {} : { source: options.source }),

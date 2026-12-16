@@ -111,6 +111,17 @@ export function projectRoundedInteger(
 	path: string,
 	entityId?: EditorEntityId,
 ): ProjectionResult<number> {
+	return projectGridValue(value, minimum, maximum, path, entityId, 1)
+}
+
+export function projectGridValue(
+	value: number | null,
+	minimum: number,
+	maximum: number,
+	path: string,
+	entityId?: EditorEntityId,
+	precision: 1 | 65536 = 1,
+): ProjectionResult<number> {
 	if (value === null || !Number.isFinite(value)) {
 		return projectionFailure([
 			projectionError(
@@ -121,7 +132,7 @@ export function projectRoundedInteger(
 			),
 		])
 	}
-	const rounded = Math.floor(value + 0.5)
+	const rounded = Math.floor(value * precision + 0.5) / precision
 	if (rounded < minimum || rounded > maximum) {
 		return projectionFailure([
 			projectionError(
@@ -139,7 +150,7 @@ export function projectRoundedInteger(
 					projectionWarning(
 						"number.rounded",
 						path,
-						`Editor value ${value} was rounded to ${rounded} for TrueType output.`,
+						`Editor value ${value} was rounded to ${rounded} for font output.`,
 						entityId,
 					),
 				]

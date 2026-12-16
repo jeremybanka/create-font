@@ -70,15 +70,22 @@ again, and is diagnosed with a warning. See the `@create-font/glyphs-app`
 support table for the complete conversion contract and limits.
 
 `font build [name]` validates the selected directory source, projects it through
-the editor compiler, and emits a deterministic variable TrueType font. Run
+the editor compiler, and emits a deterministic variable TrueType font by default. Run
 inside a font project, it builds that project, so a font's own package
 `build` script can be `font build`.
 
-A font project is also a workspace package, and the build writes to its
-`dist/`:
+Use `font build [name] --format=cff2` to deliver one variable OpenType
+`.otf` with the original cubic curves, named instances, variable advances
+and layout. Use `--format=ttf` for explicit TrueType output. The workspace
+API accepts the same choice with `POST /api/build?format=cff2`.
+See the [Manufab proof](../../docs/variable-export-proof.md) for a comparison.
 
-- `<project>.ttf`, the font, named after the project directory so a package's
-  exports stay fixed across versions;
+The build writes these files to the project's `dist/` directory. Building both
+formats keeps the two fonts and refreshes the shared CSS and metadata for the
+last build. Projects with explicit npm export maps can add an `.otf` entry
+to expose the binary directly.
+
+- `<project>.ttf` or `<project>.otf`, named after the project directory
 - `font.css`, an `@font-face` rule with a relative `url()` that bundlers
   resolve and hash, covering the `wght` and `wdth` axis ranges, and
   `font.css.d.ts`, so TypeScript accepts the stylesheet import;

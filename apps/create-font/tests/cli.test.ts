@@ -14,6 +14,7 @@ import { createFontCli, runCreateFontCli } from "../src/create-font-cli.ts"
 import { createFontWorkspace } from "../src/create.ts"
 import { fontCli, runFontCli } from "../src/font-cli.ts"
 import { createFileSystemSourceService } from "../src/source-service.ts"
+import { writeTestFont } from "./test-font.ts"
 import { discoverFontProjects } from "../src/workspace.ts"
 import { assembleEditorFontSource } from "@create-font/source"
 
@@ -329,6 +330,17 @@ describe(`font CLI`, () => {
 		expect(captured.stdout.join(``)).toContain(`--port=16384`)
 	})
 
+	it("selects cubic OpenType on demand and rejects unknown build formats", async () => {
+		const root = await temporaryRoot()
+		await writeTestFont(join(root, "fonts", "sample"))
+		const captured = captureIo()
+		const args = ["node", "font", "build", "sample", "--root", root]
+		expect(await runFontCli([...args, "--format=cff2"], captured.io)).toBe(0)
+		expect(captured.stdout.join("")).toContain("sample.otf")
+		expect(
+			await runFontCli([...args, "--format=unknown"], captured.io),
+		).not.toBe(0)
+	})
 	it(`builds a selected font and prints its artifact path`, async () => {
 		const captured = captureIo()
 		const exitCode = await runFontCli(

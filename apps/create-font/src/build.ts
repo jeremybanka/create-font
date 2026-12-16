@@ -7,6 +7,7 @@ import { simpleGit } from "simple-git"
 import {
 	SourceValidationError,
 	type BuildDiagnostic,
+	type BuildFormat,
 	type BuildResult,
 } from "@create-font/server"
 import {
@@ -67,13 +68,14 @@ export type CompiledProject = Readonly<{
 
 export async function buildProject(
 	rootInput: string = process.cwd(),
+	format: BuildFormat = "ttf",
 ): Promise<BuildResult> {
-	const compiled = await compileProject(rootInput)
+	const compiled = await compileProject(rootInput, format)
 	if (!compiled.ok) return compiled
 	const { root, font: built, bytes, warnings } = compiled
 
 	const directory = outputDirectory(root)
-	const fontFile = `${basename(root)}.ttf`
+	const fontFile = `${basename(root)}.${format === "cff2" ? "otf" : "ttf"}`
 	const description = describeFontPackage(built, bytes, {
 		family: compiled.family,
 		version: compiled.version,
@@ -125,6 +127,7 @@ export async function buildProject(
  */
 export async function compileProject(
 	rootInput: string = process.cwd(),
+	format: BuildFormat = "ttf",
 ): Promise<CompiledProject | BuildFailure> {
 	const root = resolve(rootInput)
 	const rootStats = await stat(root).catch(() => undefined)
@@ -171,6 +174,7 @@ export async function compileProject(
 	try {
 		state = createFontEditorState({
 			key: `create-font/build/${randomUUID()}`,
+			outlines: format === "cff2" ? "cubic" : "quadratic",
 		})
 		state.actions.load(source)
 		compilation = state.read.compilation()

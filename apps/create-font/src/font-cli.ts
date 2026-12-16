@@ -44,9 +44,22 @@ const helpConfig = {
 
 const buildOptions = options(
 	`Build a font project.`,
-	z.object({ ...helpSchema, root: z.string().optional() }),
+	z.object({
+		...helpSchema,
+		root: z.string().optional(),
+		format: z
+			.enum(["ttf", "cff2"], { error: "Format must be ttf or cff2." })
+			.optional(),
+	}),
 	{
 		...helpConfig,
+		format: {
+			completion: { repeatable: false },
+			description: "Variable TrueType (ttf, default) or cubic OpenType (cff2).",
+			example: "--format=cff2",
+			flag: "f",
+			required: false,
+		},
 		root: {
 			completion: { fileSystem: `directories`, repeatable: false },
 			description: `Font workspace root.`,
@@ -285,7 +298,7 @@ export async function runFontCli(
 			return 0
 		}
 		if (inputs.case === `build` || inputs.case === `build/$font`) {
-			const result = await buildProject(project.root)
+			const result = await buildProject(project.root, inputs.opts.format)
 			if (result.ok) {
 				for (const warning of result.warnings)
 					writeLine(io.stderr, `${warning.code}: ${warning.message}`)
