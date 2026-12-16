@@ -1,0 +1,33 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Aringacute.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "2CA43B06-6EDF-448B-80BE-C9894FCAB144",
+			"name": "Original italic",
+			"shapes": [
+				{ "ref": "A" },
+				{ "pos": [171, 384], "ref": "ringcomb" },
+				{ "pos": [260, 634], "ref": "acutecomb" }
+			],
+			"width": 1000
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "98F4F437-82E0-472D-BE7A-CBA19ADCBF18",
+			"name": "Original italic",
+			"shapes": [
+				{ "ref": "A" },
+				{ "pos": [260, 384], "ref": "ringcomb" },
+				{ "pos": [260, 634], "ref": "acutecomb" }
+			],
+			"width": 1000
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 22:05:46 +0000" },
+	"version": 1
+}

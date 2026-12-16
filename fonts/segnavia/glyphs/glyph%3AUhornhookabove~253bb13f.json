@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Uhornhookabove",
+	"layers": [
+		{
+			"advanceWidth": 1232,
+			"components": [
+				{
+					"glyphId": "glyph:Uhorn",
+					"id": "component:Uhornhookabove:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hookabovecomb",
+					"id": "component:Uhornhookabove:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 321,
+					"y": 386
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 190,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1176,
+			"components": [
+				{
+					"glyphId": "glyph:Uhorn",
+					"id": "component:Uhornhookabove:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hookabovecomb",
+					"id": "component:Uhornhookabove:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 286,
+					"y": 398
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 162,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1150,
+			"components": [
+				{
+					"glyphId": "glyph:Uhorn",
+					"id": "component:Uhornhookabove:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hookabovecomb",
+					"id": "component:Uhornhookabove:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 263,
+					"y": 398
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 122,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "Uhornhookabove"
+}

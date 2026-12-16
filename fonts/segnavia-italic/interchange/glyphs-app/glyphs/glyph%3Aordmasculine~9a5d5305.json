@@ -1,0 +1,56 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:ordmasculine",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[334, 683, "o"],
+							[262, 754, "o"],
+							[174, 754, "cs"],
+							[86, 754, "o"],
+							[14, 683, "o"],
+							[14, 585, "cs"],
+							[14, 487, "o"],
+							[86, 416, "o"],
+							[174, 416, "cs"],
+							[262, 416, "o"],
+							[334, 487, "o"],
+							[334, 585, "cs"]
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							[248, 513, "o"],
+							[221, 475, "o"],
+							[174, 475, "cs"],
+							[127, 475, "o"],
+							[100, 513, "o"],
+							[100, 585, "cs"],
+							[100, 657, "o"],
+							[127, 695, "o"],
+							[174, 695, "cs"],
+							[221, 695, "o"],
+							[248, 657, "o"],
+							[248, 585, "cs"]
+						]
+					}
+				]
+			},
+			"layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		},
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" }
+	],
+	"properties": { "lastChange": "2019-03-05 23:36:09 +0000" },
+	"smoothNodes": [
+		"point:ordmasculine:A3C9B703-72F4-4F0D-9958-30991330B555:1:0",
+		"point:ordmasculine:A3C9B703-72F4-4F0D-9958-30991330B555:1:2",
+		"point:ordmasculine:A3C9B703-72F4-4F0D-9958-30991330B555:2:0"
+	],
+	"version": 1
+}

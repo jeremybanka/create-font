@@ -1,0 +1,35 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:period",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "BF464BCF-F053-4541-8390-F0E9DF4AA242",
+			"name": "Condensed",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "EE10D9EE-5D8C-48D2-8C11-589985DCC5E7",
+			"name": "Condensed",
+			"width": 600
+		},
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "80A3D455-42E1-4429-A990-E843DBD5A695",
+			"name": "Condensed",
+			"width": 600
+		},
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "5644C7F0-7E0F-4BC5-B1BE-37C9AC66C3FE",
+			"name": "Condensed",
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2018-11-30 22:35:05 +0000" },
+	"version": 1
+}

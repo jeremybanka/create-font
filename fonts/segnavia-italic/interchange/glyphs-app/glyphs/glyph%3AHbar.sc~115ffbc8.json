@@ -1,0 +1,55 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Hbar.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "969583A3-1BAE-40AF-A449-330911E8EEDA",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[1093, 0, "l"],
+						[1123, 0, "l"],
+						[1173, 1044, "l"],
+						[1143, 1044, "l"]
+					]
+				},
+				{
+					"closed": 1,
+					"nodes": [
+						[1127, 692, "l"],
+						[280, 692, "l"],
+						[280, 665, "l"],
+						[1120, 665, "l"]
+					]
+				},
+				{
+					"closed": 1,
+					"nodes": [
+						[244, 0, "l"],
+						[274, 0, "l"],
+						[324, 1044, "l"],
+						[294, 1044, "l"]
+					]
+				},
+				{
+					"closed": 1,
+					"nodes": [
+						[1127, 292, "l"],
+						[280, 292, "l"],
+						[280, 265, "l"],
+						[1120, 265, "l"]
+					]
+				}
+			],
+			"width": 1298
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 23:46:52 +0000" },
+	"version": 1
+}

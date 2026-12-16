@@ -1,0 +1,60 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Q",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[736, -24, "l"],
+							[736, 0, "l"],
+							[584, 0, "l"],
+							[784, -263, "l"],
+							[865, -348, "l"],
+							[1056, -293, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[736, -24, "l"],
+							[736, 0, "l"],
+							[584, 0, "l"],
+							[784, -263, "l"],
+							[865, -348, "l"],
+							[1056, -293, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "A3C9B703-72F4-4F0D-9958-30991330B555"
+		}
+	],
+	"properties": { "lastChange": "2018-11-30 00:24:38 +0000" },
+	"smoothNodes": [
+		"point:Q:A3C9B703-72F4-4F0D-9958-30991330B555:1:0",
+		"point:Q:A3C9B703-72F4-4F0D-9958-30991330B555:1:2",
+		"point:Q:A3C9B703-72F4-4F0D-9958-30991330B555:2:0",
+		"point:Q:A3C9B703-72F4-4F0D-9958-30991330B555:2:1",
+		"point:Q:A3C9B703-72F4-4F0D-9958-30991330B555:2:2",
+		"point:Q:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1:0",
+		"point:Q:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1:2",
+		"point:Q:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2:0",
+		"point:Q:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2:2",
+		"point:Q:59F31D40-6FCC-412D-85D2-AC9268FECF70:1:0",
+		"point:Q:59F31D40-6FCC-412D-85D2-AC9268FECF70:1:2",
+		"point:Q:59F31D40-6FCC-412D-85D2-AC9268FECF70:2:0",
+		"point:Q:59F31D40-6FCC-412D-85D2-AC9268FECF70:2:2"
+	],
+	"version": 1
+}

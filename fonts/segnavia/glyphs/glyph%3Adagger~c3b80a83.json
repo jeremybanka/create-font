@@ -1,0 +1,262 @@
+{
+	"export": true,
+	"id": "glyph:dagger",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": 285,
+							"y": 1125
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": 285,
+							"y": 595
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 315,
+							"y": 595
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 315,
+							"y": 1125
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"mode": "hard",
+							"x": 560,
+							"y": 1125
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"mode": "hard",
+							"x": 560,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"mode": "hard",
+							"x": 315,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:7",
+							"mode": "hard",
+							"x": 315,
+							"y": 1280
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:8",
+							"mode": "hard",
+							"x": 285,
+							"y": 1280
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:9",
+							"mode": "hard",
+							"x": 285,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:10",
+							"mode": "hard",
+							"x": 40,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:11",
+							"mode": "hard",
+							"x": 40,
+							"y": 1125
+						}
+					]
+				}
+			],
+			"leftSideBearing": 40,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": 246,
+							"y": 1052
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": 246,
+							"y": 595
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 354,
+							"y": 595
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 354,
+							"y": 1052
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"mode": "hard",
+							"x": 560,
+							"y": 1052
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"mode": "hard",
+							"x": 560,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"mode": "hard",
+							"x": 354,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:7",
+							"mode": "hard",
+							"x": 354,
+							"y": 1280
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:8",
+							"mode": "hard",
+							"x": 246,
+							"y": 1280
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:9",
+							"mode": "hard",
+							"x": 246,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:10",
+							"mode": "hard",
+							"x": 40,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:11",
+							"mode": "hard",
+							"x": 40,
+							"y": 1052
+						}
+					]
+				}
+			],
+			"leftSideBearing": 40,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dagger:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": 196,
+							"y": 952
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": 196,
+							"y": 595
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 404,
+							"y": 595
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 404,
+							"y": 952
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"mode": "hard",
+							"x": 560,
+							"y": 952
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"mode": "hard",
+							"x": 560,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"mode": "hard",
+							"x": 404,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:7",
+							"mode": "hard",
+							"x": 404,
+							"y": 1280
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:8",
+							"mode": "hard",
+							"x": 196,
+							"y": 1280
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:9",
+							"mode": "hard",
+							"x": 196,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:10",
+							"mode": "hard",
+							"x": 40,
+							"y": 1152
+						},
+						{
+							"id": "point:dagger:21D66A2E-3203-408D-B482-78BB09110413:0:11",
+							"mode": "hard",
+							"x": 40,
+							"y": 952
+						}
+					]
+				}
+			],
+			"leftSideBearing": 40,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "dagger"
+}

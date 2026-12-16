@@ -1,0 +1,226 @@
+{
+	"export": true,
+	"id": "glyph:asciitilde",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"incoming": { "x": -71, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 161, "y": 0 },
+							"x": 321,
+							"y": 687
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"incoming": { "x": -189, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 86, "y": 0 },
+							"x": 685,
+							"y": 354
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"incoming": { "x": -25, "y": -242 },
+							"mode": "hard",
+							"x": 876,
+							"y": 665
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"outgoing": { "x": -23, "y": -220 },
+							"x": 847,
+							"y": 666
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"incoming": { "x": 71, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -161, "y": 0 },
+							"x": 679,
+							"y": 381
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"incoming": { "x": 189, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -86, "y": 0 },
+							"x": 315,
+							"y": 714
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"incoming": { "x": 25, "y": 242 },
+							"mode": "hard",
+							"x": 124,
+							"y": 403
+						},
+						{
+							"id": "point:asciitilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 24, "y": 220 },
+							"x": 153,
+							"y": 402
+						}
+					]
+				}
+			],
+			"leftSideBearing": 124,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"incoming": { "x": -71, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 101, "y": 0 },
+							"x": 341,
+							"y": 599
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"incoming": { "x": -162, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 93, "y": 0 },
+							"x": 658,
+							"y": 334
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"incoming": { "x": -49, "y": -202 },
+							"mode": "hard",
+							"x": 900,
+							"y": 625
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"outgoing": { "x": -21, "y": -98 },
+							"x": 787,
+							"y": 696
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"incoming": { "x": 71, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -101, "y": 0 },
+							"x": 659,
+							"y": 469
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"incoming": { "x": 162, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -93, "y": 0 },
+							"x": 342,
+							"y": 734
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"incoming": { "x": 49, "y": 202 },
+							"mode": "hard",
+							"x": 100,
+							"y": 443
+						},
+						{
+							"id": "point:asciitilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 21, "y": 98 },
+							"x": 213,
+							"y": 372
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"incoming": { "x": -67, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 92, "y": 0 },
+							"x": 373,
+							"y": 486
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"incoming": { "x": -137, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 96, "y": 0 },
+							"x": 668,
+							"y": 334
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"incoming": { "x": -34, "y": -205 },
+							"mode": "hard",
+							"x": 900,
+							"y": 611
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"outgoing": { "x": -10, "y": -66 },
+							"x": 727,
+							"y": 727
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"incoming": { "x": 68, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -91, "y": 0 },
+							"x": 627,
+							"y": 582
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"incoming": { "x": 150, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -106, "y": 0 },
+							"x": 332,
+							"y": 734
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"incoming": { "x": 34, "y": 205 },
+							"mode": "hard",
+							"x": 100,
+							"y": 457
+						},
+						{
+							"id": "point:asciitilde:21D66A2E-3203-408D-B482-78BB09110413:0:7",
+							"mode": "hard",
+							"outgoing": { "x": 9, "y": 66 },
+							"x": 273,
+							"y": 341
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "asciitilde"
+}

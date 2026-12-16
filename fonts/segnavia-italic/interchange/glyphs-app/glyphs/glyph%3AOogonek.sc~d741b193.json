@@ -1,0 +1,31 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Oogonek.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "6BE49705-9DCD-4F86-94E2-C1C7214F0B5D",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "O" },
+				{ "alignment": -1, "pos": [741, 10], "ref": "ogonekcomb" }
+			],
+			"width": 1374
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "AE9D1895-14DF-4412-A88C-028AF60FEF9D",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "O" },
+				{ "alignment": -1, "pos": [741, 10], "ref": "ogonekcomb" }
+			],
+			"width": 1374
+		}
+	],
+	"properties": { "lastChange": "2019-01-14 22:32:32 +0000" },
+	"version": 1
+}

@@ -1,0 +1,98 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:interrobang",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "D0EBCDAE-BE41-4C28-84A0-E06AC88C9F06",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[160, 978, "l"],
+						[203, 1023, "o"],
+						[278, 1047, "o"],
+						[366, 1047, "cs"],
+						[489, 1047, "o"],
+						[654, 1001, "o"],
+						[639, 759, "cs"],
+						[626, 542, "o"],
+						[482, 488, "o"],
+						[312, 488, "cs"],
+						[289, 488, "o"],
+						[272, 489, "o"],
+						[262, 491, "c"],
+						[241, 306, "l"],
+						[271, 306, "l"],
+						[288, 471, "l"],
+						[260, 459, "l"],
+						[481, 443, "o"],
+						[649, 526, "o"],
+						[666, 759, "cs"],
+						[684, 1002, "o"],
+						[513, 1074, "o"],
+						[370, 1074, "cs"],
+						[276, 1074, "o"],
+						[166, 1040, "o"],
+						[145, 999, "c"]
+					]
+				},
+				{
+					"closed": 1,
+					"nodes": [
+						[243, 306, "l"],
+						[269, 306, "l"],
+						[332, 844, "l"],
+						[300, 844, "l"]
+					]
+				},
+				{ "pos": [56, 0], "ref": "period" }
+			],
+			"width": 644
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "CD351B33-FD77-4E39-AEC1-31AE19BFBDF2",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[334, 1033, "o"],
+						[442, 1001, "o"],
+						[442, 826, "cs"],
+						[442, 725.19, "o"],
+						[404, 656, "o"],
+						[323, 666, "c"],
+						[323, 850, "l"],
+						[183, 850, "l"],
+						[183, 306, "l"],
+						[323, 306, "l"],
+						[323, 541, "l"],
+						[491, 526, "o"],
+						[578, 625, "o"],
+						[578, 837, "cs"],
+						[578, 1093, "o"],
+						[455, 1178, "o"],
+						[136, 1159, "c"],
+						[142, 1012, "l"]
+					]
+				},
+				{ "pos": [56, 0], "ref": "period" }
+			],
+			"width": 644
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 21:28:53 +0000" },
+	"smoothNodes": [
+		"point:interrobang:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+		"point:interrobang:A3C9B703-72F4-4F0D-9958-30991330B555:0:8",
+		"point:interrobang:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+		"point:interrobang:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:8"
+	],
+	"version": 1
+}

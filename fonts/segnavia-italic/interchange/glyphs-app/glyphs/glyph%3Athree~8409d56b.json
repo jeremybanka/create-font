@@ -1,0 +1,26 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:three",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" }
+	],
+	"properties": { "lastChange": "2018-12-01 01:03:09 +0000" },
+	"smoothNodes": [
+		"point:three:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+		"point:three:A3C9B703-72F4-4F0D-9958-30991330B555:0:5",
+		"point:three:A3C9B703-72F4-4F0D-9958-30991330B555:0:10",
+		"point:three:A3C9B703-72F4-4F0D-9958-30991330B555:0:15",
+		"point:three:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+		"point:three:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:5",
+		"point:three:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:10",
+		"point:three:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:15",
+		"point:three:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+		"point:three:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:5",
+		"point:three:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:9",
+		"point:three:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:10",
+		"point:three:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:15"
+	],
+	"version": 1
+}

@@ -1,0 +1,66 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Iacute_J.loclNLD.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" }
+	],
+	"original": {
+		"fingerprint": "145c5ae0750997",
+		"glyph": {
+			"$entries": [
+				["glyphname", 0, "Iacute_J.loclNLD.sc"],
+				["lastChange", 0, "2019-01-14 22:32:32 +0000"],
+				[
+					"layers",
+					0,
+					[
+						{
+							"layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+							"shapes": [
+								{ "alignment": -1, "ref": "I.sc" },
+								{ "alignment": -1, "pos": [109, 276], "ref": "acutecomb" },
+								{ "alignment": -1, "pos": [818, 0], "ref": "J.sc" },
+								{ "alignment": -1, "pos": [1008, 276], "ref": "acutecomb" }
+							],
+							"width": 1770
+						},
+						{
+							"layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
+							"shapes": [
+								{
+									"closed": 1,
+									"nodes": [
+										[1565, 814, "l"],
+										[1565, 1044, "l"],
+										[1007, 1044, "l"],
+										[1007, 814, "l"]
+									]
+								},
+								{ "ref": "I.sc" },
+								{ "pos": [158, 276], "ref": "acutecomb" },
+								{ "pos": [918, 0], "ref": "J.sc" },
+								{ "pos": [1082, 276], "ref": "acutecomb" }
+							],
+							"width": 1858
+						},
+						{
+							"layerId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+							"shapes": [
+								{ "alignment": -1, "ref": "I.sc" },
+								{ "alignment": -1, "pos": [109, 276], "ref": "acutecomb" },
+								{ "alignment": -1, "pos": [818, 0], "ref": "J.sc" },
+								{ "alignment": -1, "pos": [1008, 276], "ref": "acutecomb" }
+							],
+							"width": 1770
+						}
+					]
+				],
+				["export", 0, 0]
+			]
+		}
+	},
+	"properties": { "lastChange": "2019-01-14 22:32:32 +0000" },
+	"version": 1
+}

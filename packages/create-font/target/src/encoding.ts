@@ -1,8 +1,10 @@
+import { createNamePlan } from "./name-plan.ts"
 import { createCmapEncodingPlan, type CmapEncodingPlan } from "./cmap.ts"
 export type { CmapEncodingPlan } from "./cmap.ts"
 import type {
 	CharacterMapEntry,
 	FontNames,
+	FontStyle,
 	GlyphVariation,
 	NamedInstance,
 	SimpleGlyph,
@@ -37,6 +39,7 @@ export interface CanonicalEncodingInput {
 	readonly instances: readonly NamedInstance[]
 	readonly glyphs: readonly SimpleGlyph[]
 	readonly cmap: readonly CharacterMapEntry[]
+	readonly style: FontStyle
 	readonly names: FontNames
 	readonly kerning?: readonly KerningPair[]
 }
@@ -160,32 +163,6 @@ function getGvarLength(
 	return 20 + (glyphs.length + 1) * 4 + glyphVariationDataLength
 }
 
-function getNameFacts(
-	names: FontNames,
-	axes: readonly VariationAxis[],
-	instances: readonly NamedInstance[],
-): { readonly recordCount: number; readonly storageBytes: number } {
-	const strings = [
-		names.family,
-		names.subfamily,
-		names.uniqueId,
-		names.fullName,
-		names.version,
-		names.postScriptName,
-		names.typographicFamily,
-		names.typographicSubfamily,
-		...axes.map((axis) => axis.name),
-		...instances.map((instance) => instance.name),
-		...instances.flatMap((instance) =>
-			instance.postScriptName === null ? [] : [instance.postScriptName],
-		),
-	]
-	const uniqueStrings = new Set(strings)
-	let storageBytes = 0
-	for (const string of uniqueStrings) storageBytes += string.length * 2
-	return { recordCount: strings.length, storageBytes }
-}
-
 function compareTags(left: TableTag, right: TableTag): number {
 	return left < right ? -1 : left > right ? 1 : 0
 }
@@ -220,7 +197,10 @@ export function createCanonicalEncodingPlan(
 		(instance) => instance.postScriptName !== null,
 	)
 	const numberOfHMetrics = getNumberOfHMetrics(font.glyphs)
-	const name = getNameFacts(font.names, font.axes, font.instances)
+	const names = createNamePlan(font)
+	const uniqueStrings = new Set(names.records.map((record) => record.value))
+	let storageBytes = 0
+	for (const string of uniqueStrings) storageBytes += string.length * 2
 	const cmap = createCmapEncodingPlan(font.cmap)
 	const statAxisValueFormat = axisCount === 1 ? 1 : 4
 	const statAxisValueLength = statAxisValueFormat === 1 ? 12 : 8 + 6 * axisCount
@@ -232,7 +212,8 @@ export function createCanonicalEncodingPlan(
 			20 +
 				8 * axisCount +
 				2 * instanceCount +
-				instanceCount * statAxisValueLength,
+				instanceCount * statAxisValueLength +
+				(names.italicNameId === null ? 0 : 8 + 2 + 12),
 		],
 		["cmap", cmap.tableLength],
 		[
@@ -249,7 +230,7 @@ export function createCanonicalEncodingPlan(
 		["hmtx", 4 * numberOfHMetrics + 2 * (glyphCount - numberOfHMetrics)],
 		["loca", 4 * (glyphCount + 1)],
 		["maxp", 32],
-		["name", 6 + 12 * name.recordCount + name.storageBytes],
+		["name", 6 + 12 * names.records.length + storageBytes],
 		["post", postTableLength(postGlyphNames(font.glyphs))],
 	])
 	if (hasAvar) {
@@ -280,8 +261,8 @@ export function createCanonicalEncodingPlan(
 		postFormat: 2,
 		statAxisValueFormat,
 		numberOfHMetrics,
-		nameRecordCount: name.recordCount,
-		nameStorageBytes: name.storageBytes,
+		nameRecordCount: names.records.length,
+		nameStorageBytes: storageBytes,
 		fvarHasPostScriptNameIds,
 		glyfCoordinates: "uncompressed",
 		gvarOffsets: "long",

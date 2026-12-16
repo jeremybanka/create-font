@@ -1,0 +1,73 @@
+{
+	"export": true,
+	"id": "glyph:Rcommaaccent.sc",
+	"layers": [
+		{
+			"advanceWidth": 1114,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:R.sc",
+					"id": "component:Rcommaaccent.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:commaaccentcomb",
+					"id": "component:Rcommaaccent.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 59,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 245,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1114,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:R.sc",
+					"id": "component:Rcommaaccent.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:commaaccentcomb",
+					"id": "component:Rcommaaccent.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 59,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 196,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1136,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:R.sc",
+					"id": "component:Rcommaaccent.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:commaaccentcomb",
+					"id": "component:Rcommaaccent.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 103,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 131,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "Rcommaaccent.sc"
+}

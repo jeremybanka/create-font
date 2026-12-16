@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:colon.num",
+	"layers": [
+		{
+			"advanceWidth": 396,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon.num:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 130
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon.num:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 0,
+					"y": 736
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 98,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 396,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon.num:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 130
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon.num:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 0,
+					"y": 736
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 59,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 408,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon.num:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 130
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon.num:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 0,
+					"y": 635
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 69,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "colon.num"
+}

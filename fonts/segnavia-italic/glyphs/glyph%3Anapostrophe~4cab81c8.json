@@ -1,0 +1,143 @@
+{
+	"export": true,
+	"id": "glyph:napostrophe",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:n",
+					"id": "component:napostrophe:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:napostrophe:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:napostrophe:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": 393,
+							"y": 1123
+						},
+						{
+							"id": "point:napostrophe:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": 37,
+							"y": 909
+						},
+						{
+							"id": "point:napostrophe:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 34,
+							"y": 873
+						},
+						{
+							"id": "point:napostrophe:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 390,
+							"y": 1087
+						}
+					]
+				}
+			],
+			"leftSideBearing": 34,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 946,
+			"components": [
+				{
+					"glyphId": "glyph:n",
+					"id": "component:napostrophe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:napostrophe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:napostrophe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": 395,
+							"y": 1163
+						},
+						{
+							"id": "point:napostrophe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": 40,
+							"y": 949
+						},
+						{
+							"id": "point:napostrophe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 29,
+							"y": 795
+						},
+						{
+							"id": "point:napostrophe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 385,
+							"y": 1009
+						}
+					]
+				}
+			],
+			"leftSideBearing": 29,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 920,
+			"components": [
+				{
+					"glyphId": "glyph:n",
+					"id": "component:napostrophe:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:napostrophe:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:napostrophe:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": 400,
+							"y": 1223
+						},
+						{
+							"id": "point:napostrophe:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 44,
+							"y": 1009
+						},
+						{
+							"id": "point:napostrophe:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 29,
+							"y": 795
+						},
+						{
+							"id": "point:napostrophe:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 385,
+							"y": 1009
+						}
+					]
+				}
+			],
+			"leftSideBearing": 29,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"metricsKeys": { "right": "n" },
+	"name": "napostrophe"
+}

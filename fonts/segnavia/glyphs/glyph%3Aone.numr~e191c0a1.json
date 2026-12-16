@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:one.numr",
+	"layers": [
+		{
+			"advanceWidth": 700,
+			"components": [
+				{
+					"glyphId": "glyph:one.dnom",
+					"id": "component:one.numr:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 540
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 700,
+			"components": [
+				{
+					"glyphId": "glyph:one.dnom",
+					"id": "component:one.numr:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 540
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 699,
+			"components": [
+				{
+					"glyphId": "glyph:one.dnom",
+					"id": "component:one.numr:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 540
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "one.numr"
+}

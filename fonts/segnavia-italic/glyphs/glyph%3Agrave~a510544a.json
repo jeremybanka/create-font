@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:grave",
+	"layers": [
+		{
+			"advanceWidth": 818,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:grave:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:grave:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": 560,
+							"y": 300
+						},
+						{
+							"id": "point:grave:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": 596,
+							"y": 300
+						},
+						{
+							"id": "point:grave:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 258,
+							"y": 850
+						},
+						{
+							"id": "point:grave:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 222,
+							"y": 850
+						}
+					]
+				}
+			],
+			"leftSideBearing": 222,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 818,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:grave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:grave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": 498,
+							"y": 300
+						},
+						{
+							"id": "point:grave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": 658,
+							"y": 300
+						},
+						{
+							"id": "point:grave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 320,
+							"y": 850
+						},
+						{
+							"id": "point:grave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 850
+						}
+					]
+				}
+			],
+			"leftSideBearing": 160,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 818,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:grave:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:grave:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": 448,
+							"y": 298
+						},
+						{
+							"id": "point:grave:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 708,
+							"y": 298
+						},
+						{
+							"id": "point:grave:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 370,
+							"y": 848
+						},
+						{
+							"id": "point:grave:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 110,
+							"y": 848
+						}
+					]
+				}
+			],
+			"leftSideBearing": 110,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "grave"
+}

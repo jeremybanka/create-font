@@ -1,0 +1,39 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Oslash.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"anchors": [
+				{ "name": "bottom", "pos": [351, 0] },
+				{ "name": "top", "pos": [605, 1152] }
+			],
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "B0B183D7-6CC7-45F7-AA39-2C84857F80E0",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "O.sc" },
+				{ "alignment": -1, "pos": [248, 72], "ref": "slashlongcomb" }
+			],
+			"width": 1302
+		},
+		{
+			"anchors": [
+				{ "name": "bottom", "pos": [351, 0] },
+				{ "name": "top", "pos": [605, 1152] }
+			],
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "C7A08496-5F3E-4565-9D53-77EF8A9C4088",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "O.sc" },
+				{ "alignment": -1, "pos": [248, 72], "ref": "slashlongcomb" }
+			],
+			"width": 1302
+		}
+	],
+	"properties": { "lastChange": "2019-01-14 22:32:32 +0000" },
+	"version": 1
+}

@@ -1,0 +1,142 @@
+{
+	"export": false,
+	"id": "glyph:hacek",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:hacek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:_topright",
+					"name": "_topright",
+					"x": 100,
+					"y": 768
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hacek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:hacek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": 239,
+							"y": 889
+						},
+						{
+							"id": "point:hacek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": 271,
+							"y": 889
+						},
+						{
+							"id": "point:hacek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 426,
+							"y": 1200
+						},
+						{
+							"id": "point:hacek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 397,
+							"y": 1211
+						}
+					]
+				}
+			],
+			"leftSideBearing": 239,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:hacek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:_topright",
+					"name": "_topright",
+					"x": 100,
+					"y": 768
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hacek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:hacek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": 239,
+							"y": 889
+						},
+						{
+							"id": "point:hacek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": 371,
+							"y": 889
+						},
+						{
+							"id": "point:hacek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 530,
+							"y": 1150
+						},
+						{
+							"id": "point:hacek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 397,
+							"y": 1211
+						}
+					]
+				}
+			],
+			"leftSideBearing": 239,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:hacek:21D66A2E-3203-408D-B482-78BB09110413:_topright",
+					"name": "_topright",
+					"x": 100,
+					"y": 768
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hacek:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:hacek:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": 139,
+							"y": 889
+						},
+						{
+							"id": "point:hacek:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": 371,
+							"y": 889
+						},
+						{
+							"id": "point:hacek:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 530,
+							"y": 1150
+						},
+						{
+							"id": "point:hacek:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 297,
+							"y": 1211
+						}
+					]
+				}
+			],
+			"leftSideBearing": 139,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "hacek"
+}

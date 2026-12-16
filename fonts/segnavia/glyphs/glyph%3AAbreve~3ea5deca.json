@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Abreve",
+	"layers": [
+		{
+			"advanceWidth": 1310,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Abreve:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Abreve:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 347,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1134,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Abreve:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Abreve:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 262,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 32,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1148,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Abreve:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Abreve:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 274,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 24,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "Abreve"
+}

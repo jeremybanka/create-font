@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:bracketright.case",
+	"layers": [
+		{
+			"advanceWidth": 480,
+			"components": [
+				{
+					"glyphId": "glyph:bracketright",
+					"id": "component:bracketright.case:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 50,
+					"y": 100
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 480,
+			"components": [
+				{
+					"glyphId": "glyph:bracketright",
+					"id": "component:bracketright.case:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 50,
+					"y": 100
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 502,
+			"components": [
+				{
+					"glyphId": "glyph:bracketright",
+					"id": "component:bracketright.case:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 100
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "bracketright.case"
+}

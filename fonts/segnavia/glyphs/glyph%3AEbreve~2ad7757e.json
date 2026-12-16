@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Ebreve",
+	"layers": [
+		{
+			"advanceWidth": 1004,
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Ebreve:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Ebreve:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 201,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 200,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 908,
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Ebreve:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Ebreve:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 145,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 854,
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Ebreve:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Ebreve:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 135,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "Ebreve"
+}

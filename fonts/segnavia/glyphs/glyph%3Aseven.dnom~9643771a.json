@@ -1,0 +1,172 @@
+{
+	"export": true,
+	"id": "glyph:seven.dnom",
+	"layers": [
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": 401,
+							"y": 473
+						},
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": 401,
+							"y": 471
+						},
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 104,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 140,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"mode": "hard",
+							"x": 454,
+							"y": 500
+						},
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"mode": "hard",
+							"x": 46,
+							"y": 500
+						},
+						{
+							"id": "point:seven.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"mode": "hard",
+							"x": 46,
+							"y": 473
+						}
+					]
+				}
+			],
+			"leftSideBearing": 46,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": 461,
+							"y": 503
+						},
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": 461,
+							"y": 500
+						},
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 175,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 331,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"mode": "hard",
+							"x": 665,
+							"y": 625
+						},
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"mode": "hard",
+							"x": 75,
+							"y": 625
+						},
+						{
+							"id": "point:seven.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"mode": "hard",
+							"x": 75,
+							"y": 503
+						}
+					]
+				}
+			],
+			"leftSideBearing": 75,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": 441,
+							"y": 463
+						},
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": 441,
+							"y": 460
+						},
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 215,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 415,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"mode": "hard",
+							"x": 695,
+							"y": 625
+						},
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"mode": "hard",
+							"x": 55,
+							"y": 625
+						},
+						{
+							"id": "point:seven.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"mode": "hard",
+							"x": 55,
+							"y": 463
+						}
+					]
+				}
+			],
+			"leftSideBearing": 55,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "seven.dnom"
+}

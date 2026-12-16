@@ -1,0 +1,31 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Ymacron.sc",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "FC38EB93-6DB0-4317-8DF4-341EC667D170",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "Y" },
+				{ "alignment": -1, "pos": [189, 384], "ref": "macroncomb" }
+			],
+			"width": 1034
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "9FE56E33-08C5-4997-AD4D-260909E9EC0F",
+			"name": "Original italic",
+			"shapes": [
+				{ "alignment": -1, "ref": "Y" },
+				{ "alignment": -1, "pos": [189, 384], "ref": "macroncomb" }
+			],
+			"width": 1034
+		}
+	],
+	"properties": { "lastChange": "2019-01-14 22:32:32 +0000" },
+	"version": 1
+}

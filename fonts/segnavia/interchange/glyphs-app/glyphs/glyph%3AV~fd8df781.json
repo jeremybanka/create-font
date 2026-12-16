@@ -1,0 +1,29 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:V",
+	"layers": [
+		{ "layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[576, 462, "l"],
+							[573, 462, "l"],
+							[266, 1152, "l"],
+							[14, 1152, "l"],
+							[574, -60, "l"],
+							[1134, 1152, "l"],
+							[888, 1152, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "21D66A2E-3203-408D-B482-78BB09110413"
+		},
+		{ "layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2" }
+	],
+	"properties": { "lastChange": "2019-03-05 22:28:37 +0000" },
+	"version": 1
+}

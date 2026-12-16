@@ -1,0 +1,316 @@
+{
+	"export": true,
+	"id": "glyph:two.dnom",
+	"layers": [
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"outgoing": { "x": 37, "y": 22 },
+							"x": 73,
+							"y": 441
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"incoming": { "x": -64, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 96, "y": 0 },
+							"x": 240,
+							"y": 485
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"incoming": { "x": 0, "y": 87 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -90 },
+							"x": 393,
+							"y": 368
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"incoming": { "x": 124, "y": 92 },
+							"mode": "soft",
+							"x": 212,
+							"y": 116
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"mode": "hard",
+							"x": 56,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"mode": "hard",
+							"x": 428,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"mode": "hard",
+							"x": 428,
+							"y": 27
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:7",
+							"mode": "hard",
+							"x": 138,
+							"y": 27
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:8",
+							"mode": "hard",
+							"x": 138,
+							"y": 28
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:9",
+							"mode": "soft",
+							"outgoing": { "x": 122, "y": 90 },
+							"x": 246,
+							"y": 107
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:10",
+							"incoming": { "x": 0, "y": -94 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 94 },
+							"x": 423,
+							"y": 369
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:11",
+							"incoming": { "x": 106, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -69, "y": 0 },
+							"x": 240,
+							"y": 512
+						},
+						{
+							"id": "point:two.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:12",
+							"incoming": { "x": 44, "y": 23 },
+							"mode": "hard",
+							"x": 73,
+							"y": 469
+						}
+					]
+				}
+			],
+			"leftSideBearing": 56,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"outgoing": { "x": 60, "y": 46 },
+							"x": 50,
+							"y": 415
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"incoming": { "x": -110, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 74, "y": 0 },
+							"x": 308,
+							"y": 524
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"incoming": { "x": 0, "y": 75 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -86 },
+							"x": 439,
+							"y": 421
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"incoming": { "x": 97, "y": 89 },
+							"mode": "soft",
+							"x": 267,
+							"y": 179
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"mode": "hard",
+							"x": 71,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"mode": "hard",
+							"x": 625,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"mode": "hard",
+							"x": 625,
+							"y": 121
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:7",
+							"mode": "hard",
+							"x": 368,
+							"y": 121
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:8",
+							"mode": "hard",
+							"x": 368,
+							"y": 123
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:9",
+							"mode": "soft",
+							"outgoing": { "x": 74, "y": 68 },
+							"x": 447,
+							"y": 195
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:10",
+							"incoming": { "x": 0, "y": -95 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 145 },
+							"x": 574,
+							"y": 436
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:11",
+							"incoming": { "x": 150, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -119, "y": 0 },
+							"x": 304,
+							"y": 640
+						},
+						{
+							"id": "point:two.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:12",
+							"incoming": { "x": 56, "y": 29 },
+							"mode": "hard",
+							"x": 50,
+							"y": 576
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"outgoing": { "x": 60, "y": 54 },
+							"x": 20,
+							"y": 383
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"incoming": { "x": -73, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 69, "y": 0 },
+							"x": 226,
+							"y": 478
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"incoming": { "x": 0, "y": 59 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -66 },
+							"x": 344,
+							"y": 383
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"incoming": { "x": 87, "y": 82 },
+							"mode": "soft",
+							"x": 195,
+							"y": 155
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"mode": "hard",
+							"x": 30,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"mode": "hard",
+							"x": 655,
+							"y": 0
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"mode": "hard",
+							"x": 655,
+							"y": 179
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:7",
+							"mode": "hard",
+							"x": 433,
+							"y": 179
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:8",
+							"mode": "hard",
+							"x": 433,
+							"y": 181
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:9",
+							"mode": "soft",
+							"outgoing": { "x": 80, "y": 80 },
+							"x": 440,
+							"y": 188
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:10",
+							"incoming": { "x": 0, "y": -72 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 154 },
+							"x": 547,
+							"y": 412
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:11",
+							"incoming": { "x": 155, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -90, "y": 0 },
+							"x": 262,
+							"y": 640
+						},
+						{
+							"id": "point:two.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:12",
+							"incoming": { "x": 66, "y": 29 },
+							"mode": "hard",
+							"x": 23,
+							"y": 586
+						}
+					]
+				}
+			],
+			"leftSideBearing": 20,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "two.dnom"
+}

@@ -1,0 +1,42 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:caroncomb",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"anchors": [
+				{ "name": "_top", "pos": [300, 768] },
+				{ "name": "top", "pos": [300, 1214] }
+			],
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "6765F12D-C566-4D16-916B-20B04AAECE20",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[615, 1182, "l"],
+						[561, 1155, "o"],
+						[367, 1009, "o"],
+						[320, 958, "c"],
+						[256, 1023, "o"],
+						[98, 1157, "o"],
+						[61, 1182, "c"],
+						[52, 1150, "l"],
+						[92, 1127, "o"],
+						[240, 996, "o"],
+						[317, 920, "c"],
+						[367, 972, "o"],
+						[564, 1120, "o"],
+						[622, 1148, "c"]
+					]
+				}
+			],
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 21:33:07 +0000" },
+	"version": 1
+}

@@ -1,0 +1,88 @@
+{
+	"export": true,
+	"id": "glyph:IJacute.sc",
+	"layers": [
+		{
+			"advanceWidth": 2008,
+			"components": [
+				{
+					"glyphId": "glyph:Iacute.sc",
+					"id": "component:IJacute.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:J.sc",
+					"id": "component:IJacute.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 978,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:IJacute.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:2",
+					"x": 1206,
+					"y": 252
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 200,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1770,
+			"components": [
+				{
+					"glyphId": "glyph:Iacute.sc",
+					"id": "component:IJacute.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:J.sc",
+					"id": "component:IJacute.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 818,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:IJacute.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:2",
+					"x": 1008,
+					"y": 276
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1858,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:Iacute.sc",
+					"id": "component:IJacute.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:J.sc",
+					"id": "component:IJacute.sc:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 918,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:acutecomb",
+					"id": "component:IJacute.sc:21D66A2E-3203-408D-B482-78BB09110413:2",
+					"x": 1082,
+					"y": 276
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 160,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "IJacute.sc"
+}

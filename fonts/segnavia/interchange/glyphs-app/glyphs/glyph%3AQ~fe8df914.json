@@ -1,0 +1,45 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:Q",
+	"layers": [
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[736, -24, "l"],
+							[736, 0, "l"],
+							[584, 0, "l"],
+							[784, -263, "l"],
+							[865, -348, "l"],
+							[1056, -293, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{ "layerId": "21D66A2E-3203-408D-B482-78BB09110413" },
+		{
+			"background": {
+				"shapes": [
+					{
+						"closed": 1,
+						"nodes": [
+							[736, -24, "l"],
+							[736, 0, "l"],
+							[584, 0, "l"],
+							[784, -263, "l"],
+							[865, -348, "l"],
+							[1056, -293, "l"]
+						]
+					}
+				]
+			},
+			"layerId": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		}
+	],
+	"properties": { "lastChange": "2018-11-30 00:24:38 +0000" },
+	"version": 1
+}

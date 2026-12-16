@@ -1,3 +1,4 @@
+import { createNamePlan } from "./name-plan.ts"
 import {
 	CREATE_FONT_FORMAT,
 	CREATE_FONT_IR_VERSION,
@@ -2388,29 +2389,29 @@ function validateDerivedMetrics(
 }
 
 function validateNameAndStatCapacity(
+	style: FontStyle,
 	names: FontNames,
 	axes: readonly VariationAxis[],
 	instances: readonly NamedInstance[],
 	context: ValidationContext,
 ): void {
-	const baseNames = [
-		names.family,
-		names.subfamily,
-		names.uniqueId,
-		names.fullName,
-		names.version,
-		names.postScriptName,
-		names.typographicFamily,
-		names.typographicSubfamily,
-	]
-	const customNames = [
-		...axes.map((axis) => axis.name),
-		...instances.map((instance) => instance.name),
-		...instances.flatMap((instance) =>
-			instance.postScriptName === null ? [] : [instance.postScriptName],
-		),
-	]
-	const recordCount = baseNames.length + customNames.length
+	const { records, italicNameId } = createNamePlan({
+		style,
+		names,
+		axes,
+		instances,
+	})
+	const recordCount = records.length
+	if (recordCount - 8 > 32_512) {
+		error(
+			context,
+			"scalar.range",
+			"$.instances",
+			"Axis and instance labels exceed the custom name-ID range 256–32767.",
+			"name",
+		)
+	}
+
 	if (6 + recordCount * 12 > MAX_UINT16) {
 		error(
 			context,
@@ -2420,7 +2421,7 @@ function validateNameAndStatCapacity(
 			"name",
 		)
 	}
-	const uniqueStrings = new Set([...baseNames, ...customNames])
+	const uniqueStrings = new Set(records.map((record) => record.value))
 	let storageBytes = 0
 	for (const string of uniqueStrings) {
 		const byteLength = string.length * 2
@@ -2445,10 +2446,11 @@ function validateNameAndStatCapacity(
 		)
 	}
 
-	if (instances.length > 0) {
+	const valueCount = instances.length + Number(italicNameId !== null)
+	if (valueCount > 0) {
 		const axisValueSize = axes.length === 1 ? 12 : 8 + axes.length * 6
 		const lastAxisValueOffset =
-			instances.length * 2 + (instances.length - 1) * axisValueSize
+			valueCount * 2 + (valueCount - 1) * axisValueSize
 		if (lastAxisValueOffset > MAX_UINT16) {
 			error(
 				context,
@@ -2462,6 +2464,7 @@ function validateNameAndStatCapacity(
 }
 
 function validateTopLevelTableSizes(
+	style: FontStyle,
 	glyphs: readonly SimpleGlyph[],
 	axes: readonly VariationAxis[],
 	instances: readonly NamedInstance[],
@@ -2470,6 +2473,7 @@ function validateTopLevelTableSizes(
 	context: ValidationContext,
 ): void {
 	const plan = createCanonicalEncodingPlan({
+		style,
 		glyphs,
 		axes,
 		instances,
@@ -2595,22 +2599,16 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	validateDerivedMetrics(glyphs, metrics, axes.length, context)
 	validateDefaultInstanceNames(names, axes, instances, context)
 	validateCmapCapacity(cmap, context)
-	validateNameAndStatCapacity(names, axes, instances, context)
-	validateTopLevelTableSizes(glyphs, axes, instances, cmap, names, context)
-
-	const customNameCount =
-		axes.length +
-		instances.length +
-		instances.filter((instance) => instance.postScriptName !== null).length
-	if (customNameCount > 32_512) {
-		error(
-			context,
-			"scalar.range",
-			"$.instances",
-			"Axis and instance labels exceed the custom name-ID range 256–32767.",
-			"name",
-		)
-	}
+	validateNameAndStatCapacity(style, names, axes, instances, context)
+	validateTopLevelTableSizes(
+		style,
+		glyphs,
+		axes,
+		instances,
+		cmap,
+		names,
+		context,
+	)
 
 	const warnings = sortDiagnostics(context.warnings)
 	if (context.errors.length > 0) {

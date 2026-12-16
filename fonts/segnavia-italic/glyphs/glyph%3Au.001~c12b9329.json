@@ -1,0 +1,419 @@
+{
+	"export": false,
+	"id": "glyph:u.001",
+	"layers": [
+		{
+			"advanceWidth": 946,
+			"anchors": [
+				{
+					"id": "anchor:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
+					"name": "bottom",
+					"x": 499,
+					"y": 0
+				},
+				{
+					"id": "anchor:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:ogonek",
+					"name": "ogonek",
+					"x": 824,
+					"y": 0
+				},
+				{
+					"id": "anchor:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 464,
+					"y": 768
+				},
+				{
+					"id": "anchor:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:topright",
+					"name": "topright",
+					"x": 692,
+					"y": 768
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "soft",
+							"outgoing": { "x": -64, "y": -21 },
+							"x": 654,
+							"y": 146
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"incoming": { "x": 74, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -105, "y": 0 },
+							"x": 438,
+							"y": 104
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"incoming": { "x": 0, "y": -113 },
+							"mode": "soft",
+							"x": 262,
+							"y": 260
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 262,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:4",
+							"mode": "hard",
+							"x": 132,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:5",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -153 },
+							"x": 132,
+							"y": 224
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:6",
+							"incoming": { "x": -159, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 82, "y": 0 },
+							"x": 404,
+							"y": -16
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:7",
+							"incoming": { "x": -76, "y": -50 },
+							"mode": "soft",
+							"x": 650,
+							"y": 57
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:8",
+							"mode": "hard",
+							"x": 668,
+							"y": 69
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:9",
+							"mode": "hard",
+							"x": 672,
+							"y": 69
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:10",
+							"mode": "hard",
+							"x": 672,
+							"y": 0
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:11",
+							"mode": "hard",
+							"x": 802,
+							"y": 0
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:12",
+							"mode": "hard",
+							"x": 802,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:13",
+							"mode": "hard",
+							"x": 672,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:A3C9B703-72F4-4F0D-9958-30991330B555:0:14",
+							"mode": "hard",
+							"x": 672,
+							"y": 152
+						}
+					]
+				}
+			],
+			"leftSideBearing": 132,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 946,
+			"anchors": [
+				{
+					"id": "anchor:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
+					"name": "bottom",
+					"x": 499,
+					"y": 0
+				},
+				{
+					"id": "anchor:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:ogonek",
+					"name": "ogonek",
+					"x": 824,
+					"y": 0
+				},
+				{
+					"id": "anchor:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 464,
+					"y": 768
+				},
+				{
+					"id": "anchor:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:topright",
+					"name": "topright",
+					"x": 692,
+					"y": 768
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "soft",
+							"outgoing": { "x": -64, "y": -21 },
+							"x": 654,
+							"y": 146
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"incoming": { "x": 74, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -105, "y": 0 },
+							"x": 438,
+							"y": 104
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"incoming": { "x": 0, "y": -113 },
+							"mode": "soft",
+							"x": 262,
+							"y": 260
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 262,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:4",
+							"mode": "hard",
+							"x": 132,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:5",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -153 },
+							"x": 132,
+							"y": 224
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:6",
+							"incoming": { "x": -159, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 82, "y": 0 },
+							"x": 404,
+							"y": -16
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:7",
+							"incoming": { "x": -76, "y": -50 },
+							"mode": "soft",
+							"x": 650,
+							"y": 57
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:8",
+							"mode": "hard",
+							"x": 668,
+							"y": 69
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:9",
+							"mode": "hard",
+							"x": 672,
+							"y": 69
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:10",
+							"mode": "hard",
+							"x": 672,
+							"y": 0
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:11",
+							"mode": "hard",
+							"x": 802,
+							"y": 0
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:12",
+							"mode": "hard",
+							"x": 802,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:13",
+							"mode": "hard",
+							"x": 672,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:14",
+							"mode": "hard",
+							"x": 672,
+							"y": 152
+						}
+					]
+				}
+			],
+			"leftSideBearing": 132,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 920,
+			"anchors": [
+				{
+					"id": "anchor:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
+					"name": "bottom",
+					"x": 435,
+					"y": 0
+				},
+				{
+					"id": "anchor:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:ogonek",
+					"name": "ogonek",
+					"x": 790,
+					"y": 10
+				},
+				{
+					"id": "anchor:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 440,
+					"y": 768
+				},
+				{
+					"id": "anchor:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:topright",
+					"name": "topright",
+					"x": 580,
+					"y": 768
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "soft",
+							"outgoing": { "x": -35, "y": -21 },
+							"x": 535,
+							"y": 270
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"incoming": { "x": 34, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -61, "y": 0 },
+							"x": 436,
+							"y": 242
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"incoming": { "x": 0, "y": -61 },
+							"mode": "soft",
+							"x": 360,
+							"y": 330
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 360,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:4",
+							"mode": "hard",
+							"x": 90,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:5",
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -173 },
+							"x": 90,
+							"y": 244
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:6",
+							"incoming": { "x": -146, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 89, "y": 0 },
+							"x": 333,
+							"y": -16
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:7",
+							"incoming": { "x": -46, "y": -47 },
+							"mode": "soft",
+							"x": 523,
+							"y": 63
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:8",
+							"mode": "hard",
+							"x": 546,
+							"y": 88
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:9",
+							"mode": "hard",
+							"x": 550,
+							"y": 88
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:10",
+							"mode": "hard",
+							"x": 550,
+							"y": 0
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:11",
+							"mode": "hard",
+							"x": 820,
+							"y": 0
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:12",
+							"mode": "hard",
+							"x": 820,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:13",
+							"mode": "hard",
+							"x": 550,
+							"y": 768
+						},
+						{
+							"id": "point:u.001:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:14",
+							"mode": "hard",
+							"x": 550,
+							"y": 279
+						}
+					]
+				}
+			],
+			"leftSideBearing": 90,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"metricsKeys": { "right": "l" },
+	"name": "u.001"
+}

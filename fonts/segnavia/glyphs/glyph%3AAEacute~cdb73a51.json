@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:AEacute",
+	"layers": [
+		{
+			"advanceWidth": 1560,
+			"components": [
+				{
+					"glyphId": "glyph:AE",
+					"id": "component:AEacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:AEacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 638,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1492,
+			"components": [
+				{
+					"glyphId": "glyph:AE",
+					"id": "component:AEacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:AEacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 700,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 32,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1484,
+			"components": [
+				{
+					"glyphId": "glyph:AE",
+					"id": "component:AEacute:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:AEacute:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"x": 731,
+					"y": 384
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 24,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "AEacute"
+}

@@ -1,0 +1,268 @@
+{
+	"export": true,
+	"id": "glyph:T.sc",
+	"layers": [
+		{
+			"advanceWidth": 1070,
+			"anchors": [
+				{
+					"id": "anchor:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
+					"name": "bottom",
+					"x": 603,
+					"y": 0
+				},
+				{
+					"id": "anchor:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:center",
+					"name": "center",
+					"x": 603,
+					"y": 542
+				},
+				{
+					"id": "anchor:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 603,
+					"y": 1020
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": 1074,
+							"y": 1017
+						},
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": 1074,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 86,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 86,
+							"y": 1017
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"points": [
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1:0",
+							"mode": "hard",
+							"x": 570,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1:1",
+							"mode": "hard",
+							"x": 508,
+							"y": 0
+						},
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1:2",
+							"mode": "hard",
+							"x": 538,
+							"y": 0
+						},
+						{
+							"id": "point:T.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1:3",
+							"mode": "hard",
+							"x": 600,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": 86,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
+					"name": "bottom",
+					"x": 573,
+					"y": 0
+				},
+				{
+					"id": "anchor:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:center",
+					"name": "center",
+					"x": 573,
+					"y": 542
+				},
+				{
+					"id": "anchor:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 573,
+					"y": 1020
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": 987,
+							"y": 914
+						},
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": 987,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 96,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 96,
+							"y": 914
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"points": [
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1:0",
+							"mode": "hard",
+							"x": 480,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1:1",
+							"mode": "hard",
+							"x": 418,
+							"y": 0
+						},
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1:2",
+							"mode": "hard",
+							"x": 558,
+							"y": 0
+						},
+						{
+							"id": "point:T.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1:3",
+							"mode": "hard",
+							"x": 620,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": 96,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
+					"name": "bottom",
+					"x": 616,
+					"y": 0
+				},
+				{
+					"id": "anchor:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:center",
+					"name": "center",
+					"x": 616,
+					"y": 420
+				},
+				{
+					"id": "anchor:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 616,
+					"y": 1044
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": 1059,
+							"y": 834
+						},
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 1059,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 34,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 34,
+							"y": 834
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"points": [
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1:0",
+							"mode": "hard",
+							"x": 432,
+							"y": 1044
+						},
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1:1",
+							"mode": "hard",
+							"x": 372,
+							"y": 0
+						},
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1:2",
+							"mode": "hard",
+							"x": 592,
+							"y": 0
+						},
+						{
+							"id": "point:T.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1:3",
+							"mode": "hard",
+							"x": 652,
+							"y": 1044
+						}
+					]
+				}
+			],
+			"leftSideBearing": 34,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "T.sc"
+}

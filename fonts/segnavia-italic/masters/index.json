@@ -1,0 +1,17 @@
+{
+	"defaultMasterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+	"entries": [
+		{
+			"id": "master:A3C9B703-72F4-4F0D-9958-30991330B555",
+			"path": "masters/master%3AA3C9B703-72F4-4F0D-9958-30991330B555~4e723d02.json"
+		},
+		{
+			"id": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"path": "masters/master%3A8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B~d8841096.json"
+		},
+		{
+			"id": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70",
+			"path": "masters/master%3A59F31D40-6FCC-412D-85D2-AC9268FECF70~26d563d9.json"
+		}
+	]
+}

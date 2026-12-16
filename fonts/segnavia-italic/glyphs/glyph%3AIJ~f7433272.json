@@ -1,0 +1,71 @@
+{
+	"export": true,
+	"id": "glyph:IJ",
+	"layers": [
+		{
+			"advanceWidth": 1207,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:I",
+					"id": "component:IJ:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:J",
+					"id": "component:IJ:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 401,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 143,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1154,
+			"components": [
+				{
+					"glyphId": "glyph:I",
+					"id": "component:IJ:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:J",
+					"id": "component:IJ:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 400,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 113,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1162,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:I",
+					"id": "component:IJ:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:J",
+					"id": "component:IJ:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 380,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 91,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "IJ"
+}

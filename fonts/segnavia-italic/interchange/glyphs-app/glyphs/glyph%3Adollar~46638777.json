@@ -1,0 +1,19 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:dollar",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" }
+	],
+	"properties": { "lastChange": "2018-11-29 13:07:24 +0000" },
+	"smoothNodes": [
+		"point:dollar:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+		"point:dollar:A3C9B703-72F4-4F0D-9958-30991330B555:0:10",
+		"point:dollar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+		"point:dollar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:10",
+		"point:dollar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+		"point:dollar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:10"
+	],
+	"version": 1
+}

@@ -1,0 +1,71 @@
+{
+	"export": true,
+	"id": "glyph:Zacute.sc.loclPLK",
+	"layers": [
+		{
+			"advanceWidth": 1058,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:Z.sc",
+					"id": "component:Zacute.sc.loclPLK:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:acutecomb.loclPLK",
+					"id": "component:Zacute.sc.loclPLK:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 187,
+					"y": 252
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 153,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1058,
+			"components": [
+				{
+					"glyphId": "glyph:Z.sc",
+					"id": "component:Zacute.sc.loclPLK:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb.loclPLK",
+					"id": "component:Zacute.sc.loclPLK:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 187,
+					"y": 252
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 53,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1176,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:Z.sc",
+					"id": "component:Zacute.sc.loclPLK:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:acutecomb.loclPLK",
+					"id": "component:Zacute.sc.loclPLK:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 155,
+					"y": 276
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 124,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "Zacute.sc.loclPLK"
+}

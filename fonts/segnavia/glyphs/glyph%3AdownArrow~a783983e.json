@@ -1,0 +1,52 @@
+{
+	"export": true,
+	"id": "glyph:downArrow",
+	"layers": [
+		{
+			"advanceWidth": 1200,
+			"components": [
+				{
+					"angle": 135,
+					"glyphId": "glyph:northWestArrow",
+					"id": "component:downArrow:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 1353,
+					"y": 612
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 13.73975643267886,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1200,
+			"components": [
+				{
+					"angle": 135,
+					"glyphId": "glyph:northWestArrow",
+					"id": "component:downArrow:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 1353,
+					"y": 612
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 13.73975643267886,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1200,
+			"components": [
+				{
+					"angle": 135,
+					"glyphId": "glyph:northWestArrow",
+					"id": "component:downArrow:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"x": 1353,
+					"y": 612
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -32.22218434444653,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "downArrow"
+}

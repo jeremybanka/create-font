@@ -1,0 +1,36 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:commaaccentcomb",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"anchors": [
+				{ "name": "_bottom", "pos": [300, 0] },
+				{ "name": "bottom", "pos": [308, -344] }
+			],
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "BEDBF6D4-A637-4A37-BF39-2CD2C158417B",
+			"name": "Original italic",
+			"shapes": [
+				{
+					"closed": 1,
+					"nodes": [
+						[293, -148, "o"],
+						[119, -310, "o"],
+						[55, -364, "c"],
+						[103, -364, "l"],
+						[167, -311, "o"],
+						[316, -178, "o"],
+						[402, -70, "c"],
+						[362, -70, "l"]
+					]
+				}
+			],
+			"width": 600
+		}
+	],
+	"properties": { "lastChange": "2019-03-05 22:36:01 +0000" },
+	"version": 1
+}

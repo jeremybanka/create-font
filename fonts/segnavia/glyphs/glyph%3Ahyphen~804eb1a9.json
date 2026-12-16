@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:hyphen",
+	"layers": [
+		{
+			"advanceWidth": 500,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:hyphen:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"x": 76,
+							"y": 398
+						},
+						{
+							"id": "point:hyphen:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"mode": "hard",
+							"x": 424,
+							"y": 398
+						},
+						{
+							"id": "point:hyphen:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"mode": "hard",
+							"x": 424,
+							"y": 428
+						},
+						{
+							"id": "point:hyphen:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"mode": "hard",
+							"x": 76,
+							"y": 428
+						}
+					]
+				}
+			],
+			"leftSideBearing": 76,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 500,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:hyphen:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"x": 76,
+							"y": 346
+						},
+						{
+							"id": "point:hyphen:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"mode": "hard",
+							"x": 424,
+							"y": 346
+						},
+						{
+							"id": "point:hyphen:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"mode": "hard",
+							"x": 424,
+							"y": 480
+						},
+						{
+							"id": "point:hyphen:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"mode": "hard",
+							"x": 76,
+							"y": 480
+						}
+					]
+				}
+			],
+			"leftSideBearing": 76,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 500,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:hyphen:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"x": 50,
+							"y": 334
+						},
+						{
+							"id": "point:hyphen:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"mode": "hard",
+							"x": 450,
+							"y": 334
+						},
+						{
+							"id": "point:hyphen:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"mode": "hard",
+							"x": 450,
+							"y": 564
+						},
+						{
+							"id": "point:hyphen:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"mode": "hard",
+							"x": 50,
+							"y": 564
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "hyphen"
+}

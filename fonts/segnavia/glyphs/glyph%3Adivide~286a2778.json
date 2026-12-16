@@ -1,0 +1,89 @@
+{
+	"export": true,
+	"id": "glyph:divide",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:divide:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"x": 302,
+					"y": 160
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:divide:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
+					"x": 302,
+					"y": 746
+				},
+				{
+					"glyphId": "glyph:minus",
+					"id": "component:divide:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:divide:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"x": 302,
+					"y": 160
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:divide:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
+					"x": 302,
+					"y": 746
+				},
+				{
+					"glyphId": "glyph:minus",
+					"id": "component:divide:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:divide:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"scaleX": 1.5,
+					"scaleY": 1.5,
+					"x": 196,
+					"y": -21
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:divide:21D66A2E-3203-408D-B482-78BB09110413:1",
+					"scaleX": 1.5,
+					"scaleY": 1.5,
+					"x": 196,
+					"y": 745
+				},
+				{
+					"glyphId": "glyph:minus",
+					"id": "component:divide:21D66A2E-3203-408D-B482-78BB09110413:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "divide"
+}

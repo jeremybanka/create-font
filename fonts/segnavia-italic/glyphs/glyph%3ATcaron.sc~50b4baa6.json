@@ -1,0 +1,73 @@
+{
+	"export": true,
+	"id": "glyph:Tcaron.sc",
+	"layers": [
+		{
+			"advanceWidth": 1062,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:T.sc",
+					"id": "component:Tcaron.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Tcaron.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1",
+					"x": 231,
+					"y": 252
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 86,
+			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
+		},
+		{
+			"advanceWidth": 1062,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:T.sc",
+					"id": "component:Tcaron.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Tcaron.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
+					"x": 231,
+					"y": 252
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 96,
+			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
+		},
+		{
+			"advanceWidth": 1148,
+			"components": [
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:T.sc",
+					"id": "component:Tcaron.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"alignment": "disabled",
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Tcaron.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
+					"x": 274,
+					"y": 276
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 34,
+			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
+		}
+	],
+	"name": "Tcaron.sc"
+}

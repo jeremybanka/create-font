@@ -1,0 +1,442 @@
+{
+	"export": true,
+	"id": "glyph:three.dnom",
+	"layers": [
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0",
+					"points": [
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
+							"mode": "hard",
+							"outgoing": { "x": 42, "y": -19 },
+							"x": 76,
+							"y": 21
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
+							"incoming": { "x": -58, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 112, "y": 0 },
+							"x": 229,
+							"y": -12
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
+							"incoming": { "x": 0, "y": -84 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 96 },
+							"x": 416,
+							"y": 124
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
+							"incoming": { "x": 35, "y": -3 },
+							"mode": "hard",
+							"x": 280,
+							"y": 250
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:4",
+							"mode": "hard",
+							"outgoing": { "x": 59, "y": 9 },
+							"x": 280,
+							"y": 251
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:5",
+							"incoming": { "x": 0, "y": -87 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 90 },
+							"x": 405,
+							"y": 387
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:6",
+							"incoming": { "x": 115, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -46, "y": 0 },
+							"x": 217,
+							"y": 512
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:7",
+							"incoming": { "x": 51, "y": 15 },
+							"mode": "hard",
+							"x": 76,
+							"y": 491
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:8",
+							"mode": "hard",
+							"outgoing": { "x": 50, "y": 17 },
+							"x": 76,
+							"y": 463
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:9",
+							"incoming": { "x": -48, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 91, "y": 0 },
+							"x": 216,
+							"y": 485
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:10",
+							"incoming": { "x": 0, "y": 85 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -99 },
+							"x": 376,
+							"y": 384
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:11",
+							"incoming": { "x": 77, "y": 0 },
+							"mode": "soft",
+							"x": 203,
+							"y": 263
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:12",
+							"mode": "hard",
+							"x": 140,
+							"y": 263
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:13",
+							"mode": "hard",
+							"x": 140,
+							"y": 236
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:14",
+							"mode": "soft",
+							"outgoing": { "x": 76, "y": 0 },
+							"x": 203,
+							"y": 236
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:15",
+							"incoming": { "x": 0, "y": 97 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -69 },
+							"x": 386,
+							"y": 122
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:16",
+							"incoming": { "x": 99, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -56, "y": 0 },
+							"x": 234,
+							"y": 15
+						},
+						{
+							"id": "point:three.dnom:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:17",
+							"incoming": { "x": 47, "y": -22 },
+							"mode": "hard",
+							"x": 76,
+							"y": 49
+						}
+					]
+				}
+			],
+			"leftSideBearing": 76,
+			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0",
+					"points": [
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
+							"mode": "hard",
+							"outgoing": { "x": 60, "y": -23 },
+							"x": 96,
+							"y": 29
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
+							"incoming": { "x": -99, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 185, "y": 0 },
+							"x": 341,
+							"y": -12
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
+							"incoming": { "x": 0, "y": -110 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 115 },
+							"x": 620,
+							"y": 163
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
+							"incoming": { "x": 43, "y": -4 },
+							"mode": "hard",
+							"x": 475,
+							"y": 316
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:4",
+							"mode": "hard",
+							"outgoing": { "x": 73, "y": 11 },
+							"x": 475,
+							"y": 317
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:5",
+							"incoming": { "x": 0, "y": -99 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 122 },
+							"x": 606,
+							"y": 477
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:6",
+							"incoming": { "x": 184, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -88, "y": 0 },
+							"x": 329,
+							"y": 643
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:7",
+							"incoming": { "x": 70, "y": 17 },
+							"mode": "hard",
+							"x": 96,
+							"y": 617
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:8",
+							"mode": "hard",
+							"outgoing": { "x": 52, "y": 34 },
+							"x": 96,
+							"y": 474
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:9",
+							"incoming": { "x": -93, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 98, "y": 0 },
+							"x": 313,
+							"y": 531
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:10",
+							"incoming": { "x": 0, "y": 56 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -59 },
+							"x": 486,
+							"y": 451
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:11",
+							"incoming": { "x": 85, "y": 0 },
+							"mode": "soft",
+							"x": 320,
+							"y": 369
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:12",
+							"mode": "hard",
+							"x": 210,
+							"y": 369
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:13",
+							"mode": "hard",
+							"x": 210,
+							"y": 249
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:14",
+							"mode": "soft",
+							"outgoing": { "x": 85, "y": 0 },
+							"x": 320,
+							"y": 249
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:15",
+							"incoming": { "x": 0, "y": 54 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -43 },
+							"x": 495,
+							"y": 185
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:16",
+							"incoming": { "x": 98, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -91, "y": 0 },
+							"x": 340,
+							"y": 101
+						},
+						{
+							"id": "point:three.dnom:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:17",
+							"incoming": { "x": 52, "y": -46 },
+							"mode": "hard",
+							"x": 96,
+							"y": 182
+						}
+					]
+				}
+			],
+			"leftSideBearing": 96,
+			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0",
+					"points": [
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:0",
+							"mode": "hard",
+							"outgoing": { "x": 61, "y": -22 },
+							"x": 95,
+							"y": 17
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:1",
+							"incoming": { "x": -86, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 164, "y": 0 },
+							"x": 320,
+							"y": -23
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:2",
+							"incoming": { "x": 0, "y": -128 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 94 },
+							"x": 615,
+							"y": 169
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:3",
+							"incoming": { "x": 52, "y": -15 },
+							"mode": "hard",
+							"x": 488,
+							"y": 320
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:4",
+							"mode": "hard",
+							"outgoing": { "x": 47, "y": 24 },
+							"x": 488,
+							"y": 321
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:5",
+							"incoming": { "x": 0, "y": -77 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 121 },
+							"x": 599,
+							"y": 478
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:6",
+							"incoming": { "x": 163, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -74, "y": 0 },
+							"x": 308,
+							"y": 642
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:7",
+							"incoming": { "x": 71, "y": 17 },
+							"mode": "hard",
+							"x": 95,
+							"y": 616
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:8",
+							"mode": "hard",
+							"outgoing": { "x": 49, "y": 18 },
+							"x": 95,
+							"y": 449
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:9",
+							"incoming": { "x": -61, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 84, "y": 0 },
+							"x": 266,
+							"y": 476
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:10",
+							"incoming": { "x": 0, "y": 40 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -26 },
+							"x": 415,
+							"y": 419
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:11",
+							"incoming": { "x": 62, "y": 0 },
+							"mode": "soft",
+							"x": 324,
+							"y": 371
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:12",
+							"mode": "hard",
+							"x": 205,
+							"y": 371
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:13",
+							"mode": "hard",
+							"x": 205,
+							"y": 230
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:14",
+							"mode": "soft",
+							"outgoing": { "x": 62, "y": 0 },
+							"x": 324,
+							"y": 230
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:15",
+							"incoming": { "x": 0, "y": 24 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -28 },
+							"x": 424,
+							"y": 193
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:16",
+							"incoming": { "x": 90, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -55, "y": 0 },
+							"x": 285,
+							"y": 138
+						},
+						{
+							"id": "point:three.dnom:21D66A2E-3203-408D-B482-78BB09110413:0:17",
+							"incoming": { "x": 71, "y": -25 },
+							"mode": "hard",
+							"x": 95,
+							"y": 172
+						}
+					]
+				}
+			],
+			"leftSideBearing": 95,
+			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
+		}
+	],
+	"name": "three.dnom"
+}

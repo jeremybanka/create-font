@@ -1,0 +1,84 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:acute.loclPLK",
+	"layers": [
+		{ "layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B" },
+		{ "layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70" },
+		{ "layerId": "A3C9B703-72F4-4F0D-9958-30991330B555" },
+		{
+			"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+			"layerId": "3ABF2FFA-376D-4A9E-B25E-0852AED05145",
+			"name": "Original italic",
+			"shapes": [{ "ref": "acutecomb" }],
+			"width": 600
+		},
+		{
+			"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+			"layerId": "2D2FF1BD-6CC3-4C1E-88FF-38A3EFDC5EE7",
+			"name": "Original italic",
+			"shapes": [{ "ref": "acutecomb" }],
+			"width": 600
+		}
+	],
+	"original": {
+		"fingerprint": "01434511421ba9",
+		"glyph": {
+			"glyphname": "acute.loclPLK",
+			"lastChange": "2018-11-29 11:05:29 +0000",
+			"layers": [
+				{
+					"layerId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+					"shapes": [
+						{
+							"$entries": [
+								["ref", 0, "acutecomb.loclPLK"],
+								["pos", 0, [0, -384]]
+							]
+						}
+					],
+					"width": 818
+				},
+				{
+					"layerId": "59F31D40-6FCC-412D-85D2-AC9268FECF70",
+					"shapes": [
+						{
+							"$entries": [
+								["ref", 0, "acutecomb.loclPLK"],
+								["pos", 0, [0, -384]]
+							]
+						}
+					],
+					"width": 818
+				},
+				{
+					"layerId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+					"shapes": [
+						{
+							"$entries": [
+								["ref", 0, "acutecomb.loclPLK"],
+								["pos", 0, [0, -384]]
+							]
+						}
+					],
+					"width": 818
+				},
+				{
+					"associatedMasterId": "A3C9B703-72F4-4F0D-9958-30991330B555",
+					"layerId": "3ABF2FFA-376D-4A9E-B25E-0852AED05145",
+					"name": "Original italic",
+					"shapes": [{ "ref": "acutecomb" }],
+					"width": 600
+				},
+				{
+					"associatedMasterId": "8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
+					"layerId": "2D2FF1BD-6CC3-4C1E-88FF-38A3EFDC5EE7",
+					"name": "Original italic",
+					"shapes": [{ "ref": "acutecomb" }],
+					"width": 600
+				}
+			]
+		}
+	},
+	"properties": { "lastChange": "2018-11-29 11:05:29 +0000" },
+	"version": 1
+}
