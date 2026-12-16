@@ -232,16 +232,19 @@ function dictOffset(out: BinaryWriter, value: number) {
 	out.u32(value)
 }
 
+function dictReal(out: BinaryWriter, n: number) {
+	const digits = n.toFixed(14).replace(/0+$/, "").replace(".", "a") + "ff"
+	out.u8(30)
+	for (let i = 0; i + 1 < digits.length; i += 2)
+		out.u8(Number.parseInt(digits.slice(i, i + 2), 16))
+}
+
 function topDict(upem: number, fd: number, chars: number, store: number) {
 	const out = new BinaryWriter()
 	if (upem !== 1000) {
 		// DICT reals use decimal nibbles with a terminator and optional padding.
-		const digits =
-			(1 / upem).toFixed(14).replace(/0+$/, "").replace(".", "a") + "ff"
 		const scale = () => {
-			out.u8(30)
-			for (let i = 0; i + 1 < digits.length; i += 2)
-				out.u8(Number.parseInt(digits.slice(i, i + 2), 16))
+			dictReal(out, 1 / upem)
 			out.bytes([139, 139])
 		}
 		scale()
@@ -271,9 +274,35 @@ function assemble(
 	// FDSelect defaults to Font DICT zero for every glyph.
 	const privateDict = new BinaryWriter()
 	if (zones) {
-		for (const [i, value] of zones.blues.entries())
-			operand(privateDict, value - (zones.blues[i - 1] ?? 0))
-		privateDict.u8(6) // BlueValues
+		// Private DICT blends use operator 23. Both the default and
+		// every region encode successive differences in a deltaArray.
+		const writeZones = (rows: number[][], op: number) => {
+			if (!rows.length) return
+			const values = rows.map((row, i) =>
+				row.map((v, k) => v - (rows[i - 1]?.[k] ?? 0)),
+			)
+			const varying = values.some((row) => row.slice(1).some((n) => n !== 0))
+			if (varying && rows.length * (zones.regions.length + 1) > 512)
+				throw new RangeError(
+					"CFF2 alignment zone blend exceeds the DICT stack.",
+				)
+			for (const row of values) operand(privateDict, row[0]!)
+			if (varying) {
+				for (const row of values)
+					for (const delta of row.slice(1)) operand(privateDict, delta)
+				operand(privateDict, rows.length)
+				privateDict.u8(23)
+			}
+			privateDict.u8(op)
+		}
+		writeZones(zones.blues, 6)
+		writeZones(zones.otherBlues, 7)
+		// Keep BlueScale * zone height below one even at the
+		// widest master, without clipping authored overshoots.
+		if (zones.maxDepth * 0.039625 >= 1) {
+			dictReal(privateDict, 0.99 / zones.maxDepth)
+			privateDict.bytes([12, 9])
+		}
 	}
 	const fontDict = (offset: number) => {
 		const dict = new BinaryWriter()
@@ -302,6 +331,13 @@ export function serializeCubicTables(font: VariableFont, hint: boolean) {
 	const zones = hint ? alignmentZones(font) : undefined
 	const regions = new Registry()
 	const sets = new Registry()
+	// Reserve vsindex zero for the Private DICT. Keep the outline
+	// region order stable for HVAR, even when only zones vary.
+	if (zones?.regions.length) {
+		for (const glyph of font.glyphs)
+			for (const v of glyph.variations) regions.add(support(v.region))
+		sets.add(zones.regions.map((r) => regions.add(support(r))))
+	}
 	const widths: Map<number, number>[] = []
 	const strings = font.glyphs.map((glyph) => {
 		const advances = new Map<number, number>()

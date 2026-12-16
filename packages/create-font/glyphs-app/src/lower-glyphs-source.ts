@@ -15,6 +15,7 @@ import {
 	transformPoint,
 	type AnchorId,
 	type ComponentId,
+	type EditorAlignmentZone,
 	type EditorAnchorSource,
 	type EditorAxisSource,
 	type EditorAxisUserMapEntry,
@@ -403,10 +404,61 @@ function masterMetric(
 	)
 	const store =
 		index < 0 ? undefined : dictionary(array(master.metricValues)[index])
-	const position = number(store?.pos) ?? number(master[legacyKey])
-	return position === undefined
-		? undefined
-		: { pos: position, over: Math.abs(number(store?.over) ?? 0) }
+	// Glyphs 3 omits the baseline position when it is zero. Glyphs 2
+	// stores signed zones separately, matched to the design line.
+	const position =
+		number(store?.pos) ??
+		number(master[legacyKey]) ??
+		(type === "baseline" ? 0 : undefined)
+	if (position === undefined) return undefined
+	const legacy =
+		type === "italic angle"
+			? undefined
+			: legacyZones(master).find(([pos]) => pos === position)
+	return {
+		pos: position,
+		over: Math.abs(number(store?.over) ?? legacy?.[1] ?? 0),
+	}
+}
+
+function legacyZones(master: PlistDictionary) {
+	return array(master.alignmentZones).flatMap((value) => {
+		const pair = legacyPoint(value) ?? tupleNumbers(value, 2)
+		return pair ? [pair] : []
+	})
+}
+
+function extraZones(
+	root: PlistDictionary,
+	master: PlistDictionary,
+	lines: readonly number[],
+) {
+	const extra: EditorAlignmentZone[] = []
+	for (const [i, metric] of dictionaries(root.metrics).entries()) {
+		// Filtered metrics apply to a glyph subset, not the whole font.
+		if (metric.type !== undefined || metric.filter !== undefined) continue
+		const value = dictionary(array(master.metricValues)[i])
+		const position = number(value?.pos)
+		const over = number(value?.over)
+		if (position !== undefined && over)
+			extra.push({
+				name: string(metric.name) || "zone " + i,
+				position,
+				overshoot: Math.round(over),
+			})
+	}
+	for (const pair of legacyZones(master)) {
+		const position = pair[0]!
+		const overshoot = Math.round(pair[1]!)
+		if (
+			!overshoot ||
+			lines.includes(position) ||
+			extra.some((z) => z.position === position)
+		)
+			continue
+		extra.push({ name: "zone " + (extra.length + 1), position, overshoot })
+	}
+	return extra
 }
 
 interface RawNode {
@@ -1606,6 +1658,7 @@ export function lowerGlyphsSource(
 				"Instance export parameters and interpolation recipes are not represented by create-font; design coordinates were preserved.",
 		})
 	const metricsByMaster = rawMasters.map((master) => ({
+		baseline: masterMetric(root, master, "baseline", "baseline"),
 		ascender: masterMetric(root, master, "ascender", "ascender"),
 		capHeight: masterMetric(root, master, "cap height", "capHeight"),
 		descender: masterMetric(root, master, "descender", "descender"),
@@ -1625,7 +1678,7 @@ export function lowerGlyphsSource(
 			code: "glyphs.unsupported_data",
 			path: "$.fontMaster",
 			message:
-				"Per-master vertical metrics are not represented by create-font; the default master's metrics were preserved.",
+				"Line metrics use the default master. CFF2 hints retain master-specific alignment zones.",
 		})
 	// OpenType line metrics are master custom parameters in Glyphs. create-font
 	// writes one set to both hhea and OS/2, so differences are reported.
@@ -1907,6 +1960,53 @@ export function lowerGlyphsSource(
 			: italicDefault !== 0
 	const overshootDepth = (value: number | undefined): number =>
 		Math.min(16_383, Math.max(0, Math.round(Math.abs(value ?? 0))))
+	const zoneKeys = [
+		"baseline",
+		"ascender",
+		"capHeight",
+		"descender",
+		"xHeight",
+	] as const
+	const extraByMaster = rawMasters.map((master, i) =>
+		extraZones(
+			root,
+			master,
+			zoneKeys.flatMap((k) => metricsByMaster[i]?.[k]?.pos ?? []),
+		),
+	)
+	const defaultExtra = extraByMaster[defaultMasterIndex] ?? []
+	const mastersWithZones = masters.map((master, i) => {
+		const zones: EditorAlignmentZone[] = []
+		for (const key of zoneKeys) {
+			const current = metricsByMaster[i]?.[key]
+			const base = defaultMetrics?.[key]
+			if (
+				!current ||
+				!base ||
+				(!current.over && !base.over) ||
+				(current.pos === base.pos && current.over === base.over)
+			)
+				continue
+			zones.push({
+				name: key,
+				position: current.pos,
+				overshoot:
+					(key === "baseline" || key === "descender" ? -1 : 1) *
+					overshootDepth(current.over),
+			})
+		}
+		for (const zone of extraByMaster[i] ?? []) {
+			const base = defaultExtra.find((z) => z.name === zone.name)
+			if (
+				i === defaultMasterIndex ||
+				(base &&
+					(base.position !== zone.position ||
+						base.overshoot !== zone.overshoot))
+			)
+				zones.push(zone)
+		}
+		return zones.length ? { ...master, alignmentZones: zones } : master
+	})
 	const legacy = legacyFontNames(family, subfamily)
 	const source: EditorFontSource = {
 		format: "create-font.editor",
@@ -1943,9 +2043,7 @@ export function lowerGlyphsSource(
 			underlinePosition: number(parameters.get("underlinePosition")) ?? -100,
 			underlineThickness: number(parameters.get("underlineThickness")) ?? 50,
 			overshoots: {
-				baseline: overshootDepth(
-					masterMetric(root, defaultMaster, "baseline", "baseline")?.over,
-				),
+				baseline: overshootDepth(defaultMetrics?.baseline?.over),
 				ascender: overshootDepth(defaultMetrics?.ascender?.over),
 				descender: overshootDepth(defaultMetrics?.descender?.over),
 				winAscent: 0,
@@ -1968,7 +2066,7 @@ export function lowerGlyphsSource(
 			...monospacedAndPanose(parameters, warnings),
 		},
 		axes,
-		masters,
+		masters: mastersWithZones,
 		defaultMasterId: masterIds[defaultMasterIndex] as MasterId,
 		instances,
 		glyphs,

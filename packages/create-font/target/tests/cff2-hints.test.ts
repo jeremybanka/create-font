@@ -2,13 +2,14 @@ import { describe, expect, it } from "vite-plus/test"
 import { alignmentZones, stemHints } from "../src/cff2-hints.ts"
 import {
 	CREATE_CUBIC_FONT_FORMAT,
+	type VariableFontSource,
 	ingestVariableFont,
 	serializeVariableFont,
 } from "../src/index.ts"
 import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
 
 // The second stem moves through the first as weight increases.
-function bars(shift: number) {
+function bars(shift: number, zones?: VariableFontSource["alignmentZones"]) {
 	const source = makeGeometricOFont()
 	const bar = (x: number) => [
 		{ x, y: 0, onCurve: true },
@@ -19,6 +20,7 @@ function bars(shift: number) {
 	const contours = [bar(100), bar(300)]
 	const parsed = ingestVariableFont({
 		...source,
+		...(zones ? { alignmentZones: zones } : {}),
 		format: CREATE_CUBIC_FONT_FORMAT,
 		glyphs: source.glyphs.map((glyph) => ({
 			...glyph,
@@ -49,6 +51,46 @@ function bars(shift: number) {
 }
 
 describe("automatic cubic hinting", () => {
+	it("deduplicates coincident design lines and keeps bottom zones separate", () => {
+		const zone = (position: number, overshoot: number) => ({
+			position,
+			overshoot,
+			variations: [],
+		})
+		const { font } = bars(-40, [
+			zone(0, -30),
+			zone(-200, -30),
+			zone(800, 30),
+			zone(800, 30),
+		])
+		expect(alignmentZones(font)).toMatchObject({
+			blues: [[-30], [0], [800], [830]],
+			otherBlues: [[-230], [-200]],
+			maxDepth: 30,
+		})
+		expect(serializeVariableFont(font, { hinting: "auto" })).not.toEqual(
+			serializeVariableFont(font),
+		)
+	})
+
+	it("fails only hinted output when design zones collide after blending", () => {
+		const { font } = bars(0, [
+			{ position: 0, overshoot: -20, variations: [] },
+			{
+				position: 500,
+				overshoot: 30,
+				variations: [
+					{ region: { peak: { wght: 1 } }, position: 269, overshoot: 0 },
+				],
+			},
+			{ position: 800, overshoot: 30, variations: [] },
+		])
+		expect(() => serializeVariableFont(font)).not.toThrow()
+		expect(() => serializeVariableFont(font, { hinting: "auto" })).toThrow(
+			/three units apart/,
+		)
+	})
+
 	it("blends both positions and widths relative to the preceding edge", () => {
 		const { font, hints } = bars(-40)
 		expect(hints("x")).toEqual([
@@ -63,7 +105,9 @@ describe("automatic cubic hinting", () => {
 			[800, 0],
 			[-20, 0],
 		])
-		expect(alignmentZones(font).blues).toEqual([-14, 0, 500, 514, 800, 814])
+		expect(alignmentZones(font).blues.flat()).toEqual([
+			-14, 0, 500, 514, 800, 814,
+		])
 		const plain = serializeVariableFont(font)
 		expect(serializeVariableFont(font, { hinting: "none" })).toEqual(plain)
 		const hinted = serializeVariableFont(font, { hinting: "auto" })

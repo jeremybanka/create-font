@@ -1,4 +1,5 @@
 {
+	"alignmentZones": [{ "name": "xHeight", "overshoot": 30, "position": 840 }],
 	"id": "master:21D66A2E-3203-408D-B482-78BB09110413",
 	"kind": "source",
 	"location": { "axis:wght": 210 },

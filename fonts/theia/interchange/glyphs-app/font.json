@@ -2060,7 +2060,7 @@
 			"lowestPpem": 8,
 			"overshoots": {
 				"ascender": 30,
-				"baseline": 0,
+				"baseline": 30,
 				"capHeight": 30,
 				"descender": 0,
 				"underlinePosition": 0,

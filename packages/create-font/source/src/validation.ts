@@ -858,15 +858,51 @@ function parseMaster(
 	}
 	const kind = requiredString(record, "kind", path, context)
 	const id = requiredId<MasterId>(record, "id", "master:", path, context)
+	const zonesPath = path + ".alignmentZones"
+	const names = new Set<string>()
+	const zones =
+		record.alignmentZones === undefined
+			? {}
+			: {
+					alignmentZones: (
+						arrayValue(record.alignmentZones, zonesPath, context) ?? []
+					).map((item, i) => {
+						const at = zonesPath + "[" + i + "]"
+						const zone = objectValue(item, at, context) ?? {}
+						checkShape(zone, ["name", "position", "overshoot"], at, context)
+						const name = requiredString(zone, "name", at, context)
+						if (!name || names.has(name))
+							add(
+								context,
+								"source.string",
+								at + ".name",
+								"Expected a unique alignment zone name.",
+							)
+						names.add(name)
+						const position = requiredNumber(zone, "position", at, context)
+						const overshoot = requiredNumber(zone, "overshoot", at, context)
+						if (
+							!Number.isInteger(overshoot) ||
+							Math.abs(overshoot) > MAX_OVERSHOOT_DEPTH
+						)
+							add(
+								context,
+								"source.number",
+								at + ".overshoot",
+								"Invalid signed overshoot depth.",
+							)
+						return { name, position, overshoot }
+					}),
+				}
 	const name = requiredString(record, "name", path, context)
 	if (kind === "default") {
-		checkShape(record, ["id", "kind", "name"], path, context)
-		return { id, kind, name }
+		checkShape(record, ["id", "kind", "name", "alignmentZones"], path, context)
+		return { id, kind, name, ...zones }
 	}
 	if (kind === "source") {
 		checkShape(
 			record,
-			["id", "kind", "name", "location", "support"],
+			["id", "kind", "name", "location", "support", "alignmentZones"],
 			path,
 			context,
 		)
@@ -876,6 +912,7 @@ function parseMaster(
 			id,
 			kind,
 			name,
+			...zones,
 			location: parseLocation(
 				locationValue === ABSENT ? {} : locationValue,
 				`${path}.location`,
@@ -896,7 +933,7 @@ function parseMaster(
 	)
 	checkShape(
 		record,
-		["id", "kind", "name", "location", "support"],
+		["id", "kind", "name", "location", "support", "alignmentZones"],
 		path,
 		context,
 	)

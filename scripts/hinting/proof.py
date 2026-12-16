@@ -6,6 +6,7 @@ import freetype as ft
 import uharfbuzz as hb
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path("artifacts/hinting")
@@ -21,6 +22,26 @@ MODES = (
 WIDTH, HEIGHT = 212, 40
 
 
+def verify_zones(name, font):
+    # Instantiate the DICT independently, including avar and blended delta arrays.
+    if name.startswith("segnavia"):
+        expected = {w: [-30, 0, x, x + 30, 1044, 1074, 1152, 1182, 1280, 1310]
+                    for w, x in [(100, 768), (400, 768), (550, 800), (700, 840)]}
+    elif name == "manufab":
+        expected = {10: [-20, 0, 480, 495, 630, 650],
+                    400: [-20, 0, 503, 520, 670, 690],
+                    700: [-20, 0, 520, 540, 700, 720]}
+    else:
+        expected = {500: [-30, 0, 864, 894, 1044, 1074, 1152, 1182]}
+    for weight, zones in expected.items():
+        instance = instantiateVariableFont(font, {"wght": weight})
+        private = instance["CFF2"].cff.topDictIndex[0].FDArray[0].Private
+        assert private.BlueValues == zones, (name, weight, private.BlueValues)
+        if name.startswith("segnavia"):
+            assert private.OtherBlues == [-478, -448]
+        assert private.BlueScale * max(b - a for a, b in zip(zones[::2], zones[1::2])) < 1
+
+
 def inspect(files, weights):
     plain, hinted = (TTFont(files[k], checkChecksums=2) for k in ("plain", "hinted"))
     assert plain.keys() == hinted.keys()
@@ -32,7 +53,7 @@ def inspect(files, weights):
             a, b = a[:8] + a[12:], b[:8] + b[12:]
         assert a == b, tag
     top = hinted["CFF2"].cff.topDictIndex[0]
-    assert top.FDArray[0].Private.BlueValues
+    verify_zones(files["plain"].stem, hinted)
     total = 0
     for name in hinted.getGlyphOrder():
         cs = top.CharStrings[name]

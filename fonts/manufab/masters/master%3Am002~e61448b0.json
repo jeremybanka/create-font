@@ -1,4 +1,9 @@
 {
+	"alignmentZones": [
+		{ "name": "ascender", "overshoot": 20, "position": 630 },
+		{ "name": "capHeight", "overshoot": 20, "position": 630 },
+		{ "name": "xHeight", "overshoot": 15, "position": 480 }
+	],
 	"id": "master:m002",
 	"kind": "source",
 	"location": { "axis:wght": 10 },

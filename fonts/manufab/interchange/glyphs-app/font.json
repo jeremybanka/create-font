@@ -556,6 +556,11 @@
 				"name": "Bold"
 			},
 			{
+				"alignmentZones": [
+					{ "name": "ascender", "overshoot": 20, "position": 630 },
+					{ "name": "capHeight", "overshoot": 20, "position": 630 },
+					{ "name": "xHeight", "overshoot": 15, "position": 480 }
+				],
 				"id": "master:m002",
 				"kind": "source",
 				"location": { "axis:wght": 10 },
@@ -570,14 +575,14 @@
 			"lineGap": 0,
 			"lowestPpem": 8,
 			"overshoots": {
-				"ascender": 0,
-				"baseline": 0,
-				"capHeight": 0,
+				"ascender": 20,
+				"baseline": 20,
+				"capHeight": 20,
 				"descender": 0,
 				"underlinePosition": 0,
 				"winAscent": 0,
 				"winDescent": 0,
-				"xHeight": 0
+				"xHeight": 20
 			},
 			"underlinePosition": -100,
 			"underlineThickness": 50,

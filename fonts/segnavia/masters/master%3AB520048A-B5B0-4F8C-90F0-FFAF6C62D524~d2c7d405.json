@@ -1,4 +1,5 @@
 {
+	"alignmentZones": [{ "name": "zone 1", "overshoot": 30, "position": 1044 }],
 	"id": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 	"kind": "default",
 	"name": "Regular"

@@ -858,11 +858,13 @@
 				],
 				"id": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
 				"metricValues": [
-					{ "over": 0, "pos": 1280 },
-					{ "over": 0, "pos": 1152 },
-					{ "over": 0, "pos": 768 },
-					{ "over": 0 },
-					{ "over": 0, "pos": -474 }
+					{ "over": 30, "pos": 1280 },
+					{ "over": 30, "pos": 1152 },
+					{ "over": 30, "pos": 768 },
+					{ "over": -30 },
+					{ "over": -30, "pos": -448 },
+					{},
+					{ "over": 30, "pos": 1044 }
 				],
 				"name": "Thin",
 				"userData": {
@@ -886,11 +888,13 @@
 				],
 				"id": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 				"metricValues": [
-					{ "over": 0, "pos": 1280 },
-					{ "over": 0, "pos": 1152 },
-					{ "over": 0, "pos": 768 },
-					{ "over": 0 },
-					{ "over": 0, "pos": -474 }
+					{ "over": 30, "pos": 1280 },
+					{ "over": 30, "pos": 1152 },
+					{ "over": 30, "pos": 768 },
+					{ "over": -30 },
+					{ "over": -30, "pos": -448 },
+					{},
+					{ "over": 30, "pos": 1044 }
 				],
 				"name": "Regular",
 				"userData": {
@@ -914,11 +918,13 @@
 				],
 				"id": "21D66A2E-3203-408D-B482-78BB09110413",
 				"metricValues": [
-					{ "over": 0, "pos": 1280 },
-					{ "over": 0, "pos": 1152 },
-					{ "over": 0, "pos": 840 },
-					{ "over": 0 },
-					{ "over": 0, "pos": -474 }
+					{ "over": 30, "pos": 1280 },
+					{ "over": 30, "pos": 1152 },
+					{ "over": 30, "pos": 840 },
+					{ "over": -30 },
+					{ "over": -30, "pos": -448 },
+					{},
+					{ "over": 30, "pos": 1044 }
 				],
 				"name": "Bold",
 				"userData": {
@@ -1673,7 +1679,8 @@
 			{ "type": "x-height" },
 			{ "type": "baseline" },
 			{ "type": "descender" },
-			{ "type": "italic angle" }
+			{ "type": "italic angle" },
+			{ "name": "zone 1" }
 		],
 		"properties": [
 			{
@@ -2783,11 +2790,17 @@
 				"support": { "kind": "non-intermediate" }
 			},
 			{
+				"alignmentZones": [
+					{ "name": "zone 1", "overshoot": 30, "position": 1044 }
+				],
 				"id": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 				"kind": "default",
 				"name": "Regular"
 			},
 			{
+				"alignmentZones": [
+					{ "name": "xHeight", "overshoot": 30, "position": 840 }
+				],
 				"id": "master:21D66A2E-3203-408D-B482-78BB09110413",
 				"kind": "source",
 				"location": { "axis:wght": 210 },
@@ -2798,18 +2811,18 @@
 		"metrics": {
 			"ascender": 1280,
 			"capHeight": 1152,
-			"descender": -474,
+			"descender": -448,
 			"lineGap": 0,
 			"lowestPpem": 8,
 			"overshoots": {
-				"ascender": 0,
-				"baseline": 0,
-				"capHeight": 0,
-				"descender": 0,
+				"ascender": 30,
+				"baseline": 30,
+				"capHeight": 30,
+				"descender": 30,
 				"underlinePosition": 0,
 				"winAscent": 0,
 				"winDescent": 0,
-				"xHeight": 0
+				"xHeight": 30
 			},
 			"typoAscender": 1728,
 			"typoDescender": -504,

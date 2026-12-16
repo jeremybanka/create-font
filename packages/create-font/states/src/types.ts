@@ -71,7 +71,16 @@ export interface EditorAxisSource {
 	readonly userMap?: readonly EditorAxisUserMapEntry[]
 }
 
+/** A signed overshoot at a design line. A matching name overrides that
+ * line from metrics.json. Other names identify additional alignment zones. */
+export interface EditorAlignmentZone {
+	readonly name: string
+	readonly position: number
+	readonly overshoot: number
+}
+
 export interface EditorDefaultMasterSource {
+	readonly alignmentZones?: readonly EditorAlignmentZone[]
 	readonly id: MasterId
 	readonly kind: "default"
 	readonly name: string
@@ -97,6 +106,7 @@ export type EditorMasterSupportSource =
  * explicitly bounded support region.
  */
 export interface EditorSourceMasterSource {
+	readonly alignmentZones?: readonly EditorAlignmentZone[]
 	readonly id: MasterId
 	readonly kind: "source"
 	readonly name: string
@@ -142,7 +152,7 @@ export interface EditorFontMetricsSource extends FontMetricsSource {
 	readonly unitsPerEm: number
 	/** The smallest recommended size, in pixels per em (`head.lowestRecPPEM`). */
 	readonly lowestPpem: number
-	/** Editor-only alignment zones; omitted from the unhinted target v1 IR. */
+	/** Overshoot depths for editor guides and cubic hinting. */
 	readonly overshoots: EditorOvershootSource
 	/**
 	 * OpenType line metrics, when they differ from the design ascender and

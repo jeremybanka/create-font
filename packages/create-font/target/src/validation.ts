@@ -1560,6 +1560,52 @@ function validateStyleAxes(
 	}
 }
 
+function parseAlignmentZones(
+	value: unknown,
+	axes: readonly VariationAxis[],
+	context: ValidationContext,
+): NonNullable<VariableFont["alignmentZones"]> {
+	const path = "$.alignmentZones"
+	function coordinates(record: UnknownRecord, at: string) {
+		return {
+			position: asFUnit(record.position, at + ".position", context, "CFF2"),
+			overshoot: asFUnit(record.overshoot, at + ".overshoot", context, "CFF2"),
+		}
+	}
+	return asArray(value, path, context, "CFF2").map((item, i) => {
+		const at = path + "[" + i + "]"
+		const zone = asRecord(item, at, context, "CFF2") ?? {}
+		exactKeys(
+			zone,
+			["position", "overshoot", "variations"],
+			at,
+			context,
+			"CFF2",
+		)
+		const variations = asArray(
+			zone.variations,
+			at + ".variations",
+			context,
+			"CFF2",
+		).map((v, j) => {
+			const loc = at + ".variations[" + j + "]"
+			const delta = asRecord(v, loc, context, "CFF2") ?? {}
+			exactKeys(
+				delta,
+				["position", "overshoot", "region"],
+				loc,
+				context,
+				"CFF2",
+			)
+			return {
+				...coordinates(delta, loc),
+				region: parseRegion(delta.region, axes, loc + ".region", context),
+			}
+		})
+		return { ...coordinates(zone, at), variations }
+	})
+}
+
 function parseRegion(
 	value: unknown,
 	axes: readonly VariationAxis[],
@@ -2653,6 +2699,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 		[
 			"format",
 			"irVersion",
+			...(source.format === CREATE_CUBIC_FONT_FORMAT ? ["alignmentZones"] : []),
 			"metadata",
 			"names",
 			"metrics",
@@ -2692,6 +2739,10 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const metrics = parseMetrics(source.metrics, context)
 	const style = parseStyle(source.style, context)
 	const axes = parseAxes(source.axes, context)
+	const alignmentZones =
+		context.cubic && own(source, "alignmentZones")
+			? parseAlignmentZones(source.alignmentZones, axes, context)
+			: undefined
 	const instances = parseInstances(source.instances, axes, context)
 	const glyphs = parseGlyphs(source.glyphs, axes, context)
 	const cmap = parseCmap(source.cmap, glyphs.length, context)
@@ -2724,6 +2775,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const font = {
 		format: context.cubic ? CREATE_CUBIC_FONT_FORMAT : CREATE_FONT_FORMAT,
 		irVersion: CREATE_FONT_IR_VERSION,
+		...(alignmentZones ? { alignmentZones } : {}),
 		metadata,
 		names,
 		metrics,

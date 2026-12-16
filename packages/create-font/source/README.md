@@ -89,6 +89,12 @@ cmap/
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.
+- CFF2 hinting reads `metrics.json` overshoot depths from design guides.
+  A master can add an `alignmentZones` array. Entries such as
+  `{ "name": "xHeight", "position": 840, "overshoot": 30 }` override the
+  matching design line. Use a negative overshoot for a bottom zone.
+  Give additional zones a unique name in the default master. Other masters
+  inherit those zones and can override them by name.
 - axes, masters, instances, and character mappings each have one unit per
   atom-family identity.
 - each indexed glyph file is one complete glyph timeline unit: glyph facts,

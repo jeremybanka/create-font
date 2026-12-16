@@ -1,4 +1,9 @@
-import type { GlyphVariation, SimpleGlyph, VariableFont } from "./model.ts"
+import type {
+	GlyphVariation,
+	SimpleGlyph,
+	VariableFont,
+	VariationRegion,
+} from "./model.ts"
 
 // A coordinate followed by deltas in this CharString's vsindex order.
 type Value = number[]
@@ -12,17 +17,88 @@ export type Alignment = ReturnType<typeof alignmentZones>
 
 export function alignmentZones(font: VariableFont) {
 	const em = font.metadata.unitsPerEm
-	// Keep overshoots below 1 / default BlueScale, with the required
-	// 2 * BlueFuzz + 1 gap even if x-height and cap height coincide.
-	const overshoot = Math.min(24, Math.max(1, Math.round(em / 72)))
-	const blues = [-overshoot, 0]
-	for (const y of [font.metrics.xHeight, font.metrics.capHeight].sort(
-		(a, b) => a - b,
-	)) {
-		if (y >= blues.at(-1)! + 3 && y + overshoot <= 32767)
-			blues.push(y, y + overshoot)
+	const regions: VariationRegion[] = []
+	const indices = new Map<string, number>()
+	for (const zone of font.alignmentZones ?? [])
+		for (const { region } of zone.variations) {
+			const key = JSON.stringify(region)
+			if (!indices.has(key)) {
+				indices.set(key, regions.length + 1)
+				regions.push(region)
+			}
+		}
+	const blues: Value[] = []
+	const otherBlues: Value[] = []
+	let maxDepth = 0
+	// Bounds over all region scalars in [0,1], including between masters.
+	const min = (row: Value) =>
+		row.slice(1).reduce((a, d) => a + Math.min(0, d), row[0]!)
+	const max = (row: Value) =>
+		row.slice(1).reduce((a, d) => a + Math.max(0, d), row[0]!)
+	if (!font.alignmentZones?.length) {
+		// Bare targets without design guides retain automatic zones.
+		const depth = Math.min(24, Math.max(1, Math.round(em / 72)))
+		blues.push([-depth], [0])
+		for (const y of [font.metrics.xHeight, font.metrics.capHeight].sort(
+			(a, b) => a - b,
+		))
+			if (y >= blues.at(-1)![0]! + 3 && y + depth <= 32767)
+				blues.push([y], [y + depth])
+	} else {
+		const pairs = font.alignmentZones
+			.map((zone) => {
+				const line = [zone.position, ...regions.map(() => 0)]
+				const end = [zone.position + zone.overshoot, ...regions.map(() => 0)]
+				for (const d of zone.variations) {
+					const i = indices.get(JSON.stringify(d.region))!
+					line[i] = line[i]! + d.position
+					end[i] = end[i]! + d.position + d.overshoot
+				}
+				const bottom =
+					zone.overshoot < 0 ||
+					(zone.overshoot === 0 &&
+						(zone.position === 0 || min(difference(end, line)) < 0))
+				const low = bottom ? end : line
+				const high = bottom ? line : end
+				const width = difference(high, low)
+				if (min(width) < 0 || min(low) < -32768 || max(high) > 32767)
+					throw new RangeError(
+						"CFF2 alignment zone inverts or exceeds the coordinate range.",
+					)
+				maxDepth = Math.max(maxDepth, max(width))
+				return { low, high, bottom }
+			})
+			.sort((a, b) => a.low[0]! - b.low[0]!)
+		let previous: (typeof pairs)[number] | undefined
+		for (const pair of pairs) {
+			const { low, high, bottom } = pair
+			// A shared ascender and cap height describe one zone.
+			if (
+				previous &&
+				previous.bottom === bottom &&
+				low.every(
+					(v, i) => v === previous!.low[i] && high[i] === previous!.high[i],
+				)
+			)
+				continue
+			if (previous && min(difference(low, previous.high)) < 3)
+				throw new RangeError(
+					"CFF2 alignment zones must stay at least three units apart across the design space.",
+				)
+			const rows = bottom && high[0] !== 0 ? otherBlues : blues
+			if (rows === blues && bottom !== (rows.length === 0))
+				throw new RangeError(
+					"CFF2 alignment zones require a baseline at zero before top zones.",
+				)
+			rows.push(low, high)
+			previous = pair
+		}
+		if (!blues.length || blues.length > 14 || otherBlues.length > 10)
+			throw new RangeError(
+				"CFF2 requires 1–7 BlueValues pairs and at most 5 OtherBlues pairs.",
+			)
 	}
-	return { em, blues }
+	return { em, regions, blues, otherBlues, maxDepth }
 }
 
 function difference(a: Value, b: Value) {
@@ -130,13 +206,13 @@ export function stemHints(
 		// a blue zone. The -21/-20 edge markers must never be blended.
 		if (axis !== "y") continue
 		const y = a.position[0]!
-		const zone = zones.blues.findIndex(
-			(v, k) =>
-				k % 2 === 0 &&
-				(k === 0) === a.leading &&
-				y >= v &&
-				y <= zones.blues[k + 1]!,
+		const rows = a.leading
+			? [...zones.blues.slice(0, 2), ...zones.otherBlues]
+			: zones.blues.slice(2)
+		const index = rows.findIndex(
+			(v, k) => k % 2 === 0 && y >= v[0]! && y <= rows[k + 1]![0]!,
 		)
+		const zone = index < 0 ? -1 : index + Number(a.leading)
 		if (zone < 0 || usedZones.has(zone)) continue
 		usedZones.add(zone)
 		last = a.position

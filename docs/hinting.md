@@ -13,9 +13,26 @@ Renderer support and weight matter enough to keep an unhinted proof alongside it
 The serializer finds opposing straight edges and axis-aligned curve extrema on
 the finished cubic outlines. It emits `hstem` and `vstem` positions and widths
 using the glyph's variation regions. For unpaired horizontal edges it can emit
-a single edge hint per alignment zone. The Private DICT defines baseline,
-x-height and cap-height zones using the default metrics. Those zones stay
-fixed while the hinted positions move. The editor and default build are unchanged.
+a single edge hint per alignment zone. The Private DICT uses the authored
+design guides, with `BlueValues` for the baseline and top zones and
+`OtherBlues` for additional bottom zones. Positions and depths follow the
+outline variation model. For 30-unit zones the exporter sets `BlueScale` to
+0.033 so the full overshoot fits. It estimates zones only when the design
+has no overshoot data.
+
+## Restored alignment zones
+
+The matching master IDs in the original Brahmin Roman and Italic sources
+identify the three Segnavia masters in each face. Both designs use 30-unit
+overshoots. Their x-height moves from 768 to 840. The additional zone at
+1044, caps at 1152 and ascenders at 1280 stay fixed. The descender guide
+is −448, giving a lower band of −478 to −448. The typographic descender
+remains −504 and the Windows descent remains 474.
+
+Theia uses a 30-unit baseline overshoot and 30-unit upper zones. Manufab
+uses a 20-unit baseline overshoot. Its x-height band moves from 480–495
+to 520–540. Its shared cap and ascender band moves from 630–650 to 700–720.
+The independent reader checks these endpoints and interpolated instances.
 
 The encoder conservatively rejects widths or gaps that could vanish, even
 between apparently safe masters. It sums the worst adverse region deltas.
@@ -34,10 +51,10 @@ operator. Sizes are uncompressed bytes.
 
 | Face            |     TTF |    CFF2 | Hinted CFF2 | Added | Glyphs with hints |
 | --------------- | ------: | ------: | ----------: | ----: | ----------------: |
-| Segnavia        | 640,152 | 338,444 |     364,652 |  7.7% |         746 / 813 |
-| Segnavia Italic | 825,060 | 344,548 |     359,084 |  4.2% |         706 / 813 |
-| Theia           | 285,184 | 141,992 |     151,540 |  6.7% |         450 / 610 |
-| Manufab         |  40,620 |  19,596 |      21,380 |  9.1% |          96 / 107 |
+| Segnavia        | 640,152 | 338,444 |     367,408 |  8.6% |         758 / 813 |
+| Segnavia Italic | 825,060 | 344,548 |     362,448 |  5.2% |         753 / 813 |
+| Theia           | 285,184 | 141,992 |     151,908 |  7.0% |         456 / 610 |
+| Manufab         |  40,620 |  19,596 |      21,512 |  9.8% |          98 / 107 |
 
 HarfBuzz shapes each sample at design scale. FreeType draws grayscale
 bitmaps with integer origins rounded from cumulative positions and no
@@ -49,10 +66,11 @@ and compares plain and hinted CFF2 under otherwise identical settings.
 - All 512 native pairs changed pixels. With hinting disabled every pair
   rendered identically. Ink is summed coverage divided by 255. More ink
   alone does not imply better legibility.
-- At 12 ppem, Segnavia Regular's `minimum 520` went from 137.47 to 147.35
-  pixels of ink (+7.2%). Forced runtime hinting gave 148.37.
-- At 9 ppem both bold Segnavias lost about 4.6% on the same line.
-  Manufab 700 gained 9.8% at 10 ppem. At the lightest weights, fine
+- At 12 ppem, Segnavia Regular's `minimum 520` went from 137.47 to 149.59
+  pixels of ink (+8.8%). Forced runtime hinting gave 148.37.
+- At 9 ppem on that line, the bold Segnavias gained 11.5% upright and
+  11.7% italic. The earlier estimated zones lost about 4.6%. Manufab 400
+  lost 3.5% on `Segnavia 4:30` at 12 ppem. At the lightest weights, fine
   strokes still fade. An earlier pass made isolated dark bars in Theia's
   `i` and `2` at 9 ppem. Skipping horizontal stems that could thin to
   1/64 em or less removed those spots.
@@ -83,8 +101,8 @@ pixel and divide by the same sum for plain CFF2.
 | --------------- | -----------: | ------------------------: | ----------: |
 | Segnavia        |         3.59 |                      0.96 |        1.09 |
 | Segnavia Italic |         3.56 |                      0.92 |        1.06 |
-| Theia           |         3.57 |                      0.97 |        1.04 |
-| Manufab         |         4.21 |                      0.90 |        1.06 |
+| Theia           |         3.57 |                      0.97 |        1.01 |
+| Manufab         |         4.21 |                      0.90 |        1.01 |
 
 With `-webkit-font-smoothing: antialiased`, the control TTF was within 4%
 of plain CFF2 and the two CFF2 builds had equal ink. The original TTF

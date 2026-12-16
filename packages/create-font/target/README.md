@@ -39,9 +39,12 @@ CharStrings, [HVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/h
 advance deltas and a version 0.5 `maxp`. Bearings follow the varied outlines.
 The encoder uses inline commands. By default the font is unhinted.
 Pass `serializeVariableFont(font, { hinting: "auto" })` to derive CFF2
-stem and edge hints from the final contours, with alignment zones for the
-baseline, x-height and cap height. Positions and widths use the same blend
-regions as the drawing commands. The encoder omits potentially conflicting
+stem and edge hints from the final contours. A cubic target can supply
+`alignmentZones` with a design position, signed overshoot and variation
+deltas for both. Include the baseline at zero. The encoder writes blended
+`BlueValues` and `OtherBlues`, merges identical pairs, and rejects zones
+that could collide. Without zones it estimates baseline, x-height and
+cap-height bands. The encoder omits potentially conflicting
 hints and skips stems it cannot identify. TrueType rejects this option.
 
 The encoder reports an error if a relative
