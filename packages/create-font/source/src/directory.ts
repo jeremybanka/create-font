@@ -80,6 +80,12 @@ export const namesFileSchema = z
 		postScriptName: z.string(),
 		typographicFamily: z.string(),
 		typographicSubfamily: z.string(),
+		copyright: z.string().optional(),
+		designer: z.string().optional(),
+		description: z.string().optional(),
+		designerUrl: z.string().optional(),
+		license: z.string().optional(),
+		licenseUrl: z.string().optional(),
 		versionInFamilyName: z.boolean().optional(),
 	})
 	.strict()

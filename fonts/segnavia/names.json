@@ -1,6 +1,12 @@
 {
+	"copyright": "Copyright 2017 The Segnavia Project Authors (https://github.com/jeremybanka/create-font)",
+	"description": "Segnavia is available under the SIL Open Font License 1.1 or Mozilla Public License 2.0. See https://github.com/jeremybanka/create-font/tree/main/fonts/segnavia",
+	"designer": "Jeremy Banka",
+	"designerUrl": "https://jeremybanka.com",
 	"family": "Segnavia",
 	"fullName": "Segnavia Regular",
+	"license": "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org",
+	"licenseUrl": "https://openfontlicense.org",
 	"postScriptName": "Segnavia-Regular",
 	"subfamily": "Regular",
 	"typographicFamily": "Segnavia",

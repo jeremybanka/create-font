@@ -414,6 +414,15 @@ function requiredArray(
 		: arrayValue(value, propertyPath(path, key), context)
 }
 
+const optionalNames = [
+	"copyright",
+	"designer",
+	"description",
+	"designerUrl",
+	"license",
+	"licenseUrl",
+] as const
+
 function parseNames(
 	value: unknown,
 	path: string,
@@ -441,11 +450,17 @@ function parseNames(
 			"postScriptName",
 			"typographicFamily",
 			"typographicSubfamily",
+			...optionalNames,
 			"versionInFamilyName",
 		],
 		path,
 		context,
 	)
+	const metadata: Partial<Record<(typeof optionalNames)[number], string>> = {}
+	for (const key of optionalNames) {
+		const value = optionalString(record, key, path, context)
+		if (value !== undefined) metadata[key] = value
+	}
 	const versionInFamilyName = optionalBoolean(
 		record,
 		"versionInFamilyName",
@@ -453,6 +468,7 @@ function parseNames(
 		context,
 	)
 	return {
+		...metadata,
 		family: requiredString(record, "family", path, context),
 		subfamily: requiredString(record, "subfamily", path, context),
 		fullName: requiredString(record, "fullName", path, context),

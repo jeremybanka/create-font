@@ -61,7 +61,13 @@ cmap/
 - `names.json`, `metrics.json`, and `style.json` correspond directly to the
   state graph's compact singleton atoms. `names.json` holds the vendor ID,
   and `"versionInFamilyName": true` adds the version to the family, so Theia
-  0.4.0 installs as "Theia 0.4.0" beside other releases. `metrics.json` holds
+  0.4.0 installs as "Theia 0.4.0" beside other releases. Optional strings
+  `copyright`, `designer`, `description`, `designerUrl`, `license` and `licenseUrl`
+  populate OpenType name IDs 0, 9, 10, 12, 13 and 14 respectively. Use the
+  license notice a font reader should display in `license`. The npm package's
+  SPDX expression stays in `package.json`. Glyphs 3 and 4 use the default
+  translation and preserve other languages. Glyphs 2 supports import only.
+  `metrics.json` holds
   the em size (`unitsPerEm`) and the smallest readable size (`lowestPpem`).
   In `style.json`, `"monospaced": true` says every glyph with a width has
   the same one. Builds set `post.isFixedPitch` and PANOSE's spacing digit

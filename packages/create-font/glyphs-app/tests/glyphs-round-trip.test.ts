@@ -470,6 +470,85 @@ function glyph(source: EditorFontSource, name: string) {
 }
 
 describe("Glyphs round trip", () => {
+	it("reads Glyphs 2 root fields and enabled custom parameters", () => {
+		const project = throughProjectFiles(
+			importOk(`{
+familyName = Example;
+copyright = "© Example";
+designer = Designer;
+designerURL = "https://example.org";
+customParameters = (
+{name = license; disabled = 1; value = Old;},
+{name = license; value = Current;},
+{name = licenseURL; value = "https://example.org/license";}
+);
+fontMaster = ({id = regular; ascender = 800; descender = -200;});
+glyphs = ({glyphname = A; layers = ({layerId = regular; width = 500;});});
+unitsPerEm = 1000;
+}`),
+		)
+		expect(project.source.names).toMatchObject({
+			copyright: "© Example",
+			designer: "Designer",
+			designerUrl: "https://example.org",
+			license: "Current",
+			licenseUrl: "https://example.org/license",
+		})
+	})
+
+	it("updates only default name properties through project files", () => {
+		const input = fixture.replace(
+			"unitsPerEm =",
+			`properties = (
+{
+key = licenses;
+values = (
+{
+language = DEU;
+value = Lizenz;
+},
+{
+language = dflt;
+value = Original;
+}
+);
+},
+{
+key = designerURL;
+value = "https://old.example";
+}
+);
+unitsPerEm =`,
+		)
+		const project = throughProjectFiles(importOk(input))
+		expect(project.source.names.license).toBe("Original")
+		expect(project.source.names.designerUrl).toBe("https://old.example")
+		expect(exportGlyphsSource(project).text).toBe(input)
+		const { designerUrl, ...other } = project.source.names
+		expect(designerUrl).toBeDefined()
+		const names = {
+			...other,
+			license: "New terms",
+			designer: "Renée",
+			licenseUrl: "https://example.org",
+		}
+		const updated = exportGlyphsSource({
+			...project,
+			source: { ...project.source, names },
+		})
+		expect(updated.warnings).toEqual([])
+		expect(updated.text).toContain("value = Lizenz;")
+		expect(importOk(updated.text).source.names).toEqual(names)
+		const { license, ...removed } = names
+		expect(license).toBe("New terms")
+		const cleaned = exportGlyphsSource({
+			...project,
+			source: { ...project.source, names: removed },
+		})
+		expect(cleaned.text).toContain("value = Lizenz;")
+		expect(importOk(cleaned.text).source.names).toEqual(removed)
+	})
+
 	it("keeps components and anchors native", () => {
 		const { source, interchange } = importOk(fixture)
 		expect(source.editorVersion).toBe(7)

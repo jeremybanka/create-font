@@ -1,0 +1,3 @@
+# Copyright holders for the Theia and Segnavia font projects, including Segnavia Italic.
+
+Jeremy Banka

@@ -1,4 +1,4 @@
-import { createNamePlan } from "./name-plan.ts"
+import { createNamePlan, optionalNameIds } from "./name-plan.ts"
 import {
 	CREATE_FONT_FORMAT,
 	CREATE_FONT_IR_VERSION,
@@ -1070,7 +1070,22 @@ function parseNames(value: unknown, context: ValidationContext): FontNames {
 		"typographicFamily",
 		"typographicSubfamily",
 	] as const
-	exactKeys(record, keys, "$.names", context, "name")
+	const optionalKeys = Object.keys(
+		optionalNameIds,
+	) as (keyof typeof optionalNameIds)[]
+	exactKeys(record, [...keys, ...optionalKeys], "$.names", context, "name")
+	const metadata: Partial<
+		Record<keyof typeof optionalNameIds, NonEmptyString>
+	> = {}
+	for (const key of optionalKeys) {
+		if (own(record, key))
+			metadata[key] = asNonEmptyString(
+				record[key],
+				`$.names.${key}`,
+				context,
+				"name",
+			)
+	}
 	const strings = keys
 		.filter((key) => key !== "postScriptName")
 		.map((key) =>
@@ -1120,6 +1135,7 @@ function parseNames(value: unknown, context: ValidationContext): FontNames {
 		)
 	}
 	return {
+		...metadata,
 		family: strings[0] ?? ("invalid" as NonEmptyString),
 		subfamily: strings[1] ?? ("invalid" as NonEmptyString),
 		uniqueId: strings[2] ?? ("invalid" as NonEmptyString),
@@ -2402,7 +2418,7 @@ function validateNameAndStatCapacity(
 		instances,
 	})
 	const recordCount = records.length
-	if (recordCount - 8 > 32_512) {
+	if (records.some(({ id }) => id > 32_767)) {
 		error(
 			context,
 			"scalar.range",

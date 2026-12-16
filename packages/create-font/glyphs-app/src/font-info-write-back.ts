@@ -282,6 +282,60 @@ function axesValues(
 	)
 }
 
+// Native field, Glyphs 3+ property and legacy Glyphs 2 field.
+export const nameProperties = [
+	["copyright", "copyrights", "copyright"],
+	["designer", "designers", "designer"],
+	["description", "descriptions", "description"],
+	["designerUrl", "designerURL", "designerURL"],
+	["license", "licenses", "license"],
+	["licenseUrl", "licenseURL", "licenseURL"],
+] as const
+
+function isDefaultTranslation(value: GlyphsPlistDictionary): boolean {
+	return text(entry(value, "language")) === "dflt"
+}
+
+/** Change only the default value. Keep other languages and the original form. */
+function withNameProperty(
+	root: GlyphsPlistDictionary,
+	property: string,
+	value: GlyphsPlistNode | undefined,
+) {
+	const properties = dictionaries(entry(root, "properties"))
+	const index = properties.findIndex((p) => text(entry(p, "key")) === property)
+	const current = properties[index]
+	if (!current) {
+		if (!value) return root
+		properties.push(
+			plistDictionary([
+				["key", plistString(property)],
+				["value", value],
+			]),
+		)
+	} else if (entry(current, "values")?.kind === "array") {
+		const translations = dictionaries(entry(current, "values"))
+		const i = translations.findIndex(isDefaultTranslation)
+		const original = translations[i]
+		if (!value) {
+			if (!original) return root
+			translations.splice(i, 1)
+		} else if (original)
+			translations[i] = setEntries(original, [["value", value]])
+		else
+			translations.push(
+				plistDictionary([
+					["language", plistString("dflt")],
+					["value", value],
+				]),
+			)
+		if (translations.length === 0) properties.splice(index, 1)
+		else properties[index] = withList(current, "values", translations)
+	} else if (value) properties[index] = setEntries(current, [["value", value]])
+	else properties.splice(index, 1)
+	return withList(root, "properties", properties)
+}
+
 export function writeBackFontInfo(
 	document: GlyphsPlistDictionary,
 	imported: ImportedFontInfo,
@@ -351,8 +405,14 @@ export function writeBackFontInfo(
 			"vendorID",
 			plistString(names.vendorId.trimEnd()),
 		)
+	for (const [key, property] of nameProperties) {
+		if (names[key] === imported.names[key]) continue
+		const value = names[key] === undefined ? undefined : plistString(names[key])
+		root = withNameProperty(root, property, value)
+	}
 	for (const key of Object.keys(names) as (keyof typeof names)[]) {
 		if (
+			nameProperties.some(([field]) => field === key) ||
 			key === "typographicFamily" ||
 			key === "versionInFamilyName" ||
 			key === "vendorId" ||

@@ -354,6 +354,15 @@ describe(`Theia`, () => {
 		// the legacy family; the typographic names keep the style. The version in
 		// package.json joins the family, and sets the unique ID and version string.
 		const names = nameStrings(font)
+		const notice = (await readFile(join(theiaRoot, "OFL.txt"), "utf8")).split(
+			"\n",
+		)[0]
+		expect(names.get(0)).toBe(notice)
+		expect(names.get(9)).toBe("Jeremy Banka")
+		expect(names.get(10)).toContain("Mozilla Public License 2.0")
+		expect(names.get(12)).toBe("https://jeremybanka.com")
+		expect(names.get(13)).toContain("SIL Open Font License, Version 1.1.")
+		expect(names.get(14)).toBe("https://openfontlicense.org")
 		expect([1, 2, 3, 4, 5, 6, 16, 17].map((id) => names.get(id))).toEqual([
 			`Theia ${version} Medium`,
 			`Regular`,

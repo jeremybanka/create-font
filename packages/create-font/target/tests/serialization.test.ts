@@ -149,6 +149,48 @@ function compile(source: VariableFontSource) {
 }
 
 describe(`target-v1 SFNT serialization`, () => {
+	it("writes optional attribution and license records in ID order only when supplied", () => {
+		const source = makeGeometricOFont()
+		const metadata = {
+			copyright: "© 2026 The Example Project Authors",
+			designer: "Renée",
+			description: "Available under OFL or MPL.",
+			designerUrl: "https://example.org",
+			license: "A license notice",
+			licenseUrl: "https://example.org/license",
+		}
+		function records(font: VariableFontSource) {
+			const bytes = serializeVariableFont(compile(font))
+			return readNameStrings(bytes, tableDirectory(bytes).get("name")!)
+		}
+		const original = records(source)
+		const names = records({
+			...source,
+			names: { ...source.names, ...metadata },
+		})
+		expect([...names.keys()]).toEqual([...names.keys()].sort((a, b) => a - b))
+		expect([...names].filter(([id]) => !original.has(id))).toEqual([
+			[0, metadata.copyright],
+			[9, metadata.designer],
+			[10, metadata.description],
+			[12, metadata.designerUrl],
+			[13, metadata.license],
+			[14, metadata.licenseUrl],
+		])
+		for (const [id, value] of original) expect(names.get(id)).toBe(value)
+	})
+
+	it("rejects blank, malformed or oversized license text", () => {
+		const source = makeGeometricOFont()
+		for (const license of ["  ", "\ud800", "x".repeat(32768)]) {
+			const result = ingestVariableFont({
+				...source,
+				names: { ...source.names, license },
+			})
+			expect(result.ok).toBe(false)
+		}
+	})
+
 	it("keeps italic instance names separate from STAT weight names", () => {
 		const source = makeGeometricOFont()
 		const font = compile({
