@@ -4,23 +4,27 @@
 #include <windows.h>
 #include <dwrite_3.h>
 #include <wrl/client.h>
+#include <cstdlib>
 #include <filesystem>
+#include <string>
 #include <fstream>
 #include <iostream>
 #include <vector>
 
 using Microsoft::WRL::ComPtr;
 
-void check(HRESULT hr) {
+void check(HRESULT hr, int line) {
     if (FAILED(hr)) {
-        std::cerr << "DirectWrite failed with HRESULT " << std::hex << hr << '\n';
+        std::cerr << "DirectWrite failed with HRESULT " << std::hex << hr << " at line " << std::dec << line << '\n';
         std::exit(1);
     }
 }
 
+#define CHECK(call) check((call), __LINE__)
+
 int main() {
     ComPtr<IDWriteFactory6> factory;
-    check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory6),
+    CHECK(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory6),
                               reinterpret_cast<IUnknown**>(factory.GetAddressOf())));
 
     std::ifstream input("runs.txt");
@@ -39,15 +43,21 @@ int main() {
         for (int side = 0; side < 2; ++side) {
             auto path = std::filesystem::absolute(family + (side ? "-hinted.otf" : ".otf"));
             ComPtr<IDWriteFontFile> file;
-            check(factory->CreateFontFileReference(path.c_str(), nullptr, &file));
+            CHECK(factory->CreateFontFileReference(path.c_str(), nullptr, &file));
             ComPtr<IDWriteFontResource> resource;
-            check(factory->CreateFontResource(file.Get(), 0, &resource));
+            CHECK(factory->CreateFontResource(file.Get(), 0, &resource));
             DWRITE_FONT_AXIS_VALUE axis{DWRITE_FONT_AXIS_TAG_WEIGHT, float(weight)};
             ComPtr<IDWriteFontFace5> face;
-            check(resource->CreateFontFace(DWRITE_FONT_SIMULATIONS_NONE, &axis, 1, &face));
-            DWRITE_FONT_AXIS_VALUE actual{};
-            check(face->GetFontAxisValues(&actual, 1));
-            if (actual.axisTag != axis.axisTag || actual.value != axis.value) return 1;
+            CHECK(resource->CreateFontFace(DWRITE_FONT_SIMULATIONS_NONE, &axis, 1, &face));
+            std::vector<DWRITE_FONT_AXIS_VALUE> actual(face->GetFontAxisValueCount());
+            CHECK(face->GetFontAxisValues(actual.data(), UINT32(actual.size())));
+            bool matched = false;
+            for (auto value : actual)
+                if (value.axisTag == axis.axisTag && value.value == axis.value) matched = true;
+            if (!matched) {
+                std::cerr << "Weight mismatch for " << family << " at " << weight << '\n';
+                return 1;
+            }
             for (int size = 9; size <= 24; ++size) {
                 auto offsets = positions;
                 for (auto& p : offsets) {
@@ -57,13 +67,13 @@ int main() {
                 DWRITE_GLYPH_RUN run{face.Get(), float(size), UINT32(count), ids.data(),
                                      advances.data(), offsets.data(), FALSE, 0};
                 ComPtr<IDWriteGlyphRunAnalysis> analysis;
-                check(static_cast<IDWriteFactory2*>(factory.Get())->CreateGlyphRunAnalysis(
+                CHECK(static_cast<IDWriteFactory2*>(factory.Get())->CreateGlyphRunAnalysis(
                     &run, nullptr, DWRITE_RENDERING_MODE_NATURAL, DWRITE_MEASURING_MODE_NATURAL,
                     DWRITE_GRID_FIT_MODE_ENABLED, DWRITE_TEXT_ANTIALIAS_MODE_GRAYSCALE,
                     4, 29, &analysis));
                 RECT bounds{0, 0, width, height};
                 BYTE ink[width * height]{};
-                check(analysis->CreateAlphaTexture(DWRITE_TEXTURE_ALIASED_1x1, &bounds,
+                CHECK(analysis->CreateAlphaTexture(DWRITE_TEXTURE_ALIASED_1x1, &bounds,
                                                    ink, sizeof ink));
                 bool visible = false, different = false;
                 for (int i = 0; i < width * height; ++i) {
@@ -72,7 +82,10 @@ int main() {
                     if (ink[i]) visible = true;
                     if (side && pixels[at] != pixels[at + width]) different = true;
                 }
-                if (!visible) return 1;
+                if (!visible) {
+                    std::cerr << "Empty raster for " << family << " at " << weight << ", " << size << " ppem\n";
+                    return 1;
+                }
                 changed += different;
             }
         }
