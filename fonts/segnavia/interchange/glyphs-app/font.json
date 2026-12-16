@@ -1710,7 +1710,7 @@
 				}
 			}
 		},
-		"versionMajor": 1,
+		"versionMajor": 0,
 		"versionMinor": 0
 	},
 	"featurePath": "features/glyphs.fea",
@@ -2830,7 +2830,7 @@
 			"weightClass": 400,
 			"widthClass": 5
 		},
-		"version": "1.0.0"
+		"version": "0.0.0"
 	},
 	"kerningFingerprint": "1250ede98ba1a7",
 	"masters": {
