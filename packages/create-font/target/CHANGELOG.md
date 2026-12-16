@@ -1,5 +1,17 @@
 # @create-font/target
 
+## 0.1.1
+
+### Patch Changes
+
+- 4a060cb: Font builds preserve optional copyright, designer, description and license
+  metadata from `names.json` and Glyphs. Theia and both Segnavia styles now
+  display this information in font viewers, including the choice of OFL 1.1
+  or MPL 2.0.
+- f4e7f56: Variable italic fonts with a weight axis now keep the full style names in
+  font menus and label weight and italic separately in the OpenType STAT
+  table. Text cursors follow the font's slant.
+
 ## 0.1.0
 
 ### Minor Changes

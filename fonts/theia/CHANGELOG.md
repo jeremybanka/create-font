@@ -1,5 +1,17 @@
 # @librefonts/theia
 
+## 0.4.1
+
+### Patch Changes
+
+- 846b0a3: You can use Theia and Segnavia, including Segnavia Italic, under your choice
+  of the Mozilla Public License 2.0 or the SIL Open Font License 1.1.
+  Each package includes both license texts.
+- 4a060cb: Font builds preserve optional copyright, designer, description and license
+  metadata from `names.json` and Glyphs. Theia and both Segnavia styles now
+  display this information in font viewers, including the choice of OFL 1.1
+  or MPL 2.0.
+
 ## 0.4.0
 
 ### Minor Changes

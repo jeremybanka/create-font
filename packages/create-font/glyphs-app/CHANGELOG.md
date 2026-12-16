@@ -1,5 +1,17 @@
 # @create-font/glyphs-app
 
+## 0.1.1
+
+### Patch Changes
+
+- 4a060cb: Font builds preserve optional copyright, designer, description and license
+  metadata from `names.json` and Glyphs. Theia and both Segnavia styles now
+  display this information in font viewers, including the choice of OFL 1.1
+  or MPL 2.0.
+- Updated dependencies [4a060cb]
+  - @create-font/source@0.3.1
+  - @create-font/states@0.8.1
+
 ## 0.1.0
 
 ### Minor Changes
