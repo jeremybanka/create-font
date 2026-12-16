@@ -37,7 +37,14 @@ The serializer emits an `OTTO` file with
 [CFF2](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2)
 CharStrings, [HVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/hvar)
 advance deltas and a version 0.5 `maxp`. Bearings follow the varied outlines.
-The encoder uses unhinted, inline commands. It reports an error if a relative
+The encoder uses inline commands. By default the font is unhinted.
+Pass `serializeVariableFont(font, { hinting: "auto" })` to derive CFF2
+stem and edge hints from the final contours, with alignment zones for the
+baseline, x-height and cap height. Positions and widths use the same blend
+regions as the drawing commands. The encoder omits potentially conflicting
+hints and skips stems it cannot identify. TrueType rejects this option.
+
+The encoder reports an error if a relative
 operand, blend stack, variation store or CharString exceeds its supported
 range. The quadratic-only `createLoweringPlan` describes the TrueType profile.
 

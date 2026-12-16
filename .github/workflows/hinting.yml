@@ -1,0 +1,62 @@
+name: Hinting proofs
+
+on:
+  pull_request:
+    paths:
+      - "packages/create-font/target/src/cff2*.ts"
+      - "scripts/hinting/**"
+      - "apps/create-font/scripts/hinting.ts"
+      - ".github/workflows/hinting.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  freetype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup-node-test-runtime
+      - run: >-
+          pnpm
+          --filter create-font...
+          --filter '!dprint-plugin-fea'
+          --filter '!@create-font/fea-rs-wasm'
+          build
+      - run: node --conditions=development apps/create-font/scripts/hinting.ts
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/proof"
+          "$RUNNER_TEMP/proof/bin/pip" install -r scripts/hinting/requirements.txt
+          "$RUNNER_TEMP/proof/bin/python" scripts/hinting/proof.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: freetype-proofs
+          path: artifacts/hinting
+          retention-days: 7
+
+  directwrite:
+    needs: freetype
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/hinting
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: freetype-proofs
+          path: proofs
+      - shell: cmd
+        working-directory: proofs
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\Common7\Tools\VsDevCmd.bat" -arch=x64
+          cl /std:c++17 /EHsc ..\scripts\hinting\directwrite.cpp dwrite.lib || exit /b 1
+          directwrite.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: directwrite-proofs
+          path: proofs/*.pgm
+          if-no-files-found: error
+          retention-days: 7

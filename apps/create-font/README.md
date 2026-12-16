@@ -80,6 +80,14 @@ and layout. Use `--format=ttf` for explicit TrueType output. The workspace
 API accepts the same choice with `POST /api/build?format=cff2`.
 See the [Manufab proof](../../docs/variable-export-proof.md) for a comparison.
 
+For small text, try `font build [name] --format=cff2 --hinting=auto` or
+`POST /api/build?format=cff2&hinting=auto`. This embeds alignment and stem
+hints in the same variable file used by the stylesheet. Use `--hinting=none`
+(the default) to build without hints. Both commands write the same filename,
+so save a copy before comparing them. Requesting automatic hints for TrueType
+fails before writing. The editor preview stays unhinted.
+See the [small-text proofs](../../docs/hinting.md) for renderer differences.
+
 The build writes these files to the project's `dist/` directory. Building both
 formats keeps the two fonts and refreshes the shared CSS and metadata for the
 last build. Projects with explicit npm export maps can add an `.otf` entry

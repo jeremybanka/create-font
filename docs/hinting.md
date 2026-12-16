@@ -1,0 +1,118 @@
+# Automatic CFF2 hints at small sizes
+
+Use `font build segnavia --format=cff2 --hinting=auto` to opt in. At 12 ppem
+the tops of the repeated stems in regular Segnavia line up more crisply.
+The forced runtime hinter gives more uniform vertical strokes in this example.
+The embedded hints still leave some stems darker than their neighbors.
+Renderer support and weight matter enough to keep an unhinted proof alongside it.
+
+![Native sizes and 3× nearest-neighbor details of four FreeType comparisons](./hinting.png)
+
+## What changes
+
+The serializer finds opposing straight edges and axis-aligned curve extrema on
+the finished cubic outlines. It emits `hstem` and `vstem` positions and widths
+using the glyph's variation regions. For unpaired horizontal edges it can emit
+a single edge hint per alignment zone. The Private DICT defines baseline,
+x-height and cap-height zones using the default metrics. Those zones stay
+fixed while the hinted positions move. The editor and default build are unchanged.
+
+The encoder conservatively rejects widths or gaps that could vanish, even
+between apparently safe masters. It sums the worst adverse region deltas.
+This can miss valid stems in mutually exclusive regions. It also misses some
+slanted and overlapping strokes. It uses no hint masks, counter hints or
+per-instance corrections. See the [OpenType CFF2 rules for blended stems](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2#blended-stem-and-edge-hints)
+and [Adobe's notes on variable hinting](https://github.com/adobe-type-tools/afdko/blob/develop/docs/otfautohint_Notes.md).
+
+## FreeType 2.13.2 on macOS arm64
+
+Each face contributes 128 comparisons spanning 9–24 ppem, both strings
+(`minimum 520` and `Segnavia 4:30`), and the minimum, 275, 400 and maximum
+weights. Theia tops out at 500. Manufab starts at 10. The other endpoints
+are 100 and 700. The table counts glyphs with at least one stem or edge
+operator. Sizes are uncompressed bytes.
+
+| Face            |     TTF |    CFF2 | Hinted CFF2 | Added | Glyphs with hints |
+| --------------- | ------: | ------: | ----------: | ----: | ----------------: |
+| Segnavia        | 640,152 | 338,444 |     364,652 |  7.7% |         746 / 813 |
+| Segnavia Italic | 825,060 | 344,548 |     359,084 |  4.2% |         706 / 813 |
+| Theia           | 285,184 | 141,992 |     151,540 |  6.7% |         450 / 610 |
+| Manufab         |  40,620 |  19,596 |      21,380 |  9.1% |          96 / 107 |
+
+HarfBuzz shapes each sample at design scale. FreeType draws grayscale
+bitmaps with integer origins rounded from cumulative positions and no
+embedded bitmaps. The [load flags](https://freetype.org/freetype2/docs/reference/ft2-glyph_retrieval.html#ft_load_xxx)
+separate three cases. Raw disables hinting and the auto-hinter. Runtime
+forces the auto-hinter on unhinted input. Native disables the auto-hinter
+and compares plain and hinted CFF2 under otherwise identical settings.
+
+- All 512 native pairs changed pixels. With hinting disabled every pair
+  rendered identically. Ink is summed coverage divided by 255. More ink
+  alone does not imply better legibility.
+- At 12 ppem, Segnavia Regular's `minimum 520` went from 137.47 to 147.35
+  pixels of ink (+7.2%). Forced runtime hinting gave 148.37.
+- At 9 ppem both bold Segnavias lost about 4.6% on the same line.
+  Manufab 700 gained 9.8% at 10 ppem. At the lightest weights, fine
+  strokes still fade. An earlier pass made isolated dark bars in Theia's
+  `i` and `2` at 9 ppem. Skipping horizontal stems that could thin to
+  1/64 em or less removed those spots.
+- FontTools compared 9,372 glyph/weight pairs. Drawing operations and
+  advances matched. Apart from CFF2 and the head checksum adjustment,
+  font tables matched byte for byte, including axis mappings, named
+  instances, kerning and substitutions.
+
+## Why Chromium looks lighter
+
+[Chromium's web font factory](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/platform/fonts/web_font_typeface_factory.cc)
+routes ordinary variable TrueType fonts to the system manager on macOS.
+CFF2 and fonts with version 2 of `avar` take the Fontations path.
+That distinction explains most of the difference in the [original proof](./variable-export-proof.md).
+
+For a control, re-save the unhinted TTF with FontTools, retaining its existing
+axis segments and setting `avar.majorVersion = 2` without adding a variation
+store. Use identity segments for Manufab. Check that `glyf` and `gvar` are
+unchanged. This is a diagnostic fixture only. No exported font uses the trick.
+
+The table shows ink relative to **plain CFF2 = 1** in Chromium headless shell
+160.0.8195.19 on macOS at 1×. Each cell uses a 500 × 64 CSS pixel row,
+black on white, `Hamburgefonts 4O` at 16 px and minimum weight,
+`font-synthesis: none`, default smoothing. Sum 255 minus each grayscale
+pixel and divide by the same sum for plain CFF2.
+
+| Face            | Original TTF | Same outlines via avar v2 | Hinted CFF2 |
+| --------------- | -----------: | ------------------------: | ----------: |
+| Segnavia        |         3.59 |                      0.96 |        1.09 |
+| Segnavia Italic |         3.56 |                      0.92 |        1.06 |
+| Theia           |         3.57 |                      0.97 |        1.04 |
+| Manufab         |         4.21 |                      0.90 |        1.06 |
+
+With `-webkit-font-smoothing: antialiased`, the control TTF was within 4%
+of plain CFF2 and the two CFF2 builds had equal ink. The original TTF
+still drew 1.96–2.22× as much ink. This isolates the choice of rendering
+path, without attributing all of the difference to a particular smoothing
+algorithm. A global weight offset would also change output in renderers
+where the two formats already agree.
+
+## Reproduce
+
+Run after workspace setup from the repository root. The proof script leaves
+the package output alone. It compiles each hinted font twice and checks
+determinism before writing the inputs to `artifacts/hinting/`.
+
+```sh
+node --conditions=development apps/create-font/scripts/hinting.ts
+python3 -m venv artifacts/node_modules/proof
+artifacts/node_modules/proof/bin/pip install -r scripts/hinting/requirements.txt
+artifacts/node_modules/proof/bin/python scripts/hinting/proof.py
+```
+
+The output includes 16 native PNG sheets, `ink.csv` and HarfBuzz glyph
+runs for Windows. The Hinting proofs workflow runs the same checks on
+Linux and feeds the runs to [DirectWrite glyph run analysis](https://learn.microsoft.com/en-us/windows/win32/api/dwrite_2/nf-dwrite_2-idwritefactory2-createglyphrunanalysis)
+on Windows with natural rendering and measurement, grayscale antialiasing
+and grid fitting enabled. Each PGM shows plain on the left and hinted on
+the right at sizes 9–24. Suffix 0 denotes the first sample, 1 the second.
+Windows uses fractional origins, so compare within each renderer.
+
+This covers the CFF2 portion of #1105. TrueType instructions, static CFF
+and WOFF2 round trips remain separate export work.

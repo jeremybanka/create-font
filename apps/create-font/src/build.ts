@@ -8,6 +8,7 @@ import {
 	SourceValidationError,
 	type BuildDiagnostic,
 	type BuildFormat,
+	type BuildHinting,
 	type BuildResult,
 } from "@create-font/server"
 import {
@@ -69,8 +70,9 @@ export type CompiledProject = Readonly<{
 export async function buildProject(
 	rootInput: string = process.cwd(),
 	format: BuildFormat = "ttf",
+	hinting: BuildHinting = "none",
 ): Promise<BuildResult> {
-	const compiled = await compileProject(rootInput, format)
+	const compiled = await compileProject(rootInput, format, hinting)
 	if (!compiled.ok) return compiled
 	const { root, font: built, bytes, warnings } = compiled
 
@@ -128,6 +130,7 @@ export async function buildProject(
 export async function compileProject(
 	rootInput: string = process.cwd(),
 	format: BuildFormat = "ttf",
+	hinting: BuildHinting = "none",
 ): Promise<CompiledProject | BuildFailure> {
 	const root = resolve(rootInput)
 	const rootStats = await stat(root).catch(() => undefined)
@@ -263,7 +266,7 @@ export async function compileProject(
 		)
 		warnings.push(...timestamped.warnings)
 		built = timestamped.font
-		bytes = serializeVariableFont(built)
+		bytes = serializeVariableFont(built, { hinting })
 	} catch (error) {
 		return failure(root, [
 			{

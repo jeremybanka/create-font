@@ -861,7 +861,17 @@ function setTag(bytes: Uint8Array, offset: number, tag: string): void {
 }
 
 /** Serializes one validated target-v1 font to deterministic TrueType or CFF2 SFNT bytes. */
-export function serializeVariableFont(font: VariableFont): Uint8Array {
+export function serializeVariableFont(
+	font: VariableFont,
+	options: { readonly hinting?: "none" | "auto" } = {},
+): Uint8Array {
+	const hinting = options.hinting ?? "none"
+	if (hinting !== "none" && hinting !== "auto")
+		throw new Error("Unknown hinting mode: " + String(hinting))
+	if (hinting === "auto" && font.format !== CREATE_CUBIC_FONT_FORMAT)
+		throw new Error(
+			"Automatic hinting requires CFF2. TrueType instructions are not supported.",
+		)
 	const plan =
 		font.format === CREATE_CUBIC_FONT_FORMAT ? null : createLoweringPlan(font)
 	const metrics = plan ?? createCubicMetrics(font)
@@ -895,7 +905,7 @@ export function serializeVariableFont(font: VariableFont): Uint8Array {
 		for (const [tag, table] of Object.entries(layout)) tables.set(tag, table)
 	}
 	if (plan === null) {
-		const { cff2, hvar } = serializeCubicTables(font)
+		const { cff2, hvar } = serializeCubicTables(font, hinting === "auto")
 		tables.set("CFF2", cff2)
 		tables.set("HVAR", hvar)
 		const maxp = new BinaryWriter()

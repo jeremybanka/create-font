@@ -1,4 +1,5 @@
 import { BinaryWriter } from "./binary-writer.ts"
+import { alignmentZones, stemHints, type Alignment } from "./cff2-hints.ts"
 import type {
 	PointSource,
 	SimpleGlyph,
@@ -57,7 +58,9 @@ function draw(out: BinaryWriter, op: number, values: readonly number[][]) {
 			i++
 			continue
 		}
-		const count = Math.min(values.length - i, Math.floor((512 - i) / v.length))
+		// A ghost edge's -20 or -21 width must remain a literal.
+		const length = op === 1 || op === 3 ? 1 : values.length - i
+		const count = Math.min(length, Math.floor((512 - i) / v.length))
 		if (count === 0)
 			throw new RangeError(
 				"Too many active CFF2 regions for a drawing operator.",
@@ -104,6 +107,7 @@ function charString(
 	glyph: SimpleGlyph,
 	variations: readonly GlyphVariation[],
 	vsindex: number,
+	zones?: Alignment,
 ) {
 	const out = new BinaryWriter()
 	if (vsindex !== 0) {
@@ -113,6 +117,12 @@ function charString(
 	if (variations.length > 511)
 		throw new RangeError("Too many active CFF2 regions in " + glyph.name + ".")
 	const reverse = clockwise(glyph)
+	if (zones) {
+		const horizontal = stemHints(glyph, variations, reverse, "y", zones)
+		const vertical = stemHints(glyph, variations, reverse, "x", zones)
+		if (horizontal.length) draw(out, 1, horizontal)
+		if (vertical.length) draw(out, 3, vertical)
+	}
 	const points = glyph.contours.flat()
 	let previous: number | undefined
 	const step = (i: number) => {
@@ -249,14 +259,33 @@ function topDict(upem: number, fd: number, chars: number, store: number) {
 	return out.toUint8Array()
 }
 
-function assemble(upem: number, chars: Uint8Array, store: Uint8Array) {
+function assemble(
+	upem: number,
+	chars: Uint8Array,
+	store: Uint8Array,
+	zones?: Alignment,
+) {
 	const size = topDict(upem, 0, 0, store.length).length
 	const storeOffset = 5 + size + 4
 	const fdOffset = storeOffset + store.length
-	// The single Font DICT references an empty Private DICT. FDSelect
-	// defaults to Font DICT zero for every glyph.
-	const fdArray = index([Uint8Array.of(139, 139, 18)]) // Private 0 0
-	const charOffset = fdOffset + fdArray.length
+	// FDSelect defaults to Font DICT zero for every glyph.
+	const privateDict = new BinaryWriter()
+	if (zones) {
+		for (const [i, value] of zones.blues.entries())
+			operand(privateDict, value - (zones.blues[i - 1] ?? 0))
+		privateDict.u8(6) // BlueValues
+	}
+	const fontDict = (offset: number) => {
+		const dict = new BinaryWriter()
+		operand(dict, privateDict.length)
+		if (zones) dictOffset(dict, offset)
+		else operand(dict, 0)
+		dict.u8(18) // Private
+		return index([dict.toUint8Array()])
+	}
+	const privateOffset = fdOffset + fontDict(0).length
+	const fdArray = fontDict(privateOffset)
+	const charOffset = privateOffset + privateDict.length
 	const out = new BinaryWriter()
 	out.bytes([2, 0, 5])
 	out.u16(size)
@@ -264,11 +293,13 @@ function assemble(upem: number, chars: Uint8Array, store: Uint8Array) {
 	out.u32(0) // empty GlobalSubr INDEX
 	out.bytes(store)
 	out.bytes(fdArray)
+	out.bytes(privateDict.toUint8Array())
 	out.bytes(chars)
 	return out.toUint8Array()
 }
 
-export function serializeCubicTables(font: VariableFont) {
+export function serializeCubicTables(font: VariableFont, hint: boolean) {
+	const zones = hint ? alignmentZones(font) : undefined
 	const regions = new Registry()
 	const sets = new Registry()
 	const widths: Map<number, number>[] = []
@@ -286,7 +317,7 @@ export function serializeCubicTables(font: VariableFont) {
 			}
 		}
 		widths.push(advances)
-		return charString(glyph, active, ids.length ? sets.add(ids) : 0)
+		return charString(glyph, active, ids.length ? sets.add(ids) : 0, zones)
 	})
 	const store = new BinaryWriter()
 	if (sets.values.length) {
@@ -319,6 +350,7 @@ export function serializeCubicTables(font: VariableFont) {
 			font.metadata.unitsPerEm,
 			index(strings),
 			store.toUint8Array(),
+			zones,
 		),
 		hvar: hvar.toUint8Array(),
 	}
