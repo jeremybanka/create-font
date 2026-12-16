@@ -20,8 +20,8 @@ The repository already contains:
   by individual source-unit paths;
 - filesystem discovery for `fonts/*/create-font.json`, validated content-hash
   reads, and journaled conditional single- and multi-unit writes;
-- a checked-in `fonts/workbench-sans` development source with two masters and
-  the complete printable ASCII repertoire;
+- checked-in variable font projects for Manufab, Segnavia and Theia, with
+  specimen tests and package builds;
 - a deterministic target-v1 SFNT serializer and `font build` path that writes
   atomic artifacts; and
 - a browser editor prototype with text preview, outline editing, selection, and

@@ -1,0 +1,144 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:o",
+	"layers": [
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"488 -30 OFFCURVE",
+							"605 95 OFFCURVE",
+							"605 250 CURVE SMOOTH",
+							"605 405 OFFCURVE",
+							"488 530 OFFCURVE",
+							"320 530 CURVE SMOOTH",
+							"152 530 OFFCURVE",
+							"35 405 OFFCURVE",
+							"35 250 CURVE SMOOTH",
+							"35 95 OFFCURVE",
+							"152 -30 OFFCURVE",
+							"320 -30 CURVE SMOOTH"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"233 106 OFFCURVE",
+							"175 170 OFFCURVE",
+							"175 250 CURVE SMOOTH",
+							"175 330 OFFCURVE",
+							"233 394 OFFCURVE",
+							"320 394 CURVE SMOOTH",
+							"407 394 OFFCURVE",
+							"465 330 OFFCURVE",
+							"465 250 CURVE SMOOTH",
+							"465 170 OFFCURVE",
+							"407 106 OFFCURVE",
+							"320 106 CURVE SMOOTH"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"560 -225 LINE",
+							"560 -90 LINE",
+							"83 -90 LINE",
+							"83 -225 LINE"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"432 387 LINE",
+							"576 387 LINE",
+							"576 587 LINE",
+							"432 587 LINE"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"43 -130 LINE",
+							"188 -130 LINE",
+							"318 70 LINE",
+							"173 70 LINE"
+						]
+					}
+				]
+			},
+			"layerId": "3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"528 -30 OFFCURVE",
+							"645 95 OFFCURVE",
+							"645 250 CURVE SMOOTH",
+							"645 405 OFFCURVE",
+							"528 530 OFFCURVE",
+							"360 530 CURVE SMOOTH",
+							"192 530 OFFCURVE",
+							"75 405 OFFCURVE",
+							"75 250 CURVE SMOOTH",
+							"75 95 OFFCURVE",
+							"192 -30 OFFCURVE",
+							"360 -30 CURVE SMOOTH"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"273 106 OFFCURVE",
+							"215 170 OFFCURVE",
+							"215 250 CURVE SMOOTH",
+							"215 330 OFFCURVE",
+							"273 394 OFFCURVE",
+							"360 394 CURVE SMOOTH",
+							"447 394 OFFCURVE",
+							"505 330 OFFCURVE",
+							"505 250 CURVE SMOOTH",
+							"505 170 OFFCURVE",
+							"447 106 OFFCURVE",
+							"360 106 CURVE SMOOTH"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"600 -225 LINE",
+							"600 -90 LINE",
+							"123 -90 LINE",
+							"123 -225 LINE"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"472 387 LINE",
+							"616 387 LINE",
+							"616 587 LINE",
+							"472 587 LINE"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"83 -130 LINE",
+							"228 -130 LINE",
+							"358 70 LINE",
+							"213 70 LINE"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-11 10:25:18 +0000" },
+	"version": 1
+}

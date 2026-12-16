@@ -1,35 +1,14 @@
-import { cp, mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 
 import { readPdf } from "mondrian.pdf/testing"
 import { parsePdf, validatePdf } from "mondrian.pdf"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { compileProject } from "../src/build.ts"
 import { renderSpecimens } from "../src/specimen.ts"
 
-const temporaryRoots: string[] = []
-
-afterEach(async () => {
-	await Promise.all(
-		temporaryRoots
-			.splice(0)
-			.map((root) => rm(root, { force: true, recursive: true })),
-	)
-})
-
-async function compiledWorkbenchSans() {
-	const workspace = await mkdtemp(resolve(tmpdir(), `create-font-specimen-`))
-	temporaryRoots.push(workspace)
-	const root = resolve(workspace, `fonts`, `workbench-sans`)
-	await cp(
-		resolve(import.meta.dirname, `../../../fonts/workbench-sans`),
-		root,
-		{
-			recursive: true,
-		},
-	)
+async function compileManufab() {
+	const root = resolve(import.meta.dirname, "../../../fonts/manufab")
 	const compiled = await compileProject(root)
 	if (!compiled.ok) throw new Error(compiled.errors[0].message)
 	return compiled
@@ -37,11 +16,11 @@ async function compiledWorkbenchSans() {
 
 describe(`font specimen`, () => {
 	it(`renders the same valid PDFs from the same font`, async () => {
-		const compiled = await compiledWorkbenchSans()
+		const compiled = await compileManufab()
 		const options = {
 			family: compiled.family,
 			version: compiled.version,
-			theme: { color: `#2255aa`, word: `Workbench` },
+			theme: { color: `#2255aa`, word: `Manufab` },
 		}
 		const first = renderSpecimens(compiled.font, options)
 		const second = renderSpecimens(compiled.font, options)
@@ -67,12 +46,12 @@ describe(`font specimen`, () => {
 	})
 
 	it(`rejects a theme color that isn't #rrggbb`, async () => {
-		const compiled = await compiledWorkbenchSans()
+		const compiled = await compileManufab()
 		expect(() =>
 			renderSpecimens(compiled.font, {
 				family: compiled.family,
 				version: compiled.version,
-				theme: { color: `orange`, word: `Workbench` },
+				theme: { color: `orange`, word: `Manufab` },
 			}),
 		).toThrow(`isn't a #rrggbb color`)
 	})

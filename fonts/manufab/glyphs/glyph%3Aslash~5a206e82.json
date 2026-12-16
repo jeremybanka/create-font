@@ -1,0 +1,76 @@
+{
+	"export": true,
+	"id": "glyph:slash",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slash:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:slash:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 50,
+							"y": -100
+						},
+						{
+							"id": "point:slash:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 194,
+							"y": -100
+						},
+						{
+							"id": "point:slash:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 550,
+							"y": 800
+						},
+						{
+							"id": "point:slash:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 406,
+							"y": 800
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slash:m002:0",
+					"points": [
+						{
+							"id": "point:slash:m002:0:0",
+							"mode": "hard",
+							"x": 50,
+							"y": -100
+						},
+						{
+							"id": "point:slash:m002:0:1",
+							"mode": "hard",
+							"x": 194,
+							"y": -100
+						},
+						{
+							"id": "point:slash:m002:0:2",
+							"mode": "hard",
+							"x": 550,
+							"y": 800
+						},
+						{ "id": "point:slash:m002:0:3", "mode": "hard", "x": 406, "y": 800 }
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "slash"
+}

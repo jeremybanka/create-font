@@ -1,0 +1,56 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:e",
+	"layers": [
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"488 -30 OFFCURVE",
+							"605 95 OFFCURVE",
+							"605 250 CURVE",
+							"605 405 OFFCURVE",
+							"488 530 OFFCURVE",
+							"320 530 CURVE",
+							"152 530 OFFCURVE",
+							"35 405 OFFCURVE",
+							"35 250 CURVE",
+							"35 95 OFFCURVE",
+							"152 -30 OFFCURVE",
+							"320 -30 CURVE"
+						]
+					}
+				]
+			},
+			"layerId": "3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"528 -30 OFFCURVE",
+							"645 95 OFFCURVE",
+							"645 250 CURVE",
+							"645 405 OFFCURVE",
+							"528 530 OFFCURVE",
+							"360 530 CURVE",
+							"192 530 OFFCURVE",
+							"75 405 OFFCURVE",
+							"75 250 CURVE",
+							"75 95 OFFCURVE",
+							"192 -30 OFFCURVE",
+							"360 -30 CURVE"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-05 10:12:30 +0000" },
+	"version": 1
+}

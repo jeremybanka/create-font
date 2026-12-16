@@ -1,0 +1,343 @@
+[
+	{
+		"left": "@O",
+		"right": "glyph:T",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "@n",
+		"right": "@v",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -10,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "@o",
+		"right": "@v",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -50
+		}
+	},
+	{
+		"left": "@v",
+		"right": "@o",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -50
+		}
+	},
+	{
+		"left": "@v",
+		"right": "glyph:a",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -110
+		}
+	},
+	{
+		"left": "glyph:A",
+		"right": "glyph:C",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:A",
+		"right": "glyph:V",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -150,
+			"master:m002": -80
+		}
+	},
+	{
+		"left": "glyph:A",
+		"right": "glyph:Y",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -60
+		}
+	},
+	{
+		"left": "glyph:D",
+		"right": "glyph:X",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -50,
+			"master:m002": -50
+		}
+	},
+	{
+		"left": "glyph:E",
+		"right": "glyph:T.ut",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -50,
+			"master:m002": -50
+		}
+	},
+	{
+		"left": "glyph:F",
+		"right": "glyph:A",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -40,
+			"master:m002": -40
+		}
+	},
+	{
+		"left": "glyph:I",
+		"right": "@O",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:K",
+		"right": "glyph:e",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -30
+		}
+	},
+	{
+		"left": "glyph:L",
+		"right": "glyph:O",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -60
+		}
+	},
+	{
+		"left": "glyph:L",
+		"right": "glyph:V",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -120,
+			"master:m002": -120
+		}
+	},
+	{
+		"left": "glyph:L",
+		"right": "glyph:Y",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -100,
+			"master:m002": -100
+		}
+	},
+	{
+		"left": "glyph:O",
+		"right": "glyph:W",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:O",
+		"right": "glyph:X",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -60
+		}
+	},
+	{
+		"left": "glyph:P",
+		"right": "glyph:A",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -60
+		}
+	},
+	{
+		"left": "glyph:R",
+		"right": "glyph:V",
+		"values": { "master:3EE564BB-C759-4107-843B-67A1C852E843": -20 }
+	},
+	{
+		"left": "glyph:T",
+		"right": "glyph:o",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -120,
+			"master:m002": -120
+		}
+	},
+	{
+		"left": "glyph:T",
+		"right": "glyph:y",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -120,
+			"master:m002": -120
+		}
+	},
+	{
+		"left": "glyph:V",
+		"right": "@O",
+		"values": { "master:3EE564BB-C759-4107-843B-67A1C852E843": -50 }
+	},
+	{
+		"left": "glyph:V",
+		"right": "glyph:A",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -150,
+			"master:m002": -80
+		}
+	},
+	{
+		"left": "glyph:W",
+		"right": "glyph:e",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -50,
+			"master:m002": -50
+		}
+	},
+	{
+		"left": "glyph:Y",
+		"right": "@O",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -60
+		}
+	},
+	{
+		"left": "glyph:Y",
+		"right": "glyph:a",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -120,
+			"master:m002": -100
+		}
+	},
+	{
+		"left": "glyph:Y",
+		"right": "glyph:o",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -120,
+			"master:m002": -120
+		}
+	},
+	{
+		"left": "glyph:a",
+		"right": "glyph:quotesingle",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -30
+		}
+	},
+	{
+		"left": "glyph:b",
+		"right": "glyph:o",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": 0,
+			"master:m002": 0
+		}
+	},
+	{
+		"left": "glyph:e",
+		"right": "glyph:x",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -30
+		}
+	},
+	{
+		"left": "glyph:f",
+		"right": "glyph:f",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": 0,
+			"master:m002": 0
+		}
+	},
+	{
+		"left": "glyph:f",
+		"right": "glyph:t",
+		"values": { "master:3EE564BB-C759-4107-843B-67A1C852E843": -10 }
+	},
+	{
+		"left": "glyph:k",
+		"right": "@o",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -60,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:o",
+		"right": "glyph:x",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -40,
+			"master:m002": -40
+		}
+	},
+	{
+		"left": "glyph:r",
+		"right": "glyph:comma",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -120,
+			"master:m002": -150
+		}
+	},
+	{
+		"left": "glyph:slash",
+		"right": "glyph:o",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -100,
+			"master:m002": -100
+		}
+	},
+	{
+		"left": "glyph:t",
+		"right": "@f",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -50,
+			"master:m002": -60
+		}
+	},
+	{
+		"left": "glyph:t",
+		"right": "glyph:e",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:v",
+		"right": "glyph:e",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:w",
+		"right": "glyph:e",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -20,
+			"master:m002": -20
+		}
+	},
+	{
+		"left": "glyph:x",
+		"right": "glyph:c",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -30
+		}
+	},
+	{
+		"left": "glyph:y",
+		"right": "glyph:comma",
+		"values": {
+			"master:3EE564BB-C759-4107-843B-67A1C852E843": -30,
+			"master:m002": -30
+		}
+	},
+	{ "left": "@o", "right": "glyph:w", "values": { "master:m002": -50 } },
+	{ "left": "glyph:L", "right": "glyph:T", "values": { "master:m002": -160 } },
+	{ "left": "glyph:V", "right": "glyph:O", "values": { "master:m002": -40 } },
+	{ "left": "glyph:r", "right": "@o", "values": { "master:m002": -30 } },
+	{ "left": "glyph:r", "right": "glyph:a", "values": { "master:m002": -20 } },
+	{ "left": "glyph:t", "right": "@o", "values": { "master:m002": -40 } }
+]

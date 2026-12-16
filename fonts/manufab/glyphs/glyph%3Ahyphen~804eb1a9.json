@@ -1,0 +1,76 @@
+{
+	"export": true,
+	"id": "glyph:hyphen",
+	"layers": [
+		{
+			"advanceWidth": 270,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:hyphen:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 13,
+							"y": 254
+						},
+						{
+							"id": "point:hyphen:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 257,
+							"y": 254
+						},
+						{
+							"id": "point:hyphen:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 257,
+							"y": 400
+						},
+						{
+							"id": "point:hyphen:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 13,
+							"y": 400
+						}
+					]
+				}
+			],
+			"leftSideBearing": 13,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 270,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen:m002:0",
+					"points": [
+						{
+							"id": "point:hyphen:m002:0:0",
+							"mode": "hard",
+							"x": 13,
+							"y": 323
+						},
+						{
+							"id": "point:hyphen:m002:0:1",
+							"mode": "hard",
+							"x": 257,
+							"y": 323
+						},
+						{
+							"id": "point:hyphen:m002:0:2",
+							"mode": "hard",
+							"x": 257,
+							"y": 332
+						},
+						{ "id": "point:hyphen:m002:0:3", "mode": "hard", "x": 13, "y": 332 }
+					]
+				}
+			],
+			"leftSideBearing": 13,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "hyphen"
+}

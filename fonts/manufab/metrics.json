@@ -1,0 +1,23 @@
+{
+	"ascender": 700,
+	"capHeight": 700,
+	"descender": -180,
+	"lineGap": 0,
+	"lowestPpem": 8,
+	"overshoots": {
+		"ascender": 0,
+		"baseline": 0,
+		"capHeight": 0,
+		"descender": 0,
+		"underlinePosition": 0,
+		"winAscent": 0,
+		"winDescent": 0,
+		"xHeight": 0
+	},
+	"underlinePosition": -100,
+	"underlineThickness": 50,
+	"unitsPerEm": 1000,
+	"winAscent": 1186,
+	"winDescent": 238,
+	"xHeight": 520
+}

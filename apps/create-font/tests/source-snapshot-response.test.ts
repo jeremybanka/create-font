@@ -10,7 +10,7 @@ describe(`source snapshot response`, () => {
 				{
 					path: `names.json`,
 					revision: `names-1`,
-					value: { family: `Workbench Sans` },
+					value: { family: `Fixture Sans` },
 				},
 			],
 		}

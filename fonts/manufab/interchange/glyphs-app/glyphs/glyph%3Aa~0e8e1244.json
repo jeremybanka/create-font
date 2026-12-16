@@ -1,0 +1,90 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:a",
+	"layers": [
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"489 -30 OFFCURVE",
+							"606 95 OFFCURVE",
+							"606 250 CURVE",
+							"606 405 OFFCURVE",
+							"489 530 OFFCURVE",
+							"321 530 CURVE",
+							"153 530 OFFCURVE",
+							"36 405 OFFCURVE",
+							"36 250 CURVE",
+							"36 95 OFFCURVE",
+							"153 -30 OFFCURVE",
+							"321 -30 CURVE"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"489 -30 OFFCURVE",
+							"606 95 OFFCURVE",
+							"606 250 CURVE",
+							"606 405 OFFCURVE",
+							"489 530 OFFCURVE",
+							"321 530 CURVE",
+							"153 530 OFFCURVE",
+							"36 405 OFFCURVE",
+							"36 250 CURVE",
+							"36 95 OFFCURVE",
+							"153 -30 OFFCURVE",
+							"321 -30 CURVE"
+						]
+					}
+				]
+			},
+			"layerId": "3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"589 -30 OFFCURVE",
+							"706 95 OFFCURVE",
+							"706 250 CURVE",
+							"706 405 OFFCURVE",
+							"589 530 OFFCURVE",
+							"421 530 CURVE",
+							"253 530 OFFCURVE",
+							"136 405 OFFCURVE",
+							"136 250 CURVE",
+							"136 95 OFFCURVE",
+							"253 -30 OFFCURVE",
+							"421 -30 CURVE"
+						]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"589 -30 OFFCURVE",
+							"706 95 OFFCURVE",
+							"706 250 CURVE",
+							"706 405 OFFCURVE",
+							"589 530 OFFCURVE",
+							"421 530 CURVE",
+							"253 530 OFFCURVE",
+							"136 405 OFFCURVE",
+							"136 250 CURVE",
+							"136 95 OFFCURVE",
+							"253 -30 OFFCURVE",
+							"421 -30 CURVE"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-11 13:18:39 +0000" },
+	"version": 1
+}

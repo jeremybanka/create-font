@@ -1,0 +1,26 @@
+[
+	{ "id": "instance:Bold", "path": "instances/instance%3ABold~0498358b.json" },
+	{
+		"id": "instance:Demibold",
+		"path": "instances/instance%3ADemibold~7916d2a2.json"
+	},
+	{
+		"id": "instance:Medium",
+		"path": "instances/instance%3AMedium~75e39ac7.json"
+	},
+	{
+		"id": "instance:Regular",
+		"path": "instances/instance%3ARegular~92863544.json"
+	},
+	{ "id": "instance:Book", "path": "instances/instance%3ABook~2191a76d.json" },
+	{
+		"id": "instance:Light",
+		"path": "instances/instance%3ALight~91cdccac.json"
+	},
+	{
+		"id": "instance:Ultralight",
+		"path": "instances/instance%3AUltralight~4a016156.json"
+	},
+	{ "id": "instance:Thin", "path": "instances/instance%3AThin~dfb0ac3b.json" },
+	{ "id": "instance:Razor", "path": "instances/instance%3ARazor~5b9a92d4.json" }
+]

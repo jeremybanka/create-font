@@ -8,6 +8,13 @@ When the repository contains one font, `font dev` selects it automatically. With
 multiple projects, pass the directory name, as in `font dev <name>`. Run
 `create-font <name>` inside the workspace to add another font project.
 
+## Libre Fonts
+
+- [Manufab](manufab/) has nine named weights from Razor to Bold. Use it to
+  profile curve conversion and compare export formats.
+- [Segnavia](segnavia/) includes upright and [italic](segnavia-italic/) styles.
+- [Theia](theia/) is a monospaced coding family with contextual alternates.
+
 ## A font as a package
 
 A font project is also a workspace package, and it is built, checked and
@@ -21,7 +28,7 @@ released like any other. Theia (`fonts/theia`) is the model. Its
 | `test`        | `vp test`                                 | The checked-in specimens match the font as it renders now.              |
 | `fontspector` | `fontspector --error-code-on fail <font>` | The built font passes Google's quality checks with no FAIL diagnostics. |
 
-Theia and Segnavia also run the Google Fonts licensing checks before the
+The Libre Fonts packages also run the Google Fonts licensing checks before the
 universal profile. Pass the built fonts and the matching `OFL.txt` together
 in one directory so Fontspector checks the notice against the actual files.
 Name IDs 13 and 14 carry the standard OFL notice and URL. ID 10 explains

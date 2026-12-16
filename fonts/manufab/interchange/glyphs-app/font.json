@@ -1,0 +1,616 @@
+{
+	"automaticFeatureGlyphs": [
+		{ "name": ".notdef" },
+		{ "codePoints": [65], "name": "A" },
+		{ "codePoints": [66], "name": "B" },
+		{ "codePoints": [67], "name": "C" },
+		{ "codePoints": [68], "name": "D" },
+		{ "codePoints": [69], "name": "E" },
+		{ "codePoints": [70], "name": "F" },
+		{ "codePoints": [71], "name": "G" },
+		{ "codePoints": [72], "name": "H" },
+		{ "codePoints": [73], "name": "I" },
+		{ "codePoints": [74], "name": "J" },
+		{ "codePoints": [75], "name": "K" },
+		{ "codePoints": [76], "name": "L" },
+		{ "codePoints": [77], "name": "M" },
+		{ "codePoints": [78], "name": "N" },
+		{ "codePoints": [79], "name": "O" },
+		{ "codePoints": [80], "name": "P" },
+		{ "codePoints": [81], "name": "Q" },
+		{ "codePoints": [82], "name": "R" },
+		{ "codePoints": [83], "name": "S" },
+		{ "codePoints": [84], "name": "T" },
+		{ "codePoints": [85], "name": "U" },
+		{ "codePoints": [86], "name": "V" },
+		{ "codePoints": [87], "name": "W" },
+		{ "codePoints": [88], "name": "X" },
+		{ "codePoints": [89], "name": "Y" },
+		{ "codePoints": [90], "name": "Z" },
+		{ "name": "T.ut" },
+		{ "codePoints": [97], "name": "a" },
+		{ "codePoints": [98], "name": "b" },
+		{ "codePoints": [99], "name": "c" },
+		{ "codePoints": [100], "name": "d" },
+		{ "codePoints": [101], "name": "e" },
+		{ "codePoints": [102], "name": "f" },
+		{ "codePoints": [103], "name": "g" },
+		{ "codePoints": [104], "name": "h" },
+		{ "codePoints": [105], "name": "i" },
+		{ "codePoints": [106], "name": "j" },
+		{ "codePoints": [107], "name": "k" },
+		{ "codePoints": [108], "name": "l" },
+		{ "codePoints": [109], "name": "m" },
+		{ "codePoints": [110], "name": "n" },
+		{ "codePoints": [111], "name": "o" },
+		{ "codePoints": [112], "name": "p" },
+		{ "codePoints": [113], "name": "q" },
+		{ "codePoints": [114], "name": "r" },
+		{ "codePoints": [115], "name": "s" },
+		{ "codePoints": [116], "name": "t" },
+		{ "codePoints": [117], "name": "u" },
+		{ "codePoints": [252], "name": "udieresis" },
+		{ "codePoints": [118], "name": "v" },
+		{ "codePoints": [119], "name": "w" },
+		{ "codePoints": [120], "name": "x" },
+		{ "codePoints": [121], "name": "y" },
+		{ "codePoints": [122], "name": "z" },
+		{ "name": "f.001" },
+		{ "name": "n.001" },
+		{ "name": "a.ss01" },
+		{ "name": "v.001" },
+		{ "name": "z.001" },
+		{ "codePoints": [48], "name": "zero" },
+		{ "codePoints": [49], "name": "one" },
+		{ "codePoints": [50], "name": "two" },
+		{ "codePoints": [51], "name": "three" },
+		{ "codePoints": [52], "name": "four" },
+		{ "codePoints": [53], "name": "five" },
+		{ "codePoints": [54], "name": "six" },
+		{ "codePoints": [55], "name": "seven" },
+		{ "codePoints": [56], "name": "eight" },
+		{ "codePoints": [57], "name": "nine" },
+		{ "name": "zero.tf" },
+		{ "name": "one.tf" },
+		{ "name": "two.tf" },
+		{ "name": "three.tf" },
+		{ "name": "four.tf" },
+		{ "name": "five.tf" },
+		{ "name": "six.tf" },
+		{ "name": "seven.tf" },
+		{ "name": "eight.tf" },
+		{ "name": "nine.tf" },
+		{ "codePoints": [32, 160], "name": "space" },
+		{ "codePoints": [46], "name": "period" },
+		{ "codePoints": [44], "name": "comma" },
+		{ "codePoints": [58], "name": "colon" },
+		{ "codePoints": [59], "name": "semicolon" },
+		{ "codePoints": [33], "name": "exclam" },
+		{ "codePoints": [63], "name": "question" },
+		{ "codePoints": [191], "name": "questiondown" },
+		{ "codePoints": [8226], "name": "bullet" },
+		{ "codePoints": [42], "name": "asterisk" },
+		{ "codePoints": [35], "name": "numbersign" },
+		{ "codePoints": [47], "name": "slash" },
+		{ "codePoints": [45], "name": "hyphen" },
+		{ "codePoints": [95], "name": "underscore" },
+		{ "codePoints": [40], "name": "parenleft" },
+		{ "codePoints": [41], "name": "parenright" },
+		{ "codePoints": [123], "name": "braceleft" },
+		{ "codePoints": [125], "name": "braceright" },
+		{ "codePoints": [91], "name": "bracketleft" },
+		{ "codePoints": [93], "name": "bracketright" },
+		{ "codePoints": [8220], "name": "quotedblleft" },
+		{ "codePoints": [8221], "name": "quotedblright" },
+		{ "codePoints": [8216], "name": "quoteleft" },
+		{ "codePoints": [8217], "name": "quoteright" },
+		{ "codePoints": [34], "name": "quotedbl" },
+		{ "codePoints": [39], "name": "quotesingle" },
+		{ "codePoints": [64], "name": "at" },
+		{ "codePoints": [38], "name": "ampersand" },
+		{ "codePoints": [8482], "name": "trademark" },
+		{ "codePoints": [176], "name": "degree" },
+		{ "name": "ampersand.001" },
+		{ "codePoints": [36], "name": "dollar" },
+		{ "codePoints": [43], "name": "plus" },
+		{ "codePoints": [61], "name": "equal" },
+		{ "codePoints": [94], "name": "asciicircum" },
+		{ "codePoints": [37], "name": "percent" },
+		{ "codePoints": [776], "mark": true, "name": "dieresiscomb" },
+		{ "codePoints": [710], "name": "circumflex" },
+		{ "name": "ai" },
+		{ "name": "sta" },
+		{ "name": "yh" },
+		{ "name": "zh" }
+	],
+	"document": {
+		".appVersion": "3108",
+		"DisplayStrings": [
+			"excellence\ngrotesk\nninja\ninininisnsnsnsns\nDAVID/space BOWIE\n\ntzv\nzy/yh/zh lya\n/zh/ai",
+			"/ai/yh nu/n.001/zh n\nl/ai/zh/space tf/f.001 l\n/f.001/n.001/zh/n.001/ai/z.001 l\n\nsanlg",
+			"1234567890",
+			"/a.ss01 nda"
+		],
+		"customParameters": [
+			{ "name": "Axes", "value": [{ "Name": "Weight", "Tag": "wght" }] }
+		],
+		"date": "2019-01-10 08:37:40 +0000",
+		"familyName": "Manufab",
+		"fontMaster": [
+			{
+				"alignmentZones": ["{700, 20}", "{700, 20}", "{520, 20}", "{0, -20}"],
+				"ascender": 700,
+				"capHeight": 700,
+				"descender": -180,
+				"horizontalStems": [126, 135],
+				"id": "3EE564BB-C759-4107-843B-67A1C852E843",
+				"verticalStems": [144],
+				"weight": "Bold",
+				"weightValue": 700,
+				"xHeight": 520
+			},
+			{
+				"alignmentZones": ["{630, 20}", "{630, 20}", "{480, 15}", "{0, -20}"],
+				"ascender": 630,
+				"capHeight": 630,
+				"descender": -150,
+				"horizontalStems": [9, 10],
+				"id": "m002",
+				"verticalStems": [10],
+				"weight": "Light",
+				"weightValue": 10,
+				"xHeight": 480
+			}
+		],
+		"instances": [
+			{
+				"$entries": [
+					["interpolationWeight", 0, 700],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 1 }
+					],
+					["name", 0, "Bold"],
+					["weightClass", 0, "Bold"]
+				]
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 600],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 0.85507, "m002": 0.14493 }
+					],
+					["name", 0, "Demibold"],
+					["weightClass", 0, "SemiBold"]
+				]
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 500],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 0.71014, "m002": 0.28986 }
+					],
+					["name", 0, "Medium"],
+					["weightClass", 0, "Medium"]
+				]
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 400],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 0.56522, "m002": 0.43478 }
+					],
+					["name", 0, "Regular"]
+				]
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 375],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 0.52899, "m002": 0.47101 }
+					],
+					["name", 0, "Book"]
+				]
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 300],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 0.42029, "m002": 0.57971 }
+					],
+					["name", 0, "Light"],
+					["weightClass", 0, "Light"]
+				]
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 200],
+					[
+						"instanceInterpolations",
+						0,
+						{ "3EE564BB-C759-4107-843B-67A1C852E843": 0.27536, "m002": 0.72464 }
+					],
+					["name", 0, "Ultralight"],
+					["weightClass", 0, "ExtraLight"]
+				]
+			},
+			{
+				"instanceInterpolations": {
+					"3EE564BB-C759-4107-843B-67A1C852E843": 0.13043,
+					"m002": 0.86957
+				},
+				"name": "Thin",
+				"weightClass": "Thin"
+			},
+			{
+				"$entries": [
+					["interpolationWeight", 0, 10],
+					["instanceInterpolations", 0, { "m002": 1 }],
+					["name", 0, "Razor"]
+				]
+			}
+		],
+		"kerning": {
+			"3EE564BB-C759-4107-843B-67A1C852E843": {
+				"@MMK_L_O": { "T": -20 },
+				"@MMK_L_n": { "@MMK_R_v": -10 },
+				"@MMK_L_o": { "@MMK_R_v": -30 },
+				"@MMK_L_v": { "@MMK_R_o": -30, "a": -60 },
+				"A": { "C": -20, "V": -150, "Y": -60 },
+				"D": { "X": -50 },
+				"E": { "T.ut": -50 },
+				"F": { "A": -40 },
+				"I": { "@MMK_R_O": -20 },
+				"K": { "e": -30 },
+				"L": { "O": -60, "V": -120, "Y": -100 },
+				"O": { "W": -20, "X": -60 },
+				"P": { "A": -60 },
+				"R": { "V": -20 },
+				"T": { "o": -120, "y": -120 },
+				"V": { "@MMK_R_O": -50, "A": -150 },
+				"W": { "e": -50 },
+				"Y": { "@MMK_R_O": -60, "a": -120, "o": -120 },
+				"a": { "quotesingle": -30 },
+				"b": { "o": 0 },
+				"e": { "x": -30 },
+				"f": { "f": 0, "t": -10 },
+				"k": { "@MMK_R_o": -60 },
+				"o": { "x": -40 },
+				"r": { "comma": -120 },
+				"slash": { "o": -100 },
+				"t": { "@MMK_R_f": -50, "e": -20 },
+				"v": { "e": -20 },
+				"w": { "e": -20 },
+				"x": { "c": -30 },
+				"y": { "comma": -30 }
+			},
+			"m002": {
+				"@MMK_L_O": { "T": -20 },
+				"@MMK_L_n": { "@MMK_R_v": -20 },
+				"@MMK_L_o": { "@MMK_R_v": -50, "w": -50 },
+				"@MMK_L_v": { "@MMK_R_o": -50, "a": -110 },
+				"A": { "C": -20, "V": -80, "Y": -60 },
+				"D": { "X": -50 },
+				"E": { "T.ut": -50 },
+				"F": { "A": -40 },
+				"I": { "@MMK_R_O": -20 },
+				"K": { "e": -30 },
+				"L": { "O": -60, "T": -160, "V": -120, "Y": -100 },
+				"O": { "W": -20, "X": -60 },
+				"P": { "A": -60 },
+				"T": { "o": -120, "y": -120 },
+				"V": { "A": -80, "O": -40 },
+				"W": { "e": -50 },
+				"Y": { "@MMK_R_O": -60, "a": -100, "o": -120 },
+				"a": { "quotesingle": -30 },
+				"b": { "o": 0 },
+				"e": { "x": -30 },
+				"f": { "f": 0 },
+				"k": { "@MMK_R_o": -20 },
+				"o": { "x": -40 },
+				"r": { "@MMK_R_o": -30, "a": -20, "comma": -150 },
+				"slash": { "o": -100 },
+				"t": { "@MMK_R_f": -60, "@MMK_R_o": -40, "e": -20 },
+				"v": { "e": -20 },
+				"w": { "e": -20 },
+				"x": { "c": -30 },
+				"y": { "comma": -30 }
+			}
+		},
+		"unitsPerEm": 1000,
+		"userData": {
+			"GSDimensionPlugin.Dimensions": {
+				"3EE564BB-C759-4107-843B-67A1C852E843": { "HH": "144", "HV": "145" }
+			}
+		},
+		"versionMajor": 1,
+		"versionMinor": 0
+	},
+	"featurePath": "features/glyphs.fea",
+	"features": [
+		{
+			"importedCode": "F\nT\nE",
+			"kind": "class",
+			"name": "uplink",
+			"properties": { "name": "uplink" }
+		},
+		{
+			"importedCode": "languagesystem DFLT dflt;\n",
+			"kind": "prefix",
+			"name": "Languagesystems",
+			"properties": { "automatic": 1, "name": "Languagesystems" }
+		},
+		{
+			"importedCode": "feature calt;\n",
+			"kind": "feature",
+			"name": "aalt",
+			"properties": { "automatic": 1, "name": "aalt" }
+		},
+		{
+			"importedCode": "sub @uplink T' by T.ut;",
+			"kind": "feature",
+			"name": "calt",
+			"properties": { "name": "calt" }
+		}
+	],
+	"format": "create-font.glyphs-interchange",
+	"glyphOrder": [
+		"glyph:A",
+		"glyph:B",
+		"glyph:C",
+		"glyph:D",
+		"glyph:E",
+		"glyph:F",
+		"glyph:G",
+		"glyph:H",
+		"glyph:I",
+		"glyph:J",
+		"glyph:K",
+		"glyph:L",
+		"glyph:M",
+		"glyph:N",
+		"glyph:O",
+		"glyph:P",
+		"glyph:Q",
+		"glyph:R",
+		"glyph:S",
+		"glyph:T",
+		"glyph:U",
+		"glyph:V",
+		"glyph:W",
+		"glyph:X",
+		"glyph:Y",
+		"glyph:Z",
+		"glyph:T.ut",
+		"glyph:a",
+		"glyph:b",
+		"glyph:c",
+		"glyph:d",
+		"glyph:e",
+		"glyph:f",
+		"glyph:g",
+		"glyph:h",
+		"glyph:i",
+		"glyph:j",
+		"glyph:k",
+		"glyph:l",
+		"glyph:m",
+		"glyph:n",
+		"glyph:o",
+		"glyph:p",
+		"glyph:q",
+		"glyph:r",
+		"glyph:s",
+		"glyph:t",
+		"glyph:u",
+		"glyph:udieresis",
+		"glyph:v",
+		"glyph:w",
+		"glyph:x",
+		"glyph:y",
+		"glyph:z",
+		"glyph:f.001",
+		"glyph:n.001",
+		"glyph:a.ss01",
+		"glyph:v.001",
+		"glyph:z.001",
+		"glyph:zero",
+		"glyph:one",
+		"glyph:two",
+		"glyph:three",
+		"glyph:four",
+		"glyph:five",
+		"glyph:six",
+		"glyph:seven",
+		"glyph:eight",
+		"glyph:nine",
+		"glyph:zero.tf",
+		"glyph:one.tf",
+		"glyph:two.tf",
+		"glyph:three.tf",
+		"glyph:four.tf",
+		"glyph:five.tf",
+		"glyph:six.tf",
+		"glyph:seven.tf",
+		"glyph:eight.tf",
+		"glyph:nine.tf",
+		"glyph:space",
+		"glyph:period",
+		"glyph:comma",
+		"glyph:colon",
+		"glyph:semicolon",
+		"glyph:exclam",
+		"glyph:question",
+		"glyph:questiondown",
+		"glyph:bullet",
+		"glyph:asterisk",
+		"glyph:numbersign",
+		"glyph:slash",
+		"glyph:hyphen",
+		"glyph:underscore",
+		"glyph:parenleft",
+		"glyph:parenright",
+		"glyph:braceleft",
+		"glyph:braceright",
+		"glyph:bracketleft",
+		"glyph:bracketright",
+		"glyph:quotedblleft",
+		"glyph:quotedblright",
+		"glyph:quoteleft",
+		"glyph:quoteright",
+		"glyph:quotedbl",
+		"glyph:quotesingle",
+		"glyph:at",
+		"glyph:ampersand",
+		"glyph:trademark",
+		"glyph:degree",
+		"glyph:ampersand.001",
+		"glyph:dollar",
+		"glyph:plus",
+		"glyph:equal",
+		"glyph:asciicircum",
+		"glyph:percent",
+		"glyph:dieresiscomb",
+		"glyph:circumflex",
+		"glyph:ai",
+		"glyph:sta",
+		"glyph:yh",
+		"glyph:zh"
+	],
+	"glyphsFormatVersion": 2,
+	"importedFont": {
+		"axes": [
+			{
+				"default": 700,
+				"id": "axis:wght",
+				"max": 700,
+				"min": 10,
+				"name": "Weight",
+				"tag": "wght"
+			}
+		],
+		"createdAt": "2019-01-10T08:37:40Z",
+		"defaultMasterId": "master:3EE564BB-C759-4107-843B-67A1C852E843",
+		"instances": [
+			{
+				"coordinates": { "axis:wght": 700 },
+				"id": "instance:Bold",
+				"name": "Bold"
+			},
+			{
+				"coordinates": { "axis:wght": 600 },
+				"id": "instance:Demibold",
+				"name": "Demibold"
+			},
+			{
+				"coordinates": { "axis:wght": 500 },
+				"id": "instance:Medium",
+				"name": "Medium"
+			},
+			{
+				"coordinates": { "axis:wght": 400 },
+				"id": "instance:Regular",
+				"name": "Regular"
+			},
+			{
+				"coordinates": { "axis:wght": 375 },
+				"id": "instance:Book",
+				"name": "Book"
+			},
+			{
+				"coordinates": { "axis:wght": 300 },
+				"id": "instance:Light",
+				"name": "Light"
+			},
+			{
+				"coordinates": { "axis:wght": 200 },
+				"id": "instance:Ultralight",
+				"name": "Ultralight"
+			},
+			{
+				"coordinates": { "axis:wght": 99.99669999999999 },
+				"id": "instance:Thin",
+				"name": "Thin"
+			},
+			{
+				"coordinates": { "axis:wght": 10 },
+				"id": "instance:Razor",
+				"name": "Razor"
+			}
+		],
+		"masters": [
+			{
+				"id": "master:3EE564BB-C759-4107-843B-67A1C852E843",
+				"kind": "default",
+				"name": "Bold"
+			},
+			{
+				"id": "master:m002",
+				"kind": "source",
+				"location": { "axis:wght": 10 },
+				"name": "Light",
+				"support": { "kind": "non-intermediate" }
+			}
+		],
+		"metrics": {
+			"ascender": 700,
+			"capHeight": 700,
+			"descender": -180,
+			"lineGap": 0,
+			"lowestPpem": 8,
+			"overshoots": {
+				"ascender": 0,
+				"baseline": 0,
+				"capHeight": 0,
+				"descender": 0,
+				"underlinePosition": 0,
+				"winAscent": 0,
+				"winDescent": 0,
+				"xHeight": 0
+			},
+			"underlinePosition": -100,
+			"underlineThickness": 50,
+			"unitsPerEm": 1000,
+			"winAscent": 1186,
+			"winDescent": 238,
+			"xHeight": 520
+		},
+		"names": {
+			"family": "Manufab",
+			"fullName": "Manufab Bold",
+			"postScriptName": "Manufab-Bold",
+			"subfamily": "Bold",
+			"typographicFamily": "Manufab",
+			"typographicSubfamily": "Bold",
+			"vendorId": "NONE"
+		},
+		"style": {
+			"bold": true,
+			"italic": false,
+			"italicAngle": 0,
+			"oblique": false,
+			"weightClass": 700,
+			"widthClass": 5
+		},
+		"version": "1.0.0"
+	},
+	"kerningFingerprint": "0132772c582270",
+	"masters": {
+		"master:3EE564BB-C759-4107-843B-67A1C852E843": "3EE564BB-C759-4107-843B-67A1C852E843",
+		"master:m002": "m002"
+	},
+	"synthesizedCodePoints": [{ "codePoint": 160, "glyphId": "glyph:space" }],
+	"synthesizedGlyphs": ["glyph:.notdef"],
+	"version": 1
+}

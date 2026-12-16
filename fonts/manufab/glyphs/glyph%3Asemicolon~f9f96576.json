@@ -1,0 +1,47 @@
+{
+	"export": true,
+	"id": "glyph:semicolon",
+	"layers": [
+		{
+			"advanceWidth": 356,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:semicolon:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"x": 40,
+					"y": 358
+				},
+				{
+					"glyphId": "glyph:comma",
+					"id": "component:semicolon:3EE564BB-C759-4107-843B-67A1C852E843:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 68,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 362,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:semicolon:m002:0",
+					"x": 30,
+					"y": 358
+				},
+				{
+					"glyphId": "glyph:comma",
+					"id": "component:semicolon:m002:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 168,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "semicolon"
+}

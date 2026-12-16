@@ -1,0 +1,90 @@
+{
+	"export": true,
+	"id": "glyph:v",
+	"kerningGroups": { "left": "v", "right": "v" },
+	"layers": [
+		{
+			"advanceWidth": 580,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:v:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 215,
+							"y": 0
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 365,
+							"y": 0
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 565,
+							"y": 520
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 411,
+							"y": 520
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:4",
+							"mode": "hard",
+							"x": 248,
+							"y": 30
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:5",
+							"mode": "hard",
+							"x": 338,
+							"y": 30
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:6",
+							"mode": "hard",
+							"x": 173,
+							"y": 520
+						},
+						{
+							"id": "point:v:3EE564BB-C759-4107-843B-67A1C852E843:0:7",
+							"mode": "hard",
+							"x": 15,
+							"y": 520
+						}
+					]
+				}
+			],
+			"leftSideBearing": 15,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:v:m002:0",
+					"points": [
+						{ "id": "point:v:m002:0:0", "mode": "hard", "x": 345, "y": 0 },
+						{ "id": "point:v:m002:0:1", "mode": "hard", "x": 355, "y": 0 },
+						{ "id": "point:v:m002:0:2", "mode": "hard", "x": 625, "y": 480 },
+						{ "id": "point:v:m002:0:3", "mode": "hard", "x": 613, "y": 480 },
+						{ "id": "point:v:m002:0:4", "mode": "hard", "x": 346, "y": 5 },
+						{ "id": "point:v:m002:0:5", "mode": "hard", "x": 354, "y": 5 },
+						{ "id": "point:v:m002:0:6", "mode": "hard", "x": 87, "y": 480 },
+						{ "id": "point:v:m002:0:7", "mode": "hard", "x": 75, "y": 480 }
+					]
+				}
+			],
+			"leftSideBearing": 75,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "v"
+}

@@ -110,7 +110,10 @@ const layerContours = (
 	},
 ]
 
-const makeO = (id: GlyphId, name: string): EditorGlyphSource => ({
+export const makeGeometricOGlyph = (
+	id: GlyphId,
+	name: string,
+): EditorGlyphSource => ({
 	id,
 	name,
 	export: true,
@@ -216,7 +219,10 @@ export function makeGeometricOEditorFont(): EditorFontSource {
 				postScriptName: "CreateFontO-Black",
 			},
 		],
-		glyphs: [makeO(notdefGlyphId, ".notdef"), makeO(oGlyphId, "O")],
+		glyphs: [
+			makeGeometricOGlyph(notdefGlyphId, ".notdef"),
+			makeGeometricOGlyph(oGlyphId, "O"),
+		],
 		cmap: [{ codePoint: 0x4f, glyphId: oGlyphId }],
 	}
 }

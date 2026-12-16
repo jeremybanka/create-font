@@ -1,0 +1,121 @@
+{
+	"export": true,
+	"id": "glyph:seven",
+	"layers": [
+		{
+			"advanceWidth": 640,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:seven:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 556,
+							"y": 565
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 526,
+							"y": 700
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 113,
+							"y": 0
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 273,
+							"y": 0
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:4",
+							"mode": "hard",
+							"x": 685,
+							"y": 700
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:5",
+							"mode": "hard",
+							"x": 620,
+							"y": 561
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:6",
+							"mode": "hard",
+							"x": 620,
+							"y": 700
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:7",
+							"mode": "hard",
+							"x": 50,
+							"y": 700
+						},
+						{
+							"id": "point:seven:3EE564BB-C759-4107-843B-67A1C852E843:0:8",
+							"mode": "hard",
+							"x": 50,
+							"y": 565
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 640,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:seven:m002:0",
+					"points": [
+						{
+							"id": "point:seven:m002:0:0",
+							"mode": "hard",
+							"x": 586,
+							"y": 621
+						},
+						{
+							"id": "point:seven:m002:0:1",
+							"mode": "hard",
+							"x": 586,
+							"y": 630
+						},
+						{ "id": "point:seven:m002:0:2", "mode": "hard", "x": 180, "y": 0 },
+						{ "id": "point:seven:m002:0:3", "mode": "hard", "x": 190, "y": 0 },
+						{
+							"id": "point:seven:m002:0:4",
+							"mode": "hard",
+							"x": 595,
+							"y": 630
+						},
+						{
+							"id": "point:seven:m002:0:5",
+							"mode": "hard",
+							"x": 590,
+							"y": 621
+						},
+						{
+							"id": "point:seven:m002:0:6",
+							"mode": "hard",
+							"x": 590,
+							"y": 630
+						},
+						{ "id": "point:seven:m002:0:7", "mode": "hard", "x": 70, "y": 630 },
+						{ "id": "point:seven:m002:0:8", "mode": "hard", "x": 70, "y": 621 }
+					]
+				}
+			],
+			"leftSideBearing": 70,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "seven"
+}

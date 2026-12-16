@@ -1,0 +1,10 @@
+{
+	"defaultMasterId": "master:3EE564BB-C759-4107-843B-67A1C852E843",
+	"entries": [
+		{
+			"id": "master:3EE564BB-C759-4107-843B-67A1C852E843",
+			"path": "masters/master%3A3EE564BB-C759-4107-843B-67A1C852E843~a293b09f.json"
+		},
+		{ "id": "master:m002", "path": "masters/master%3Am002~e61448b0.json" }
+	]
+}

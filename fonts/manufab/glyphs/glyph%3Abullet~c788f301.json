@@ -1,0 +1,97 @@
+{
+	"export": true,
+	"id": "glyph:bullet",
+	"layers": [
+		{
+			"advanceWidth": 640,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bullet:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:bullet:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"incoming": { "x": 0, "y": -87 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 87 },
+							"x": 470,
+							"y": 350
+						},
+						{
+							"id": "point:bullet:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"incoming": { "x": 87, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -87, "y": 0 },
+							"x": 320,
+							"y": 500
+						},
+						{
+							"id": "point:bullet:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"incoming": { "x": 0, "y": 87 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -87 },
+							"x": 170,
+							"y": 350
+						},
+						{
+							"id": "point:bullet:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"incoming": { "x": -88, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 88, "y": 0 },
+							"x": 320,
+							"y": 200
+						}
+					]
+				}
+			],
+			"leftSideBearing": 170,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 640,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bullet:m002:0",
+					"points": [
+						{
+							"id": "point:bullet:m002:0:0",
+							"incoming": { "x": 0, "y": -87 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": 87 },
+							"x": 470,
+							"y": 315
+						},
+						{
+							"id": "point:bullet:m002:0:1",
+							"incoming": { "x": 87, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": -87, "y": 0 },
+							"x": 320,
+							"y": 465
+						},
+						{
+							"id": "point:bullet:m002:0:2",
+							"incoming": { "x": 0, "y": 87 },
+							"mode": "soft",
+							"outgoing": { "x": 0, "y": -87 },
+							"x": 170,
+							"y": 315
+						},
+						{
+							"id": "point:bullet:m002:0:3",
+							"incoming": { "x": -88, "y": 0 },
+							"mode": "soft",
+							"outgoing": { "x": 88, "y": 0 },
+							"x": 320,
+							"y": 165
+						}
+					]
+				}
+			],
+			"leftSideBearing": 170,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "bullet"
+}

@@ -1,0 +1,16 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:asciicircum",
+	"layers": [
+		{ "layerId": "3EE564BB-C759-4107-843B-67A1C852E843" },
+		{ "layerId": "m002" }
+	],
+	"properties": { "lastChange": "2020-12-04 01:22:19 +0000" },
+	"smoothNodes": [
+		"point:asciicircum:3EE564BB-C759-4107-843B-67A1C852E843:1:3",
+		"point:asciicircum:3EE564BB-C759-4107-843B-67A1C852E843:1:10",
+		"point:asciicircum:m002:1:3",
+		"point:asciicircum:m002:1:10"
+	],
+	"version": 1
+}

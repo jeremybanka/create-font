@@ -1,0 +1,170 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:dieresiscomb",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 500
+				},
+				{
+					"id": "anchor:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:top",
+					"name": "top",
+					"x": 300,
+					"y": 700
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 53,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 197,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 197,
+							"y": 700
+						},
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 53,
+							"y": 700
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:1",
+					"points": [
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:1:0",
+							"mode": "hard",
+							"x": 393,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:1:1",
+							"mode": "hard",
+							"x": 537,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:1:2",
+							"mode": "hard",
+							"x": 537,
+							"y": 700
+						},
+						{
+							"id": "point:dieresiscomb:3EE564BB-C759-4107-843B-67A1C852E843:1:3",
+							"mode": "hard",
+							"x": 393,
+							"y": 700
+						}
+					]
+				}
+			],
+			"leftSideBearing": 53,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 600,
+			"anchors": [
+				{
+					"id": "anchor:dieresiscomb:m002:_top",
+					"name": "_top",
+					"x": 300,
+					"y": 500
+				},
+				{
+					"id": "anchor:dieresiscomb:m002:top",
+					"name": "top",
+					"x": 300,
+					"y": 700
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dieresiscomb:m002:0",
+					"points": [
+						{
+							"id": "point:dieresiscomb:m002:0:0",
+							"mode": "hard",
+							"x": 53,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:m002:0:1",
+							"mode": "hard",
+							"x": 197,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:m002:0:2",
+							"mode": "hard",
+							"x": 197,
+							"y": 700
+						},
+						{
+							"id": "point:dieresiscomb:m002:0:3",
+							"mode": "hard",
+							"x": 53,
+							"y": 700
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dieresiscomb:m002:1",
+					"points": [
+						{
+							"id": "point:dieresiscomb:m002:1:0",
+							"mode": "hard",
+							"x": 393,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:m002:1:1",
+							"mode": "hard",
+							"x": 537,
+							"y": 554
+						},
+						{
+							"id": "point:dieresiscomb:m002:1:2",
+							"mode": "hard",
+							"x": 537,
+							"y": 700
+						},
+						{
+							"id": "point:dieresiscomb:m002:1:3",
+							"mode": "hard",
+							"x": 393,
+							"y": 700
+						}
+					]
+				}
+			],
+			"leftSideBearing": 53,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "dieresiscomb"
+}

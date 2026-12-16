@@ -1,0 +1,39 @@
+{
+	"export": true,
+	"id": "glyph:quotedblleft",
+	"layers": [
+		{
+			"advanceWidth": 520,
+			"components": [
+				{
+					"glyphId": "glyph:quotedblright",
+					"id": "component:quotedblleft:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"scaleX": -1,
+					"scaleY": -1,
+					"x": 520,
+					"y": 930
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 23,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 520,
+			"components": [
+				{
+					"glyphId": "glyph:quotedblright",
+					"id": "component:quotedblleft:m002:0",
+					"scaleX": -1,
+					"scaleY": -1,
+					"x": 520,
+					"y": 930
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 23,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "quotedblleft"
+}

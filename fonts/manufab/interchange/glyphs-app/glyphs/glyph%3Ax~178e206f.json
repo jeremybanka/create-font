@@ -1,0 +1,48 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:x",
+	"layers": [
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": ["3 0 LINE", "173 0 LINE", "573 520 LINE", "403 520 LINE"]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"27 520 LINE",
+							"417 0 LINE",
+							"597 0 LINE",
+							"207 520 LINE"
+						]
+					}
+				]
+			},
+			"layerId": "3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": ["80 0 LINE", "93 0 LINE", "543 480 LINE", "530 480 LINE"]
+					},
+					{
+						"closed": 1,
+						"nodes": [
+							"107 480 LINE",
+							"557 0 LINE",
+							"570 0 LINE",
+							"120 480 LINE"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-05 09:24:09 +0000" },
+	"version": 1
+}

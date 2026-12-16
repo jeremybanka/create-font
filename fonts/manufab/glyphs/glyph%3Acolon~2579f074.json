@@ -1,0 +1,47 @@
+{
+	"export": true,
+	"id": "glyph:colon",
+	"layers": [
+		{
+			"advanceWidth": 288,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon:3EE564BB-C759-4107-843B-67A1C852E843:1",
+					"x": 0,
+					"y": 358
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 63,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 360,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon:m002:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:colon:m002:1",
+					"x": 0,
+					"y": 358
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 160,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "colon"
+}

@@ -1,0 +1,15 @@
+# @glyphs class uplink
+@uplink = [F T E];
+
+# @glyphs prefix Languagesystems
+languagesystem DFLT dflt;
+
+# @glyphs feature aalt
+feature aalt {
+  feature calt;
+} aalt;
+
+# @glyphs feature calt
+feature calt {
+  sub @uplink T' by T.ut;
+} calt;

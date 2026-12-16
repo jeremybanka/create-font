@@ -1,0 +1,29 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:y",
+	"layers": [
+		{ "layerId": "3EE564BB-C759-4107-843B-67A1C852E843" },
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"347 0 LINE",
+							"357 0 LINE",
+							"627 500 LINE",
+							"615 500 LINE",
+							"348 5 LINE",
+							"356 5 LINE",
+							"89 500 LINE",
+							"77 500 LINE"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2021-02-08 23:07:47 +0000" },
+	"version": 1
+}
