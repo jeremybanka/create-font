@@ -1,6 +1,6 @@
 ---
-"@librefonts/segnavia": patch
-"@librefonts/segnavia-italic": patch
+"@librefonts/segnavia": minor
+"@librefonts/segnavia-italic": minor
 ---
 
 Segnavia is available in upright and italic styles from Thin to Bold. The
