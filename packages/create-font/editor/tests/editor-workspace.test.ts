@@ -567,15 +567,22 @@ describe("editor workspace", () => {
 		const workspace = createEditorWorkspace()
 		expect(workspace.font.silo.getState(workspace.ui.visualDebug)).toEqual({
 			"hit-targets": false,
+			"pixel-preview": false,
 			compatibility: false,
 		})
 
 		workspace.actions.toggleVisualDebug("hit-targets")
+		workspace.actions.toggleVisualDebug("pixel-preview")
+		workspace.font.silo.setState(workspace.ui.pixelPpem, 24)
+		workspace.font.silo.setState(workspace.ui.pixelOffset, 0.5)
 		workspace.actions.enterGlyphEdit(0, oGlyphId)
 		workspace.actions.exitGlyphEdit()
 
+		expect(workspace.font.silo.getState(workspace.ui.pixelPpem)).toBe(24)
+		expect(workspace.font.silo.getState(workspace.ui.pixelOffset)).toBe(0.5)
 		expect(workspace.font.silo.getState(workspace.ui.visualDebug)).toEqual({
 			"hit-targets": true,
+			"pixel-preview": true,
 			compatibility: false,
 		})
 	})

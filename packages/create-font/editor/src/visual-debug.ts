@@ -13,6 +13,11 @@ const VISUAL_DEBUG_TOGGLES = [
 		displayName: "Show master compatibility",
 		keywords: ["master", "ghost", "mapping", "paths", "interpolation"],
 	},
+	{
+		id: "pixel-preview",
+		displayName: "Show pixel preview",
+		keywords: ["grid", "pixels", "ppem", "em", "raster", "coverage", "hinting"],
+	},
 ] as const
 
 export type VisualDebugToggleId = (typeof VISUAL_DEBUG_TOGGLES)[number]["id"]
@@ -20,6 +25,7 @@ export type VisualDebugState = Readonly<Record<VisualDebugToggleId, boolean>>
 
 export const DEFAULT_VISUAL_DEBUG_STATE: VisualDebugState = Object.freeze({
 	"hit-targets": false,
+	"pixel-preview": false,
 	compatibility: false,
 })
 

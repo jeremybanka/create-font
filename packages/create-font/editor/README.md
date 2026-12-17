@@ -46,6 +46,22 @@ Dragging keeps a temporary node or handle position locally, then commits one
 `movePoints` or `moveHandle` transaction on pointer release. Escape removes the
 editing target and restores textarea focus and the virtual caret.
 
+### Pixel preview
+
+Double-click a glyph, then enable **Pixel preview** under **View** in the
+Canvas toolbar or use **Show pixel preview** in the command palette.
+Adjust the em height from 4 to 128 pixels and shift the glyph origin across
+a pixel with **Horizontal offset**. At 12 pixels per em in a 1728-unit font,
+each cell spans 144 font units. The sampling grid follows the active glyph’s
+origin and baseline through pan and zoom. The grid lines hide when cells are
+under five screen pixels wide. Zoom in to see them again.
+
+Shading shows approximate unhinted coverage of the editable closed contours.
+It updates during drags and leaves the outline, snapping, undo and export
+unchanged. Platform hinting and display smoothing can change the final pixels.
+
+### Workspace data
+
 Axes, names, and metrics are exposed through the workspace document structure;
 the glyph list and cmap can grow through the add-glyph dialog. Components
 subscribe only to narrow atoms and selectors. An edit to `.notdef`, for

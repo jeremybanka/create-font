@@ -18,6 +18,7 @@ import {
 import {
 	Circle,
 	Group,
+	Image as CanvasImage,
 	type KonvaEventObject,
 	Layer,
 	Line,
@@ -185,6 +186,7 @@ import {
 	shouldStartMomentaryPreview,
 } from "./momentary-preview.ts"
 import { useSetter, useValue } from "@atom.io/react"
+import { pixelCoverage, pixelGridPath, pixelWindow } from "./pixel-preview.ts"
 import { useCanvasTheme } from "./use-canvas-theme.ts"
 import { useElementSize } from "./use-element-size.ts"
 import {
@@ -462,6 +464,8 @@ export function GlyphCanvas({
 	const selectedRuleIds = useValue(workspace.ui.selectedRuleIds)
 	const setSelectedRuleIds = useSetter(workspace.ui.selectedRuleIds)
 	const visualDebug = useValue(workspace.ui.visualDebug)
+	const pixelPpem = useValue(workspace.ui.pixelPpem)
+	const pixelOffset = useValue(workspace.ui.pixelOffset)
 	const compatibilityOffsetPixels = useValue(
 		workspace.ui.compatibilityGhostOffset,
 	)
@@ -928,6 +932,59 @@ export function GlyphCanvas({
 		) * 2
 	const worldScale = BASE_CANVAS_SCALE * view.zoom
 	const inverseScale = 1 / worldScale
+	const showPixels =
+		visualDebug["pixel-preview"] && !momentaryPreview && layer !== null
+	const originX = editingPosition?.x
+	const baseline = editingPosition?.baseline
+	const grid = useMemo(
+		() =>
+			showPixels && originX !== undefined && baseline !== undefined
+				? pixelWindow(
+						metrics.unitsPerEm,
+						pixelPpem,
+						pixelOffset,
+						worldScale,
+						view.x + originX * worldScale,
+						view.y + baseline * worldScale,
+						width,
+						height,
+					)
+				: null,
+		[
+			showPixels,
+			originX,
+			baseline,
+			metrics.unitsPerEm,
+			pixelPpem,
+			pixelOffset,
+			worldScale,
+			view.x,
+			view.y,
+			width,
+			height,
+		],
+	)
+	const gridPath = useMemo(
+		() => (grid && grid.step * worldScale >= 5 ? pixelGridPath(grid) : ""),
+		[grid, worldScale],
+	)
+	const pixels = useMemo(() => {
+		if (!grid) return null
+		const shape =
+			sharedGesturePreview?.kind === "shape"
+				? editorContourToPath(
+						shapeGeometry(
+							sharedGesturePreview.shape,
+							sharedGesturePreview.bounds,
+						),
+					)
+				: ""
+		return pixelCoverage(
+			combinedPreview.path + " " + shape,
+			grid,
+			palette.previewInk,
+		)
+	}, [grid, combinedPreview.path, sharedGesturePreview, palette.previewInk])
 	const resolveRulePoint = (
 		origin: Readonly<{ x: number; y: number }> | null,
 		candidate: Readonly<{ x: number; y: number }>,
@@ -4741,6 +4798,39 @@ export function GlyphCanvas({
 									y={editingPosition.baseline}
 									scaleY={-1}
 								>
+									{grid && pixels ? (
+										<Group name="pixel-preview" listening={false}>
+											<CanvasImage
+												name="pixel-coverage"
+												x={grid.x}
+												y={grid.y}
+												image={pixels}
+												width={grid.columns * grid.step}
+												height={grid.rows * grid.step}
+												opacity={0.64}
+												sceneFunc={(context, shape) => {
+													context.setAttr("imageSmoothingEnabled", false)
+													context.drawImage(
+														pixels,
+														0,
+														0,
+														shape.width(),
+														shape.height(),
+													)
+												}}
+											/>
+											{gridPath ? (
+												<Path
+													name="pixel-grid"
+													data={gridPath}
+													stroke={palette.guideStrong}
+													strokeWidth={inverseScale}
+													opacity={0.34}
+													fillEnabled={false}
+												/>
+											) : null}
+										</Group>
+									) : null}
 									{ruleMeasurements.map(({ rule, measurement }) => {
 										const selected = selectedRuleIds.includes(rule.id)
 										return (
@@ -5336,7 +5426,7 @@ export function GlyphCanvas({
 										name="glyph-fill-preview"
 										data={combinedPreview.path}
 										fill={palette.previewInk}
-										opacity={0.1}
+										opacity={pixels ? 0 : 0.1}
 										listening={false}
 									/>
 									{closedFontVectorObject ===
