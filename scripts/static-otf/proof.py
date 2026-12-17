@@ -5,6 +5,7 @@ import freetype as ft
 import uharfbuzz as hb
 from fontTools.pens.basePen import NullPen
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import AxisLimits, instantiateOTL
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
 
 FAMILIES = {"manufab": 9, "theia": 5, "segnavia": 8, "segnavia-italic": 8}
@@ -79,6 +80,12 @@ def verify(path, instance, vf, ps):
     assert sf["name"].getBestFamilyName() == vf["name"].getBestFamilyName()
     assert sf["name"].getBestSubFamilyName() == vf["name"].getDebugName(instance.subfamilyNameID)
     assert sf["OS/2"].usWeightClass == round(location["wght"])
+    # Normalize both encodings with the same writer. This covers even the
+    # positioning pairs, marks and substitutions absent from the samples.
+    reference = TTFont(path)
+    instantiateOTL(reference, AxisLimits(location).normalize(reference))
+    for tag in ("GDEF", "GPOS", "GSUB"):
+        assert reference[tag].compile(reference) == sf[tag].compile(sf), (ps, tag)
     cff = sf["CFF "].cff
     assert cff.major == 1 and cff.fontNames == [ps]
     top = cff.topDictIndex[0]
@@ -87,26 +94,31 @@ def verify(path, instance, vf, ps):
     va, ha = load(path, location)
     vb, hbfont = load(static, {})
     assert not vb.has_multiple_masters
-    diffs, advances = [], []
+    diff_total = ink_total = 0
+    advances = []
     for gid, name in enumerate(sf.getGlyphOrder()):
         cs = top.CharStrings[name]
         cs.draw(NullPen())
         assert cs.program[-1] == "endchar"
         assert "blend" not in cs.program and "vsindex" not in cs.program
         assert cs.width == sf["hmtx"][name][0]
+        if ps == "Manufab-Regular" and name in ("m", "O"):
+            # Three overlapping contours in m, one counter in O.
+            assert cs.program.count("rmoveto") == {"m": 1, "O": 2}[name]
         advances.append(abs(ha.get_glyph_h_advance(gid) - hbfont.get_glyph_h_advance(gid)))
         try:
             diff, ink = compare(mask(va, gid), mask(vb, gid))
         except AssertionError as exc:
             raise AssertionError((ps, name)) from exc
-        diffs.append((diff / max(1, ink), name, diff, ink))
+        diff_total += diff
+        ink_total += ink
     offsets = []
     for text in (SAMPLE, "Ta WA Yo LT AT VA V. Te AVATAR", "ff ffi ffl fl fi", "A\u0301 n\u0323 a\u0308"):
         a, b = shape(ha, text), shape(hbfont, text)
         assert [g[0] for g in a] == [g[0] for g in b]
         offsets.extend(abs(x-y) for ga, gb in zip(a, b) for x, y in zip(ga[1:], gb[1:]))
-    ratio = sum(d[2] for d in diffs) / sum(d[3] for d in diffs)
-    print(ps, len(diffs), max(advances), max(offsets), f"{ratio:.3%}", flush=True)
+    ratio = diff_total / ink_total
+    print(ps, len(advances), max(advances), max(offsets), f"{ratio:.3%}", flush=True)
     assert max(advances) == max(offsets) == 0
     assert ratio < 0.01
     if ps in ("Manufab-Razor", "Manufab-Regular", "Manufab-Bold"):
@@ -115,7 +127,7 @@ def verify(path, instance, vf, ps):
     expected = (1 if legacy.startswith("Bold") else 0) | (2 if legacy.endswith("Italic") else 0)
     assert sf["head"].macStyle & 3 == expected
     assert sf["OS/2"].fsSelection & 33 == (expected & 1) * 32 + (expected >> 1)
-    return (va, ha), (vb, hbfont), ratio, len(diffs)
+    return (va, ha), (vb, hbfont), ratio
 
 
 INK = "#19283b"
@@ -135,9 +147,8 @@ def specimen(page, pair, x, y, sample):
     for gid, advance, dx, dy in shape(font, sample):
         assert gid
         img, left, top = mask(face, gid, mono=False)
-        page.paste(INK, (round(cursor + dx * scale) + left, round(y - dy * scale) + top,
-                         round(cursor + dx * scale) + left + img.width,
-                         round(y - dy * scale) + top + img.height), img)
+        origin = (round(cursor + dx * scale) + left, round(y - dy * scale) + top)
+        page.paste(INK, origin, img)
         cursor += advance * scale
     assert cursor - x < 770
 
@@ -164,7 +175,7 @@ def main():
             ps = vf["name"].getDebugName(instance.postscriptNameID)
             assert ps not in names
             names.add(ps)
-            variable, static, ratio, n = verify(path, instance, vf, ps)
+            variable, static, ratio = verify(path, instance, vf, ps)
             y = 374 + i * (1820 // count)
             ImageDraw.Draw(page).line((80, y, 1900, y), fill="#b2c4cc", width=2)
             label(page, (80, y+36), vf["name"].getDebugName(instance.subfamilyNameID), 28)

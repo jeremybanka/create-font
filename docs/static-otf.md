@@ -29,7 +29,10 @@ dependencies pinned in `scripts/hinting/requirements.txt`.
 
 - FontTools checks style names, weight, style bits, CFF widths, hint data,
   glyph order and the absence of live variation data. Manufab Regular is
-  between the Razor and Bold masters.
+  between the Razor and Bold masters. Its `m` must have one contour and its
+  `O` must keep the counter. FontTools also instantiates the reference's
+  layout tables independently and re-encodes both sides for a byte comparison
+  of GDEF, GPOS and GSUB.
 - HarfBuzz checks every advance and compares glyph IDs and positions in
   samples covering kerning, ligatures and combining marks.
 - FreeType compares unhinted monochrome fills at 144 pixels per em. Each
