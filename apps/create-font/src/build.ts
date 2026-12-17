@@ -24,6 +24,7 @@ import {
 	type VariableFont,
 } from "@create-font/target"
 
+import { encodeWoff2 } from "./woff2.ts"
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
 import { glyphsAutomaticFeatureOverrides } from "./glyphs-features.ts"
 import { analyzeFontProjectFeatures } from "./fea-project.ts"
@@ -72,12 +73,36 @@ export async function buildProject(
 	format: BuildFormat = "ttf",
 	hinting: BuildHinting = "none",
 ): Promise<BuildResult> {
-	const compiled = await compileProject(rootInput, format, hinting)
+	const compiled = await compileProject(
+		rootInput,
+		format === "woff2" ? "cff2" : format,
+		hinting,
+	)
 	if (!compiled.ok) return compiled
 	const { root, font: built, bytes, warnings } = compiled
 
 	const directory = outputDirectory(root)
-	const fontFile = `${basename(root)}.${format === "cff2" ? "otf" : "ttf"}`
+	const extension = format === "cff2" ? "otf" : format
+	const fontFile = basename(root) + "." + extension
+	const outputs: [string, ...string[]] = [resolve(directory, fontFile)]
+	const contents: Uint8Array[] = []
+	// Finish compression before replacing any last-good font or package file.
+	if (format === "woff2") {
+		try {
+			contents.push(await encodeWoff2(bytes))
+		} catch (error) {
+			return failure(root, [
+				{
+					code: "build.woff2_failed",
+					message: error instanceof Error ? error.message : String(error),
+					path: outputs[0],
+					severity: "error",
+				},
+			])
+		}
+		outputs.push(resolve(directory, basename(root) + ".otf"))
+	}
+	contents.push(bytes)
 	const description = describeFontPackage(built, bytes, {
 		family: compiled.family,
 		version: compiled.version,
@@ -87,8 +112,6 @@ export async function buildProject(
 		fontFile,
 		Number(built.style.weightClass),
 	)
-	const outputs: [string, ...string[]] = [resolve(directory, fontFile)]
-	const contents: Uint8Array[] = [bytes]
 	for (const [name, text] of [
 		[`font.css`, files.css],
 		[`font.css.d.ts`, files.cssDts],
@@ -129,7 +152,7 @@ export async function buildProject(
  */
 export async function compileProject(
 	rootInput: string = process.cwd(),
-	format: BuildFormat = "ttf",
+	format: Exclude<BuildFormat, "woff2"> = "ttf",
 	hinting: BuildHinting = "none",
 ): Promise<CompiledProject | BuildFailure> {
 	const root = resolve(rootInput)

@@ -91,10 +91,15 @@ export function fontPackageFiles(
 ): FontPackageFiles {
 	const weight = description.axes[`wght`]
 	const width = description.axes[`wdth`]
+	const format = fontFile.endsWith(".woff2")
+		? "woff2"
+		: fontFile.endsWith(".otf")
+			? "opentype"
+			: "truetype"
 	const css = [
 		`@font-face {`,
 		`\tfont-family: ${JSON.stringify(description.family)};`,
-		`\tsrc: url(${JSON.stringify(`./${fontFile}`)}) format("${fontFile.endsWith(".otf") ? "opentype" : "truetype"}");`,
+		`\tsrc: url(${JSON.stringify(`./${fontFile}`)}) format("${format}");`,
 		`\tfont-weight: ${weight === undefined ? weightClass : `${weight.min} ${weight.max}`};`,
 		...(width === undefined
 			? []

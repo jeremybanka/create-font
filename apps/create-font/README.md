@@ -80,6 +80,12 @@ and layout. Use `--format=ttf` for explicit TrueType output. The workspace
 API accepts the same choice with `POST /api/build?format=cff2`.
 See the [Manufab proof](../../docs/variable-export-proof.md) for a comparison.
 
+Use `font build [name] --format=woff2` or `POST /api/build?format=woff2`
+for web delivery. This writes both a variable CFF2 `.otf` and a compressed
+`.woff2` from one compilation. The stylesheet references the webfont. Both
+files honor `--hinting=auto` (or `&hinting=auto` in the API). See the
+[download sizes and browser checks](../../docs/woff2.md).
+
 For small text, try `font build [name] --format=cff2 --hinting=auto` or
 `POST /api/build?format=cff2&hinting=auto`. This embeds alignment and stem
 hints in the same variable file used by the stylesheet. Use `--hinting=none`
@@ -88,12 +94,13 @@ so save a copy before comparing them. Requesting automatic hints for TrueType
 fails before writing. The editor preview stays unhinted.
 See the [small-text proofs](../../docs/hinting.md) for renderer differences.
 
-The build writes these files to the project's `dist/` directory. Building both
-formats keeps the two fonts and refreshes the shared CSS and metadata for the
-last build. Projects with explicit npm export maps can add an `.otf` entry
-to expose the binary directly.
+The build writes these files to the project's `dist/` directory. Switching
+formats keeps the existing binaries and refreshes the shared CSS and metadata for the
+last build. Projects with explicit npm export maps can add `.otf` and `.woff2` entries
+to expose the binaries directly.
 
-- `<project>.ttf` or `<project>.otf`, named after the project directory
+- `<project>.ttf` or `<project>.otf`, named after the project directory,
+  plus `<project>.woff2` for web builds
 - `font.css`, an `@font-face` rule with a relative `url()` that bundlers
   resolve and hash, covering the `wght` and `wdth` axis ranges, and
   `font.css.d.ts`, so TypeScript accepts the stylesheet import;
