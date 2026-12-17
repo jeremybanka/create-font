@@ -1,0 +1,19 @@
+{
+	"export": false,
+	"id": "glyph:braceleft",
+	"layers": [
+		{
+			"advanceWidth": 600,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 600,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "braceleft"
+}

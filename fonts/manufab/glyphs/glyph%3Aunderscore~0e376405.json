@@ -1,0 +1,81 @@
+{
+	"export": true,
+	"id": "glyph:underscore",
+	"layers": [
+		{
+			"advanceWidth": 540,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:underscore:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:underscore:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 550,
+							"y": -150
+						},
+						{
+							"id": "point:underscore:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 550,
+							"y": -21
+						},
+						{
+							"id": "point:underscore:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": -10,
+							"y": -21
+						},
+						{
+							"id": "point:underscore:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": -10,
+							"y": -150
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:underscore:m002:0",
+					"points": [
+						{
+							"id": "point:underscore:m002:0:0",
+							"mode": "hard",
+							"x": 610,
+							"y": -30
+						},
+						{
+							"id": "point:underscore:m002:0:1",
+							"mode": "hard",
+							"x": 610,
+							"y": -21
+						},
+						{
+							"id": "point:underscore:m002:0:2",
+							"mode": "hard",
+							"x": -10,
+							"y": -21
+						},
+						{
+							"id": "point:underscore:m002:0:3",
+							"mode": "hard",
+							"x": -10,
+							"y": -30
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "underscore"
+}

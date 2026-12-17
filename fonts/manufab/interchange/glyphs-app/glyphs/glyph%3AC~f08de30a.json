@@ -1,0 +1,33 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:C",
+	"layers": [
+		{ "layerId": "3EE564BB-C759-4107-843B-67A1C852E843" },
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"666 -20 OFFCURVE",
+							"810 121 OFFCURVE",
+							"810 315 CURVE SMOOTH",
+							"810 510 OFFCURVE",
+							"662 650 OFFCURVE",
+							"460 650 CURVE SMOOTH",
+							"258 650 OFFCURVE",
+							"110 510 OFFCURVE",
+							"110 315 CURVE SMOOTH",
+							"110 121 OFFCURVE",
+							"254 -20 OFFCURVE",
+							"460 -20 CURVE SMOOTH"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-10 06:07:14 +0000" },
+	"version": 1
+}

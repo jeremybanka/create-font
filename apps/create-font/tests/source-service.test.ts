@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process"
 import {
-	cp,
 	mkdir,
 	mkdtemp,
 	readFile,
@@ -37,6 +36,7 @@ import {
 	isSafeFontProjectId,
 	selectFontProject,
 } from "../src/workspace.ts"
+import { writeTestFont } from "./test-font.ts"
 
 const temporaryRoots: string[] = []
 const execFileAsync = promisify(execFile)
@@ -61,17 +61,13 @@ function revisionForText(text: string): string {
 	return `sha256:${createHash(`sha256`).update(text).digest(`hex`)}`
 }
 
-async function copyDevelopmentFont() {
+async function createTestWorkspace() {
 	const root = await mkdtemp(resolve(tmpdir(), `create-font-source-`))
 	temporaryRoots.push(root)
 	const fontsRoot = resolve(root, `fonts`)
-	await cp(
-		resolve(import.meta.dirname, `../../../fonts/workbench-sans`),
-		resolve(fontsRoot, `workbench-sans`),
-		{ recursive: true },
-	)
+	await writeTestFont(resolve(fontsRoot, `test-font`))
 	return {
-		projectRoot: resolve(fontsRoot, `workbench-sans`),
+		projectRoot: resolve(fontsRoot, `test-font`),
 		workspaceRoot: root,
 	}
 }
@@ -98,24 +94,24 @@ describe(`font workspace discovery`, () => {
 	})
 
 	it(`discovers and selects projects below fonts/`, async () => {
-		const { workspaceRoot } = await copyDevelopmentFont()
+		const { workspaceRoot } = await createTestWorkspace()
 
 		expect(await discoverFontProjects(workspaceRoot)).toEqual([
 			expect.objectContaining({
-				name: `workbench-sans`,
-				path: `fonts/workbench-sans`,
+				name: `test-font`,
+				path: `fonts/test-font`,
 			}),
 		])
 		expect(await selectFontProject(workspaceRoot)).toEqual(
-			expect.objectContaining({ name: `workbench-sans` }),
+			expect.objectContaining({ name: `test-font` }),
 		)
 	})
 
 	it(`selects the working directory when it is a font project`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 
 		expect(await selectFontProject(projectRoot)).toEqual({
-			name: `workbench-sans`,
+			name: `test-font`,
 			path: `.`,
 			root: projectRoot,
 		})
@@ -143,7 +139,7 @@ describe(`font workspace discovery`, () => {
 
 describe(`filesystem font source service`, () => {
 	it(`compares the complete working source with HEAD and arbitrary immutable refs`, async () => {
-		const { projectRoot, workspaceRoot } = await copyDevelopmentFont()
+		const { projectRoot, workspaceRoot } = await createTestWorkspace()
 		const featurePath = resolve(projectRoot, `features`, `nested`, `layout.fea`)
 		await mkdir(resolve(featurePath, `..`), { recursive: true })
 		await writeFile(featurePath, `feature liga { sub A O by O; } liga;\n`)
@@ -167,8 +163,8 @@ describe(`filesystem font source service`, () => {
 		await writeFile(
 			namesPath,
 			(await readFile(namesPath, `utf8`)).replace(
-				`Workbench Sans`,
-				`Workbench Review Sans`,
+				`Create Font O`,
+				`Fixture Review Sans`,
 			),
 		)
 		const working = await source.readComparison?.({ baseRef: `HEAD` })
@@ -196,7 +192,7 @@ describe(`filesystem font source service`, () => {
 			(await source.readComparison?.({ baseRef: `HEAD` }))?.changes,
 		).toEqual([expect.objectContaining({ paths: [`names.json`] })])
 
-		await git(workspaceRoot, `add`, `fonts/workbench-sans/names.json`)
+		await git(workspaceRoot, `add`, `fonts/test-font/names.json`)
 		await git(workspaceRoot, `commit`, `-m`, `Rename font`)
 		const refs = await source.readComparison?.({
 			baseRef: `HEAD~1`,
@@ -209,7 +205,7 @@ describe(`filesystem font source service`, () => {
 	}, 30_000)
 
 	it(`rejects invalid refs without treating them as Git options`, async () => {
-		const { projectRoot, workspaceRoot } = await copyDevelopmentFont()
+		const { projectRoot, workspaceRoot } = await createTestWorkspace()
 		await initializeGitRepository(workspaceRoot)
 		const source = await createFileSystemSourceService(projectRoot)
 		await expect(
@@ -220,7 +216,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`commits exactly nominated units and leaves other working changes intact`, async () => {
-		const { projectRoot, workspaceRoot } = await copyDevelopmentFont()
+		const { projectRoot, workspaceRoot } = await createTestWorkspace()
 		await initializeGitRepository(workspaceRoot)
 		const source = await createFileSystemSourceService(projectRoot)
 		const namesPath = resolve(projectRoot, `names.json`)
@@ -232,8 +228,8 @@ describe(`filesystem font source service`, () => {
 		await writeFile(
 			namesPath,
 			(await readFile(namesPath, `utf8`)).replace(
-				`Workbench Sans`,
-				`Workbench Commit Sans`,
+				`Create Font O`,
+				`Fixture Commit Sans`,
 			),
 		)
 		const glyphAbsolute = resolve(projectRoot, glyphPath as string)
@@ -254,13 +250,13 @@ describe(`filesystem font source service`, () => {
 		expect(result?.commit).toBe(await git(workspaceRoot, `rev-parse`, `HEAD`))
 		expect(
 			await git(workspaceRoot, `diff`, `--name-only`, `HEAD`, `--`, `fonts`),
-		).toBe(`fonts/workbench-sans/${glyphPath}`)
+		).toBe(`fonts/test-font/${glyphPath}`)
 		expect(
-			await git(workspaceRoot, `show`, `HEAD:fonts/workbench-sans/names.json`),
-		).toContain(`Workbench Commit Sans`)
+			await git(workspaceRoot, `show`, `HEAD:fonts/test-font/names.json`),
+		).toContain(`Fixture Commit Sans`)
 	})
 	it(`reports project-load phases and their operation triggers`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const diagnostics: SourceProjectLoadDiagnostic[] = []
 		const source = await createFileSystemSourceService(projectRoot, {
 			onProjectLoad: (diagnostic) => diagnostics.push(diagnostic),
@@ -284,7 +280,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`ignores project-load diagnostic observer failures`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot, {
 			onProjectLoad: () => {
 				throw new Error(`diagnostic observer failure`)
@@ -297,7 +293,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`returns one coherent snapshot where legacy fan-out can tear`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const diagnostics: SourceProjectLoadDiagnostic[] = []
 		const source = await createFileSystemSourceService(projectRoot, {
 			onProjectLoad: (diagnostic) => diagnostics.push(diagnostic),
@@ -313,8 +309,8 @@ describe(`filesystem font source service`, () => {
 		await writeFile(
 			namesPath,
 			namesText.replace(
-				`"family": "Workbench Sans Text"`,
-				`"family": "Workbench Sans Snapshot"`,
+				`"family": "Create Font O Razor"`,
+				`"family": "Fixture Sans Snapshot"`,
 			),
 		)
 		const legacyNames = await source.readUnit(`names.json`)
@@ -349,7 +345,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`reads only source directories, so the project can be a workspace package`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const before = await (
 			await createFileSystemSourceService(projectRoot)
 		).readManifest()
@@ -374,14 +370,14 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`reads a validated project and writes one revisioned unit`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const manifest = await source.readManifest()
 		const names = await source.readUnit(`names.json`)
 
 		expect(manifest.units.length).toBeGreaterThan(20)
 		expect(names.value).toEqual(
-			expect.objectContaining({ family: `Workbench Sans Text` }),
+			expect.objectContaining({ family: `Create Font O Razor` }),
 		)
 
 		const updated = await source.writeUnit({
@@ -390,23 +386,23 @@ describe(`filesystem font source service`, () => {
 			path: `names.json`,
 			value: {
 				...(names.value as Record<string, string>),
-				family: `Workbench Sans Test`,
+				family: `Fixture Sans Test`,
 			},
 		})
 
 		expect(updated.revision).not.toBe(names.revision)
 		expect(updated.value).toEqual(
-			expect.objectContaining({ family: `Workbench Sans Test` }),
+			expect.objectContaining({ family: `Fixture Sans Test` }),
 		)
 		expect(
 			await readFile(resolve(projectRoot, `names.json`), `utf8`),
-		).toContain(`"family": "Workbench Sans Test"`)
+		).toContain(`"family": "Fixture Sans Test"`)
 		const finalText = await readFile(resolve(projectRoot, `names.json`), `utf8`)
 		expect(updated.revision).toBe(revisionForText(finalText))
 	})
 
 	it(`formats Adobe feature writes before hashing and persistence`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const feature = await source.readUnit(`features/layout.fea`)
 		const updated = await source.writeUnit({
@@ -425,7 +421,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`aborts a complete transaction when feature formatting fails`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const names = await source.readUnit(`names.json`)
 		const feature = await source.readUnit(`features/layout.fea`)
@@ -457,7 +453,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`rejects stale revisions and invalid whole-project updates`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const names = await source.readUnit(`names.json`)
 		const masters = await source.readUnit(`masters/index.json`)
@@ -468,7 +464,7 @@ describe(`filesystem font source service`, () => {
 			path: names.path,
 			value: {
 				...(names.value as Record<string, string>),
-				family: `Workbench Sans Changed`,
+				family: `Fixture Sans Changed`,
 			},
 		})
 		await expect(
@@ -495,7 +491,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`commits related units through one transaction`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const names = await source.readUnit(`names.json`)
 		const style = await source.readUnit(`style.json`)
@@ -533,7 +529,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`publishes a durable RPC write as an ordered unit delta`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const names = await source.readUnit(`names.json`)
 		let unsubscribe = (): void => undefined
@@ -553,7 +549,7 @@ describe(`filesystem font source service`, () => {
 					path: names.path,
 					value: {
 						...(names.value as Record<string, string>),
-						family: `Workbench Delta Sans`,
+						family: `Fixture Delta Sans`,
 					},
 				},
 			],
@@ -571,7 +567,7 @@ describe(`filesystem font source service`, () => {
 	})
 
 	it(`publishes validated source changes made outside the RPC`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const before = await source.readManifest()
 		let unsubscribe = (): void => undefined
@@ -587,8 +583,8 @@ describe(`filesystem font source service`, () => {
 		await writeFile(
 			namesPath,
 			namesText.replace(
-				`"family": "Workbench Sans Text"`,
-				`"family": "Workbench Sans External"`,
+				`"family": "Create Font O Razor"`,
+				`"family": "Fixture Sans External"`,
 			),
 		)
 
@@ -609,17 +605,17 @@ describe(`filesystem font source service`, () => {
 			expect.objectContaining({
 				path: `names.json`,
 				value: expect.objectContaining({
-					family: `Workbench Sans External`,
+					family: `Fixture Sans External`,
 				}),
 			}),
 		])
 		expect((await source.readUnit(`names.json`)).value).toEqual(
-			expect.objectContaining({ family: `Workbench Sans External` }),
+			expect.objectContaining({ family: `Fixture Sans External` }),
 		)
 	})
 
 	it(`loads and compiles printable ASCII with the f_i ligature`, async () => {
-		const { projectRoot } = await copyDevelopmentFont()
+		const { projectRoot } = await createTestWorkspace()
 		const source = await createFileSystemSourceService(projectRoot)
 		const manifest = await source.readManifest()
 		expect(manifest.units.map(({ path }) => path)).toContain(
@@ -655,7 +651,7 @@ describe(`filesystem font source service`, () => {
 			})
 		}
 
-		expect(assembled.value.names.family).toBe(`Workbench Sans Text`)
+		expect(assembled.value.names.family).toBe(`Create Font O Razor`)
 		expect(assembled.value.cmap).toHaveLength(95)
 		expect(assembled.value.cmap.map(({ codePoint }) => codePoint)).toEqual(
 			Array.from({ length: 95 }, (_, index) => 0x20 + index),
@@ -669,7 +665,7 @@ describe(`filesystem font source service`, () => {
 		)
 		expect(ligature).toMatchObject({ id: `glyph:f_i`, export: true })
 		expect(ligature?.layers.map((layer) => layer.contours.length)).toEqual([
-			7, 7,
+			2, 2,
 		])
 		expect(
 			assembled.value.cmap.some((entry) => entry.glyphId === `glyph:f_i`),
@@ -707,7 +703,7 @@ describe(`filesystem font source service`, () => {
 			input,
 		)
 
-		const editor = createFontEditorState({ key: `test/workbench-sans` })
+		const editor = createFontEditorState({ key: `test/test-font` })
 		editor.actions.load(assembled.value)
 		const compilation = editor.read.compilation()
 		expect(compilation.stage).toBe(`compiled`)

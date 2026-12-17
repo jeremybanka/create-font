@@ -1,0 +1,201 @@
+{
+	"export": true,
+	"id": "glyph:bracketleft",
+	"layers": [
+		{
+			"advanceWidth": 500,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 90,
+							"y": -200
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 234,
+							"y": -200
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 234,
+							"y": 900
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 90,
+							"y": 900
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:1",
+					"points": [
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:1:0",
+							"mode": "hard",
+							"x": 470,
+							"y": 765
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:1:1",
+							"mode": "hard",
+							"x": 470,
+							"y": 900
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:1:2",
+							"mode": "hard",
+							"x": 90,
+							"y": 900
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:1:3",
+							"mode": "hard",
+							"x": 90,
+							"y": 765
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:2",
+					"points": [
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:2:0",
+							"mode": "hard",
+							"x": 470,
+							"y": -200
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:2:1",
+							"mode": "hard",
+							"x": 470,
+							"y": -65
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:2:2",
+							"mode": "hard",
+							"x": 90,
+							"y": -65
+						},
+						{
+							"id": "point:bracketleft:3EE564BB-C759-4107-843B-67A1C852E843:2:3",
+							"mode": "hard",
+							"x": 90,
+							"y": -200
+						}
+					]
+				}
+			],
+			"leftSideBearing": 90,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 600,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bracketleft:m002:0",
+					"points": [
+						{
+							"id": "point:bracketleft:m002:0:0",
+							"mode": "hard",
+							"x": 160,
+							"y": -200
+						},
+						{
+							"id": "point:bracketleft:m002:0:1",
+							"mode": "hard",
+							"x": 170,
+							"y": -200
+						},
+						{
+							"id": "point:bracketleft:m002:0:2",
+							"mode": "hard",
+							"x": 170,
+							"y": 830
+						},
+						{
+							"id": "point:bracketleft:m002:0:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 830
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:bracketleft:m002:1",
+					"points": [
+						{
+							"id": "point:bracketleft:m002:1:0",
+							"mode": "hard",
+							"x": 520,
+							"y": 819
+						},
+						{
+							"id": "point:bracketleft:m002:1:1",
+							"mode": "hard",
+							"x": 520,
+							"y": 830
+						},
+						{
+							"id": "point:bracketleft:m002:1:2",
+							"mode": "hard",
+							"x": 160,
+							"y": 830
+						},
+						{
+							"id": "point:bracketleft:m002:1:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 819
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:bracketleft:m002:2",
+					"points": [
+						{
+							"id": "point:bracketleft:m002:2:0",
+							"mode": "hard",
+							"x": 520,
+							"y": -200
+						},
+						{
+							"id": "point:bracketleft:m002:2:1",
+							"mode": "hard",
+							"x": 520,
+							"y": -189
+						},
+						{
+							"id": "point:bracketleft:m002:2:2",
+							"mode": "hard",
+							"x": 160,
+							"y": -189
+						},
+						{
+							"id": "point:bracketleft:m002:2:3",
+							"mode": "hard",
+							"x": 160,
+							"y": -200
+						}
+					]
+				}
+			],
+			"leftSideBearing": 160,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "bracketleft"
+}

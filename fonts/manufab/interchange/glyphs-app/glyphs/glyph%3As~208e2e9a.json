@@ -1,0 +1,62 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:s",
+	"layers": [
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"493 -30 OFFCURVE",
+							"610 95 OFFCURVE",
+							"610 250 CURVE SMOOTH",
+							"610 405 OFFCURVE",
+							"493 530 OFFCURVE",
+							"325 530 CURVE SMOOTH",
+							"157 530 OFFCURVE",
+							"40 405 OFFCURVE",
+							"40 250 CURVE SMOOTH",
+							"40 95 OFFCURVE",
+							"157 -30 OFFCURVE",
+							"325 -30 CURVE SMOOTH"
+						]
+					}
+				]
+			},
+			"layerId": "3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"528 -30 OFFCURVE",
+							"645 95 OFFCURVE",
+							"645 250 CURVE SMOOTH",
+							"645 405 OFFCURVE",
+							"528 530 OFFCURVE",
+							"360 530 CURVE SMOOTH",
+							"192 530 OFFCURVE",
+							"75 405 OFFCURVE",
+							"75 250 CURVE SMOOTH",
+							"75 95 OFFCURVE",
+							"192 -30 OFFCURVE",
+							"360 -30 CURVE SMOOTH"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-05 20:32:31 +0000" },
+	"smoothNodes": [
+		"point:s:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+		"point:s:3EE564BB-C759-4107-843B-67A1C852E843:0:10",
+		"point:s:m002:0:3",
+		"point:s:m002:0:10"
+	],
+	"version": 1
+}

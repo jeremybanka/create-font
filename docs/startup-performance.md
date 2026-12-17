@@ -29,7 +29,7 @@ the Bun version as well when measuring the optional Bun compatibility path.
 For a development profile:
 
 ```sh
-node apps/create-font/src/font-cli.ts dev workbench-sans --root=. --port=4173
+node apps/create-font/src/font-cli.ts dev manufab --root=. --port=4173
 ```
 
 Use another unoccupied loopback port when 4173 is already in use. Open the URL
@@ -51,7 +51,7 @@ long-task entries are needed to explain the headline durations.
 Profile the server-side source service separately from HTTP and browser work:
 
 ```sh
-node apps/create-font/scripts/profile-source-service.ts fonts/workbench-sans
+node apps/create-font/scripts/profile-source-service.ts fonts/manufab
 ```
 
 This opt-in diagnostic records why each complete project load occurred and
@@ -70,8 +70,10 @@ supplied, and observer failures are isolated from source loading.
   is not a latency distribution.
 - Profile both `font dev` and the built `dist/public` application. Report server
   process readiness separately.
-- Keep `workbench-sans` as the checked-in comparison fixture, then repeat with a
-  documented larger project. Always report source-unit count and source bytes.
+- Start with `manufab`, a small family with curved outlines and two masters.
+  Repeat with `theia` to measure a larger project with components and anchors.
+  Record source-unit counts and source bytes. Compare runs on the same family
+  and revision. Historical Workbench Sans captures used a different workload.
 
 For a sampling trace, start the browser performance trace before `page.goto`,
 stop it only after `editor-usable`, and correlate the trace with the named

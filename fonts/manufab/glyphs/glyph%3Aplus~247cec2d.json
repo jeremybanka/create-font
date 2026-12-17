@@ -1,0 +1,101 @@
+{
+	"export": true,
+	"id": "glyph:plus",
+	"layers": [
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:plus:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"points": [
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:0:0",
+							"mode": "hard",
+							"x": 263,
+							"y": 0
+						},
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:0:1",
+							"mode": "hard",
+							"x": 417,
+							"y": 0
+						},
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:0:2",
+							"mode": "hard",
+							"x": 417,
+							"y": 700
+						},
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:0:3",
+							"mode": "hard",
+							"x": 263,
+							"y": 700
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:plus:3EE564BB-C759-4107-843B-67A1C852E843:1",
+					"points": [
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:1:0",
+							"mode": "hard",
+							"x": 700,
+							"y": 283
+						},
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:1:1",
+							"mode": "hard",
+							"x": 700,
+							"y": 427
+						},
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:1:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 427
+						},
+						{
+							"id": "point:plus:3EE564BB-C759-4107-843B-67A1C852E843:1:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 283
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 700,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:plus:m002:0",
+					"points": [
+						{ "id": "point:plus:m002:0:0", "mode": "hard", "x": 335, "y": 0 },
+						{ "id": "point:plus:m002:0:1", "mode": "hard", "x": 345, "y": 0 },
+						{ "id": "point:plus:m002:0:2", "mode": "hard", "x": 345, "y": 630 },
+						{ "id": "point:plus:m002:0:3", "mode": "hard", "x": 335, "y": 630 }
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:plus:m002:1",
+					"points": [
+						{ "id": "point:plus:m002:1:0", "mode": "hard", "x": 700, "y": 310 },
+						{ "id": "point:plus:m002:1:1", "mode": "hard", "x": 700, "y": 320 },
+						{ "id": "point:plus:m002:1:2", "mode": "hard", "x": 0, "y": 320 },
+						{ "id": "point:plus:m002:1:3", "mode": "hard", "x": 0, "y": 310 }
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "plus"
+}

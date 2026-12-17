@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 import { execFile } from "node:child_process"
-import { cp, mkdtemp, readFile, rm } from "node:fs/promises"
+import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 import { promisify } from "node:util"
 
 import type {
@@ -26,6 +26,7 @@ import { createFileSystemSourceService } from "../src/source-service.ts"
 import { mountEditor } from "../../../packages/create-font/editor/src/browser.ts"
 import { createEditorWorkspace } from "../../../packages/create-font/editor/src/editor-workspace.ts"
 import { GlyphCanvas } from "../../../packages/create-font/editor/src/GlyphCanvas.tsx"
+import { writeTestFont } from "./test-font.ts"
 
 const execFileAsync = promisify(execFile)
 const requireFromRenderer = createRequire(
@@ -191,13 +192,7 @@ describe(`create-font filesystem observability`, () => {
 		stubBrowserLayout()
 		const root = await mkdtemp(join(tmpdir(), `create-font-observability-`))
 		roots.push(root)
-		await cp(
-			resolve(import.meta.dirname, `../../../fonts/workbench-sans`),
-			root,
-			{
-				recursive: true,
-			},
-		)
+		await writeTestFont(root)
 		await execFileAsync(`git`, [`init`, `--quiet`], { cwd: root })
 		await execFileAsync(`git`, [`add`, `names.json`], { cwd: root })
 		await execFileAsync(
@@ -334,13 +329,7 @@ describe(`create-font filesystem observability`, () => {
 			join(tmpdir(), `create-font-glyph-observability-`),
 		)
 		roots.push(root)
-		await cp(
-			resolve(import.meta.dirname, `../../../fonts/workbench-sans`),
-			root,
-			{
-				recursive: true,
-			},
-		)
+		await writeTestFont(root)
 		await execFileAsync(`git`, [`init`, `--quiet`], { cwd: root })
 		await execFileAsync(`git`, [`add`, `.`], { cwd: root })
 		await execFileAsync(
@@ -367,8 +356,7 @@ describe(`create-font filesystem observability`, () => {
 		const oGlyphId = editorSource.cmap.find(
 			(entry) => entry.codePoint === `O`.codePointAt(0),
 		)?.glyphId
-		if (oGlyphId === undefined)
-			throw new Error(`Workbench Sans has no O glyph.`)
+		if (oGlyphId === undefined) throw new Error(`Test font has no O glyph.`)
 		workspace.font.silo.setState(workspace.ui.previewText, `O`)
 		workspace.actions.enterGlyphEdit(0, oGlyphId)
 		const originalLayer = workspace.font.silo.getState(workspace.ui.activeLayer)

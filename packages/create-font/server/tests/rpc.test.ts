@@ -330,7 +330,7 @@ describe(`create-font workspace RPC`, () => {
 						{
 							expectedRevision: `names-1`,
 							path: `names.json`,
-							value: { family: `Workbench Sans` },
+							value: { family: `Fixture Sans` },
 						},
 						{
 							expectedRevision: `style-1`,

@@ -8,6 +8,7 @@ import {
 	layoutFeatureTags,
 	type FontPackageDescription,
 } from "../src/font-package.ts"
+import { writeTestFont } from "./test-font.ts"
 
 const description: FontPackageDescription = {
 	family: `Example Mono`,
@@ -72,16 +73,12 @@ describe(`font package files`, () => {
 describe(`layout feature tags`, () => {
 	it(`lists a built font's layout features`, async () => {
 		const { buildProject } = await import(`../src/build.ts`)
-		const { cp, mkdtemp, rm } = await import(`node:fs/promises`)
+		const { mkdtemp, rm } = await import(`node:fs/promises`)
 		const { tmpdir } = await import(`node:os`)
 		const workspace = await mkdtemp(resolve(tmpdir(), `create-font-package-`))
 		try {
-			const root = resolve(workspace, `fonts`, `workbench-sans`)
-			await cp(
-				resolve(import.meta.dirname, `../../../fonts/workbench-sans`),
-				root,
-				{ recursive: true },
-			)
+			const root = resolve(workspace, `fonts`, `test-font`)
+			await writeTestFont(root)
 			const built = await buildProject(root)
 			expect(built.ok).toBe(true)
 			if (!built.ok) return

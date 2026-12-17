@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process"
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { promisify } from "node:util"
@@ -10,21 +10,16 @@ import { buildProject } from "../src/build.ts"
 import { runCreateFontCli } from "../src/create-font-cli.ts"
 import { createFileSystemSourceService } from "../src/source-service.ts"
 import { discoverFontProjects } from "../src/workspace.ts"
+import { writeTestFont } from "./test-font.ts"
 
 const execFileAsync = promisify(execFile)
 const temporaryRoots: string[] = []
 
-async function copyWorkbenchSans(): Promise<string> {
+async function createTestProject(): Promise<string> {
 	const workspaceRoot = await mkdtemp(resolve(tmpdir(), `create-font-build-`))
 	temporaryRoots.push(workspaceRoot)
-	const projectRoot = resolve(workspaceRoot, `fonts`, `workbench-sans`)
-	await cp(
-		resolve(import.meta.dirname, `../../../fonts/workbench-sans`),
-		projectRoot,
-		{
-			recursive: true,
-		},
-	)
+	const projectRoot = resolve(workspaceRoot, `fonts`, `test-font`)
+	await writeTestFont(projectRoot)
 	return projectRoot
 }
 
@@ -78,7 +73,7 @@ function checksum(bytes: Uint8Array): number {
 
 describe(`buildProject`, () => {
 	it(`compiles feature files into a conventional GSUB table`, async () => {
-		const root = await copyWorkbenchSans()
+		const root = await createTestProject()
 		await mkdir(resolve(root, `features`, `nested`), { recursive: true })
 		await writeFile(
 			resolve(root, `features`, `nested`, `layout.fea`),
@@ -107,7 +102,7 @@ describe(`buildProject`, () => {
 		expect(checksum(bytes)).toBe(0xb1b0_afba)
 	})
 	it(`generates automatic features from glyph names in native projects`, async () => {
-		const root = await copyWorkbenchSans()
+		const root = await createTestProject()
 		const indexPath = resolve(root, `glyphs`, `index.json`)
 		const index = JSON.parse(await readFile(indexPath, `utf8`)) as {
 			id: string
@@ -133,8 +128,8 @@ describe(`buildProject`, () => {
 		expect(gsubFeatureTags(bytes)).toEqual([`aalt`, `liga`, `salt`, `ss01`])
 	})
 
-	it(`builds Workbench Sans deterministically through the complete pipeline`, async () => {
-		const root = await copyWorkbenchSans()
+	it(`builds the test font deterministically through the complete pipeline`, async () => {
+		const root = await createTestProject()
 		const first = await buildProject(root)
 		expect(first.ok).toBe(true)
 		if (!first.ok) return
@@ -142,7 +137,7 @@ describe(`buildProject`, () => {
 		// after the project, and the files that describe it.
 		expect(first.outputs).toEqual(
 			[
-				`workbench-sans.ttf`,
+				`test-font.ttf`,
 				`font.css`,
 				`font.css.d.ts`,
 				`index.js`,
@@ -178,7 +173,7 @@ describe(`buildProject`, () => {
 	})
 
 	it(`dates head.modified from the last commit to the font's directory`, async () => {
-		const root = await copyWorkbenchSans()
+		const root = await createTestProject()
 		const headDates = async (fontRoot = root) => {
 			const result = await buildProject(fontRoot)
 			if (!result.ok) throw new Error(`build failed`)
@@ -240,7 +235,7 @@ describe(`buildProject`, () => {
 		await git(1_798_848_000, `commit`, `-qm`, `Edit something else`)
 		expect(await headDates()).toEqual(committed(1_798_761_600))
 		// 2027-01-03: a commit to the font moves it.
-		await writeFile(resolve(root, `README.md`), `Workbench Sans.\n`)
+		await writeFile(resolve(root, `README.md`), `Test font.\n`)
 		await git(1_798_934_400, `add`, `fonts`)
 		await git(1_798_934_400, `commit`, `-qm`, `Edit the font`)
 		expect(await headDates()).toEqual(committed(1_798_934_400))
@@ -258,7 +253,7 @@ describe(`buildProject`, () => {
 	})
 
 	it(`preserves the last successful artifact when source validation fails`, async () => {
-		const root = await copyWorkbenchSans()
+		const root = await createTestProject()
 		const built = await buildProject(root)
 		expect(built.ok).toBe(true)
 		if (!built.ok) return
@@ -267,7 +262,7 @@ describe(`buildProject`, () => {
 		const names = await readFile(namesPath, `utf8`)
 		await writeFile(
 			namesPath,
-			names.replace(`"family": "Workbench Sans Text"`, `"family": ""`),
+			names.replace(`"family": "Create Font O Razor"`, `"family": ""`),
 		)
 
 		const failed = await buildProject(root)

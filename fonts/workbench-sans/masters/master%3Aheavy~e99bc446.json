@@ -1,7 +1,0 @@
-{
-	"id": "master:heavy",
-	"kind": "source",
-	"location": { "axis:wght": 800 },
-	"name": "Heavy",
-	"support": { "kind": "non-intermediate" }
-}

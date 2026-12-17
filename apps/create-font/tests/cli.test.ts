@@ -269,11 +269,11 @@ describe(`font CLI`, () => {
 		])
 
 		const projects = await fontCli.complete({
-			words: [`build`, `--root=../..`, `work`],
+			words: [`build`, `--root=../..`, `manu`],
 		})
 		expect(projects.candidates).toContainEqual({
-			description: `fonts/workbench-sans`,
-			value: `workbench-sans`,
+			description: `fonts/manufab`,
+			value: `manufab`,
 		})
 
 		const directories = await fontCli.complete({
@@ -332,13 +332,13 @@ describe(`font CLI`, () => {
 	it(`builds a selected font and prints its artifact path`, async () => {
 		const captured = captureIo()
 		const exitCode = await runFontCli(
-			[`node`, `font`, `build`, `workbench-sans`, `--root`, `../..`],
+			[`node`, `font`, `build`, `manufab`, `--root`, `../..`],
 			captured.io,
 		)
 
 		expect(exitCode).toBe(0)
 		// A shallow clone, as in CI, can't date head.modified and says so, and
-		// Workbench Sans' 1000-unit em draws a recommendation.
+		// Manufab's 1000-unit em draws a recommendation.
 		expect(
 			captured.stderr
 				.join(``)
@@ -350,9 +350,7 @@ describe(`font CLI`, () => {
 						!line.startsWith(`recommendation.units_per_em_power_of_two:`),
 				),
 		).toEqual([])
-		expect(captured.stdout.join(``)).toContain(
-			`fonts/workbench-sans/dist/workbench-sans.ttf`,
-		)
+		expect(captured.stdout.join(``)).toContain(`fonts/manufab/dist/manufab.ttf`)
 	})
 
 	it(`checks feature sources as deterministic JSON without writing artifacts`, async () => {

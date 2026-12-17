@@ -1,0 +1,56 @@
+{
+	"format": "create-font.glyphs-interchange",
+	"glyphId": "glyph:sta",
+	"layers": [
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"440 -30 OFFCURVE",
+							"557 95 OFFCURVE",
+							"557 250 CURVE SMOOTH",
+							"557 405 OFFCURVE",
+							"440 530 OFFCURVE",
+							"272 530 CURVE SMOOTH",
+							"104 530 OFFCURVE",
+							"-13 405 OFFCURVE",
+							"-13 250 CURVE SMOOTH",
+							"-13 95 OFFCURVE",
+							"104 -30 OFFCURVE",
+							"272 -30 CURVE SMOOTH"
+						]
+					}
+				]
+			},
+			"layerId": "3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"background": {
+				"paths": [
+					{
+						"closed": 1,
+						"nodes": [
+							"440 -30 OFFCURVE",
+							"557 95 OFFCURVE",
+							"557 250 CURVE SMOOTH",
+							"557 405 OFFCURVE",
+							"440 530 OFFCURVE",
+							"272 530 CURVE SMOOTH",
+							"104 530 OFFCURVE",
+							"-13 405 OFFCURVE",
+							"-13 250 CURVE SMOOTH",
+							"-13 95 OFFCURVE",
+							"104 -30 OFFCURVE",
+							"272 -30 CURVE SMOOTH"
+						]
+					}
+				]
+			},
+			"layerId": "m002"
+		}
+	],
+	"properties": { "lastChange": "2020-12-04 01:22:19 +0000" },
+	"version": 1
+}

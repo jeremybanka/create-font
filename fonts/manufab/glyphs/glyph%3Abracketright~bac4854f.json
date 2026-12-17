@@ -1,0 +1,39 @@
+{
+	"export": true,
+	"id": "glyph:bracketright",
+	"layers": [
+		{
+			"advanceWidth": 500,
+			"components": [
+				{
+					"alignment": "forced",
+					"glyphId": "glyph:bracketleft",
+					"id": "component:bracketright:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"scaleX": -1,
+					"x": 500,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 600,
+			"components": [
+				{
+					"alignment": "forced",
+					"glyphId": "glyph:bracketleft",
+					"id": "component:bracketright:m002:0",
+					"scaleX": -1,
+					"x": 600,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "bracketright"
+}

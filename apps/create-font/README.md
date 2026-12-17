@@ -90,7 +90,7 @@ The source reader only looks in the source format's own directories, so
 command prints each output's absolute path. Each file is replaced atomically
 only after source validation, target ingestion, and serialization complete.
 
-Run `npm exec -- font build workbench-sans` to build with Node, or invoke the
+Run `npm exec -- font build manufab` to build with Node, or invoke the
 same local executable with Bun.
 
 `font export [name] --glyphs=<file>.glyphs` writes a font imported from Glyphs
@@ -117,7 +117,7 @@ discovers `fonts/*/create-font.json`, selects the sole project automatically, an
 serves its validated source units through the workspace RPC. With multiple font
 projects, select one by directory name:
 
-Run `npm exec -- font dev workbench-sans` with Node, or invoke the same local
+Run `npm exec -- font dev manufab` with Node, or invoke the same local
 executable with Bun. The server uses the Create Art application group's
 distinctive `http://127.0.0.1:16384/` default; pass `--port` to override it.
 One Ctrl-C gracefully closes the workspace server.

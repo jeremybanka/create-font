@@ -5,7 +5,7 @@ import {
 	type SourceProjectLoadDiagnostic,
 } from "../src/source-service.ts"
 
-const projectRoot = resolve(process.argv[2] ?? `fonts/workbench-sans`)
+const projectRoot = resolve(process.argv[2] ?? `fonts/manufab`)
 const diagnostics: SourceProjectLoadDiagnostic[] = []
 
 const service = await createFileSystemSourceService(projectRoot, {

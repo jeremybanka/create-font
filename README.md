@@ -27,11 +27,12 @@ ordinary: run `font dev` in the remote checkout, forward its loopback port over
 SSH, and use a local browser.
 
 Canonical structured font data lives below `fonts/<project>/` in reviewable
-JSON files. The checked-in `fonts/workbench-sans` project is the development
-font served by `pnpm dev`. Generated intermediates, binary outputs, and local
-editor state remain separate. Programmable behavior such as OpenType Layout
-rules may live in ordinary code files referenced by the project and compile to
-a sandboxed module format such as WebAssembly.
+JSON files. The [font collection](fonts/README.md) includes Manufab, Segnavia
+(upright and italic), and Theia. Run `pnpm font dev manufab` to open Manufab.
+Generated intermediates, binary outputs, and local editor state remain separate.
+Programmable behavior such as OpenType Layout rules may live in ordinary code files
+referenced by the project and compile to a sandboxed module format such as
+WebAssembly.
 
 Canonical design data follows the same source-oriented model below
 `designs/<project>/`. The checked-in `designs/workbench-poster` project is the
@@ -129,10 +130,10 @@ schemas and codecs. Its novel palette code does not become MPL-covered merely
 because it consumes that package. Independently implementing one of the
 documented source formats does not require using any repository code at all.
 
-### Theia and Segnavia
+### Libre Fonts
 
-You can use [Theia](fonts/theia/) and [Segnavia](fonts/segnavia/), including
-[Segnavia Italic](fonts/segnavia-italic/), under either
+You can use [Manufab](fonts/manufab/), [Theia](fonts/theia/) and
+[Segnavia](fonts/segnavia/), including [Segnavia Italic](fonts/segnavia-italic/), under either
 [MPL-2.0](LICENSES/MPL-2.0.txt) or [OFL-1.1](LICENSES/OFL-1.1.txt).
 The choice covers the source files and built fonts. Each font package
 includes both licenses. No Reserved Font Names are declared.
@@ -156,10 +157,7 @@ the boundary that makes a work an application fork.
 ### Documentation and checked-in examples
 
 The root README, `docs/`, and `designs/workbench-poster/` use
-[CC-BY-4.0](LICENSES/CC-BY-4.0.txt). The Workbench Sans example source under
-`fonts/workbench-sans/` uses [OFL-1.1](fonts/workbench-sans.OFL.txt), without a
-Reserved Font Name. These licenses apply only to the repository's checked-in
-material, not to work created by users.
+[CC-BY-4.0](LICENSES/CC-BY-4.0.txt). Users retain the rights to their own work.
 
 The workspace toolchain pins Node and pnpm through `mise.toml`. Bun is optional
 and is exercised only by its compatibility CI job. Run the complete development

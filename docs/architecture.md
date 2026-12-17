@@ -86,7 +86,7 @@ loadables:
 
 ```text
 fonts/
-  workbench-sans/
+  manufab/
     create-font.json
     package.json
     names.json

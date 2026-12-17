@@ -3,7 +3,7 @@
 use create_font_fea::{FormatConfig, NewLineKind, SyntaxElement, format_fea, parse_fea};
 
 const COMPREHENSIVE: &str = include_str!("fixtures/comprehensive.fea");
-const WORKBENCH_LAYOUT: &str = include_str!("../../../fonts/workbench-sans/features/layout.fea");
+const SEGNAVIA_LAYOUT: &str = include_str!("../../../fonts/segnavia/features/glyphs.fea");
 
 fn non_trivia_tokens(element: &SyntaxElement, output: &mut Vec<(String, String)>) {
     match element {
@@ -28,7 +28,7 @@ fn corpus_is_lossless_and_formats_without_token_changes() {
         new_line_kind: NewLineKind::LineFeed,
     };
 
-    for source in [COMPREHENSIVE, WORKBENCH_LAYOUT] {
+    for source in [COMPREHENSIVE, SEGNAVIA_LAYOUT] {
         let parsed = parse_fea(source);
         assert_eq!(parsed.root.source_text(), source);
         assert!(

@@ -1,0 +1,35 @@
+{
+	"name": "@librefonts/manufab",
+	"version": "0.0.0",
+	"description": "Manufab, a variable sans serif by Jeremy Banka with nine named weights",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jeremybanka/create-font",
+		"directory": "fonts/manufab"
+	},
+	"license": "(MPL-2.0 OR OFL-1.1)",
+	"sideEffects": ["*.css"],
+	"type": "module",
+	"exports": {
+		".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+		"./font.css": {
+			"types": "./dist/font.css.d.ts",
+			"default": "./dist/font.css"
+		},
+		"./manufab.ttf": "./dist/manufab.ttf",
+		"./package.json": "./package.json"
+	},
+	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
+	"scripts": {
+		"build": "font build",
+		"lint": "font check",
+		"test": "vp test",
+		"fontspector": "node ../../scripts/check-font-license.ts dist/manufab.ttf && fontspector --error-code-on fail dist/manufab.ttf"
+	},
+	"devDependencies": {
+		"create-font": "workspace:*",
+		"mondrian.pdf": "0.1.19",
+		"vitest": "catalog:"
+	},
+	"publishConfig": { "access": "public" }
+}

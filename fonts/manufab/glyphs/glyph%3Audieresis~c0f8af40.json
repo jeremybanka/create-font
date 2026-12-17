@@ -1,0 +1,47 @@
+{
+	"export": true,
+	"id": "glyph:udieresis",
+	"layers": [
+		{
+			"advanceWidth": 640,
+			"components": [
+				{
+					"glyphId": "glyph:u",
+					"id": "component:udieresis:3EE564BB-C759-4107-843B-67A1C852E843:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:udieresis:3EE564BB-C759-4107-843B-67A1C852E843:1",
+					"x": 7,
+					"y": 1
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:3EE564BB-C759-4107-843B-67A1C852E843"
+		},
+		{
+			"advanceWidth": 780,
+			"components": [
+				{
+					"glyphId": "glyph:u",
+					"id": "component:udieresis:m002:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:udieresis:m002:1",
+					"x": 7,
+					"y": 1
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:m002"
+		}
+	],
+	"name": "udieresis"
+}

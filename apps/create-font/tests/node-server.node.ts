@@ -44,7 +44,7 @@ test(`font dev keeps its CLI process alive and serves the browser application`, 
 			`--conditions=development`,
 			resolve(packageRoot, `src/font-cli.ts`),
 			`dev`,
-			`workbench-sans`,
+			`manufab`,
 			`--root=${workspaceRoot}`,
 			`--port=${port}`,
 		],
@@ -68,7 +68,7 @@ test(`font dev keeps its CLI process alive and serves the browser application`, 
 		assert.match(response.headers.get(`content-type`) ?? ``, /text\/html/u)
 		assert.match(await response.text(), /create-font-root/u)
 		assert.equal(child.exitCode, null)
-		assert.match(stdout, /font is serving fonts\/workbench-sans/u)
+		assert.match(stdout, /font is serving fonts\/manufab/u)
 	} finally {
 		if (child.exitCode === null) {
 			child.kill()

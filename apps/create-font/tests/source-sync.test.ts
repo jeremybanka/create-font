@@ -15,7 +15,7 @@ describe(`direct source synchronization`, () => {
 		const names = {
 			path: `names.json`,
 			revision: `names-1`,
-			value: { family: `Workbench Sans` },
+			value: { family: `Fixture Sans` },
 		}
 		const obsolete = {
 			path: `features/obsolete.fea`,
@@ -36,7 +36,7 @@ describe(`direct source synchronization`, () => {
 				{
 					path: names.path,
 					revision: `names-2`,
-					value: { family: `Workbench Delta Sans` },
+					value: { family: `Fixture Delta Sans` },
 				},
 			],
 		})
@@ -46,7 +46,7 @@ describe(`direct source synchronization`, () => {
 		expect(result.state.units.get(names.path)).toEqual(
 			expect.objectContaining({
 				revision: `names-2`,
-				value: { family: `Workbench Delta Sans` },
+				value: { family: `Fixture Delta Sans` },
 			}),
 		)
 		expect(result.state.units.has(obsolete.path)).toBe(false)
