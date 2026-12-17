@@ -56,6 +56,20 @@ The encoder reports an error if a relative
 operand, blend stack, variation store or CharString exceeds its supported
 range. The quadratic-only `createLoweringPlan` describes the TrueType profile.
 
+## Static OpenType/CFF
+
+`serializeStaticOtf(font, { instance, names, resolveOverlaps, hinting })`
+takes a validated cubic font and a member of `font.instances`. Supply
+legacy family and subfamily names, a unique ID and a PostScript name.
+The resolver receives interpolated cubic contours. Return the union
+with counters wound opposite to their outside contours. The CLI supplies
+Skia PathOps through PathKit for this step.
+
+The result contains classic Type 2 CharStrings, per-glyph metrics and
+static layout values. With `hinting: "auto"`, the encoder evaluates
+alignment zones and stem widths at the selected coordinates and hints
+the resolved outlines. The default is unhinted.
+
 ## Variable TrueType profile
 
 The v1 schema is deliberately closed. Unknown properties are ingestion errors,

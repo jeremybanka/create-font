@@ -47,28 +47,37 @@ const buildOptions = options(
 	z.object({
 		...helpSchema,
 		root: z.string().optional(),
+		instance: z.string().min(1).optional(),
 		hinting: z
 			.enum(["none", "auto"], { error: "Hinting must be none or auto." })
 			.optional(),
 		format: z
-			.enum(["ttf", "cff2", "woff2"], {
-				error: "Format must be ttf, cff2 or woff2.",
+			.enum(["ttf", "cff2", "woff2", "otf"], {
+				error: "Format must be ttf, cff2, woff2 or otf.",
 			})
 			.optional(),
 	}),
 	{
 		...helpConfig,
+		instance: {
+			completion: { repeatable: false },
+			description:
+				"Build only this named style with --format=otf (default: all styles).",
+			example: "--instance=Regular",
+			required: false,
+			parse: parseStringOption,
+		},
 		hinting: {
 			completion: { repeatable: false },
 			description:
-				"Embed automatic CFF2 hints (auto) or leave unhinted (none, default).",
+				"Embed automatic CFF or CFF2 hints (auto) or leave unhinted (none, default).",
 			example: "--hinting=auto",
 			required: false,
 		},
 		format: {
 			completion: { repeatable: false },
 			description:
-				"Variable TrueType (ttf, default), cubic OpenType (cff2), or a matching webfont and OpenType pair (woff2).",
+				"Variable TrueType (ttf, default), cubic OpenType (cff2), a matching webfont and OpenType pair (woff2), or static named styles (otf).",
 			example: "--format=cff2",
 			flag: "f",
 			required: false,
@@ -315,6 +324,7 @@ export async function runFontCli(
 				project.root,
 				inputs.opts.format,
 				inputs.opts.hinting,
+				inputs.opts.instance,
 			)
 			if (result.ok) {
 				for (const warning of result.warnings)

@@ -75,6 +75,82 @@ function checksum(bytes: Uint8Array): number {
 }
 
 describe(`buildProject`, () => {
+	it("writes a repeatable static CFF batch and leaves variable delivery alone", async () => {
+		const root = await createTestProject()
+		const dir = resolve(root, "dist")
+		const variable = await buildProject(root, "woff2")
+		if (!variable.ok) throw new Error(JSON.stringify(variable.errors))
+		const snapshot = () =>
+			Promise.all(variable.outputs.map((path) => readFile(path)))
+		const before = await snapshot()
+		const batch = await buildProject(root, "otf")
+		if (!batch.ok) throw new Error(JSON.stringify(batch.errors))
+		const razor = resolve(dir, "static", "CreateFontO-Razor.otf")
+		const black = resolve(dir, "static", "CreateFontO-Black.otf")
+		expect(batch.outputs.toSorted()).toEqual([black, razor])
+		const original = await readFile(razor)
+		const other = await readFile(black)
+		expect(original.toString("ascii", 0, 4)).toBe("OTTO")
+		expect(checksum(original)).toBe(0xb1b0afba)
+		const tags = tableTags(original)
+		const tableOffset = (tag: string) =>
+			original.readUInt32BE(12 + 16 * tags.indexOf(tag) + 8)
+		expect(original.readUInt16BE(tableOffset("hhea") + 34)).toBe(
+			original.readUInt16BE(tableOffset("maxp") + 4),
+		)
+		expect(tags).toEqual(expect.arrayContaining(["CFF ", "GSUB"]))
+		for (const tag of ["CFF2", "glyf", "gvar", "fvar", "HVAR", "avar", "STAT"])
+			expect(tags).not.toContain(tag)
+		expect(original).not.toEqual(other)
+		expect(await buildProject(root, "otf", "none", "Razor")).toMatchObject({
+			ok: true,
+			outputs: [razor],
+		})
+		expect(await readFile(razor)).toEqual(original)
+		expect(await buildProject(root, "otf", "auto", "Razor")).toMatchObject({
+			ok: true,
+			outputs: [razor],
+		})
+		expect(await readFile(razor)).not.toEqual(original)
+		expect(await readFile(black)).toEqual(other)
+		expect(await snapshot()).toEqual(before)
+	})
+
+	it("diagnoses missing and colliding instance names before writing", async () => {
+		const root = await createTestProject()
+		const index = resolve(root, "instances/index.json")
+		const entries = JSON.parse(await readFile(index, "utf8"))
+		const files = await Promise.all(
+			entries.map(async ({ path }: { path: string }) =>
+				JSON.parse(await readFile(resolve(root, path), "utf8")),
+			),
+		)
+		expect(await buildProject(root, "cff2", "none", "Razor")).toMatchObject({
+			ok: false,
+			errors: [{ code: "build.invalid_instance" }],
+		})
+		expect(await buildProject(root, "otf", "none", "Ghost")).toMatchObject({
+			ok: false,
+			errors: [{ message: expect.stringContaining("Unknown instance") }],
+		})
+		await writeFile(
+			resolve(root, entries[1].path),
+			JSON.stringify({
+				...files[1],
+				postScriptName: files[0].postScriptName.toLowerCase(),
+			}),
+		)
+		expect(await buildProject(root, "otf")).toMatchObject({
+			ok: false,
+			errors: [{ message: expect.stringContaining("collision") }],
+		})
+		await writeFile(index, "[]")
+		expect(await buildProject(root, "otf")).toMatchObject({ ok: false })
+		await expect(
+			readFile(resolve(root, "dist/static/CreateFontO-Black.otf")),
+		).rejects.toMatchObject({ code: "ENOENT" })
+	})
+
 	it("routes the build format through the workspace RPC", async () => {
 		const root = await createTestProject()
 		const app = createFontRpc({ root })
@@ -82,6 +158,12 @@ describe(`buildProject`, () => {
 			app.handle(
 				new Request("http://localhost/api/build" + query, { method: "POST" }),
 			)
+		expect(
+			await (await request("?format=otf&instance=Razor")).json(),
+		).toMatchObject({
+			ok: true,
+			outputs: [resolve(root, "dist/static/CreateFontO-Razor.otf")],
+		})
 		expect((await request("?format=unknown")).status).toBe(422)
 		expect((await request("?format=cff2&hinting=invalid")).status).toBe(422)
 		for (const [query, extension] of [

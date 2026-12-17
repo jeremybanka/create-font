@@ -24,6 +24,7 @@ import {
 	type VariableFont,
 } from "@create-font/target"
 
+import { staticFiles } from "./static-otf.ts"
 import { encodeWoff2 } from "./woff2.ts"
 import { loadEditorFontSourceDirectory } from "./source-service.ts"
 import { glyphsAutomaticFeatureOverrides } from "./glyphs-features.ts"
@@ -72,7 +73,46 @@ export async function buildProject(
 	rootInput: string = process.cwd(),
 	format: BuildFormat = "ttf",
 	hinting: BuildHinting = "none",
+	instance?: string,
 ): Promise<BuildResult> {
+	if (instance !== undefined && format !== "otf")
+		return failure(resolve(rootInput), [
+			{
+				code: "build.invalid_instance",
+				message: "--instance requires --format=otf.",
+				path: "instance",
+				severity: "error",
+			},
+		])
+	if (format === "otf") {
+		const prepared = await prepareProject(rootInput, "cff2")
+		if (!prepared.ok) return prepared
+		const { root, font, version, warnings } = prepared
+		const directory = resolve(outputDirectory(root), "static")
+		try {
+			const files = await staticFiles(font, version, hinting, instance)
+			const outputs = files.map((f) => resolve(directory, f.file)) as [
+				string,
+				...string[],
+			]
+			return writeOutputs(
+				root,
+				directory,
+				outputs,
+				files.map((f) => f.bytes),
+				warnings,
+			)
+		} catch (error) {
+			return failure(root, [
+				{
+					code: "build.static_otf_failed",
+					message: error instanceof Error ? error.message : String(error),
+					path: directory,
+					severity: "error",
+				},
+			])
+		}
+	}
 	const compiled = await compileProject(
 		rootInput,
 		format === "woff2" ? "cff2" : format,
@@ -121,6 +161,16 @@ export async function buildProject(
 		outputs.push(resolve(directory, name))
 		contents.push(new TextEncoder().encode(text))
 	}
+	return writeOutputs(root, directory, outputs, contents, warnings)
+}
+
+async function writeOutputs(
+	root: string,
+	directory: string,
+	outputs: [string, ...string[]],
+	contents: Uint8Array[],
+	warnings: readonly BuildDiagnostic[],
+): Promise<BuildResult> {
 	for (const [index, output] of outputs.entries()) {
 		const temporary = resolve(
 			directory,
@@ -152,9 +202,29 @@ export async function buildProject(
  */
 export async function compileProject(
 	rootInput: string = process.cwd(),
-	format: Exclude<BuildFormat, "woff2"> = "ttf",
+	format: "ttf" | "cff2" = "ttf",
 	hinting: BuildHinting = "none",
 ): Promise<CompiledProject | BuildFailure> {
+	const result = await prepareProject(rootInput, format)
+	if (!result.ok) return result
+	try {
+		return { ...result, bytes: serializeVariableFont(result.font, { hinting }) }
+	} catch (error) {
+		return failure(result.root, [
+			{
+				code: "build.serialization_failed",
+				message: error instanceof Error ? error.message : String(error),
+				path: "$",
+				severity: "error",
+			},
+		])
+	}
+}
+
+async function prepareProject(
+	rootInput: string,
+	format: "ttf" | "cff2",
+): Promise<Omit<CompiledProject, "bytes"> | BuildFailure> {
 	const root = resolve(rootInput)
 	const rootStats = await stat(root).catch(() => undefined)
 
@@ -239,7 +309,6 @@ export async function compileProject(
 		)
 	}
 
-	let bytes: Uint8Array
 	let built: VariableFont
 	const warnings: BuildDiagnostic[] = compilation.ingestionWarnings.map(
 		(issue) => ({
@@ -289,7 +358,6 @@ export async function compileProject(
 		)
 		warnings.push(...timestamped.warnings)
 		built = timestamped.font
-		bytes = serializeVariableFont(built, { hinting })
 	} catch (error) {
 		return failure(root, [
 			{
@@ -304,7 +372,6 @@ export async function compileProject(
 		ok: true,
 		root,
 		font: built,
-		bytes,
 		family: source.names.typographicFamily,
 		version: source.version,
 		warnings,

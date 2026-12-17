@@ -1,0 +1,45 @@
+name: Static OpenType proofs
+
+on:
+  pull_request:
+    paths:
+      - "apps/create-font/src/build.ts"
+      - "apps/create-font/src/static-otf.ts"
+      - "packages/create-font/target/src/**"
+      - "scripts/static-otf/**"
+      - "scripts/hinting/requirements.txt"
+      - ".github/workflows/static-otf.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-otf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup-node-test-runtime
+      - run: >-
+          pnpm
+          --filter create-font...
+          --filter '!dprint-plugin-fea'
+          --filter '!@create-font/fea-rs-wasm'
+          build
+      - name: Build the variable references and 30 static styles
+        run: |
+          for face in manufab theia segnavia segnavia-italic; do
+            node apps/create-font/dist/font-cli.js build "$face" --format=cff2
+            node apps/create-font/dist/font-cli.js build "$face" --format=otf --hinting=auto
+          done
+      - name: Compare glyphs, shaping and menu metadata
+        run: |
+          python3 -m venv "$RUNNER_TEMP/proof"
+          "$RUNNER_TEMP/proof/bin/pip" install -r scripts/hinting/requirements.txt
+          "$RUNNER_TEMP/proof/bin/python" scripts/static-otf/proof.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static-opentype-proof
+          path: artifacts/static-otf/static-otf.pdf
+          retention-days: 7
