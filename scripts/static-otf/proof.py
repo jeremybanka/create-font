@@ -12,6 +12,15 @@ FAMILIES = {"manufab": 9, "theia": 5, "segnavia": 8, "segnavia-italic": 8}
 OUT = Path("artifacts/static-otf")
 SAMPLE = "AV To fi fl 4:30 minimum office WA 0123456789"
 PPEM = 144
+# Static export unions overlapping outlines. A missing contour here means a
+# mark has fused to its base or to another mark in the stack.
+SEGNAVIA_CONTOURS = {
+    "ccircumflex": 2, "ocircumflex": 3, "scircumflex": 2,
+    "obreve": 3, "ocaron": 3, "tcaron": 2,
+    "ohookabove": 3, "ocircumflexhookabove": 4, "ecircumflexdotbelow": 5,
+    "aringacute": 5, "Aringacute": 5, "Aringacute.sc": 5,
+    "oslashacute": 4, "ohorntilde": 3, "uhorntilde": 2,
+}
 
 
 def load(path, location):
@@ -125,6 +134,9 @@ def verify(path, instance, vf, ps):
         if ps == "Manufab-Regular" and name in ("m", "O"):
             # Three overlapping contours in m, one counter in O.
             assert cs.program.count("rmoveto") == {"m": 1, "O": 2}[name]
+        if ps.startswith("Segnavia-") and name in SEGNAVIA_CONTOURS:
+            contours = sum(cs.program.count(op) for op in ("rmoveto", "hmoveto", "vmoveto"))
+            assert contours == SEGNAVIA_CONTOURS[name], (ps, name, contours)
         advances.append(abs(ha.get_glyph_h_advance(gid) - hbfont.get_glyph_h_advance(gid)))
         try:
             diff, ink = compare(mask(va, gid), mask(vb, gid))
