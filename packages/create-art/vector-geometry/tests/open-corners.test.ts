@@ -17,6 +17,20 @@ const exterior: InferredCornerContour = {
 	],
 }
 
+// A diagonal overshoots onto the extension of the bottom edge. The short
+// vertical return is almost entirely overflow in the lightest master.
+const shortReturn: InferredCornerContour = {
+	id: "short-return",
+	closed: true,
+	points: [
+		{ id: "start", point: { x: 450, y: 630 } },
+		{ id: "diagonal", point: { x: 46, y: 130 } },
+		{ id: "return", point: { x: 50, y: 265 } },
+		{ id: "heel", point: { x: 50, y: 130 } },
+		{ id: "end", point: { x: 560, y: 130 } },
+	],
+}
+
 describe("open corners", () => {
 	it("infers a Glyphs-style exterior overflow pair from geometry alone", () => {
 		const lowered = lowerInferredCorners([exterior])
@@ -76,6 +90,41 @@ describe("open corners", () => {
 			y: 0,
 		})
 		expect(lowered.overflowSegments).toHaveLength(3)
+	})
+
+	it("trims a short exterior return supported by the adjacent straight edge in either winding", () => {
+		for (const ordered of [
+			shortReturn.points,
+			[...shortReturn.points].reverse(),
+		]) {
+			for (let offset = 0; offset < ordered.length; offset++) {
+				const points = [...ordered.slice(offset), ...ordered.slice(0, offset)]
+				const lowered = lowerInferredCorners([{ ...shortReturn, points }])
+				expect(lowered.corners).toHaveLength(1)
+				expect(lowered.corners[0]?.intersection.x).toBeCloseTo(50)
+				expect(lowered.corners[0]?.intersection.y).toBeCloseTo(130 + 500 / 101)
+				expect(lowered.contours[0]?.points).toHaveLength(4)
+			}
+		}
+	})
+
+	it("preserves a short return without a straight extension or with excessive overflow", () => {
+		const replace = (
+			id: string,
+			change: Partial<(typeof shortReturn.points)[number]>,
+		) => ({
+			...shortReturn,
+			points: shortReturn.points.map((point) =>
+				point.id === id ? { ...point, ...change } : point,
+			),
+		})
+		for (const contour of [
+			replace("end", { point: { x: 560, y: 131 } }),
+			replace("end", { incoming: { x: 500, y: 145 } }),
+			replace("return", { point: { x: 50, y: 630 } }),
+		]) {
+			expect(lowerInferredCorners([contour]).corners).toEqual([])
+		}
 	})
 
 	it("leaves parallel overflow-like geometry untouched", () => {

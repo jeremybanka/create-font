@@ -4,7 +4,7 @@ import {
 	resolveGeometryTolerances,
 } from "./tolerances.ts"
 import type { Point } from "./types.ts"
-import { cross, subtract } from "./vector.ts"
+import { cross, distance, pointOnSegment, subtract } from "./vector.ts"
 
 export interface InferredCornerPoint<Id extends string = string> {
 	readonly id: Id
@@ -104,8 +104,20 @@ function isStrictlyInterior(parameter: number, tolerances: GeometryTolerances) {
 	return parameter > margin && parameter < 1 - margin
 }
 
-function distance(first: Point, second: Point): number {
-	return Math.hypot(first.x - second.x, first.y - second.y)
+function extendsStraightEdge(
+	overflow: Point,
+	heel: Point,
+	neighbor: InferredCornerPoint,
+	handle: "incoming" | "outgoing",
+	tolerances: GeometryTolerances,
+): boolean {
+	return (
+		neighbor[handle] === undefined &&
+		neighbor.corner === undefined &&
+		distance(heel, neighbor.point) > tolerances.distance &&
+		distance(heel, overflow) > tolerances.distance &&
+		pointOnSegment(heel, overflow, neighbor.point, tolerances)
+	)
 }
 
 function signedArea(points: readonly InferredCornerPoint[]): number {
@@ -198,11 +210,42 @@ function candidatesForContour<PointId extends string>(
 		const secondVisible = distance(intersection.point, after.point)
 		if (
 			firstOverflow <= tolerances.distance ||
-			secondOverflow <= tolerances.distance ||
-			firstVisible < firstOverflow * OVERFLOW_SAFETY_FACTOR ||
-			secondVisible < secondOverflow * OVERFLOW_SAFETY_FACTOR
+			secondOverflow <= tolerances.distance
 		)
 			continue
+		const firstShort = firstVisible < firstOverflow * OVERFLOW_SAFETY_FACTOR
+		const secondShort = secondVisible < secondOverflow * OVERFLOW_SAFETY_FACTOR
+		if (firstShort || secondShort) {
+			// An exterior corner can have a very short return. Only allow it
+			// when the opposite overflow extends the edge beyond that return
+			// and the longer leg alone can account for both overflows.
+			const turn = cross(
+				subtract(first.point, previous.point),
+				subtract(after.point, second.point),
+			)
+			if (
+				Math.sign(turn) !== Math.sign(originalArea) ||
+				(firstShort ? secondVisible : firstVisible) <
+					(firstOverflow + secondOverflow) * OVERFLOW_SAFETY_FACTOR
+			)
+				continue
+			const supported = firstShort
+				? extendsStraightEdge(
+						second.point,
+						previous.point,
+						points[(previousIndex - 1 + points.length) % points.length]!,
+						"outgoing",
+						tolerances,
+					)
+				: extendsStraightEdge(
+						first.point,
+						after.point,
+						points[(afterIndex + 1) % points.length]!,
+						"incoming",
+						tolerances,
+					)
+			if (!supported) continue
+		}
 		const candidate: Candidate<PointId> = {
 			previousIndex,
 			firstIndex,
