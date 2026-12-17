@@ -16,23 +16,28 @@ const mid = (a: XY, b: XY) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 function polygon(contour: Point[]) {
 	const result: XY[] = []
 	function curve(a: XY, b: XY, c: XY, d: XY) {
+		// Bound deviation from the chord by the distance of the two controls
+		// from the chord's one-third and two-thirds points. Long straight
+		// sections need no extra samples. Only the winding test uses this path.
+		const tolerance = 0.01
+		if (
+			Math.max(
+				Math.abs(3 * b.x - 2 * a.x - d.x),
+				Math.abs(3 * b.y - 2 * a.y - d.y),
+				Math.abs(3 * c.x - a.x - 2 * d.x),
+				Math.abs(3 * c.y - a.y - 2 * d.y),
+			) <
+			3 * tolerance
+		) {
+			result.push(d)
+			return
+		}
 		const ab = mid(a, b),
 			bc = mid(b, c),
 			cd = mid(c, d)
 		const left = mid(ab, bc),
 			right = mid(bc, cd)
 		const center = mid(left, right)
-		if (
-			Math.max(
-				Math.abs(ab.x - bc.x),
-				Math.abs(ab.y - bc.y),
-				Math.abs(bc.x - cd.x),
-				Math.abs(bc.y - cd.y),
-			) < 0.05
-		) {
-			result.push(center, d)
-			return
-		}
 		curve(a, ab, left, center)
 		curve(center, right, cd, d)
 	}
