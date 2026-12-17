@@ -1,6 +1,6 @@
 {
 	"name": "@librefonts/theia",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "Theia, a monospaced coding font",
 	"repository": {
 		"type": "git",
