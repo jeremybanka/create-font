@@ -182,7 +182,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with:
-          packages: ni node pnpm rust cargo:fontspector
+          packages: ni node pnpm rust cargo:wasm-bindgen-cli cargo:fontspector
       - uses: ./.github/actions/setup-node-test-runtime
       # Each font package carries its own build, lint, test and fontspector
       # scripts; this job runs them for every package under fonts/. The

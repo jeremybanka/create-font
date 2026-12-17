@@ -6,7 +6,7 @@ import {
 	type Specimens,
 } from "create-font/specimen"
 import "mondrian.pdf/vitest"
-import { beforeAll, describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it } from "vite-plus/test"
 
 // The checked-in pages under __pdf_artifacts__ are the font as it renders
 // now. Running the tests locally redraws them; in CI a page that differs
@@ -17,7 +17,9 @@ describe.each(["segnavia", "segnavia-italic"])(`%s specimens`, (project) => {
 	beforeAll(async () => {
 		specimens = await renderProjectSpecimens(
 			resolve(import.meta.dirname, `../..`, project),
-			{ theme: { color: `#d49862`, word: `Segnavia` } },
+			{
+				theme: { color: `#d49862`, word: `Segnavia` },
+			},
 		)
 	}, 120_000)
 
