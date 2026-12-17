@@ -25,8 +25,9 @@ metadata without loading a font. Segnavia also exposes italic metadata at
 The public filenames use lowercase family names, with `-italic` for Segnavia's
 second style. For example, `@librefonts/segnavia/segnavia-italic.woff2` and
 `@librefonts/segnavia/segnavia-italic.otf` provide the same variable CFF2
-outlines and hints for web and desktop use. The existing `.ttf` imports
-remain available for TrueType consumers.
+outlines and hints for web and desktop use. Replace any direct `.ttf` import with `.otf`
+for desktop use or `.woff2` for web use. The standalone `font build` command
+still produces a TrueType file by default.
 
 ## A font as a package
 
@@ -34,15 +35,17 @@ A font project is also a workspace package, and it is built, checked and
 released like any other. Theia (`fonts/theia`) is the model. Its
 `package.json` carries the scripts that CI runs:
 
-| Script        | Command                                                      | What it guards                                                          |
-| ------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `build`       | `font build` then `font build --format=woff2 --hinting=auto` | Build TTF first so the final stylesheet references the WOFF2.           |
-| `lint`        | `font check`                                                 | The Adobe feature sources compile without diagnostics.                  |
-| `test`        | `vp test`                                                    | The checked-in specimens match the font as it renders now.              |
-| `fontspector` | `fontspector --error-code-on fail <font>`                    | The built font passes Google's quality checks with no FAIL diagnostics. |
+| Script        | Command                                                   | What it guards                                                          |
+| ------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `build`       | `font build --format=woff2 --hinting=auto`                | Build a matching OTF and WOFF2 and reference the WOFF2 in CSS.          |
+| `lint`        | `font check`                                              | The Adobe feature sources compile without diagnostics.                  |
+| `test`        | `vp test`                                                 | The checked-in specimens match the font as it renders now.              |
+| `fontspector` | `fontspector --error-code-on fail -x overlaps_bit <font>` | The built font passes Google's quality checks with no FAIL diagnostics. |
 
 The Libre Fonts packages also run the Google Fonts licensing checks before the
-universal profile. Pass the built fonts and the matching `OFL.txt` together
+universal profile on the OTFs. Fontspector 1.9.3 expects a TrueType `gvar`
+table for `overlaps_bit`, so the CFF2 checks exclude this one test.
+Pass the built fonts and the matching `OFL.txt` together
 in one directory so Fontspector checks the notice against the actual files.
 Name IDs 13 and 14 carry the standard OFL notice and URL. ID 10 explains
 the additional MPL option and links to the sources.

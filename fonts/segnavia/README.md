@@ -44,13 +44,12 @@ abbr {
 
 For direct access, append a filename below to `@librefonts/segnavia/`.
 
-| Use                    | Upright          | Italic                  |
-| ---------------------- | ---------------- | ----------------------- |
-| Custom web stylesheet  | `segnavia.woff2` | `segnavia-italic.woff2` |
-| Desktop (CFF2)         | `segnavia.otf`   | `segnavia-italic.otf`   |
-| TrueType compatibility | `segnavia.ttf`   | `segnavia-italic.ttf`   |
+| Use                   | Upright          | Italic                  |
+| --------------------- | ---------------- | ----------------------- |
+| Custom web stylesheet | `segnavia.woff2` | `segnavia-italic.woff2` |
+| Desktop (CFF2)        | `segnavia.otf`   | `segnavia-italic.otf`   |
 
-Install both styles of one desktop format for style linking. Each variable
+Install both OTFs for style linking. Each variable
 OTF and its matching WOFF2 share the same cubic outlines and hints.
 
 | Weight | Name              |
@@ -81,7 +80,7 @@ pnpm --filter @librefonts/segnavia fontspector
 
 The build writes both styles to `fonts/segnavia/dist`. The tests render
 the sample, pangram, NATO alphabet, Cicero text and glyph inventory for
-each style. The field manual check uses both built TTFs, so build before testing.
+each style. The field manual check uses both built CFF2 OTFs, so build before testing.
 Review and commit changed pages under `tests/__pdf_artifacts__`.
 
 The original Glyphs 2 project was split into two Glyphs 3 sources. Each

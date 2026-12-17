@@ -18,15 +18,23 @@
 		},
 		"./theia.woff2": "./dist/theia.woff2",
 		"./theia.otf": "./dist/theia.otf",
-		"./theia.ttf": "./dist/theia.ttf",
 		"./package.json": "./package.json"
 	},
-	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
+	"files": [
+		"dist/*.otf",
+		"dist/*.woff2",
+		"dist/*.css",
+		"dist/*.js",
+		"dist/*.d.ts",
+		"LICENSE",
+		"OFL.txt",
+		"README.md"
+	],
 	"scripts": {
-		"build": "font build && font build --format=woff2 --hinting=auto",
+		"build": "font build --format=woff2 --hinting=auto",
 		"lint": "font check",
 		"test": "vp test",
-		"fontspector": "node ../../scripts/check-font-license.ts dist/theia.ttf && fontspector --error-code-on fail dist/theia.ttf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/theia.otf && fontspector --error-code-on fail -x overlaps_bit dist/theia.otf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

@@ -1,9 +1,9 @@
 ---
-"@librefonts/segnavia": patch
-"@librefonts/theia": patch
+"@librefonts/segnavia": minor
 ---
 
-The existing `font.css` import now loads smaller variable WOFF2 files. Each
-style also exports a matching hinted CFF2 desktop font. Use the same filename
-as the existing `.ttf` import with `.woff2` or `.otf`, including
-`@librefonts/segnavia/segnavia-italic.otf`. TrueType imports still work.
+Segnavia now ships hinted variable CFF2 OpenType and WOFF2 files for both
+styles. The existing `font.css` import loads WOFF2. Replace direct imports of
+`segnavia.ttf` and `segnavia-italic.ttf` with the same filenames ending in
+`.otf` for desktop use or `.woff2` for web use. Both editions of the field
+manual now use the CFF2 fonts.

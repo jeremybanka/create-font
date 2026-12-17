@@ -28,6 +28,12 @@ try {
 		assert(archive && archive.endsWith(".tgz"))
 		execFileSync("tar", ["-xzf", archive, "--strip-components=1"], { cwd: dir })
 
+		// The standalone CLI can leave a TTF in dist/ before a package build.
+		assert(
+			!readdirSync(dir, { recursive: true, encoding: "utf8" }).some((file) =>
+				/\.ttf$/i.test(file),
+			),
+		)
 		const css = readFileSync(consumer.resolve(name + "/font.css"), "utf8")
 		const rules = css.split("@font-face").slice(1)
 		const faces = family === "segnavia" ? [family, "segnavia-italic"] : [family]
@@ -41,8 +47,9 @@ try {
 			const asset = name + "/" + face
 			const web = consumer.resolve(asset + ".woff2")
 			const otf = readFileSync(consumer.resolve(asset + ".otf"))
-			const ttf = readFileSync(consumer.resolve(asset + ".ttf"))
-			assert.equal(ttf.readUInt32BE(), 0x00010000)
+			assert.throws(() => consumer.resolve(asset + ".ttf"), {
+				code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
+			})
 			assert.equal(otf.toString("ascii", 0, 4), "OTTO")
 			const tags = Array.from({ length: otf.readUInt16BE(4) }, (_, i) =>
 				otf.toString("ascii", 12 + i * 16, 16 + i * 16),

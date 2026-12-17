@@ -8,7 +8,7 @@ const [upright, italicCss] = await Promise.all([
 	readFile(`${italic}/font.css`, "utf8"),
 ])
 await Promise.all([
-	...["ttf", "otf", "woff2"].map((extension) =>
+	...["otf", "woff2"].map((extension) =>
 		copyFile(
 			`${italic}/segnavia-italic.${extension}`,
 			`dist/Segnavia-Italic.${extension}`,

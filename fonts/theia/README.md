@@ -38,7 +38,6 @@ document.body.style.fontFamily = `${theia.family}, monospace`
   type-check.
 - Use `@librefonts/theia/theia.woff2` for a custom web stylesheet.
 - Install `@librefonts/theia/theia.otf` for the variable CFF2 desktop font.
-- Use `@librefonts/theia/theia.ttf` for software that requires TrueType.
 
 The OTF and WOFF2 share the same cubic outlines and hints.
 
@@ -49,7 +48,7 @@ font reports.
 ## Building
 
 Run `pnpm --filter @librefonts/theia build` from the repository root to
-write all three variable fonts, the web stylesheet and typed metadata to
+write the variable OTF and WOFF2, the web stylesheet and typed metadata to
 `dist/`. The standalone `pnpm font build theia` defaults to TrueType.
 
 ## Checks

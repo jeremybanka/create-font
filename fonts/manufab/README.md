@@ -18,7 +18,6 @@ The default export describes the family, axes, instances, metrics and features.
 
 - Use `@librefonts/manufab/manufab.woff2` for a custom web stylesheet.
 - Install `@librefonts/manufab/manufab.otf` for the variable CFF2 desktop font.
-- Use `@librefonts/manufab/manufab.ttf` for software that requires TrueType.
 
 The OTF and WOFF2 share the same cubic outlines and hints.
 

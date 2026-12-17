@@ -33,13 +33,15 @@ function register(file: string) {
 	return requireValue(
 		service.registerFont(
 			{ source: file, family: "Segnavia", revision: 1 },
-			readFileSync(new URL("../dist/" + file, import.meta.url)),
+			readFileSync(
+				new URL(import.meta.resolve("@librefonts/segnavia/" + file)),
+			),
 		),
 	).identity
 }
 const faces = {
-	roman: register("segnavia.ttf"),
-	italic: register("Segnavia-Italic.ttf"),
+	roman: register("segnavia.otf"),
+	italic: register("segnavia-italic.otf"),
 }
 export const n = (x: number) => Number(x.toFixed(4))
 function outline(commands: readonly OutlineCommand[]) {
