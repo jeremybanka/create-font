@@ -1,4 +1,4 @@
-# Automatic CFF2 hints at small sizes
+# Automatic CFF and CFF2 hints at small sizes
 
 Use `font build segnavia --format=cff2 --hinting=auto` to opt in. At 12 ppem
 the tops of the repeated stems in regular Segnavia line up more crisply.
@@ -7,6 +7,83 @@ The embedded hints still leave some stems darker than their neighbors.
 Renderer support and weight matter enough to keep an unhinted proof alongside it.
 
 ![Native sizes and 3× nearest-neighbor details of four FreeType comparisons](./hinting.png)
+
+## Contour masks and counter hints
+
+Automatic hinting is available for variable CFF2 and static CFF. The
+default export and the live editor preview stay unhinted. The three
+Libre Fonts packages explicitly opt in.
+
+![Counter mask gains, a regression and three FreeType details at 12×](./hinting-details.png)
+
+The left column isolates `cntrmask` in DirectWrite. The right compares
+the merged hints at `65e6967d` with the new hints at `47dd1d1f` in
+FreeType 2.13.2. A separate [native text sheet](./hinting-native.png)
+shows all four regular faces. Open the PNG at 100% to judge native size.
+
+### Repeated strokes
+
+In Segnavia Regular, all three stems of `m` and both stems of `n` were
+already hinted at 130 units. At 12 ppem the middle stem of `m` still
+splits across two columns. The bottom row in FreeType has coverage
+135 and 91 out of 255. DirectWrite gives 128 and 96 on the middle row.
+The renderer decides how the hinted stem lands.
+
+Counter masks improved the average spacing of the first `m` in
+`minimum 520` in DirectWrite. The named regular cuts and variable
+instances at 400 gave the same results. Smaller values mean more even
+spacing. Peak darkness can still vary.
+
+| Regular face | Mean error without | With counter | More even | Less even | Unchanged |
+| ------------ | -----------------: | -----------: | --------: | --------: | --------: |
+| Segnavia     |           0.158 px |     0.110 px |         5 |         1 |        10 |
+| Manufab      |           0.124 px |     0.074 px |         8 |         1 |         7 |
+
+For each size from 9 to 24, take the row at baseline minus a quarter em
+rounded to the nearest pixel. In each half of the `counter-*-400-0.pgm`
+sheet the baseline is 29 and the origin is 4. Crop to the rounded advance
+of the first glyph (1416/1728 em in Segnavia and 1006/1000 in Manufab).
+For each of its three runs of nonwhite pixels, compute the horizontal
+center weighted by coverage (255 minus grayscale). Measure
+`abs(right - 2 * middle + left)` and average over the 16 sizes.
+Segnavia improved from 0.301 px to zero at 16 ppem and regressed from
+0.094 to 0.276 at 19 ppem. Manufab regressed at 9 ppem.
+
+An initial rule also grouped horizontal strokes. That compressed the
+numerator in static Segnavia Book’s ⅜ at 20 ppem. The final rule requires
+three vertical stems active together, a common straight span of at least
+1/8 em at the default, and widths and gaps within a factor of 1.2 across
+the design space. Only upright Segnavia and Manufab’s `m` qualified in
+these fonts. The other faces serve as controls.
+
+### What changed in the outlines’ rendering
+
+The encoder can replace competing hints at contour boundaries with
+`hintmask`. It rejects simultaneous stems that could touch between
+masters. Long straight segments near the authored italic angle can now
+contribute vertical hints. At 400, Segnavia Italic’s `H` gained two such
+hints. Its `n` still has none. The detector does not follow curved stems.
+
+In FreeType only eight of 1,472 text pairs changed against the previous
+hinted fonts, all in Theia Regular at 20 and 22 ppem. Individual glyphs
+show larger differences. At 10 ppem Theia’s fire trigram has a sharper
+middle bar and Segnavia’s small-cap Ŭ has a darker breve. In static
+Segnavia ExtraLight Italic at 9 ppem, the visible crossbar in ħ adds
+17% ink. Manufab Razor’s ü lost 9.5% at 16 ppem in the variable font.
+
+| Compared pair                           | FreeType changed | DirectWrite changed |
+| --------------------------------------- | ---------------: | ------------------: |
+| Plain vs automatic, native rendering    |    1,472 / 1,472 |       1,472 / 1,472 |
+| Counter mask removed vs present         |        0 / 1,472 |         480 / 1,472 |
+| Static vs variable at named coordinates |        960 / 960 |           953 / 960 |
+
+Any pixel difference counts. The median absolute difference in total ink
+relative to the variable instance was 0.67% in FreeType and 1.08% in
+DirectWrite. The largest differences were Manufab Ultralight at 9 ppem
+(8.52% in FreeType) and Theia Medium at 19 ppem (10.92% in DirectWrite).
+Relative to the prior hinted builds the four variable OTFs added 8,020
+bytes in total, the four WOFF2s added 3,028 and the 30 static OTFs added
+30,008.
 
 ## What changes
 
@@ -50,12 +127,11 @@ The independent reader checks these endpoints and interpolated instances.
 
 The encoder conservatively rejects widths or gaps that could vanish, even
 between apparently safe masters. It sums the worst adverse region deltas.
-This can miss valid stems in mutually exclusive regions. It also misses some
-slanted and overlapping strokes. It uses no hint masks, counter hints or
-per-instance corrections. See the [OpenType CFF2 rules for blended stems](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2#blended-stem-and-edge-hints)
+This can miss valid stems in mutually exclusive regions. Hint masks let different contours use different
+sets of compatible hints. See the [OpenType CFF2 rules for blended stems](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2#blended-stem-and-edge-hints)
 and [Adobe's notes on variable hinting](https://github.com/adobe-type-tools/afdko/blob/develop/docs/otfautohint_Notes.md).
 
-## FreeType 2.13.2 on macOS arm64
+## Baseline before contour masks, FreeType 2.13.2 on macOS arm64
 
 Each face contributes 128 comparisons spanning 9–24 ppem, both strings
 (`minimum 520` and `Segnavia 4:30`), and the minimum, 275, 400 and maximum
@@ -138,13 +214,23 @@ artifacts/node_modules/proof/bin/pip install -r scripts/hinting/requirements.txt
 artifacts/node_modules/proof/bin/python scripts/hinting/proof.py
 ```
 
-The output includes 16 native PNG sheets, `ink.csv` and HarfBuzz glyph
+The output includes 16 variable and 30 static PNG sheets, `ink.csv`,
+`static.csv` and HarfBuzz glyph
 runs for Windows. The Hinting proofs workflow runs the same checks on
 Linux and feeds the runs to [DirectWrite glyph run analysis](https://learn.microsoft.com/en-us/windows/win32/api/dwrite_2/nf-dwrite_2-idwritefactory2-createglyphrunanalysis)
 on Windows with natural rendering and measurement, grayscale antialiasing
-and grid fitting enabled. Each PGM shows plain on the left and hinted on
-the right at sizes 9–24. Suffix 0 denotes the first sample, 1 the second.
-Windows uses fractional origins, so compare within each renderer.
+and grid fitting enabled. Each PGM contains sizes 9–24, one per 40-pixel
+row. Each side is 212 pixels wide. Windows uses fractional origins.
 
-This covers the CFF2 portion of #1105. TrueType instructions, static CFF
-and WOFF2 round trips remain separate export work.
+- Ordinary sheets compare plain (left) with automatic hints (right).
+  Samples 0 and 1 are `minimum 520` and `Segnavia 4:30`.
+- The `counter-` sheets remove only counter masks on the left. Sample 1
+  uses `B8 E3 Hm` to include repeated stems.
+- The `match-` sheets compare the static cut (left) with its variable
+  instance (right). Both use automatic hints.
+
+The independent reader validates mask lengths, transitions, ghost edges
+and active stems at named and benchmark weights. It checks the decoded
+WOFF2 CFF2 table against the OTF. The proof compares hinted and plain
+drawings, advances, layout tables and raw pixels. The build also checks
+repeat serialization. TrueType instructions remain separate under #1117.
