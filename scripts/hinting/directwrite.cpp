@@ -22,16 +22,16 @@ void check(HRESULT hr, int line) {
 
 #define CHECK(call) check((call), __LINE__)
 
-int main() {
+int compare(bool counters) {
     ComPtr<IDWriteFactory6> factory;
     CHECK(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory6),
                               reinterpret_cast<IUnknown**>(factory.GetAddressOf())));
 
-    std::ifstream input("runs.txt");
+    std::ifstream input(counters ? "counters.txt" : "runs.txt");
     std::string family;
     int weight, count;
     constexpr int width = 212, height = 40;
-    int samples = 0, changed = 0;
+    int samples = 0, changed = 0, variable = 0, staticChanged = 0;
     while (input >> family >> weight >> count) {
         std::vector<UINT16> ids(count);
         std::vector<DWRITE_GLYPH_OFFSET> positions(count);
@@ -41,20 +41,22 @@ int main() {
                 return 1;
         std::vector<BYTE> pixels(2 * width * height * 16, 255);
         for (int side = 0; side < 2; ++side) {
-            auto path = std::filesystem::absolute(family + (side ? "-hinted.otf" : ".otf"));
+            auto path = std::filesystem::absolute(family + (side ? "-hinted.otf" : (counters ? "-nocounter.otf" : ".otf")));
             ComPtr<IDWriteFontFile> file;
             CHECK(factory->CreateFontFileReference(path.c_str(), nullptr, &file));
             ComPtr<IDWriteFontResource> resource;
             CHECK(factory->CreateFontResource(file.Get(), 0, &resource));
             DWRITE_FONT_AXIS_VALUE axis{DWRITE_FONT_AXIS_TAG_WEIGHT, float(weight)};
             ComPtr<IDWriteFontFace5> face;
-            CHECK(resource->CreateFontFace(DWRITE_FONT_SIMULATIONS_NONE, &axis, 1, &face));
+            // A zero in the run file denotes a static face with no design axes.
+            CHECK(resource->CreateFontFace(DWRITE_FONT_SIMULATIONS_NONE, weight ? &axis : nullptr,
+                                           weight ? 1 : 0, &face));
             std::vector<DWRITE_FONT_AXIS_VALUE> actual(face->GetFontAxisValueCount());
-            CHECK(face->GetFontAxisValues(actual.data(), UINT32(actual.size())));
+            if (weight) CHECK(face->GetFontAxisValues(actual.data(), UINT32(actual.size())));
             bool matched = false;
             for (auto value : actual)
                 if (value.axisTag == axis.axisTag && value.value == axis.value) matched = true;
-            if (!matched) {
+            if (weight && !matched) {
                 std::cerr << "Weight mismatch for " << family << " at " << weight << '\n';
                 return 1;
             }
@@ -87,15 +89,23 @@ int main() {
                     return 1;
                 }
                 changed += different;
+                if (!weight) staticChanged += different;
             }
         }
-        std::ofstream out(family + "-" + std::to_string(weight) + "-" +
+        if (weight) variable += 16;
+        std::ofstream out(std::string(counters ? "counter-" : "") + family + "-" + std::to_string(weight) + "-" +
                           std::to_string(samples % 2) + ".pgm", std::ios::binary);
         out << "P5\n" << 2 * width << " " << 16 * height << "\n255\n";
         out.write(reinterpret_cast<char*>(pixels.data()), pixels.size());
         if (!out) return 1;
         ++samples;
     }
-    std::cout << "DirectWrite changed " << changed << " of " << samples * 16 << " pairs\n";
-    return samples == 32 ? 0 : 1;
+    std::cout << (counters ? "Counter masks" : "Embedded hints") << " changed "
+              << changed - staticChanged << "/" << variable << " variable pairs and "
+              << staticChanged << "/" << samples * 16 - variable << " static pairs\n";
+    return variable == 512 && samples == 92 ? 0 : 1;
+}
+
+int main() {
+    return compare(false) || compare(true);
 }

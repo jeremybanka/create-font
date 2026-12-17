@@ -8,6 +8,8 @@ import type {
 // A coordinate followed by deltas in this CharString's vsindex order.
 type Value = number[]
 type Edge = {
+	contour: number
+	slanted: boolean
 	position: Value
 	low: number
 	high: number
@@ -124,6 +126,9 @@ export function alignmentZones(font: VariableFont) {
 	}
 	return {
 		em,
+		slope: font.style.italic
+			? Math.tan((-Number(font.style.italicAngle) * Math.PI) / 180)
+			: 0,
 		regions,
 		blues,
 		otherBlues,
@@ -151,11 +156,13 @@ function edges(
 	variations: readonly GlyphVariation[],
 	reverse: boolean,
 	axis: "x" | "y",
+	zones: Alignment,
 ) {
+	const slope = zones.slope
 	const along = axis === "x" ? "y" : "x"
 	const result: Edge[] = []
 	let start = 0
-	for (const contour of glyph.contours) {
+	for (const [index, contour] of glyph.contours.entries()) {
 		const at = (i: number) => (i + contour.length) % contour.length
 		const coordinate = (i: number) => [
 			contour[i]![axis],
@@ -167,12 +174,44 @@ function edges(
 			const prev = at(i - 1)
 			const q = contour[next]!
 			const r = contour[prev]!
-			const position = coordinate(i)
+			const position: Value = coordinate(i)
 			const aligned = (j: number) =>
 				coordinate(j).every((v, k) => v === position[k])
 			// Accept a straight segment or an on-curve extremum whose
 			// tangent stays axis-aligned through interpolation.
-			if (!aligned(next)) continue
+			const slanted = !aligned(next)
+			if (slanted) {
+				if (axis !== "x" || !q.onCurve || !slope) continue
+				// Test the entire blended edge against a cone around the design slope.
+				// Keep the midline sample linear in the CharString variation deltas.
+				const x = coordinate(next)
+				const direction = Math.sign(q.y - p.y)
+				const dy = [
+					q.y - p.y,
+					...variations.map(
+						(v) =>
+							v.deltas.points[start + next]!.y - v.deltas.points[start + i]!.y,
+					),
+				].map((n) => n * direction)
+				const dx = difference(x, position).map((n) => n * direction)
+				if (
+					!positive(dy, zones.em / 8) ||
+					!positive(
+						difference(
+							dx,
+							dy.map((y) => y * (slope - 0.055)),
+						),
+					) ||
+					!positive(
+						difference(
+							dy.map((y) => y * (slope + 0.055)),
+							dx,
+						),
+					)
+				)
+					continue
+				for (const [k, n] of x.entries()) position[k] = (position[k]! + n) / 2
+			}
 			if (
 				!q.onCurve &&
 				(r.onCurve ||
@@ -185,6 +224,8 @@ function edges(
 			// Counterclockwise outer paths have ink to the left.
 			const forward = q[along] > p[along] !== reverse
 			result.push({
+				contour: index,
+				slanted,
 				position,
 				low: Math.min(p[along], end),
 				high: Math.max(p[along], end),
@@ -196,64 +237,199 @@ function edges(
 	return result.sort((a, b) => a.position[0]! - b.position[0]!)
 }
 
-// Pair adjacent opposing edges with a common span. Keep at most 48
-// hints per direction (96 total). Never activate conflicting stems.
-export function stemHints(
+type Stem = {
+	low: Value
+	high: Value
+	// Ghost stems mark a single alignment edge.
+	ghost?: -20 | -21
+}
+
+function pairs(
+	candidates: Edge[],
+	axis: "x" | "y",
+	zones: Alignment,
+	scope: "glyph" | "contour",
+) {
+	const result: Stem[] = []
+	const usedZones = new Set<number>()
+	for (let i = 0; i < candidates.length; i++) {
+		const a = candidates[i]!,
+			b = candidates[i + 1]
+		if (
+			a.leading &&
+			b &&
+			!b.leading &&
+			a.slanted === b.slanted &&
+			Math.max(a.low, b.low) <= Math.min(a.high, b.high) + zones.em / 40
+		) {
+			const width = difference(b.position, a.position)
+			// Do not mistake the full outer diameter of a hollow dot for ink.
+			// Additional contour-local hints need sustained edges on both sides.
+			const span = Math.min(a.high, b.high) - Math.max(a.low, b.low)
+			const dominant = (axis === "y" ? zones.horizontal : zones.vertical)
+				.standard[0]?.[0]
+			if (
+				scope === "contour" &&
+				(span < zones.em / 16 || (dominant && width[0]! > dominant * 1.45))
+			)
+				continue
+			// A snapped hairline can create a dark spot instead of a crossbar.
+			if (
+				width[0]! <= zones.em / 4 &&
+				positive(width, axis === "y" ? zones.em / 64 : 1 / 64)
+			) {
+				result.push({ low: a.position, high: b.position })
+				i++
+				continue
+			}
+		}
+		if (scope === "contour" || axis !== "y") continue
+		const y = a.position[0]!
+		const rows = a.leading
+			? [...zones.blues.slice(0, 2), ...zones.otherBlues]
+			: zones.blues
+		const index = rows.findIndex(
+			(v, k) =>
+				k % 2 === 0 &&
+				(a.leading || k >= 2) &&
+				y >= v[0]! &&
+				y <= rows[k + 1]![0]!,
+		)
+		if (index < 0) continue
+		const zone = index + Number(a.leading)
+		if (usedZones.has(zone)) continue
+		usedZones.add(zone)
+		result.push({
+			low: a.position,
+			high: a.position,
+			ghost: a.leading ? -21 : -20,
+		})
+	}
+	return result
+}
+
+function operands(stems: Stem[]) {
+	const values: Value[] = []
+	let previous: Value | undefined
+	for (const { low, high, ghost } of stems) {
+		const offset = previous ? difference(low, previous) : [...low]
+		const width = difference(high, low)
+		previous = [...high]
+		if (ghost) {
+			width[0] = ghost
+			if (ghost === -21) offset[0] = offset[0]! + 21
+			else previous[0] = previous[0]! - 20
+		}
+		values.push(offset, width)
+	}
+	return values
+}
+
+function disjoint(a: Stem, b: Stem) {
+	return (
+		positive(difference(b.low, a.high)) || positive(difference(a.low, b.high))
+	)
+}
+
+function planAxis(
 	glyph: SimpleGlyph,
 	variations: readonly GlyphVariation[],
 	reverse: boolean,
 	axis: "x" | "y",
 	zones: Alignment,
+	limit: number,
 ) {
-	const candidates = edges(glyph, variations, reverse, axis)
-	const values: Value[] = []
-	const usedZones = new Set<number>()
-	let last: Value | undefined
-	let previous = Array<number>(variations.length + 1).fill(0)
-	for (let i = 0; i < candidates.length && values.length < 96; i++) {
-		const a = candidates[i]!
-		const b = candidates[i + 1]
-		if (last && !positive(difference(a.position, last))) continue
-		const offset = difference(a.position, previous)
-		if (
-			a.leading &&
-			b &&
-			!b.leading &&
-			Math.max(a.low, b.low) <= Math.min(a.high, b.high) + zones.em / 40
-		) {
-			const width = difference(b.position, a.position)
-			// Snapping hairline crossbars to full pixels creates dark
-			// spots. Keep only the alignment edge in that case.
-			if (
-				width[0]! <= zones.em / 4 &&
-				positive(width, axis === "y" ? zones.em / 64 : 1 / 64)
-			) {
-				values.push(offset, width)
-				previous = last = b.position
-				i++
-				continue
-			}
-		}
-		// A baseline or top with no matching stem can still snap to
-		// a blue zone. The -21/-20 edge markers must never be blended.
-		if (axis !== "y") continue
-		const y = a.position[0]!
-		const rows = a.leading
-			? [...zones.blues.slice(0, 2), ...zones.otherBlues]
-			: zones.blues.slice(2)
-		const index = rows.findIndex(
-			(v, k) => k % 2 === 0 && y >= v[0]! && y <= rows[k + 1]![0]!,
-		)
-		const zone = index < 0 ? -1 : index + Number(a.leading)
-		if (zone < 0 || usedZones.has(zone)) continue
-		usedZones.add(zone)
-		last = a.position
-		previous = [...last]
-		if (a.leading) offset[0] = offset[0]! + 21
-		else previous[0] = previous[0]! - 20
-		const marker = Array<number>(offset.length).fill(0)
-		marker[0] = a.leading ? -21 : -20
-		values.push(offset, marker)
+	const all = edges(glyph, variations, reverse, axis, zones)
+	const base: Stem[] = []
+	for (const stem of pairs(
+		all.filter((e) => !e.slanted),
+		axis,
+		zones,
+		"glyph",
+	)) {
+		if (base.length === limit) break
+		if (!base.length || positive(difference(stem.low, base.at(-1)!.high)))
+			base.push(stem)
 	}
-	return values
+	const stems = base.slice()
+	const byContour: Edge[][] = glyph.contours.map(() => [])
+	for (const e of all)
+		if (e.high - e.low >= zones.em / 16) byContour[e.contour]!.push(e)
+	const active = glyph.contours.map(() => new Set(base))
+	// Look for paired edges on the same contour that other contours
+	// interleave or obscure. Never switch according to instance coordinates.
+	for (const [index, set] of active.entries()) {
+		const extra = pairs(byContour[index]!, axis, zones, "contour")
+		for (const s of extra) {
+			const match = stems.find(
+				(b) =>
+					!b.ghost &&
+					b.low.every((v, i) => s.low[i] === v && s.high[i] === b.high[i]),
+			)
+			if (match && set.has(match)) continue
+			if (!match && stems.length >= limit) continue
+			const conflicts = [...set].filter((b) => !disjoint(b, s))
+			if (conflicts.some((b) => !base.includes(b))) continue
+			for (const b of conflicts) set.delete(b)
+			if (!match) stems.push(s)
+			set.add(match ?? s)
+		}
+	}
+	const used = stems
+		.filter((s) => active.some((a) => a.has(s)))
+		.sort((a, b) => a.low[0]! - b.low[0]!)
+	return { stems: used, active, values: operands(used) }
+}
+
+function bits(flags: boolean[]) {
+	const mask = new Uint8Array(Math.ceil(flags.length / 8))
+	for (const [i, set] of flags.entries())
+		if (set) mask[i >> 3] = mask[i >> 3]! | (128 >> (i % 8))
+	return mask
+}
+
+export function hintPlan(
+	glyph: SimpleGlyph,
+	variations: readonly GlyphVariation[],
+	reverse: boolean,
+	zones: Alignment,
+	classic = false,
+) {
+	// Classic Type 2 has only 48 stack entries including an optional width.
+	const limit = classic ? 23 : 48
+	const h = planAxis(glyph, variations, reverse, "y", zones, limit)
+	const v = planAxis(glyph, variations, reverse, "x", zones, limit)
+	const stems = [...h.stems, ...v.stems]
+	const sets = h.active.map((a, i) => [
+		...h.stems.map((s) => a.has(s)),
+		...v.stems.map((s) => v.active[i]!.has(s)),
+	])
+	const masked = sets.some((flags) => flags.includes(false))
+	let previous: Uint8Array | undefined
+	const masks = masked
+		? sets.map((flags) => {
+				const mask = bits(flags)
+				if (previous && mask.every((v, i) => previous![i] === v))
+					return undefined
+				previous = mask
+				return mask
+			})
+		: []
+	// Give repeated stems counter priority only if all are compatible.
+	const counters = stems.map(() => false)
+	for (const group of [h, v]) {
+		const real = group.stems.filter(
+			(s) => !s.ghost && group.active.every((a) => a.has(s)),
+		)
+		if (real.length < 3) continue
+		const widths = real.map((s) => s.high[0]! - s.low[0]!)
+		if (Math.max(...widths) > 1.3 * Math.min(...widths)) continue
+		for (const stem of real) counters[stems.indexOf(stem)] = true
+	}
+	return {
+		horizontal: h.values,
+		vertical: v.values,
+		masks,
+		counter: counters.includes(true) ? bits(counters) : undefined,
+	}
 }

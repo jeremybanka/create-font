@@ -9,6 +9,8 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from PIL import Image, ImageChops, ImageDraw
 
+from masks import verify_masks
+
 ROOT = Path("artifacts/hinting")
 SAMPLES = ("minimum 520", "Segnavia 4:30")
 MODES = (
@@ -77,9 +79,13 @@ def inspect(files, weights):
     for name in hinted.getGlyphOrder():
         cs = top.CharStrings[name]
         cs.decompile()
-        if "hstem" in cs.program or "vstem" in cs.program:
+        if any(op in cs.program for op in ("hstem", "vstem", "hstemhm", "vstemhm")):
             total += 1
     assert total > 0
+    samples = sorted(set(weights + [i.coordinates["wght"] for i in hinted["fvar"].instances]))
+    print("Variable mask counts", verify_masks(hinted, samples))
+    web = TTFont(files["hinted"].with_suffix(".woff2"))
+    assert web.reader["CFF2"] == hinted.reader["CFF2"]
     for weight in weights:
         a, b = (f.getGlyphSet(location={"wght": weight}) for f in (plain, hinted))
         for name in a.keys():
@@ -93,7 +99,8 @@ def inspect(files, weights):
 
 def shape(path, weight, text):
     font = hb.Font(hb.Face(path.read_bytes()))
-    font.set_variations({"wght": weight})
+    if weight:
+        font.set_variations({"wght": weight})
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
@@ -145,9 +152,7 @@ def proof(name, writer, plans):
         for j, text in enumerate(SAMPLES):
             run = shape(files["plain"], weight, text)
             assert run == shape(files["hinted"], weight, text)
-            print(name, weight, len(run), file=plans)
-            for glyph in run:
-                print(*glyph, file=plans)
+            plan(plans, name, weight, run)
             tt = shape(files["ttf"], weight, text)
             for size in range(9, 25):
                 y = 34 + (2 * (size - 9) + j) * HEIGHT
@@ -164,10 +169,120 @@ def proof(name, writer, plans):
         sheet.save(ROOT / f"{name}-{weight}.png")
 
 
+    return weights
+
+
+def plan(plans, name, weight, run):
+    print(name, weight, len(run), file=plans)
+    for glyph in run:
+        print(*glyph, file=plans)
+
+
+def control(source, destination):
+    # One-factor ablation. Remove only counter masks from the hinted CharStrings.
+    f = TTFont(source, recalcTimestamp=False)
+    table = "CFF2" if "CFF2" in f else "CFF "
+    top = f[table].cff.topDictIndex[0]
+    for name in f.getGlyphOrder():
+        cs = top.CharStrings[name]
+        cs.decompile()
+        while "cntrmask" in cs.program:
+            i = cs.program.index("cntrmask")
+            del cs.program[i:i+2]
+    f.save(destination)
+
+
+def compare_counters(name, weights, plans):
+    baseline = ROOT / (name + "-nocounter.otf")
+    hinted = ROOT / (name + "-hinted.otf")
+    control(hinted, baseline)
+    a, b = ft.Face(str(baseline)), ft.Face(str(hinted))
+    total = changed = 0
+    for weight in weights:
+        if weight:
+            for f in (a, b):
+                f.set_var_design_coords([weight])
+        for sample in ("minimum 520", "B8 E3 Hm"):
+            run = shape(hinted, weight, sample)
+            assert run == shape(baseline, weight, sample)
+            plan(plans, name, weight, run)
+            for size in range(9, 25):
+                total += 1
+                changed += render(a, run, size, ft.FT_LOAD_NO_AUTOHINT) != render(b, run, size, ft.FT_LOAD_NO_AUTOHINT)
+    return changed, total
+
+
+def static_proofs(name, plans, counter_plans, writer):
+    variable = ROOT / (name + "-hinted.otf")
+    vf = TTFont(variable)
+    varying = ft.Face(str(variable))
+    count = changed = total = 0
+    for cut in vf["fvar"].instances:
+        count += 1
+        ps = "static-" + vf["name"].getDebugName(cut.postscriptNameID)
+        weight = cut.coordinates["wght"]
+        varying.set_var_design_coords([weight])
+        paths = [ROOT / (ps + suffix) for suffix in (".otf", "-hinted.otf")]
+        a, b = [TTFont(p, checkChecksums=2) for p in paths]
+        plain, hinted = [ft.Face(str(p)) for p in paths]
+        masks = verify_masks(b, [])
+        for tag in a.reader.keys():
+            if tag in ("head", "CFF "):
+                continue
+            assert a.reader[tag] == b.reader[tag], (ps, tag)
+        before, after = a.getGlyphSet(), b.getGlyphSet()
+        for glyph in before.keys():
+            p, q = RecordingPen(), RecordingPen()
+            before[glyph].draw(p)
+            after[glyph].draw(q)
+            assert p.value == q.value and before[glyph].width == after[glyph].width, (ps, glyph)
+        print(ps, "mask counts", masks, "bytes", [p.stat().st_size for p in paths])
+        headings = ("CFF raw", "CFF runtime", "CFF native off", "CFF native on", "CFF2 native on")
+        sheet = Image.new("L", (48 + WIDTH * len(headings), 34 + HEIGHT * 32), 255)
+        draw = ImageDraw.Draw(sheet)
+        draw.text((6, 2), f"{ps}   /   {weight}   /   FreeType {ft.version()}", 0)
+        for i, heading in enumerate(headings):
+            draw.text((52 + i * WIDTH, 18), heading, 0)
+        for j, text in enumerate(SAMPLES):
+            run = shape(paths[0], 0, text)
+            assert run == shape(paths[1], 0, text) == shape(variable, weight, text), (ps, text)
+            plan(plans, ps, 0, run)
+            for size in range(9, 25):
+                y = 34 + (2 * (size - 9) + j) * HEIGHT
+                draw.text((6, y + 18), str(size), 0)
+                row = [render(f, run, size, flags) for f, flags in (
+                    (plain, MODES[2][2]), (plain, ft.FT_LOAD_FORCE_AUTOHINT),
+                    (plain, ft.FT_LOAD_NO_AUTOHINT), (hinted, ft.FT_LOAD_NO_AUTOHINT),
+                    (varying, ft.FT_LOAD_NO_AUTOHINT))]
+                assert row[0] == render(hinted, run, size, MODES[2][2])
+                for i, im in enumerate(row):
+                    sheet.paste(im, (48 + i * WIDTH, y))
+                writer.writerow([ps, weight, size, text, *[
+                    round(sum(ImageChops.invert(im).tobytes()) / 255, 3) for im in row],
+                    row[-2] != row[-1]])
+        sheet.save(ROOT / f"{ps}.png")
+        delta, n = compare_counters(ps, [0], counter_plans)
+        changed += delta
+        total += n
+    return count, changed, total
+
+
 if __name__ == "__main__":
     print("FreeType", ft.version(), "HarfBuzz", hb.version_string())
     with (ROOT / "ink.csv").open("w", newline="") as stream, (ROOT / "runs.txt").open("w") as plans:
         writer = csv.writer(stream)
         writer.writerow(["face", "weight", "ppem", "sample", *[m[0] for m in MODES], "changed"])
-        for name in ("segnavia", "segnavia-italic", "theia", "manufab"):
-            proof(name, writer, plans)
+        count = changed = total = 0
+        with (ROOT / "static.csv").open("w", newline="") as cuts, (ROOT / "counters.txt").open("w") as counters:
+            stats = csv.writer(cuts)
+            stats.writerow(["style", "weight", "ppem", "sample", "raw", "runtime", "native off",
+                            "native on", "variable native on", "different from variable"])
+            for name in ("segnavia", "segnavia-italic", "theia", "manufab"):
+                weights = proof(name, writer, plans)
+                delta, n = compare_counters(name, weights, counters)
+                styles, static_delta, static_n = static_proofs(name, plans, counters, stats)
+                count += styles
+                changed += delta + static_delta
+                total += n + static_n
+        assert count == 30
+        print("Counter masks changed", changed, "of", total, "FreeType pairs")

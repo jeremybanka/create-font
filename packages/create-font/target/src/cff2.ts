@@ -1,5 +1,5 @@
 import { BinaryWriter } from "./binary-writer.ts"
-import { alignmentZones, stemHints, type Alignment } from "./cff2-hints.ts"
+import { alignmentZones, hintPlan, type Alignment } from "./cff2-hints.ts"
 import type {
 	PointSource,
 	SimpleGlyph,
@@ -66,7 +66,8 @@ function draw(out: BinaryWriter, op: number, values: readonly number[][]) {
 			continue
 		}
 		// A ghost edge's -20 or -21 width must remain a literal.
-		const length = op === 1 || op === 3 ? 1 : values.length - i
+		const length =
+			op === 1 || op === 3 || op === 18 || op === 23 ? 1 : values.length - i
 		const count = Math.min(length, Math.floor((512 - i) / v.length))
 		if (count === 0)
 			throw new RangeError(
@@ -128,16 +129,17 @@ export function charString(
 	if (variations.length > 511)
 		throw new RangeError("Too many active CFF2 regions in " + glyph.name + ".")
 	const reverse = clockwise(glyph)
-	if (zones) {
-		const horizontal = stemHints(glyph, variations, reverse, "y", zones)
-		const vertical = stemHints(glyph, variations, reverse, "x", zones)
-		// Classic Type 2 has 48 stack entries, including an optional width.
-		if (classic) {
-			horizontal.length = Math.min(46, horizontal.length)
-			vertical.length = Math.min(46, vertical.length)
+	const plan = zones
+		? hintPlan(glyph, variations, reverse, zones, classic)
+		: undefined
+	if (plan) {
+		const { horizontal, vertical, counter, masks } = plan
+		if (horizontal.length) draw(out, masks.length ? 18 : 1, horizontal)
+		if (vertical.length) draw(out, masks.length ? 23 : 3, vertical)
+		if (counter) {
+			out.u8(20)
+			out.bytes(counter)
 		}
-		if (horizontal.length) draw(out, 1, horizontal)
-		if (vertical.length) draw(out, 3, vertical)
 	}
 	const points = glyph.contours.flat()
 	let previous: number | undefined
@@ -156,7 +158,12 @@ export function charString(
 		return [x, y]
 	}
 	let first = 0
-	for (const contour of glyph.contours) {
+	for (const [index, contour] of glyph.contours.entries()) {
+		const mask = plan?.masks[index]
+		if (mask) {
+			out.u8(19)
+			out.bytes(mask)
+		}
 		const at = (i: number) =>
 			first + (reverse && i !== 0 ? contour.length - i : i % contour.length)
 		draw(out, 21, step(first)) // rmoveto
