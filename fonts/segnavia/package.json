@@ -35,7 +35,7 @@
 	"devDependencies": {
 		"@create-font/font-service": "workspace:*",
 		"create-font": "workspace:*",
-		"mondrian.pdf": "0.1.16",
+		"mondrian.pdf": "0.1.19",
 		"vitest": "catalog:"
 	},
 	"publishConfig": { "access": "public" }
