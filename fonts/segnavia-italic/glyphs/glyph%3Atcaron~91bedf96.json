@@ -38,7 +38,7 @@
 					"glyphId": "glyph:caroncomb",
 					"id": "component:tcaron:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
 					"x": -22,
-					"y": 248
+					"y": 200
 				}
 			],
 			"contours": [],
@@ -60,7 +60,7 @@
 					"glyphId": "glyph:caroncomb",
 					"id": "component:tcaron:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
 					"x": 74,
-					"y": 264
+					"y": 0
 				}
 			],
 			"contours": [],

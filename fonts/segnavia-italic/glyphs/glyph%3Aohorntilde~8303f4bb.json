@@ -34,11 +34,10 @@
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:tildecomb",
 					"id": "component:ohorntilde:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
 					"x": 120,
-					"y": 64
+					"y": 0
 				}
 			],
 			"contours": [],
@@ -55,11 +54,10 @@
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:tildecomb",
 					"id": "component:ohorntilde:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
 					"x": 94,
-					"y": 120
+					"y": 0
 				}
 			],
 			"contours": [],

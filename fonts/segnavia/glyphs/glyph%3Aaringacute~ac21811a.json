@@ -49,8 +49,8 @@
 					"alignment": "disabled",
 					"glyphId": "glyph:acutecomb",
 					"id": "component:aringacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:2",
-					"x": 377,
-					"y": 60
+					"x": 329,
+					"y": 0
 				}
 			],
 			"contours": [],
@@ -72,7 +72,7 @@
 					"glyphId": "glyph:ringcomb",
 					"id": "component:aringacute:21D66A2E-3203-408D-B482-78BB09110413:1",
 					"x": -24,
-					"y": 72
+					"y": 0
 				},
 				{
 					"alignment": "disabled",
@@ -80,8 +80,8 @@
 					"id": "component:aringacute:21D66A2E-3203-408D-B482-78BB09110413:2",
 					"scaleX": 0.9,
 					"scaleY": 1.5,
-					"x": 423,
-					"y": -310
+					"x": 375,
+					"y": -458
 				}
 			],
 			"contours": [],

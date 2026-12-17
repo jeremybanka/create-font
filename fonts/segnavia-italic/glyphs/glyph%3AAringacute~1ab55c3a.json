@@ -18,11 +18,10 @@
 					"y": 384
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Aringacute:A3C9B703-72F4-4F0D-9958-30991330B555:2",
 					"x": 260,
-					"y": 714
+					"y": 634
 				}
 			],
 			"contours": [],
@@ -45,11 +44,10 @@
 					"y": 384
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Aringacute:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2",
 					"x": 260,
-					"y": 714
+					"y": 634
 				}
 			],
 			"contours": [],

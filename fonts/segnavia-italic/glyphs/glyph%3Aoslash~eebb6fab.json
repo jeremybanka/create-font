@@ -36,8 +36,8 @@
 				{
 					"id": "anchor:oslash:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
 					"name": "top",
-					"x": 352,
-					"y": 816
+					"x": 464,
+					"y": 768
 				}
 			],
 			"components": [
@@ -88,8 +88,8 @@
 				{
 					"id": "anchor:oslash:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
 					"name": "top",
-					"x": 284,
-					"y": 864
+					"x": 440,
+					"y": 768
 				},
 				{
 					"id": "anchor:oslash:59F31D40-6FCC-412D-85D2-AC9268FECF70:topright",

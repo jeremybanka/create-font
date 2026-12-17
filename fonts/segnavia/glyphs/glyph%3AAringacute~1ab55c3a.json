@@ -16,7 +16,7 @@
 					"glyphId": "glyph:ringcomb",
 					"id": "component:Aringacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:2",
 					"x": 347,
-					"y": 384
+					"y": 284
 				}
 			],
 			"contours": [
@@ -28,25 +28,25 @@
 							"id": "point:Aringacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:0",
 							"mode": "hard",
 							"x": 872,
-							"y": 1277
+							"y": 927
 						},
 						{
 							"id": "point:Aringacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:1",
 							"mode": "hard",
 							"x": 1112,
-							"y": 1557
+							"y": 1207
 						},
 						{
 							"id": "point:Aringacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:2",
 							"mode": "hard",
 							"x": 1068,
-							"y": 1557
+							"y": 1207
 						},
 						{
 							"id": "point:Aringacute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:0:3",
 							"mode": "hard",
 							"x": 838,
-							"y": 1277
+							"y": 927
 						}
 					]
 				}
@@ -68,7 +68,7 @@
 					"glyphId": "glyph:ringcomb",
 					"id": "component:Aringacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:2",
 					"x": 262,
-					"y": 384
+					"y": 234
 				}
 			],
 			"contours": [
@@ -79,26 +79,26 @@
 						{
 							"id": "point:Aringacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:0",
 							"mode": "hard",
-							"x": 928,
-							"y": 1327
+							"x": 872,
+							"y": 927
 						},
 						{
 							"id": "point:Aringacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:1",
 							"mode": "hard",
-							"x": 1168,
-							"y": 1607
+							"x": 1112,
+							"y": 1207
 						},
 						{
 							"id": "point:Aringacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:2",
 							"mode": "hard",
-							"x": 994,
-							"y": 1607
+							"x": 938,
+							"y": 1207
 						},
 						{
 							"id": "point:Aringacute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:0:3",
 							"mode": "hard",
-							"x": 764,
-							"y": 1327
+							"x": 708,
+							"y": 927
 						}
 					]
 				}
@@ -119,7 +119,7 @@
 					"glyphId": "glyph:ringcomb",
 					"id": "component:Aringacute:21D66A2E-3203-408D-B482-78BB09110413:2",
 					"x": 274,
-					"y": 384
+					"y": 224
 				}
 			],
 			"contours": [
@@ -130,26 +130,26 @@
 						{
 							"id": "point:Aringacute:21D66A2E-3203-408D-B482-78BB09110413:0:0",
 							"mode": "hard",
-							"x": 1075,
-							"y": 1310
+							"x": 1043,
+							"y": 790
 						},
 						{
 							"id": "point:Aringacute:21D66A2E-3203-408D-B482-78BB09110413:0:1",
 							"mode": "hard",
-							"x": 1305,
-							"y": 1560
+							"x": 1273,
+							"y": 1040
 						},
 						{
 							"id": "point:Aringacute:21D66A2E-3203-408D-B482-78BB09110413:0:2",
 							"mode": "hard",
-							"x": 1041,
-							"y": 1560
+							"x": 1009,
+							"y": 1040
 						},
 						{
 							"id": "point:Aringacute:21D66A2E-3203-408D-B482-78BB09110413:0:3",
 							"mode": "hard",
-							"x": 811,
-							"y": 1310
+							"x": 779,
+							"y": 790
 						}
 					]
 				}
