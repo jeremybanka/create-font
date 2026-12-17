@@ -13,12 +13,13 @@ OUT = Path("artifacts/static-otf")
 SAMPLE = "AV To fi fl 4:30 minimum office WA 0123456789"
 PPEM = 144
 # Static export unions overlapping outlines. A missing contour here means a
-# mark has fused to its base or to another mark in the stack.
+# mark has fused to another outline or the small-cap R bowl has opened.
 SEGNAVIA_CONTOURS = {
     "ccircumflex": 2, "ocircumflex": 3, "scircumflex": 2,
     "obreve": 3, "ocaron": 3, "tcaron": 2,
     "ohookabove": 3, "ocircumflexhookabove": 4, "ecircumflexdotbelow": 5,
     "aringacute": 5, "Aringacute": 5, "Aringacute.sc": 5,
+    "R.sc": 2, "Racute.sc": 3, "Rcaron.sc": 3,
     "oslashacute": 4, "ohorntilde": 3, "uhorntilde": 2,
 }
 
