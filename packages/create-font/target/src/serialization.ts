@@ -132,6 +132,10 @@ function serializeName(font: VariableFont, names: NamePlan): Uint8Array {
 		storageLength += bytes.length
 	}
 	writer.u16(0)
+	if (6 + names.records.length * 12 > 65535 || storageLength > 65535)
+		throw new RangeError(
+			"OpenType name records exceed the 16-bit storage limit.",
+		)
 	writer.u16(names.records.length)
 	writer.u16(6 + names.records.length * 12)
 	for (const record of names.records) {
@@ -904,11 +908,7 @@ function serializeFont(
 		font.format === CREATE_CUBIC_FONT_FORMAT ? null : createLoweringPlan(font)
 	const metrics =
 		plan ?? (classic ? staticCubicMetrics(font) : createCubicMetrics(font))
-	const names = createNamePlan(
-		classic
-			? { names: font.names, style: font.style, axes: [], instances: [] }
-			: font,
-	)
+	const names = createNamePlan(font)
 	const tables = new Map<string, Uint8Array>([
 		["OS/2", serializeOs2(font)],
 		["cmap", serializeCmap(font)],
@@ -918,10 +918,8 @@ function serializeFont(
 		["name", serializeName(font, names)],
 		["post", serializePost(font, classic)],
 	])
-	if (!classic) {
-		tables.set("STAT", serializeStat(font, names))
-		tables.set("fvar", serializeFvar(font, names))
-	}
+	tables.set("STAT", serializeStat(font, names))
+	if (!classic) tables.set("fvar", serializeFvar(font, names))
 	if (!classic && font.axes.some((axis) => axis.map !== null)) {
 		tables.set("avar", serializeAvar(font.axes))
 	}
@@ -929,6 +927,7 @@ function serializeFont(
 		if (font.kerning.length > 0) tables.set("GPOS", serializeGpos(font))
 	} else {
 		const layout = serializeLayout(font.layout, {
+			featureNameIds: names.featureNameIds,
 			...(regionScalars ? { regionScalars } : {}),
 			glyphCount: font.glyphs.length,
 			axes: font.axes.map((axis) => ({ tag: String(axis.tag) })),

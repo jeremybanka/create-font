@@ -87,7 +87,11 @@ const acute = glyph({
 	name: "acute",
 	components: [{ glyphId: "glyph:acutecomb" as GlyphId, x: 0, y: 0 }],
 })
-const f_i = glyph({ name: "f_i" })
+const f_i = glyph({
+	name: "f_i",
+	anchors: { caret: [240, 0] },
+	blackAnchors: { caret: [270, 0] },
+})
 
 function font(): EditorFontSource {
 	const base = makeGeometricOEditorFont()
@@ -201,6 +205,9 @@ describe("generated mark layout", () => {
 			["f_i", 2],
 		])
 		expect(layout.variationRegions).toHaveLength(1)
+		expect(layout.ligatureCarets).toEqual([
+			{ glyph: index("f_i"), positions: [{ x: 240, xDeltas: [30] }] },
+		])
 
 		const [mark, mkmk] = layout.gposFeatures!
 		expect(mark?.tag).toBe("mark")

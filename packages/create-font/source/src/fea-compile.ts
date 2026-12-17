@@ -230,6 +230,7 @@ class FeaCompiler {
 	readonly #lookups: Builder[] = []
 	readonly #named = new Map<string, Builder | null>()
 	readonly #features = new Map<string, FeatureEntry>()
+	readonly #stylisticSetNames = new Map<string, string>()
 	readonly #markSets: number[][] = []
 	readonly #markSetKeys: string[] = []
 	readonly #aaltFeatures: string[] = []
@@ -339,6 +340,10 @@ class FeaCompiler {
 					if (context === "top") this.#languageSystem(node)
 					else this.#unsupported(node)
 					break
+				case "FeatureNamesKw":
+					if (context === "feature") this.#featureNames(node)
+					else this.#unsupported(node)
+					break
 				case "FeatureNode":
 					if (context === "top") this.#featureBlock(node)
 					else this.#unsupported(node)
@@ -428,6 +433,41 @@ class FeaCompiler {
 		return this.#declaredSystems.length > 0
 			? [...this.#declaredSystems]
 			: [{ script: "DFLT", language: "dflt" }]
+	}
+
+	#featureNames(node: FeaSyntaxNode): void {
+		const tag = this.#feature
+		const specs = childNodes(node)
+		const tokens = specs.length === 1 ? childTokens(specs[0]!) : []
+		// The name writer emits Windows Unicode English records. Reject
+		// other locales explicitly instead of silently relabeling them.
+		const ids = tokens.slice(0, -1).map((t) => Number(t.text))
+		const text = tokens.at(-1)
+		if (
+			!tag ||
+			!/^ss(?:0[1-9]|1[0-9]|20)$/u.test(tag) ||
+			text?.kind !== "String" ||
+			(ids.length !== 0 &&
+				ids.join(",") !== "3" &&
+				ids.join(",") !== "3,1,1033")
+		) {
+			this.#error(
+				node,
+				"Expected one English featureNames entry in ss01 through ss20.",
+			)
+			return
+		}
+		const literal = text.text.slice(1, -1)
+		if (/\\(?![0-9a-fA-F]{4})/u.test(literal)) {
+			this.#error(node, "Use four-digit Unicode escapes in feature names.")
+			return
+		}
+		const label = literal.replace(/\\([0-9a-fA-F]{4})/gu, (_, hex: string) =>
+			String.fromCharCode(parseInt(hex, 16)),
+		)
+		if (!label.trim() || this.#stylisticSetNames.has(tag))
+			this.#error(node, "Expected one nonempty name for " + tag + ".")
+		else this.#stylisticSetNames.set(tag, label)
 	}
 
 	#featureBlock(node: FeaSyntaxNode): void {
@@ -2132,6 +2172,9 @@ class FeaCompiler {
 			...(gsub === undefined ? {} : { gsub }),
 			...(gpos === undefined ? {} : { gpos }),
 			languageSystems: this.#defaultSystems(),
+			...(this.#stylisticSetNames.size
+				? { stylisticSetNames: Object.fromEntries(this.#stylisticSetNames) }
+				: {}),
 			...(this.#markSets.length === 0
 				? {}
 				: { markFilteringSets: this.#markSets }),

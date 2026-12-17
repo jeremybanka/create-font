@@ -6,6 +6,12 @@
 			"advanceWidth": 1410,
 			"anchors": [
 				{
+					"id": "anchor:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:caret",
+					"name": "caret",
+					"x": 641,
+					"y": 0
+				},
+				{
 					"id": "anchor:f_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
 					"name": "bottom",
 					"x": 918,
@@ -53,6 +59,12 @@
 			"advanceWidth": 1320,
 			"anchors": [
 				{
+					"id": "anchor:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:caret",
+					"name": "caret",
+					"x": 570,
+					"y": 0
+				},
+				{
 					"id": "anchor:f_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
 					"name": "bottom",
 					"x": 918,
@@ -99,6 +111,12 @@
 		{
 			"advanceWidth": 1330,
 			"anchors": [
+				{
+					"id": "anchor:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:caret",
+					"name": "caret",
+					"x": 614,
+					"y": 0
+				},
 				{
 					"id": "anchor:f_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
 					"name": "bottom",

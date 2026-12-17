@@ -102,6 +102,8 @@ export function staticFace(
 				)
 	const family = source.names.typographicFamily
 	const font = Object.assign({}, source, {
+		// Retain just this cut's location and style names for STAT.
+		instances: [instance],
 		names: {
 			...source.names,
 			...names,

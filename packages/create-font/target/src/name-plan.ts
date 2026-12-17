@@ -17,6 +17,7 @@ interface NameRecordPlan {
 }
 
 export interface NamePlan {
+	readonly featureNameIds: ReadonlyMap<string, number>
 	readonly records: readonly NameRecordPlan[]
 	readonly axisNameIds: readonly number[]
 	readonly romanNameId: number | null
@@ -27,7 +28,10 @@ export interface NamePlan {
 }
 
 export function createNamePlan(
-	font: Pick<CanonicalEncodingInput, "names" | "axes" | "instances" | "style">,
+	font: Pick<
+		CanonicalEncodingInput,
+		"names" | "axes" | "instances" | "style" | "layout"
+	>,
 ): NamePlan {
 	const records: NameRecordPlan[] = [
 		{ id: 1, value: String(font.names.family) },
@@ -47,6 +51,17 @@ export function createNamePlan(
 	}
 	records.sort((a, b) => a.id - b.id)
 	let nextId = NAME_ID_START
+	// Allocate feature labels before instance names so static and variable
+	// layout tables refer to the same IDs, even with different instance lists.
+	const featureNameIds = new Map<string, number>()
+	const labels = font.layout?.stylisticSetNames ?? {}
+	for (const tag of Object.keys(labels).sort()) {
+		const value = labels[tag]!
+		if (!/^ss(?:0[1-9]|1[0-9]|20)$/u.test(tag) || !value.trim())
+			throw new RangeError("Invalid stylistic set label for " + tag)
+		featureNameIds.set(tag, nextId)
+		records.push({ id: nextId++, value })
+	}
 	const axisNameIds = font.axes.map((axis) => {
 		const id = nextId
 		nextId += 1
@@ -93,6 +108,7 @@ export function createNamePlan(
 	}
 	return {
 		records,
+		featureNameIds,
 		axisNameIds,
 		instanceNameIds,
 		instancePostScriptNameIds,

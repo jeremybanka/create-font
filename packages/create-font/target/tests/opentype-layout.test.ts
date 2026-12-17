@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test"
 import { withVariableFontLayout } from "../src/opentype-layout.ts"
 import {
 	addLayoutFeature,
+	serializeLayout,
 	remapLayoutGlyphs,
 	type OpenTypeLayout,
 } from "../src/layout.ts"
@@ -31,6 +32,20 @@ function tableTags(bytes: Uint8Array): string[] {
 }
 
 describe("withVariableFontLayout", () => {
+	test("accounts for stylistic set names when planning TrueType table lengths", () => {
+		const ingested = ingestVariableFont(makeGeometricOFont())
+		if (!ingested.ok) throw new Error("fixture failed ingestion")
+		const layout: OpenTypeLayout = {
+			stylisticSetNames: { ss01: "Alternate O" },
+			gsub: addLayoutFeature(undefined, "ss01", [
+				{ type: "single", flags: 0, mapping: [[1, 0]] },
+			]),
+		}
+		const bytes = serializeVariableFont(
+			withVariableFontLayout(ingested.value, layout),
+		)
+		expect(tableTags(bytes)).toContain("GSUB")
+	})
 	test("writes the layout's GSUB and keeps the font's kerning", () => {
 		const ingested = ingestVariableFont({
 			...makeGeometricOFont(),
@@ -41,6 +56,46 @@ describe("withVariableFontLayout", () => {
 			withVariableFontLayout(ingested.value, ligatureLayout([1, 1], 1)),
 		)
 		expect(tableTags(bytes)).toEqual(expect.arrayContaining(["GSUB", "GPOS"]))
+	})
+})
+
+describe("ligature caret lists", () => {
+	test("remaps coverage, orders carets and folds deltas into static values", () => {
+		const layout = remapLayoutGlyphs(
+			{
+				variationRegions: [{ peak: { wght: 1 } }],
+				ligatureCarets: [
+					{ glyph: 2, positions: [{ x: 480 }, { x: 200, xDeltas: [80] }] },
+					{ glyph: 3, positions: [{ x: 100 }] },
+				],
+			},
+			(id) => (id === 2 ? 1 : undefined),
+		)
+		const context = { glyphCount: 2, axes: [{ tag: "wght" }] }
+		const read = (scalars?: number[]) => {
+			const { GDEF } = serializeLayout(layout, {
+				...context,
+				...(scalars ? { regionScalars: scalars } : {}),
+			})
+			const view = new DataView(GDEF!.buffer, GDEF!.byteOffset)
+			const u = (offset: number) => view.getUint16(offset)
+			const list = u(8)
+			expect(u(list + 2)).toBe(1)
+			const glyph = list + u(list + 4)
+			expect(u(glyph)).toBe(2)
+			return [2, 4].map((offset) => {
+				const caret = glyph + u(glyph + offset)
+				return [u(caret), u(caret + 2)]
+			})
+		}
+		expect(read()).toEqual([
+			[3, 200],
+			[1, 480],
+		])
+		expect(read([0.5])).toEqual([
+			[1, 240],
+			[1, 480],
+		])
 	})
 })
 

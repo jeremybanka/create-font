@@ -5,6 +5,14 @@
 	"layers": [
 		{
 			"advanceWidth": 1590,
+			"anchors": [
+				{
+					"id": "anchor:t_t.liga:A3C9B703-72F4-4F0D-9958-30991330B555:caret",
+					"name": "caret",
+					"x": 795,
+					"y": 0
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:t",
@@ -57,6 +65,14 @@
 		},
 		{
 			"advanceWidth": 1498,
+			"anchors": [
+				{
+					"id": "anchor:t_t.liga:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:caret",
+					"name": "caret",
+					"x": 749,
+					"y": 0
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:t",
@@ -109,6 +125,14 @@
 		},
 		{
 			"advanceWidth": 1570,
+			"anchors": [
+				{
+					"id": "anchor:t_t.liga:59F31D40-6FCC-412D-85D2-AC9268FECF70:caret",
+					"name": "caret",
+					"x": 785,
+					"y": 0
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:t",

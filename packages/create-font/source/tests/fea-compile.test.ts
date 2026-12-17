@@ -50,6 +50,28 @@ const lookups = (layout: OpenTypeLayout): readonly GsubLookup[] =>
 	layout.gsub?.lookups ?? []
 
 describe("Adobe feature compilation", () => {
+	test("carries stylistic set names alongside substitutions", () => {
+		const layout = compile(
+			'feature ss01 { featureNames { name "Alternate 4"; }; sub a by a.ss01; } ss01;',
+		)
+		expect(layout.stylisticSetNames).toEqual({ ss01: "Alternate 4" })
+		expect(features(layout)).toEqual({ ss01: [0] })
+	})
+	test("reports unsupported localized stylistic set labels", () => {
+		const analysis = analyzeFeaProject({
+			entries: ["a.fea"],
+			glyphs: NAMES.map((name, index) => ({ id: index, name })),
+			sources: new Map([
+				[
+					"a.fea",
+					'feature ss02 { featureNames { name 3 1 1036 "Autre"; }; sub a by b; } ss02;',
+				],
+			]),
+		})
+		expect(
+			analysis.diagnostics.some((d) => d.message.includes("English")),
+		).toBe(true)
+	})
 	test("expands named, inline, and ranged classes into one lookup", () => {
 		const layout = compile(
 			"@lower = [a-c];\nfeature smcp { sub @lower by [a.sc-c.sc]; } smcp;",

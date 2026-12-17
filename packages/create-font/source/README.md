@@ -140,6 +140,24 @@ schema implementation. The workspace server validates every unit before the
 browser receives it; the browser codec verifies index relationships and runs
 the whole-editor-source validator after assembly.
 
+In an `ss01` through `ss20` block, add a single English label for the
+stylistic set with `featureNames`. The compiler links the feature to a
+Windows English name record. Other languages produce a diagnostic.
+
+```fea
+feature ss01 {
+  featureNames { name "Alternate 4"; };
+  sub four by four.ss01;
+} ss01;
+```
+
+For a horizontal ligature, place a `caret` anchor in the glyph layer at
+the insertion point between characters. For multiple positions, name them
+`caret_1`, `caret_2` and so on. Use the same names across masters. The
+compiler uses the x coordinates in ascending order and interpolates them
+with the other anchors. Only anchors on the ligature itself contribute.
+The default master supplies the position when another master lacks one.
+
 Adobe feature source is parsed by upstream `fea-rs` through
 `@create-font/fea-rs-wasm`. `parseFeaSyntax(source)` returns a JSON projection
 of its complete lossless concrete syntax tree, including trivia and UTF-8 byte

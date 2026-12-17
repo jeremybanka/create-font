@@ -3,7 +3,9 @@
 Segnavia is a variable sans serif by Jeremy Banka. Its upright and italic
 styles each span weights 100–700. Try “Waffle”, “NATO” and “4:30” to see
 the contextual connections, capitals and punctuation. The standard
-ligatures include `fi`, `fj`, `ft`, `tt` and `!?`.
+ligatures include `fi`, `fj`, `ft`, `tt` and `!?`. Each has a caret position for
+editing in applications that read GDEF. Stylistic set 1 (`ss01`) is labeled
+“Alternate 4” in applications that show OpenType feature names.
 
 ## Tipografia per l’orientamento
 

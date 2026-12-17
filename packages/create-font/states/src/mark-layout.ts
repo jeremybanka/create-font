@@ -261,6 +261,24 @@ export function buildGeneratedLayout(
 		return { x, y, xDeltas: solved.value[0]!, yDeltas: solved.value[1]! }
 	}
 
+	// Caret anchors belong to the ligature itself. A composite must not
+	// inherit insertion points from one of its components.
+	const ligatureCarets = exported.flatMap((glyphId) => {
+		const layer = glyphs
+			.get(glyphId)
+			?.layers.find((l) => l.masterId === source.defaultMasterId)
+		const positions = (layer?.anchors ?? [])
+			.filter(({ name }) => /^caret(?:_?[1-9][0-9]*)?$/u.test(name))
+			.map(({ name }) => {
+				const { x, xDeltas } = anchor(glyphId, name)
+				return xDeltas ? { x, xDeltas } : { x }
+			})
+			.sort((a, b) => a.x - b.x)
+		return positions.length
+			? [{ glyph: compiled.get(glyphId)!, positions }]
+			: []
+	})
+
 	const markLookups: GposLookup[] = []
 	const mkmkLookups: GposLookup[] = []
 	const markFilteringSets: number[][] = []
@@ -335,6 +353,7 @@ export function buildGeneratedLayout(
 
 	return {
 		...((source.kerning?.length ?? 0) > 0 ? { kerning } : {}),
+		...(ligatureCarets.length ? { ligatureCarets } : {}),
 		gposFeatures: [
 			...(markLookups.length === 0
 				? []
