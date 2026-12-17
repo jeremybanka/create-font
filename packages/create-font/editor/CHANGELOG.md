@@ -1,5 +1,21 @@
 # @create-font/editor
 
+## 0.10.2
+
+### Patch Changes
+
+- 8352a64: Trim open corners with a short return when the overshoot lines up with the
+  adjacent straight edge. This removes the spur on the left of Manufab’s 4.
+- e01664a: Preview pixel coverage beneath the editable glyph outline. Adjust pixels per em and the horizontal offset from the Canvas toolbar to inspect stems and counters at small sizes.
+- Updated dependencies [180c303]
+- Updated dependencies [8352a64]
+- Updated dependencies [180c303]
+- Updated dependencies [0106ba9]
+  - @create-font/target@0.1.2
+  - @create-font/states@0.8.2
+  - @create-art/vector-geometry@0.0.7
+  - @create-art/editor@0.2.6
+
 ## 0.10.1
 
 ### Patch Changes
