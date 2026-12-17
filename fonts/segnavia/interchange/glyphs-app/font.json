@@ -858,13 +858,16 @@
 				],
 				"id": "4CECAF9F-8433-4C1D-B398-9C9ECB761FA2",
 				"metricValues": [
-					{ "over": 0, "pos": 1280 },
-					{ "over": 0, "pos": 1152 },
-					{ "over": 0, "pos": 768 },
-					{ "over": 0 },
-					{ "over": 0, "pos": -474 }
+					{ "over": 30, "pos": 1280 },
+					{ "over": 30, "pos": 1152 },
+					{ "over": 30, "pos": 768 },
+					{ "over": -30 },
+					{ "over": -30, "pos": -448 },
+					{},
+					{ "over": 30, "pos": 1044 }
 				],
 				"name": "Thin",
+				"stemValues": [27, 30, 30, 32],
 				"userData": {
 					"GSCornerRadius": 40,
 					"GSOffsetHorizontal": 36,
@@ -886,13 +889,16 @@
 				],
 				"id": "B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 				"metricValues": [
-					{ "over": 0, "pos": 1280 },
-					{ "over": 0, "pos": 1152 },
-					{ "over": 0, "pos": 768 },
-					{ "over": 0 },
-					{ "over": 0, "pos": -474 }
+					{ "over": 30, "pos": 1280 },
+					{ "over": 30, "pos": 1152 },
+					{ "over": 30, "pos": 768 },
+					{ "over": -30 },
+					{ "over": -30, "pos": -448 },
+					{},
+					{ "over": 30, "pos": 1044 }
 				],
 				"name": "Regular",
+				"stemValues": [120, 130, 130, 140],
 				"userData": {
 					"GSCornerRadius": 40,
 					"GSOffsetHorizontal": 36,
@@ -914,13 +920,16 @@
 				],
 				"id": "21D66A2E-3203-408D-B482-78BB09110413",
 				"metricValues": [
-					{ "over": 0, "pos": 1280 },
-					{ "over": 0, "pos": 1152 },
-					{ "over": 0, "pos": 840 },
-					{ "over": 0 },
-					{ "over": 0, "pos": -474 }
+					{ "over": 30, "pos": 1280 },
+					{ "over": 30, "pos": 1152 },
+					{ "over": 30, "pos": 840 },
+					{ "over": -30 },
+					{ "over": -30, "pos": -448 },
+					{},
+					{ "over": 30, "pos": 1044 }
 				],
 				"name": "Bold",
+				"stemValues": [200, 230, 230, 240],
 				"userData": {
 					"GSCornerRadius": 15,
 					"GSOffsetHorizontal": 34,
@@ -1673,7 +1682,8 @@
 			{ "type": "x-height" },
 			{ "type": "baseline" },
 			{ "type": "descender" },
-			{ "type": "italic angle" }
+			{ "type": "italic angle" },
+			{ "name": "zone 1" }
 		],
 		"properties": [
 			{
@@ -1692,7 +1702,12 @@
 				"value": "Segnavia is available under the SIL Open Font License 1.1 or Mozilla Public License 2.0. See https://github.com/jeremybanka/create-font/tree/main/fonts/segnavia"
 			}
 		],
-		"stems": [],
+		"stems": [
+			{ "horizontal": 1, "name": "hStem0" },
+			{ "horizontal": 1, "name": "hStem1" },
+			{ "name": "vStem0" },
+			{ "name": "vStem1" }
+		],
 		"unitsPerEm": 1728,
 		"userData": {
 			"GSDimensionPlugin.Dimensions": {
@@ -2780,36 +2795,45 @@
 				"kind": "source",
 				"location": { "axis:wght": 30 },
 				"name": "Thin",
+				"stemWidths": { "horizontal": [27, 30], "vertical": [30, 32] },
 				"support": { "kind": "non-intermediate" }
 			},
 			{
+				"alignmentZones": [
+					{ "name": "zone 1", "overshoot": 30, "position": 1044 }
+				],
 				"id": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524",
 				"kind": "default",
-				"name": "Regular"
+				"name": "Regular",
+				"stemWidths": { "horizontal": [120, 130], "vertical": [130, 140] }
 			},
 			{
+				"alignmentZones": [
+					{ "name": "xHeight", "overshoot": 30, "position": 840 }
+				],
 				"id": "master:21D66A2E-3203-408D-B482-78BB09110413",
 				"kind": "source",
 				"location": { "axis:wght": 210 },
 				"name": "Bold",
+				"stemWidths": { "horizontal": [200, 230], "vertical": [230, 240] },
 				"support": { "kind": "non-intermediate" }
 			}
 		],
 		"metrics": {
 			"ascender": 1280,
 			"capHeight": 1152,
-			"descender": -474,
+			"descender": -448,
 			"lineGap": 0,
 			"lowestPpem": 8,
 			"overshoots": {
-				"ascender": 0,
-				"baseline": 0,
-				"capHeight": 0,
-				"descender": 0,
+				"ascender": 30,
+				"baseline": 30,
+				"capHeight": 30,
+				"descender": 30,
 				"underlinePosition": 0,
 				"winAscent": 0,
 				"winDescent": 0,
-				"xHeight": 0
+				"xHeight": 30
 			},
 			"typoAscender": 1728,
 			"typoDescender": -504,

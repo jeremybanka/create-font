@@ -3,5 +3,6 @@
 	"kind": "source",
 	"location": { "axis:wght": 30 },
 	"name": "Thin Italic",
+	"stemWidths": { "horizontal": [27, 0], "vertical": [30, 32] },
 	"support": { "kind": "non-intermediate" }
 }

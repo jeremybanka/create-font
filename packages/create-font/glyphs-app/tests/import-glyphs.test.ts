@@ -225,6 +225,85 @@ describe("Glyphs.app import", () => {
 		])
 	})
 
+	it("keeps Glyphs 2 and interleaved Glyphs 3 stem slots including unused widths", () => {
+		const legacy = importGlyphsSource(
+			glyphsFixture.replace(
+				"id = regular;",
+				"horizontalStems = (120,0); verticalStems = (130,140); id = regular;",
+			),
+		)
+		const modern = importGlyphsSource(
+			glyphsV3Fixture
+				.replace(
+					"fontMaster =",
+					"stems = ({horizontal=1;},{name=v0;},{horizontal=1;},{name=v1;}); fontMaster =",
+				)
+				.replace(
+					"id = regular;",
+					"stemValues = (120,130,0,140); id = regular;",
+				),
+		)
+		for (const result of [legacy, modern]) {
+			if (!result.ok) throw new Error(JSON.stringify(result.errors))
+			expect(result.value.source.masters[0]?.stemWidths).toEqual({
+				horizontal: [120, 0],
+				vertical: [130, 140],
+			})
+			expect(result.value.source.masters[1]?.stemWidths).toBeUndefined()
+		}
+	})
+
+	it("reads signed Glyphs 2 zones, including a changing x-height and an extra top", () => {
+		const result = importGlyphsSource(
+			glyphsFixture
+				.replace(
+					"id = regular;",
+					'alignmentZones = ("{0, -30}", "{500, 30}", "{650, 30}", "{700, 30}", "{-200, -30}"); id = regular;',
+				)
+				.replace(
+					"id = bold;",
+					'alignmentZones = ("{0, -30}", "{510, 20}", "{650, 30}", "{720, 30}", "{-210, -30}"); id = bold;',
+				),
+		)
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		const { source } = result.value
+		expect(source.metrics.overshoots).toMatchObject({
+			baseline: 30,
+			xHeight: 30,
+			capHeight: 30,
+			descender: 30,
+		})
+		expect(source.masters[0]?.alignmentZones).toContainEqual({
+			name: "zone 1",
+			position: 650,
+			overshoot: 30,
+		})
+		expect(source.masters[1]?.alignmentZones).toContainEqual({
+			name: "xHeight",
+			position: 510,
+			overshoot: 20,
+		})
+	})
+
+	it("preserves an implicit zero baseline and master-specific Glyphs 3 zones", () => {
+		const result = importGlyphsSource(
+			glyphsV3Fixture.replace("pos = 0; over = 13;", "over = -13;"),
+		)
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		const { source } = result.value
+		expect(source.metrics.overshoots.baseline).toBe(13)
+		expect(source.masters[0]?.alignmentZones).toContainEqual({
+			name: "baseline",
+			position: 0,
+			overshoot: -12,
+		})
+		expect(source.masters[0]?.alignmentZones).toContainEqual({
+			name: "xHeight",
+			position: 500,
+			overshoot: 6,
+		})
+	})
+
 	it("lowers masters, cubic paths, components, cmap, kerning, and features", () => {
 		const result = importGlyphsSource(glyphsFixture)
 

@@ -203,11 +203,31 @@ const masterSupportSchema = z.discriminatedUnion("kind", [
 		.strict(),
 ])
 
+const widths = z.array(finiteNumberSchema.int().min(0).max(32767))
+const stemWidthsSchema = z
+	.object({ horizontal: widths, vertical: widths })
+	.strict()
+	.optional()
+
+const alignmentZonesSchema = z
+	.array(
+		z
+			.object({
+				name: z.string().min(1),
+				position: finiteNumberSchema,
+				overshoot: finiteNumberSchema.int().min(-16_383).max(16_383),
+			})
+			.strict(),
+	)
+	.optional()
+
 export const masterFileSchema = z
 	.discriminatedUnion("kind", [
 		z
 			.object({
 				id: masterIdSchema,
+				stemWidths: stemWidthsSchema,
+				alignmentZones: alignmentZonesSchema,
 				kind: z.literal("default"),
 				name: z.string(),
 			})
@@ -215,6 +235,8 @@ export const masterFileSchema = z
 		z
 			.object({
 				id: masterIdSchema,
+				stemWidths: stemWidthsSchema,
+				alignmentZones: alignmentZonesSchema,
 				kind: z.literal("source"),
 				name: z.string(),
 				location: locationSchema,

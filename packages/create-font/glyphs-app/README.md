@@ -111,6 +111,14 @@ file for the font and one per glyph. Export merges native state into it:
   the family, and style classes, keep Glyphs' values, and export names each
   one that changed.
 
+Import reads Glyphs 2 `alignmentZones` and Glyphs 3 `metricValues`, including
+an implicit zero baseline. Design overshoots become native guide depths.
+Master overrides and additional unfiltered zones feed CFF2 export. Editing
+those overrides is reported as unsupported on Glyphs write-back.
+Master stem widths come from Glyphs 2 horizontal and vertical lists or
+Glyphs 3 stem definitions and values. Empty slots keep their positions.
+Write-back also reports unsupported changes to those widths.
+
 An unchanged format 3 import exports byte for byte. Format 4 files are parsed
 and written with the same rules but have not been checked against a file saved
 by Glyphs 4. Exporting format 2 is refused; save the source in Glyphs 3 or later

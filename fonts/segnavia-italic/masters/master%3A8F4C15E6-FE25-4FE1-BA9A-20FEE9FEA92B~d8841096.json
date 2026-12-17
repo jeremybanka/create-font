@@ -1,5 +1,7 @@
 {
+	"alignmentZones": [{ "name": "zone 1", "overshoot": 30, "position": 1044 }],
 	"id": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
 	"kind": "default",
-	"name": "Italic"
+	"name": "Italic",
+	"stemWidths": { "horizontal": [120, 0], "vertical": [130, 140] }
 }

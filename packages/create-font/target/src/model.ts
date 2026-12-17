@@ -185,7 +185,30 @@ export interface KerningPairSource {
 	readonly value: number
 }
 
+/** Design line and signed overshoot, with deltas in the same normalized
+ * variation space as the outlines. Negative depths are bottom zones. */
+export interface AlignmentZone<Region> {
+	readonly position: number
+	readonly overshoot: number
+	readonly variations: readonly {
+		readonly region: Region
+		readonly position: number
+		readonly overshoot: number
+	}[]
+}
+
+export interface StemWidth<Region> {
+	readonly horizontal: boolean
+	readonly width: number
+	readonly variations: readonly {
+		readonly region: Region
+		readonly width: number
+	}[]
+}
+
 export interface VariableFontSource {
+	readonly stemWidths?: readonly StemWidth<VariationRegionSource>[]
+	readonly alignmentZones?: readonly AlignmentZone<VariationRegionSource>[]
 	readonly format: typeof CREATE_FONT_FORMAT | typeof CREATE_CUBIC_FONT_FORMAT
 	readonly irVersion: typeof CREATE_FONT_IR_VERSION
 	readonly metadata: FontMetadataSource
@@ -336,6 +359,8 @@ export interface KerningPair {
 }
 
 export type VariableFont = {
+	readonly stemWidths?: readonly StemWidth<VariationRegion>[]
+	readonly alignmentZones?: readonly AlignmentZone<VariationRegion>[]
 	readonly format: typeof CREATE_FONT_FORMAT | typeof CREATE_CUBIC_FONT_FORMAT
 	readonly irVersion: typeof CREATE_FONT_IR_VERSION
 	readonly metadata: FontMetadata

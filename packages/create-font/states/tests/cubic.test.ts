@@ -7,6 +7,82 @@ import {
 import { createFontEditorState } from "../src/index.ts"
 import { makeGeometricOEditorFont } from "./fixtures/geometric-o.ts"
 
+it("projects master stem widths without treating empty slots as stems", () => {
+	const source = makeGeometricOEditorFont()
+	const editor = createFontEditorState({
+		key: "cubic/stems",
+		outlines: "cubic",
+	})
+	editor.actions.load({
+		...source,
+		masters: source.masters.map((m) => ({
+			...m,
+			stemWidths: {
+				horizontal: [40, 0],
+				vertical: [m.kind === "default" ? 60 : 110],
+			},
+		})),
+	})
+	const result = editor.read.compilation()
+	if (!result.ok) throw new Error(JSON.stringify(result))
+	expect(result.font.stemWidths).toEqual([
+		{ horizontal: true, width: 40, variations: [] },
+		{
+			horizontal: false,
+			width: 60,
+			variations: [expect.objectContaining({ width: 50 })],
+		},
+	])
+})
+
+it("projects design zones independently from line spacing and solves master overrides", () => {
+	const source = makeGeometricOEditorFont()
+	const editor = createFontEditorState({
+		key: "cubic/zones",
+		outlines: "cubic",
+	})
+	const metrics = {
+		...source.metrics,
+		typoAscender: 999,
+		ascender: 800,
+		xHeight: 500,
+		overshoots: {
+			...source.metrics.overshoots,
+			baseline: 30,
+			xHeight: 30,
+			ascender: 30,
+			descender: 20,
+		},
+	}
+	editor.actions.load({
+		...source,
+		metrics,
+		masters: source.masters.map((m) =>
+			m.kind === "source"
+				? {
+						...m,
+						alignmentZones: [{ name: "xHeight", position: 540, overshoot: 20 }],
+					}
+				: m,
+		),
+	})
+	const result = editor.read.compilation()
+	if (!result.ok) throw new Error(JSON.stringify(result))
+	expect(result.font.metrics.ascender).toBe(999)
+	expect(result.font.alignmentZones).toEqual(
+		expect.arrayContaining([
+			{ position: 0, overshoot: -30, variations: [] },
+			{ position: metrics.descender, overshoot: -20, variations: [] },
+			{ position: 800, overshoot: 30, variations: [] },
+			{
+				position: 500,
+				overshoot: 30,
+				variations: [expect.objectContaining({ position: 40, overshoot: -10 })],
+			},
+		]),
+	)
+})
+
 it("preserves authored fractional cubic handles and elevates the matching straight segment", () => {
 	const source = makeGeometricOEditorFont()
 	const glyph = source.glyphs[1]!

@@ -81,9 +81,11 @@ describe(`buildProject`, () => {
 				new Request("http://localhost/api/build" + query, { method: "POST" }),
 			)
 		expect((await request("?format=unknown")).status).toBe(422)
+		expect((await request("?format=cff2&hinting=invalid")).status).toBe(422)
 		for (const [query, extension] of [
 			["", "ttf"],
 			["?format=cff2", "otf"],
+			["?format=cff2&hinting=auto", "otf"],
 		] as const) {
 			const result = await (await request(query)).json()
 			expect(result.ok).toBe(true)
@@ -91,6 +93,19 @@ describe(`buildProject`, () => {
 				resolve(root, "dist", "test-font." + extension),
 			)
 		}
+	})
+
+	it("preserves the last good font and package if hinting is unavailable", async () => {
+		const root = await createTestProject()
+		const good = await buildProject(root, "ttf")
+		if (!good.ok) throw new Error(JSON.stringify(good.errors))
+		const files = () => Promise.all(good.outputs.map((path) => readFile(path)))
+		const before = await files()
+		expect(await buildProject(root, "ttf", "auto")).toMatchObject({
+			ok: false,
+			errors: [{ message: expect.stringContaining("requires CFF2") }],
+		})
+		expect(await files()).toEqual(before)
 	})
 
 	it("preserves shared tables and layout across deterministic cubic and quadratic builds", async () => {
@@ -118,6 +133,15 @@ describe(`buildProject`, () => {
 		}
 		for (const tag of ["GSUB", "cmap", "name", "STAT", "fvar", "post", "OS/2"])
 			expect(table(otf, tag)).toEqual(table(ttf, tag))
+		const hinted = await buildProject(root, "cff2", "auto")
+		if (!hinted.ok) throw new Error(JSON.stringify(hinted.errors))
+		const bytes = await readFile(hinted.outputs[0]!)
+		expect(checksum(bytes)).toBe(0xb1b0afba)
+		expect(table(bytes, "CFF2")).not.toEqual(table(otf, "CFF2"))
+		for (const tag of tableTags(otf).filter(
+			(tag) => !["head", "CFF2"].includes(tag),
+		))
+			expect(table(bytes, tag)).toEqual(table(otf, tag))
 		expect(table(otf, "maxp")).toHaveLength(6)
 		expect(table(otf, "maxp").readUInt32BE(0)).toBe(0x5000)
 		expect(table(otf, "head").readInt16BE(50)).toBe(0)

@@ -23,11 +23,12 @@ import type {
 
 export const CREATE_FONT_RPC_VERSION = 7 as const
 
+export type BuildHinting = "none" | "auto"
 export type BuildFormat = "ttf" | "cff2"
 
 export type CreateFontRpcOptions = Readonly<{
 	adapter?: ElysiaAdapter
-	build: (format?: BuildFormat) => Promise<BuildResult>
+	build: (format?: BuildFormat, hinting?: BuildHinting) => Promise<BuildResult>
 	name?: string
 	root?: string
 	source?: CreateFontSourceService
@@ -105,8 +106,9 @@ export function createFontRpc(options: CreateFontRpcOptions) {
 					: options.workspace
 			return { root, ...workspace }
 		})
-		.post(`/build`, ({ query }) => options.build(query.format), {
+		.post(`/build`, ({ query }) => options.build(query.format, query.hinting), {
 			query: t.Object({
+				hinting: t.Optional(t.Union([t.Literal("none"), t.Literal("auto")])),
 				format: t.Optional(t.Union([t.Literal("ttf"), t.Literal("cff2")])),
 			}),
 		})

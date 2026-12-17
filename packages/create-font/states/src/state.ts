@@ -1,3 +1,4 @@
+import { projectAlignmentZones, projectStemWidths } from "./alignment-zones.ts"
 import {
 	cornerProfileEligibility,
 	DEFAULT_GEOMETRY_TOLERANCES,
@@ -453,6 +454,8 @@ interface AxisState {
 }
 
 interface MasterState {
+	readonly stemWidths?: NonNullable<EditorMasterSource["stemWidths"]>
+	readonly alignmentZones?: NonNullable<EditorMasterSource["alignmentZones"]>
 	readonly kind: EditorMasterSource["kind"]
 	readonly name: string
 	readonly supportKind: "non-intermediate" | "intermediate"
@@ -4943,8 +4946,32 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				) {
 					throw new Error("Projection result bookkeeping failed.")
 				}
+				let stemWidths: VariableFontSource["stemWidths"]
+				let alignmentZones: VariableFontSource["alignmentZones"]
+				if (cubicOutlines) {
+					const model = get(variationModelSelector)
+					if (!model.ok) return projectionFailure(model.errors, warnings)
+					const widths = projectStemWidths(
+						get(defaultMasterIdAtom)!,
+						model.value,
+						(id) => get(masterAtoms, id)?.stemWidths,
+					)
+					if (!widths.ok) return projectionFailure(widths.errors, warnings)
+					if (widths.value.length) stemWidths = widths.value
+					const zones = projectAlignmentZones(
+						get(metricsAtom)!,
+						get(defaultMasterIdAtom)!,
+						model.value,
+						(id) => get(masterAtoms, id)?.alignmentZones ?? [],
+					)
+					if (!zones.ok) return projectionFailure(zones.errors, warnings)
+					if (zones.value.some((z) => z.overshoot || z.variations.length))
+						alignmentZones = zones.value
+				}
 				return projectionSuccess(
 					{
+						...(stemWidths ? { stemWidths } : {}),
+						...(alignmentZones ? { alignmentZones } : {}),
 						format: cubicOutlines
 							? CREATE_CUBIC_FONT_FORMAT
 							: CREATE_FONT_FORMAT,
@@ -5114,6 +5141,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						id: masterId,
 						kind: "default",
 						name: master.name,
+						...(master.stemWidths ? { stemWidths: master.stemWidths } : {}),
+						...(master.alignmentZones
+							? { alignmentZones: master.alignmentZones }
+							: {}),
 					})
 				}
 				const location: Partial<Record<AxisId, number>> = {}
@@ -5126,6 +5157,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						id: masterId,
 						kind: "source",
 						name: master.name,
+						...(master.stemWidths ? { stemWidths: master.stemWidths } : {}),
+						...(master.alignmentZones
+							? { alignmentZones: master.alignmentZones }
+							: {}),
 						location,
 						support: { kind: "non-intermediate" },
 					})
@@ -5145,6 +5180,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					id: masterId,
 					kind: "source",
 					name: master.name,
+					...(master.stemWidths ? { stemWidths: master.stemWidths } : {}),
+					...(master.alignmentZones
+						? { alignmentZones: master.alignmentZones }
+						: {}),
 					location,
 					support: { kind: "intermediate", start, end },
 				})
@@ -5812,6 +5851,10 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					deepFreeze({
 						kind: master.kind,
 						name: master.name,
+						...(master.stemWidths ? { stemWidths: master.stemWidths } : {}),
+						...(master.alignmentZones
+							? { alignmentZones: master.alignmentZones }
+							: {}),
 						supportKind:
 							master.kind === "source"
 								? master.support.kind

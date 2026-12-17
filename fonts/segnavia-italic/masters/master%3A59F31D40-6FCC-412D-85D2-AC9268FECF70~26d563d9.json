@@ -1,7 +1,9 @@
 {
+	"alignmentZones": [{ "name": "xHeight", "overshoot": 30, "position": 840 }],
 	"id": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70",
 	"kind": "source",
 	"location": { "axis:wght": 210 },
 	"name": "Bold Italic",
+	"stemWidths": { "horizontal": [200, 0], "vertical": [230, 240] },
 	"support": { "kind": "non-intermediate" }
 }

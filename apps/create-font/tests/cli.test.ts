@@ -338,6 +338,22 @@ describe(`font CLI`, () => {
 		expect(await runFontCli([...args, "--format=cff2"], captured.io)).toBe(0)
 		expect(captured.stdout.join("")).toContain("sample.otf")
 		expect(
+			await runFontCli(
+				[...args, "--format=cff2", "--hinting=auto"],
+				captured.io,
+			),
+		).toBe(0)
+		expect(
+			await runFontCli(
+				[...args, "--format=cff2", "--hinting=invalid"],
+				captured.io,
+			),
+		).not.toBe(0)
+		expect(await runFontCli([...args, "--hinting=auto"], captured.io)).not.toBe(
+			0,
+		)
+		expect(captured.stderr.join("")).toContain("requires CFF2")
+		expect(
 			await runFontCli([...args, "--format=unknown"], captured.io),
 		).not.toBe(0)
 	})

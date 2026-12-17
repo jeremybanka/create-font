@@ -661,6 +661,10 @@ export function writeBackFontInfo(
 				)
 				if (master === undefined || before === undefined) return raw
 				const changes: [string, GlyphsPlistNode | undefined][] = []
+				if (!same(master.stemWidths, before.stemWidths))
+					unwritten.push("masters." + master.id + ".stemWidths")
+				if (!same(master.alignmentZones, before.alignmentZones))
+					unwritten.push("masters." + master.id + ".alignmentZones")
 				if (sameMasters && master.name !== before.name)
 					changes.push(["name", plistString(master.name)])
 				if (

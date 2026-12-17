@@ -47,12 +47,22 @@ const buildOptions = options(
 	z.object({
 		...helpSchema,
 		root: z.string().optional(),
+		hinting: z
+			.enum(["none", "auto"], { error: "Hinting must be none or auto." })
+			.optional(),
 		format: z
 			.enum(["ttf", "cff2"], { error: "Format must be ttf or cff2." })
 			.optional(),
 	}),
 	{
 		...helpConfig,
+		hinting: {
+			completion: { repeatable: false },
+			description:
+				"Embed automatic CFF2 hints (auto) or leave unhinted (none, default).",
+			example: "--hinting=auto",
+			required: false,
+		},
 		format: {
 			completion: { repeatable: false },
 			description: "Variable TrueType (ttf, default) or cubic OpenType (cff2).",
@@ -298,7 +308,11 @@ export async function runFontCli(
 			return 0
 		}
 		if (inputs.case === `build` || inputs.case === `build/$font`) {
-			const result = await buildProject(project.root, inputs.opts.format)
+			const result = await buildProject(
+				project.root,
+				inputs.opts.format,
+				inputs.opts.hinting,
+			)
 			if (result.ok) {
 				for (const warning of result.warnings)
 					writeLine(io.stderr, `${warning.code}: ${warning.message}`)
