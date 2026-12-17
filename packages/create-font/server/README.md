@@ -5,9 +5,10 @@ the matching Eden client type. It deliberately does not own the editor assets:
 the consumer `create-font` package composes this RPC with the application exported
 by `@create-font/editor`.
 
-`POST /api/build` accepts `format=ttf` (default), `format=cff2` or
-`format=woff2`. The create-font host returns the webfont first and the
-matching desktop OTF second for WOFF2 builds. Both cubic formats accept
+`POST /api/build` accepts `format=ttf` (default), `format=cff2`,
+`format=otf` or `format=woff2`. For static `format=otf` builds, pass
+`instance=Regular` to select a style or omit it to get all named paths. The create-font host returns the webfont first and the
+matching desktop OTF second for WOFF2 builds. All cubic formats accept
 `hinting=auto` or `hinting=none` (default).
 
 Source JSON is exposed as individually addressable units:

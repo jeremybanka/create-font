@@ -136,6 +136,9 @@ export function getGlyphBounds(glyph: SimpleGlyph): Bounds {
  */
 export function getFontBounds(font: VariableFont): Bounds {
 	assertVariableFontValidated(font)
+	return fontBounds(font)
+}
+function fontBounds(font: VariableFont): Bounds {
 	let xMin = Number.POSITIVE_INFINITY
 	let yMin = Number.POSITIVE_INFINITY
 	let xMax = Number.NEGATIVE_INFINITY
@@ -213,10 +216,21 @@ function createHheaPlan(
 
 export function createCubicMetrics(font: VariableFont) {
 	assertVariableFontValidated(font)
+	return cubicMetrics(font)
+}
+
+// In classic CFF every CharString has a corresponding long horizontal metric,
+// even when the last several advances are the same.
+export function staticCubicMetrics(font: VariableFont) {
+	const { head, hhea } = cubicMetrics(font)
+	return { head, hhea: { ...hhea, numberOfHMetrics: font.glyphs.length } }
+}
+
+function cubicMetrics(font: VariableFont) {
 	if (font.format !== CREATE_CUBIC_FONT_FORMAT)
 		throw new TypeError("Expected cubic outlines.")
 	return {
-		head: getFontBounds(font),
+		head: fontBounds(font),
 		hhea: createHheaPlan(
 			font,
 			font.glyphs.map((g) => ({

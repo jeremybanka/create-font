@@ -897,10 +897,25 @@ class ItemVariationStoreBuilder {
 	readonly data: number[][][] = []
 	readonly regionCount: number
 
-	constructor(regionCount: number) {
+	readonly scalars: readonly number[] | undefined
+	constructor(regionCount: number, scalars?: readonly number[]) {
+		this.scalars = scalars
 		this.regionCount = regionCount
 	}
 
+	value(base: number, deltas?: readonly number[]) {
+		const scalars = this.scalars
+		const result =
+			Math.round(base) +
+			(scalars && deltas
+				? Math.round(
+						deltas.reduce((n, d, i) => n + Math.round(d) * scalars[i]!, 0),
+					)
+				: 0)
+		if (result < -32768 || result > 32767)
+			throw new RangeError("Position outside signed 16-bit range.")
+		return result
+	}
 	add(deltas: readonly number[]): { outer: number; inner: number } {
 		if (deltas.length !== this.regionCount)
 			throw new RangeError(
@@ -958,6 +973,7 @@ function anchorTable(
 ): OTTable {
 	const device = (deltas: readonly number[] | undefined): OTTable | null => {
 		if (
+			store.scalars !== undefined ||
 			deltas === undefined ||
 			deltas.every((delta) => Math.round(delta) === 0)
 		)
@@ -965,8 +981,8 @@ function anchorTable(
 		const { outer, inner } = store.add(deltas)
 		return new OTTable().u16(outer).u16(inner).u16(0x8000)
 	}
-	const x = Math.round(anchor.x)
-	const y = Math.round(anchor.y)
+	const x = store.value(anchor.x, anchor.xDeltas)
+	const y = store.value(anchor.y, anchor.yDeltas)
 	const xDevice = device(anchor.xDeltas)
 	const yDevice = device(anchor.yDeltas)
 	if (xDevice === null && yDevice === null)
@@ -1173,6 +1189,7 @@ function pairSubtables(
 		grouped.set(pair.left, group)
 	}
 	const varies = (pair: LayoutKerningPair) =>
+		store.scalars === undefined &&
 		pair.xAdvanceDeltas?.some((delta) => Math.round(delta) !== 0) === true
 	const chunks: number[][] = []
 	let chunk: number[] = []
@@ -1205,7 +1222,7 @@ function pairSubtables(
 			const set = new OTTable().u16(group.size)
 			for (const right of sortedUnique(group.keys())) {
 				const pair = group.get(right)!
-				set.u16(right).i16(Math.round(pair.xAdvance))
+				set.u16(right).i16(store.value(pair.xAdvance, pair.xAdvanceDeltas))
 				if (!withDevices) continue
 				if (!varies(pair)) {
 					set.u16(0)
@@ -1431,6 +1448,8 @@ export interface SerializedLayout {
 }
 
 export interface SerializeLayoutContext {
+	/** For a static cut, fold each region into its anchor or pair value. */
+	readonly regionScalars?: readonly number[]
 	readonly glyphCount: number
 	readonly axes: readonly { readonly tag: string }[]
 	/** Kerning pairs, registered as `kern` under the layout's language systems. */
@@ -1452,7 +1471,12 @@ export function serializeLayout(
 		markFilteringSetCount: layout.markFilteringSets?.length ?? 0,
 		regionCount,
 	}
-	const store = new ItemVariationStoreBuilder(regionCount)
+	if (context.regionScalars && context.regionScalars.length !== regionCount)
+		throw new RangeError("Wrong number of layout scalars.")
+	const store = new ItemVariationStoreBuilder(
+		regionCount,
+		context.regionScalars,
+	)
 	let gpos = layout.gpos
 	const kerning: readonly LayoutKerningPair[] =
 		layout.kerning ??

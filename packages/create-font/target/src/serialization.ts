@@ -1,10 +1,13 @@
 import { BinaryWriter } from "./binary-writer.ts"
+import { classicCff } from "./cff.ts"
+import { staticFace, type StaticOtfOptions } from "./static-face.ts"
 import { serializeCubicTables } from "./cff2.ts"
 import { CREATE_CUBIC_FONT_FORMAT } from "./model.ts"
 import { createCmapEncodingPlan } from "./cmap.ts"
 import { createNamePlan, type NamePlan } from "./name-plan.ts"
 import {
 	createCubicMetrics,
+	staticCubicMetrics,
 	createLoweringPlan,
 	type Bounds,
 	type LoweringPlan,
@@ -691,8 +694,8 @@ function serializeOs2(font: VariableFont): Uint8Array {
 	return writer.toUint8Array()
 }
 
-function serializePost(font: VariableFont): Uint8Array {
-	const names = postGlyphNames(font.glyphs)
+function serializePost(font: VariableFont, classic = false): Uint8Array {
+	const names = classic ? null : postGlyphNames(font.glyphs)
 	const writer = new BinaryWriter()
 	writer.fixed(names === null ? 3 : 2)
 	writer.fixed(Number(font.style.italicAngle))
@@ -872,28 +875,61 @@ export function serializeVariableFont(
 		throw new Error(
 			"Automatic hinting requires CFF2. TrueType instructions are not supported.",
 		)
+	return serializeFont(font, hinting === "auto")
+}
+
+/** Resolve one named cubic location and emit a static OpenType/CFF font. */
+export function serializeStaticOtf(
+	source: VariableFont,
+	options: StaticOtfOptions,
+): Uint8Array {
+	if (
+		options.hinting !== undefined &&
+		options.hinting !== "none" &&
+		options.hinting !== "auto"
+	)
+		throw new Error("Unknown hinting mode: " + String(options.hinting))
+	const { font, regionScalars } = staticFace(source, options)
+	return serializeFont(font, options.hinting === "auto", regionScalars)
+}
+export type { StaticOtfOptions } from "./static-face.ts"
+
+function serializeFont(
+	font: VariableFont,
+	hint: boolean,
+	regionScalars?: readonly number[],
+) {
+	const classic = regionScalars !== undefined
 	const plan =
 		font.format === CREATE_CUBIC_FONT_FORMAT ? null : createLoweringPlan(font)
-	const metrics = plan ?? createCubicMetrics(font)
-	const names = createNamePlan(font)
+	const metrics =
+		plan ?? (classic ? staticCubicMetrics(font) : createCubicMetrics(font))
+	const names = createNamePlan(
+		classic
+			? { names: font.names, style: font.style, axes: [], instances: [] }
+			: font,
+	)
 	const tables = new Map<string, Uint8Array>([
 		["OS/2", serializeOs2(font)],
-		["STAT", serializeStat(font, names)],
 		["cmap", serializeCmap(font)],
-		["fvar", serializeFvar(font, names)],
 		["head", serializeHead(font, metrics.head)],
 		["hhea", serializeHhea(font, metrics)],
 		["hmtx", serializeHmtx(font, metrics)],
 		["name", serializeName(font, names)],
-		["post", serializePost(font)],
+		["post", serializePost(font, classic)],
 	])
-	if (font.axes.some((axis) => axis.map !== null)) {
+	if (!classic) {
+		tables.set("STAT", serializeStat(font, names))
+		tables.set("fvar", serializeFvar(font, names))
+	}
+	if (!classic && font.axes.some((axis) => axis.map !== null)) {
 		tables.set("avar", serializeAvar(font.axes))
 	}
 	if (font.layout === undefined) {
 		if (font.kerning.length > 0) tables.set("GPOS", serializeGpos(font))
 	} else {
 		const layout = serializeLayout(font.layout, {
+			...(regionScalars ? { regionScalars } : {}),
 			glyphCount: font.glyphs.length,
 			axes: font.axes.map((axis) => ({ tag: String(axis.tag) })),
 			kerning: font.kerning.map((pair) => ({
@@ -905,9 +941,12 @@ export function serializeVariableFont(
 		for (const [tag, table] of Object.entries(layout)) tables.set(tag, table)
 	}
 	if (plan === null) {
-		const { cff2, hvar } = serializeCubicTables(font, hinting === "auto")
-		tables.set("CFF2", cff2)
-		tables.set("HVAR", hvar)
+		if (classic) tables.set("CFF ", classicCff(font, metrics.head, hint))
+		else {
+			const { cff2, hvar } = serializeCubicTables(font, hint)
+			tables.set("CFF2", cff2)
+			tables.set("HVAR", hvar)
+		}
 		const maxp = new BinaryWriter()
 		maxp.u32(0x00005000)
 		maxp.u16(font.glyphs.length)

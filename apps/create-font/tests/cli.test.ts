@@ -337,6 +337,12 @@ describe(`font CLI`, () => {
 		const args = ["node", "font", "build", "sample", "--root", root]
 		expect(await runFontCli([...args, "--format=cff2"], captured.io)).toBe(0)
 		expect(captured.stdout.join("")).toContain("sample.otf")
+		const style = captureIo()
+		expect(
+			await runFontCli([...args, "--format=otf", "--instance=Razor"], style.io),
+		).toBe(0)
+		expect(style.stdout.join("")).toContain("CreateFontO-Razor.otf")
+		expect(style.stdout.join("")).not.toContain("CreateFontO-Black.otf")
 		const web = captureIo()
 		expect(
 			await runFontCli([...args, "--format=woff2", "--hinting=auto"], web.io),

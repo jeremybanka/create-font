@@ -12,7 +12,16 @@ export {
 export * from "./opentype-layout.ts"
 export * from "./layout.ts"
 export * from "./gsub-shaping.ts"
-export * from "./lowering.ts"
+export {
+	REQUIRED_TABLE_TAGS,
+	createCubicMetrics,
+	createLoweringPlan,
+	getFontBounds,
+	getTableTags,
+	getGlyphBounds,
+	getGlyphPointCount,
+} from "./lowering.ts"
+export type * from "./lowering.ts"
 export * from "./serialization.ts"
 export * from "./variation.ts"
 export { ingestVariableFont } from "./validation.ts"

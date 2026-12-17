@@ -80,6 +80,12 @@ and layout. Use `--format=ttf` for explicit TrueType output. The workspace
 API accepts the same choice with `POST /api/build?format=cff2`.
 See the [Manufab proof](../../docs/variable-export-proof.md) for a comparison.
 
+Use `font build [name] --format=otf` to export all named styles to
+`dist/static/<PostScriptName>.otf` as individual classic CFF files. Add
+`--instance="Bold Italic"` for one style or `--hinting=auto` for CFF hints.
+This leaves the variable package and stylesheet alone. See the
+[static OpenType proof](../../docs/static-otf.md).
+
 Use `font build [name] --format=woff2` or `POST /api/build?format=woff2`
 for web delivery. This writes both a variable CFF2 `.otf` and a compressed
 `.woff2` from one compilation. The stylesheet references the webfont. Both
@@ -94,7 +100,7 @@ so save a copy before comparing them. Requesting automatic hints for TrueType
 fails before writing. The editor preview stays unhinted.
 See the [small-text proofs](../../docs/hinting.md) for renderer differences.
 
-The build writes these files to the project's `dist/` directory. Switching
+Variable builds write these files to the project's `dist/` directory. Switching
 formats keeps the existing binaries and refreshes the shared CSS and metadata for the
 last build. Projects with explicit npm export maps can add `.otf` and `.woff2` entries
 to expose the binaries directly.

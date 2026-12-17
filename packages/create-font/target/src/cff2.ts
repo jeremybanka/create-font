@@ -9,9 +9,16 @@ import type {
 } from "./model.ts"
 
 // OpenType CFF2, https://learn.microsoft.com/typography/opentype/spec/cff2
-function index(items: readonly Uint8Array[]): Uint8Array {
+export function index(
+	items: readonly Uint8Array[],
+	classic = false,
+): Uint8Array {
 	const out = new BinaryWriter()
-	out.u32(items.length)
+	if (classic) {
+		if (items.length > 65535)
+			throw new RangeError("CFF INDEX exceeds 65,535 entries.")
+		out.u16(items.length)
+	} else out.u32(items.length)
 	if (items.length) {
 		const last = items.reduce((offset, item) => offset + item.length, 1)
 		if (last > 0xffffffff) throw new RangeError("CFF2 INDEX is too large.")
@@ -31,7 +38,7 @@ function index(items: readonly Uint8Array[]): Uint8Array {
 	return out.toUint8Array()
 }
 
-function operand(out: BinaryWriter, n: number) {
+export function operand(out: BinaryWriter, n: number) {
 	if (!Number.isFinite(n) || n < -32768 || n >= 32768)
 		throw new RangeError("CFF2 relative operand outside signed 16.16 range.")
 	if (!Number.isInteger(n)) {
@@ -103,13 +110,17 @@ function clockwise(glyph: SimpleGlyph): boolean {
 	return area < 0
 }
 
-function charString(
+export function charString(
 	glyph: SimpleGlyph,
 	variations: readonly GlyphVariation[],
 	vsindex: number,
 	zones?: Alignment,
+	classic = false,
 ) {
 	const out = new BinaryWriter()
+	// CFF1 requires the width before the first stem, moveto or endchar.
+	// The nominal and default widths are both zero.
+	if (classic && glyph.advanceWidth) operand(out, glyph.advanceWidth)
 	if (vsindex !== 0) {
 		operand(out, vsindex)
 		out.u8(15)
@@ -120,6 +131,11 @@ function charString(
 	if (zones) {
 		const horizontal = stemHints(glyph, variations, reverse, "y", zones)
 		const vertical = stemHints(glyph, variations, reverse, "x", zones)
+		// Classic Type 2 has 48 stack entries, including an optional width.
+		if (classic) {
+			horizontal.length = Math.min(46, horizontal.length)
+			vertical.length = Math.min(46, vertical.length)
+		}
 		if (horizontal.length) draw(out, 1, horizontal)
 		if (vertical.length) draw(out, 3, vertical)
 	}
@@ -156,9 +172,10 @@ function charString(
 		// Implicit straight closure does not move the CharString current point.
 		first += contour.length
 	}
+	if (classic) out.u8(14) // endchar
 	if (out.length > 65535)
 		throw new RangeError(
-			"CFF2 CharString exceeds 65,535 bytes for " + glyph.name + ".",
+			"CharString exceeds 65,535 bytes for " + glyph.name + ".",
 		)
 	return out.toUint8Array()
 }
@@ -227,13 +244,14 @@ class Registry {
 
 // DICT offsets always occupy five bytes, so computing their values cannot
 // change the positions they point at.
-function dictOffset(out: BinaryWriter, value: number) {
+export function dictOffset(out: BinaryWriter, value: number) {
 	out.u8(29)
 	out.u32(value)
 }
 
-function dictReal(out: BinaryWriter, n: number) {
-	const digits = n.toFixed(14).replace(/0+$/, "").replace(".", "a") + "ff"
+export function dictReal(out: BinaryWriter, n: number) {
+	const digits =
+		n.toFixed(14).replace(/0+$/, "").replace(".", "a").replace("-", "e") + "ff"
 	out.u8(30)
 	for (let i = 0; i + 1 < digits.length; i += 2)
 		out.u8(Number.parseInt(digits.slice(i, i + 2), 16))
@@ -262,16 +280,7 @@ function topDict(upem: number, fd: number, chars: number, store: number) {
 	return out.toUint8Array()
 }
 
-function assemble(
-	upem: number,
-	chars: Uint8Array,
-	store: Uint8Array,
-	zones?: Alignment,
-) {
-	const size = topDict(upem, 0, 0, store.length).length
-	const storeOffset = 5 + size + 4
-	const fdOffset = storeOffset + store.length
-	// FDSelect defaults to Font DICT zero for every glyph.
+export function hintDictionary(zones?: Alignment) {
 	const privateDict = new BinaryWriter()
 	if (zones) {
 		// Private DICT blends use operator 23. Both the default and
@@ -307,6 +316,20 @@ function assemble(
 			privateDict.bytes([12, 9])
 		}
 	}
+	return privateDict
+}
+
+function assemble(
+	upem: number,
+	chars: Uint8Array,
+	store: Uint8Array,
+	zones?: Alignment,
+) {
+	const size = topDict(upem, 0, 0, store.length).length
+	const storeOffset = 5 + size + 4
+	const fdOffset = storeOffset + store.length
+	// FDSelect defaults to Font DICT zero for every glyph.
+	const privateDict = hintDictionary(zones)
 	const fontDict = (offset: number) => {
 		const dict = new BinaryWriter()
 		operand(dict, privateDict.length)

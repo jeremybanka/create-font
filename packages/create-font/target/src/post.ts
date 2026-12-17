@@ -1,5 +1,5 @@
 /** The 258 standard Macintosh glyph names that post format 2 indexes. */
-const STANDARD_MAC_GLYPH_NAMES =
+export const STANDARD_MAC_GLYPH_NAMES =
 	`.notdef .null nonmarkingreturn space exclam quotedbl
 numbersign dollar percent ampersand quotesingle parenleft parenright asterisk plus
 comma hyphen period slash zero one two three four five six seven eight nine colon
