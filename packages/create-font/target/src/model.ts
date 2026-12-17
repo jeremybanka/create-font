@@ -33,6 +33,7 @@ export type NonEmptyReadonlyArray<Value> = readonly [Value, ...Value[]]
 export type NormalizedLocation = NonEmptyReadonlyArray<F2Dot14>
 
 export const CREATE_FONT_FORMAT = "create-font.variable-truetype" as const
+export const CREATE_CUBIC_FONT_FORMAT = "create-font.variable-cubic" as const
 export const CREATE_FONT_IR_VERSION = 1 as const
 
 export interface FontMetadataSource {
@@ -158,12 +159,12 @@ export interface GlyphVariationSource {
 }
 
 /**
- * Version 1 is intentionally a closed profile: unhinted, simple TrueType
- * glyphs with complete (non-sparse) `gvar` point deltas.
+ * Unhinted simple glyphs with complete deltas. In the cubic profile every
+ * contour starts on curve and two consecutive controls describe a cubic.
  */
 export interface SimpleGlyphSource {
 	readonly kind: "simple"
-	/** Unique IR identifier; v1 lowers `post` 3.0 and does not serialize it. */
+	/** Unique identifier, also used for glyph names when representable in `post` 2.0. */
 	readonly name: string
 	readonly advanceWidth: number
 	readonly leftSideBearing: number
@@ -185,7 +186,7 @@ export interface KerningPairSource {
 }
 
 export interface VariableFontSource {
-	readonly format: typeof CREATE_FONT_FORMAT
+	readonly format: typeof CREATE_FONT_FORMAT | typeof CREATE_CUBIC_FONT_FORMAT
 	readonly irVersion: typeof CREATE_FONT_IR_VERSION
 	readonly metadata: FontMetadataSource
 	readonly names: FontNamesSource
@@ -314,7 +315,7 @@ export interface GlyphVariation {
 
 export interface SimpleGlyph {
 	readonly kind: "simple"
-	/** Unique IR identifier; v1 lowers `post` 3.0 and does not serialize it. */
+	/** Unique identifier, also used for glyph names when representable in `post` 2.0. */
 	readonly name: NonEmptyString
 	readonly advanceWidth: AdvanceWidth
 	readonly leftSideBearing: FUnit
@@ -335,7 +336,7 @@ export interface KerningPair {
 }
 
 export type VariableFont = {
-	readonly format: typeof CREATE_FONT_FORMAT
+	readonly format: typeof CREATE_FONT_FORMAT | typeof CREATE_CUBIC_FONT_FORMAT
 	readonly irVersion: typeof CREATE_FONT_IR_VERSION
 	readonly metadata: FontMetadata
 	readonly names: FontNames
@@ -375,6 +376,7 @@ export type DiagnosticCode =
 	| "glyph.contour_count"
 	| "glyph.count"
 	| "glyph.coordinate"
+	| "glyph.cubic"
 	| "glyph.empty_contour"
 	| "glyph.glyf_delta"
 	| "glyph.gvar_count"

@@ -1,4 +1,5 @@
 export * from "./model.ts"
+export { getCubicBounds } from "./cubic.ts"
 export {
 	PANOSE_DIGITS,
 	PANOSE_FAMILY_KINDS,

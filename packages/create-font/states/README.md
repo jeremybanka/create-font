@@ -20,6 +20,15 @@ whole-font compilation result reaches `stage: "compiled"`, the generated source
 has also passed `@create-font/target` ingestion and the returned `font` is the branded,
 deeply frozen low-level representation.
 
+For cubic output, create the state with
+`createFontEditorState({ key, outlines: "cubic" })`. Read `compilation()`
+as usual. Each curved segment keeps two absolute controls at 16.16 precision
+after corner resolution. A straight segment paired with a curve in another
+master gets controls at one-third and two-thirds of the line. Components
+carry their controls through the same transforms as the nodes. This projection
+is available before any quadratic subdivision or binary serialization.
+The default projection continues to produce quadratic contours.
+
 ## Document model
 
 `EditorFontSource` is the serializable boundary of the package. Its arrays

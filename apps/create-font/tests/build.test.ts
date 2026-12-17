@@ -6,6 +6,7 @@ import { promisify } from "node:util"
 
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
+import { createFontRpc } from "../src/rpc.ts"
 import { buildProject } from "../src/build.ts"
 import { runCreateFontCli } from "../src/create-font-cli.ts"
 import { createFileSystemSourceService } from "../src/source-service.ts"
@@ -72,6 +73,60 @@ function checksum(bytes: Uint8Array): number {
 }
 
 describe(`buildProject`, () => {
+	it("routes the build format through the workspace RPC", async () => {
+		const root = await createTestProject()
+		const app = createFontRpc({ root })
+		const request = (query: string) =>
+			app.handle(
+				new Request("http://localhost/api/build" + query, { method: "POST" }),
+			)
+		expect((await request("?format=unknown")).status).toBe(422)
+		for (const [query, extension] of [
+			["", "ttf"],
+			["?format=cff2", "otf"],
+		] as const) {
+			const result = await (await request(query)).json()
+			expect(result.ok).toBe(true)
+			expect(result.outputs[0]).toBe(
+				resolve(root, "dist", "test-font." + extension),
+			)
+		}
+	})
+
+	it("preserves shared tables and layout across deterministic cubic and quadratic builds", async () => {
+		const root = await createTestProject()
+		const build = async (format: "ttf" | "cff2") => {
+			const result = await buildProject(root, format)
+			if (!result.ok) throw new Error(JSON.stringify(result.errors))
+			return readFile(result.outputs[0]!)
+		}
+		const ttf = await build("ttf")
+		const otf = await build("cff2")
+		expect(otf).toEqual(await build("cff2"))
+		expect(otf.toString("ascii", 0, 4)).toBe("OTTO")
+		expect(checksum(otf)).toBe(0xb1b0afba)
+		expect(gsubFeatureTags(otf)).toContain("liga")
+		expect(tableTags(otf)).toContain("CFF2")
+		expect(tableTags(otf)).toContain("HVAR")
+		for (const tag of ["glyf", "loca", "gvar"])
+			expect(tableTags(otf)).not.toContain(tag)
+		function table(bytes: Buffer, tag: string) {
+			const i = tableTags(bytes).indexOf(tag)
+			expect(i).toBeGreaterThanOrEqual(0)
+			const offset = bytes.readUInt32BE(20 + i * 16)
+			return bytes.subarray(offset, offset + bytes.readUInt32BE(24 + i * 16))
+		}
+		for (const tag of ["GSUB", "cmap", "name", "STAT", "fvar", "post", "OS/2"])
+			expect(table(otf, tag)).toEqual(table(ttf, tag))
+		expect(table(otf, "maxp")).toHaveLength(6)
+		expect(table(otf, "maxp").readUInt32BE(0)).toBe(0x5000)
+		expect(table(otf, "head").readInt16BE(50)).toBe(0)
+		expect(await readFile(resolve(root, "dist", "font.css"), "utf8")).toContain(
+			'url("./test-font.otf") format("opentype")',
+		)
+		expect(await readFile(resolve(root, "dist", "test-font.ttf"))).toEqual(ttf)
+	})
+
 	it(`compiles feature files into a conventional GSUB table`, async () => {
 		const root = await createTestProject()
 		await mkdir(resolve(root, `features`, `nested`), { recursive: true })

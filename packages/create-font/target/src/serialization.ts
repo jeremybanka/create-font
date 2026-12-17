@@ -1,5 +1,10 @@
+import { BinaryWriter } from "./binary-writer.ts"
+import { serializeCubicTables } from "./cff2.ts"
+import { CREATE_CUBIC_FONT_FORMAT } from "./model.ts"
+import { createCmapEncodingPlan } from "./cmap.ts"
 import { createNamePlan, type NamePlan } from "./name-plan.ts"
 import {
+	createCubicMetrics,
 	createLoweringPlan,
 	type Bounds,
 	type LoweringPlan,
@@ -89,76 +94,6 @@ function serializeGpos(font: VariableFont): Uint8Array {
 
 const SFNT_CHECKSUM_MAGIC = 0xb1b0_afba
 const HEAD_MAGIC = 0x5f0f_3cf5
-
-class BinaryWriter {
-	readonly #bytes: number[] = []
-
-	get length(): number {
-		return this.#bytes.length
-	}
-
-	u8(value: number): void {
-		this.#bytes.push(value & 0xff)
-	}
-
-	i8(value: number): void {
-		this.u8(value)
-	}
-
-	u16(value: number): void {
-		this.u8(value >>> 8)
-		this.u8(value)
-	}
-
-	i16(value: number): void {
-		this.u16(value)
-	}
-
-	u32(value: number): void {
-		const unsigned = value >>> 0
-		this.u8(unsigned >>> 24)
-		this.u8(unsigned >>> 16)
-		this.u8(unsigned >>> 8)
-		this.u8(unsigned)
-	}
-
-	i32(value: number): void {
-		this.u32(value)
-	}
-
-	fixed(value: number): void {
-		this.i32(Math.round(value * 65_536))
-	}
-
-	f2dot14(value: number): void {
-		this.i16(Math.round(value * 16_384))
-	}
-
-	u64(value: bigint): void {
-		for (let shift = 56n; shift >= 0n; shift -= 8n) {
-			this.u8(Number((value >> shift) & 0xffn))
-		}
-	}
-
-	tag(value: string): void {
-		if (value.length !== 4) throw new TypeError(`Expected a four-byte tag.`)
-		for (let index = 0; index < 4; index += 1) {
-			this.u8(value.charCodeAt(index))
-		}
-	}
-
-	bytes(value: Uint8Array | readonly number[]): void {
-		for (const byte of value) this.u8(byte)
-	}
-
-	padTo(alignment: number): void {
-		while (this.length % alignment !== 0) this.u8(0)
-	}
-
-	toUint8Array(): Uint8Array {
-		return Uint8Array.from(this.#bytes)
-	}
-}
 
 function assertLength(
 	tag: string,
@@ -528,8 +463,8 @@ function serializeCmapFormat12(
 	return writer.toUint8Array()
 }
 
-function serializeCmap(font: VariableFont, plan: LoweringPlan): Uint8Array {
-	return plan.encoding.cmap.format === 4
+function serializeCmap(font: VariableFont): Uint8Array {
+	return createCmapEncodingPlan(font.cmap).format === 4
 		? serializeCmapFormat4(font.cmap)
 		: serializeCmapFormat12(font.cmap)
 }
@@ -599,12 +534,15 @@ function serializeHead(font: VariableFont, bounds: Bounds): Uint8Array {
 	writer.u16((font.style.bold ? 1 : 0) | (font.style.italic ? 2 : 0))
 	writer.u16(Number(font.metadata.lowestPpem))
 	writer.i16(2)
-	writer.i16(1)
+	writer.i16(font.format === CREATE_CUBIC_FONT_FORMAT ? 0 : 1)
 	writer.i16(0)
 	return writer.toUint8Array()
 }
 
-function serializeHhea(font: VariableFont, plan: LoweringPlan): Uint8Array {
+function serializeHhea(
+	font: VariableFont,
+	plan: Pick<LoweringPlan, "hhea">,
+): Uint8Array {
 	const writer = new BinaryWriter()
 	writer.fixed(1)
 	writer.i16(Number(font.metrics.ascender))
@@ -633,7 +571,10 @@ function serializeHhea(font: VariableFont, plan: LoweringPlan): Uint8Array {
 	return writer.toUint8Array()
 }
 
-function serializeHmtx(font: VariableFont, plan: LoweringPlan): Uint8Array {
+function serializeHmtx(
+	font: VariableFont,
+	plan: Pick<LoweringPlan, "hhea">,
+): Uint8Array {
 	const writer = new BinaryWriter()
 	for (let index = 0; index < plan.hhea.numberOfHMetrics; index += 1) {
 		const glyph = font.glyphs[index]
@@ -919,26 +860,20 @@ function setTag(bytes: Uint8Array, offset: number, tag: string): void {
 	}
 }
 
-/** Serializes one validated target-v1 font to deterministic TrueType SFNT bytes. */
+/** Serializes one validated target-v1 font to deterministic TrueType or CFF2 SFNT bytes. */
 export function serializeVariableFont(font: VariableFont): Uint8Array {
-	const plan = createLoweringPlan(font)
+	const plan =
+		font.format === CREATE_CUBIC_FONT_FORMAT ? null : createLoweringPlan(font)
+	const metrics = plan ?? createCubicMetrics(font)
 	const names = createNamePlan(font)
-	const glyf = serializeGlyf(font, plan)
-	const expectedLengths = new Map(
-		plan.encoding.tableLengths.map(({ tag, length }) => [tag, length]),
-	)
 	const tables = new Map<string, Uint8Array>([
 		["OS/2", serializeOs2(font)],
 		["STAT", serializeStat(font, names)],
-		["cmap", serializeCmap(font, plan)],
+		["cmap", serializeCmap(font)],
 		["fvar", serializeFvar(font, names)],
-		["glyf", glyf.glyf],
-		["gvar", serializeGvar(font)],
-		["head", serializeHead(font, plan.head)],
-		["hhea", serializeHhea(font, plan)],
-		["hmtx", serializeHmtx(font, plan)],
-		["loca", glyf.loca],
-		["maxp", serializeMaxp(plan)],
+		["head", serializeHead(font, metrics.head)],
+		["hhea", serializeHhea(font, metrics)],
+		["hmtx", serializeHmtx(font, metrics)],
 		["name", serializeName(font, names)],
 		["post", serializePost(font)],
 	])
@@ -959,15 +894,33 @@ export function serializeVariableFont(font: VariableFont): Uint8Array {
 		})
 		for (const [tag, table] of Object.entries(layout)) tables.set(tag, table)
 	}
-	for (const tag of plan.tableTags) {
-		// Layout tables are sized by their encoder, not the v1 lowering plan.
-		if (font.layout !== undefined && tag === "GPOS") continue
-		const table = tables.get(tag)
-		const expected = expectedLengths.get(tag)
-		if (table === undefined || expected === undefined) {
-			throw new Error(`Missing planned ${tag} table.`)
+	if (plan === null) {
+		const { cff2, hvar } = serializeCubicTables(font)
+		tables.set("CFF2", cff2)
+		tables.set("HVAR", hvar)
+		const maxp = new BinaryWriter()
+		maxp.u32(0x00005000)
+		maxp.u16(font.glyphs.length)
+		tables.set("maxp", maxp.toUint8Array())
+	} else {
+		const glyf = serializeGlyf(font, plan)
+		tables.set("glyf", glyf.glyf)
+		tables.set("loca", glyf.loca)
+		tables.set("gvar", serializeGvar(font))
+		tables.set("maxp", serializeMaxp(plan))
+		const expectedLengths = new Map(
+			plan.encoding.tableLengths.map(({ tag, length }) => [tag, length]),
+		)
+		for (const tag of plan.tableTags) {
+			// Layout tables are sized by their encoder, not the v1 lowering plan.
+			if (font.layout !== undefined && tag === "GPOS") continue
+			const table = tables.get(tag)
+			const expected = expectedLengths.get(tag)
+			if (table === undefined || expected === undefined) {
+				throw new Error(`Missing planned ${tag} table.`)
+			}
+			assertLength(tag, table, expected)
 		}
-		assertLength(tag, table, expected)
 	}
 	const tableTags = [...tables.keys()].toSorted()
 	const sfntSize =
@@ -977,11 +930,13 @@ export function serializeVariableFont(font: VariableFont): Uint8Array {
 			(size, table) => size + Math.ceil(table.length / 4) * 4,
 			0,
 		)
+	if (sfntSize > 0xffffffff)
+		throw new RangeError("SFNT exceeds the 32-bit offset address space.")
 	const bytes = new Uint8Array(sfntSize)
 	const view = new DataView(bytes.buffer)
 	const numTables = tableTags.length
 	const power = 2 ** Math.floor(Math.log2(numTables))
-	setU32(view, 0, plan.sfntVersion)
+	setU32(view, 0, plan?.sfntVersion ?? 0x4f54544f) // OTTO
 	setU16(view, 4, numTables)
 	setU16(view, 6, power * 16)
 	setU16(view, 8, Math.log2(power))

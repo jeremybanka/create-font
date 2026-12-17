@@ -32,7 +32,7 @@ export const REQUIRED_TABLE_TAGS = Object.freeze([
 ] as const)
 
 export type RequiredTableTag = (typeof REQUIRED_TABLE_TAGS)[number]
-export type TableTag = RequiredTableTag | "avar" | "GPOS"
+export type TableTag = RequiredTableTag | "avar" | "GPOS" | "CFF2" | "HVAR"
 
 export interface CanonicalEncodingInput {
 	readonly axes: readonly VariationAxis[]

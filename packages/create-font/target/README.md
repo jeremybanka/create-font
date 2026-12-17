@@ -15,16 +15,33 @@ the repository
 [architecture](../../../docs/architecture.md) and
 [roadmap](../../../docs/roadmap.md).
 
-Version 1 models the meaning needed to produce a TrueType-flavored variable
-font, not the byte layout of its tables. Glyph IDs, default outlines, metrics,
-axes, normalized variation regions, complete deltas, names, and character
-mappings are already resolved. The binary serializer only packs the selected
-records, assigns offsets and name IDs, and calculates checksums.
-`createLoweringPlan` already derives the shared `head`, `hhea`, `maxp`, glyph,
-table-directory, canonical encoding, and exact table-length facts needed by
-`serializeVariableFont` consumes those facts and emits the final `Uint8Array`.
+Choose the outline profile with `VariableFontSource.format`. Both profiles
+use `ingestVariableFont` and `serializeVariableFont`, share glyph IDs, axes,
+maps, instances, kerning and layout, and emit deterministic OpenType files.
 
-## Version 1 profile
+## Variable cubic profile
+
+`CREATE_CUBIC_FONT_FORMAT` selects `create-font.variable-cubic`. Set
+`irVersion` to 1. Begin each closed contour with an on-curve point and use
+two consecutive off-curve points for each cubic segment. Two final controls
+connect back to the first point. An empty glyph has no contours.
+
+The profile preserves fractional positions and deltas to 16.16 precision.
+Supply complete point deltas in contour order, set `phantom.right` to the
+advance change and leave the other phantom deltas zero. Set the default
+left bearing to the rounded ink minimum from `getCubicBounds(contours)`,
+or zero for an empty glyph. `instantiateGlyph` evaluates these same controls
+and metrics at a user location.
+
+The serializer emits an `OTTO` file with
+[CFF2](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2)
+CharStrings, [HVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/hvar)
+advance deltas and a version 0.5 `maxp`. Bearings follow the varied outlines.
+The encoder uses unhinted, inline commands. It reports an error if a relative
+operand, blend stack, variation store or CharString exceeds its supported
+range. The quadratic-only `createLoweringPlan` describes the TrueType profile.
+
+## Variable TrueType profile
 
 The v1 schema is deliberately closed. Unknown properties are ingestion errors,
 and the profile supports only:
@@ -254,7 +271,7 @@ and avoiding simultaneous `ital` and `slnt` axes unless both are truly needed.
 ## Binary serialization
 
 OpenType requires eight tables in any functional outline font and adds
-TrueType- and variation-specific requirements. A v1 font lowers to these 13
+TrueType- and variation-specific requirements. A variable TrueType font lowers to these 13
 required tables:
 
 `cmap`, `head`, `hhea`, `hmtx`, `maxp`, `name`, `OS/2`, `post`, `glyf`, `loca`,
@@ -302,8 +319,8 @@ if (!result.ok) throw new Error(`invalid font`)
 const bytes = serializeVariableFont(result.value)
 ```
 
-Serialization verifies every table length against the encoding plan, writes
-directory records in bytewise tag order, pads tables to four bytes, and sets
+TrueType serialization checks planned table lengths. Both writers emit
+directory records in bytewise tag order, pad tables to four bytes, and set
 `head.checkSumAdjustment` so the complete SFNT checksum is `0xB1B0AFBA`.
 
 ## Non-goals and next steps
@@ -312,8 +329,8 @@ create-font does not ingest existing font binaries. This package is not a
 design-space/master compiler: `deriveSimpleGlyphDeltas` is a narrow
 topology-checking subtraction helper, and `instantiateGlyph` is a conformance
 evaluator for already-compiled tuple data. Version 1 excludes composite glyphs,
-TrueType instructions, sparse/IUP `gvar`, `HVAR`, `MVAR`, vertical metrics,
-CFF/CFF2, feature variations, color, and bitmap tables. OpenType Layout arrives
+TrueType instructions, sparse/IUP `gvar`, `MVAR`, vertical metrics,
+CFF1, feature variations, color, and bitmap tables. OpenType Layout arrives
 already resolved to glyph IDs; compiling feature code is a source concern.
 
 Higher-level packages target `VariableFontSource`, use ingestion as the

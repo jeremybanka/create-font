@@ -1,3 +1,5 @@
+import { CREATE_CUBIC_FONT_FORMAT } from "./model.ts"
+import { roundedCubicBounds } from "./cubic.ts"
 import {
 	createCanonicalEncodingPlan,
 	getCanonicalTableTags,
@@ -141,7 +143,10 @@ export function getFontBounds(font: VariableFont): Bounds {
 
 	for (const glyph of font.glyphs) {
 		if (getGlyphPointCount(glyph) === 0) continue
-		const bounds = getGlyphBounds(glyph)
+		const bounds =
+			font.format === CREATE_CUBIC_FONT_FORMAT
+				? roundedCubicBounds(glyph.contours)
+				: getGlyphBounds(glyph)
 		xMin = Math.min(xMin, bounds.xMin)
 		yMin = Math.min(yMin, bounds.yMin)
 		xMax = Math.max(xMax, bounds.xMax)
@@ -156,12 +161,19 @@ export function getFontBounds(font: VariableFont): Bounds {
 /** Returns the complete, directory-sorted set of tables for a font. */
 export function getTableTags(font: VariableFont): readonly TableTag[] {
 	assertVariableFontValidated(font)
-	return getCanonicalTableTags(font.axes, font.kerning)
+	const tags = getCanonicalTableTags(font.axes, font.kerning)
+	if (font.format !== CREATE_CUBIC_FONT_FORMAT) return tags
+	const cubic: TableTag[] = [
+		"CFF2",
+		"HVAR",
+		...tags.filter((t) => t !== "glyf" && t !== "gvar" && t !== "loca"),
+	]
+	return Object.freeze(cubic.sort())
 }
 
 function createHheaPlan(
 	font: VariableFont,
-	glyphs: readonly GlyphLoweringPlan[],
+	glyphs: readonly Pick<GlyphLoweringPlan, "bounds" | "pointCount">[],
 ): HheaLoweringPlan {
 	let advanceWidthMax = 0
 	let minLeftSideBearing = 0
@@ -196,6 +208,22 @@ function createHheaPlan(
 		minRightSideBearing,
 		xMaxExtent,
 		numberOfHMetrics: getNumberOfHMetrics(font.glyphs),
+	}
+}
+
+export function createCubicMetrics(font: VariableFont) {
+	assertVariableFontValidated(font)
+	if (font.format !== CREATE_CUBIC_FONT_FORMAT)
+		throw new TypeError("Expected cubic outlines.")
+	return {
+		head: getFontBounds(font),
+		hhea: createHheaPlan(
+			font,
+			font.glyphs.map((g) => ({
+				pointCount: getGlyphPointCount(g),
+				bounds: roundedCubicBounds(g.contours),
+			})),
+		),
 	}
 }
 
@@ -234,6 +262,8 @@ function createMaxpPlan(
  */
 export function createLoweringPlan(font: VariableFont): LoweringPlan {
 	assertVariableFontValidated(font)
+	if (font.format === CREATE_CUBIC_FONT_FORMAT)
+		throw new TypeError("The glyf lowering plan requires quadratic outlines.")
 	const encoding = createCanonicalEncodingPlan(font)
 	const glyphs = font.glyphs.map((glyph, glyphId): GlyphLoweringPlan => {
 		const pointCount = getGlyphPointCount(glyph)

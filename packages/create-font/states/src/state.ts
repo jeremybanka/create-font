@@ -20,6 +20,8 @@ import {
 	remapLayoutGlyphs,
 	withVariableFontLayout,
 	CREATE_FONT_FORMAT,
+	CREATE_CUBIC_FONT_FORMAT,
+	getCubicBounds,
 	CREATE_FONT_IR_VERSION,
 	type CharacterMapEntrySource,
 	type GeneratedLayout,
@@ -75,6 +77,7 @@ import {
 	deepFreeze,
 	duplicateValueErrors,
 	projectRoundedInteger,
+	projectGridValue,
 	projectionError,
 	projectionFailure,
 	projectionSuccess,
@@ -872,6 +875,8 @@ export interface DeleteSelectionInput {
 export interface CreateFontEditorStateOptions {
 	/** Diagnostic name for this document's isolated Silo. */
 	readonly key: string
+	/** Keep compatible control pairs before quadratic conversion. */
+	readonly outlines?: "quadratic" | "cubic"
 	readonly isProduction?: boolean
 }
 
@@ -1148,8 +1153,8 @@ function outlineContourBounds(contour: ResolvedOutlineContour): readonly {
 	return result
 }
 
-/** Reverse a closed quadratic contour, keeping its first on-curve point first. */
-function reverseQuadraticContour(
+/** Reverse a closed contour, keeping its first on-curve point first. */
+function reverseClosedContour(
 	contour: readonly PointSource[],
 ): readonly PointSource[] {
 	if (contour.length < 2) return contour
@@ -1434,6 +1439,14 @@ function validateEditorSourceStructure(source: EditorFontSource): void {
  * is touched; every token and operation belongs to the returned Silo.
  */
 export function createFontEditorState(options: CreateFontEditorStateOptions) {
+	const cubicOutlines = options.outlines === "cubic"
+	const projectCoordinate: typeof projectRoundedInteger = (
+		v,
+		min,
+		max,
+		path,
+		id,
+	) => projectGridValue(v, min, max, path, id, cubicOutlines ? 65536 : 1)
 	if (options.key.trim().length === 0) {
 		throw new TypeError("A font editor Silo name cannot be empty.")
 	}
@@ -2608,11 +2621,11 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 						})
 					}
 					if (errors.length > 0) return projectionFailure(errors)
-					if (!curved) {
-						return projectionSuccess({
+					if (!curved || cubicOutlines) {
+						return projectionSuccess<CurveSegmentPlan>({
 							startPointId,
 							endPointId,
-							curved: false,
+							curved,
 							subdivisionDepth: 0,
 							maximumError: 0,
 						})
@@ -3416,14 +3429,14 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 							pointPath: string,
 							pointId: PointId,
 						): PointSource | null => {
-							const x = projectRoundedInteger(
+							const x = projectCoordinate(
 								value.x,
 								MIN_GLYPH_COORDINATE,
 								MAX_GLYPH_COORDINATE,
 								`${pointPath}.x`,
 								pointId,
 							)
-							const y = projectRoundedInteger(
+							const y = projectCoordinate(
 								value.y,
 								MIN_GLYPH_COORDINATE,
 								MAX_GLYPH_COORDINATE,
@@ -3434,6 +3447,33 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 							if (!x.ok) errors.push(...x.errors)
 							if (!y.ok) errors.push(...y.errors)
 							return x.ok && y.ok ? { x: x.value, y: y.value, onCurve } : null
+						}
+						// When only one master has handles, degree-elevate the straight
+						// segment so the same two control positions interpolate in every layer.
+						const appendControls = (
+							curve: CubicBezier,
+							straight: boolean,
+							id: PointId,
+							segment: number,
+						) => {
+							const { p0, p3, c1, c2 } = curve
+							const line = (t: number) => ({
+								x: p0.x + (p3.x - p0.x) * t,
+								y: p0.y + (p3.y - p0.y) * t,
+							})
+							const controls = straight ? [line(1 / 3), line(2 / 3)] : [c1, c2]
+							for (const [index, control] of controls.entries()) {
+								const point = projectPoint(
+									control,
+									false,
+									`${path}.segments[${segment}].controls[${index}]`,
+									id,
+								)
+								if (point !== null) {
+									contour.push(point)
+									flattenedPoints.push(point)
+								}
+							}
 						}
 						const authoredNodes = pointIds.map((pointId) => ({
 							pointId,
@@ -3600,6 +3640,15 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 									c2: end.incoming ?? end.point,
 									p3: end.point,
 								}
+								if (cubicOutlines) {
+									appendControls(
+										cubic,
+										start.outgoing === undefined && end.incoming === undefined,
+										sourceId,
+										segmentIndex,
+									)
+									continue
+								}
 								const subdivisionDepth = cornerSegment
 									? 4
 									: plan!.value.subdivisionDepth
@@ -3703,6 +3752,15 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 								},
 								p3: { x: endPosition.x, y: endPosition.y },
 							}
+							if (cubicOutlines) {
+								appendControls(
+									cubic,
+									outgoing === undefined && incoming === undefined,
+									pointId,
+									segmentIndex,
+								)
+								continue
+							}
 							const quadratics =
 								outgoing === undefined && incoming === undefined
 									? straightQuadraticsAtDepth(
@@ -3758,14 +3816,14 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 									const transformed: PointSource[] = []
 									for (const point of baseContour) {
 										const position = transformPoint(transform, point)
-										const x = projectRoundedInteger(
+										const x = projectCoordinate(
 											position.x,
 											MIN_GLYPH_COORDINATE,
 											MAX_GLYPH_COORDINATE,
 											`${path}.components[${component.id}].x`,
 											component.id,
 										)
-										const y = projectRoundedInteger(
+										const y = projectCoordinate(
 											position.y,
 											MIN_GLYPH_COORDINATE,
 											MAX_GLYPH_COORDINATE,
@@ -3782,7 +3840,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 											})
 									}
 									const ordered = mirrored
-										? reverseQuadraticContour(transformed)
+										? reverseClosedContour(transformed)
 										: transformed
 									contours.push([...ordered])
 									flattenedPoints.push(...ordered)
@@ -3792,7 +3850,9 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					if (errors.length > 0 || !advanceWidth.ok) {
 						return projectionFailure(errors, warnings)
 					}
-					const xMin = xMinOf(flattenedPoints)
+					const xMin = cubicOutlines
+						? Math.round(getCubicBounds(contours).xMin)
+						: xMinOf(flattenedPoints)
 					return projectionSuccess(
 						{
 							masterId,
@@ -4078,7 +4138,12 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				for (const layer of collectedLayers.value) {
 					if (
 						layer.flattenedPoints.length !==
-						defaultLayer.value.flattenedPoints.length
+							defaultLayer.value.flattenedPoints.length ||
+						(cubicOutlines &&
+							(layer.contours.length !== defaultLayer.value.contours.length ||
+								layer.contours.some(
+									(c, i) => c.length !== defaultLayer.value.contours[i]?.length,
+								)))
 					) {
 						errors.push(
 							projectionError(
@@ -4135,6 +4200,7 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 					model.value.scalarMatrix,
 					rawVectors,
 					`$.glyphs[${glyphId}].variations`,
+					cubicOutlines ? componentCount - 4 : 0,
 				)
 				if (!solved.ok) {
 					return projectionFailure(solved.errors, [
@@ -4879,7 +4945,9 @@ export function createFontEditorState(options: CreateFontEditorStateOptions) {
 				}
 				return projectionSuccess(
 					{
-						format: CREATE_FONT_FORMAT,
+						format: cubicOutlines
+							? CREATE_CUBIC_FONT_FORMAT
+							: CREATE_FONT_FORMAT,
 						irVersion: CREATE_FONT_IR_VERSION,
 						metadata: metadata.value,
 						names: names.value,
