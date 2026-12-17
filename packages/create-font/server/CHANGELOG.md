@@ -1,5 +1,13 @@
 # @create-font/server
 
+## 0.3.1
+
+### Patch Changes
+
+- 180c303: Add opt-in stem and alignment hints to variable CFF2 builds with `font build --format=cff2 --hinting=auto` or `POST /api/build?format=cff2&hinting=auto`. Default builds and the editor preview stay unhinted.
+- e3bf292: Use `font build --format=woff2` or `POST /api/build?format=woff2` to generate a compressed variable webfont and its matching CFF2 OpenType file. The generated stylesheet loads the WOFF2 file. Both files honor the same hinting setting.
+- 0106ba9: Build a variable OpenType font with `font build --format=cff2` or `POST /api/build?format=cff2`. The new cubic projection preserves Bézier handles through interpolation and exports an `.otf` with variable advances, named instances and OpenType layout. The default build still produces a variable TrueType font.
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @create-font/target
 
+## 0.1.2
+
+### Patch Changes
+
+- 180c303: Preserve Glyphs alignment zones and stem widths and use these design settings in hinted CFF2 builds. Interpolate zone positions and depths across weights.
+- 180c303: Add opt-in stem and alignment hints to variable CFF2 builds with `font build --format=cff2 --hinting=auto` or `POST /api/build?format=cff2&hinting=auto`. Default builds and the editor preview stay unhinted.
+- 0106ba9: Build a variable OpenType font with `font build --format=cff2` or `POST /api/build?format=cff2`. The new cubic projection preserves Bézier handles through interpolation and exports an `.otf` with variable advances, named instances and OpenType layout. The default build still produces a variable TrueType font.
+
 ## 0.1.1
 
 ### Patch Changes

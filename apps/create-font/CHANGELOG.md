@@ -1,5 +1,28 @@
 # create-font
 
+## 0.4.2
+
+### Patch Changes
+
+- 8352a64: Trim open corners with a short return when the overshoot lines up with the
+  adjacent straight edge. This removes the spur on the left of Manufab’s 4.
+- 180c303: Add opt-in stem and alignment hints to variable CFF2 builds with `font build --format=cff2 --hinting=auto` or `POST /api/build?format=cff2&hinting=auto`. Default builds and the editor preview stay unhinted.
+- e01664a: Preview pixel coverage beneath the editable glyph outline. Adjust pixels per em and the horizontal offset from the Canvas toolbar to inspect stems and counters at small sizes.
+- e3bf292: Use `font build --format=woff2` or `POST /api/build?format=woff2` to generate a compressed variable webfont and its matching CFF2 OpenType file. The generated stylesheet loads the WOFF2 file. Both files honor the same hinting setting.
+- 0106ba9: Build a variable OpenType font with `font build --format=cff2` or `POST /api/build?format=cff2`. The new cubic projection preserves Bézier handles through interpolation and exports an `.otf` with variable advances, named instances and OpenType layout. The default build still produces a variable TrueType font.
+- Updated dependencies [180c303]
+- Updated dependencies [8352a64]
+- Updated dependencies [180c303]
+- Updated dependencies [e01664a]
+- Updated dependencies [e3bf292]
+- Updated dependencies [0106ba9]
+  - @create-font/target@0.1.2
+  - @create-font/states@0.8.2
+  - @create-font/source@0.3.2
+  - @create-font/glyphs-app@0.1.2
+  - @create-font/editor@0.10.2
+  - @create-font/server@0.3.1
+
 ## 0.4.1
 
 ### Patch Changes

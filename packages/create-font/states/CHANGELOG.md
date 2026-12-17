@@ -1,5 +1,22 @@
 # @create-font/states
 
+## 0.8.2
+
+### Patch Changes
+
+- 180c303: Preserve Glyphs alignment zones and stem widths and use these design settings in hinted CFF2 builds. Interpolate zone positions and depths across weights.
+- 8352a64: Trim open corners with a short return when the overshoot lines up with the
+  adjacent straight edge. This removes the spur on the left of Manufab’s 4.
+- 0106ba9: Build a variable OpenType font with `font build --format=cff2` or `POST /api/build?format=cff2`. The new cubic projection preserves Bézier handles through interpolation and exports an `.otf` with variable advances, named instances and OpenType layout. The default build still produces a variable TrueType font.
+- Updated dependencies [180c303]
+- Updated dependencies [8352a64]
+- Updated dependencies [180c303]
+- Updated dependencies [e3bf292]
+- Updated dependencies [0106ba9]
+  - @create-font/target@0.1.2
+  - @create-art/vector-geometry@0.0.7
+  - @create-font/server@0.3.1
+
 ## 0.8.1
 
 ### Patch Changes

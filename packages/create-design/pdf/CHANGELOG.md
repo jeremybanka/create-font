@@ -1,5 +1,12 @@
 # @create-design/pdf
 
+## 0.1.27
+
+### Patch Changes
+
+- @create-design/text@0.0.26
+  - @create-design/model@0.2.25
+
 ## 0.1.26
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @create-font/glyphs-app
 
+## 0.1.2
+
+### Patch Changes
+
+- 180c303: Preserve Glyphs alignment zones and stem widths and use these design settings in hinted CFF2 builds. Interpolate zone positions and depths across weights.
+- Updated dependencies [180c303]
+- Updated dependencies [8352a64]
+- Updated dependencies [0106ba9]
+  - @create-font/states@0.8.2
+  - @create-font/source@0.3.2
+
 ## 0.1.1
 
 ### Patch Changes

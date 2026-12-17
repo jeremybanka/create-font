@@ -1,5 +1,12 @@
 # @create-art/vector-geometry
 
+## 0.0.7
+
+### Patch Changes
+
+- 8352a64: Trim open corners with a short return when the overshoot lines up with the
+  adjacent straight edge. This removes the spur on the left of Manufab’s 4.
+
 ## 0.0.6
 
 ### Patch Changes

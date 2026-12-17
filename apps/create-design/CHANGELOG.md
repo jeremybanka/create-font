@@ -1,5 +1,16 @@
 # create-design
 
+## 0.3.27
+
+### Patch Changes
+
+- @create-design/text@0.0.26
+  - @create-design/editor@0.3.27
+  - @create-design/model@0.2.25
+  - @create-design/pdf@0.1.27
+  - @create-design/png@0.1.25
+  - @create-design/svg@0.1.25
+
 ## 0.3.26
 
 ### Patch Changes
