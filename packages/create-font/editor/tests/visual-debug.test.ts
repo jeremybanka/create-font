@@ -44,6 +44,21 @@ describe("visual debug", () => {
 		})
 	})
 
+	it("exposes pixel preview as a visual debug command", () => {
+		const toggle = vi.fn()
+		const command = visualDebugPaletteCommands(
+			DEFAULT_VISUAL_DEBUG_STATE,
+			toggle,
+		).find((c) => c.id === "visual-debug:pixel-preview")
+		expect(command).toMatchObject({
+			status: "Off",
+			checked: false,
+			category: "Visual Debug",
+		})
+		command?.do()
+		expect(toggle).toHaveBeenCalledWith("pixel-preview")
+	})
+
 	it("assigns deterministic repeating ordinal path colors", () => {
 		expect(compatibilityPathColor(0)).toBe(compatibilityPathColor(8))
 		expect(compatibilityPathColor(0)).not.toBe(compatibilityPathColor(1))

@@ -2,7 +2,7 @@ import { DotsHorizontalIcon, MinusIcon, PlusIcon } from "@radix-ui/react-icons"
 import { useSetter, useValue } from "@atom.io/react"
 import { useId } from "react"
 
-import { zoomCanvasView } from "./canvas-view.ts"
+import { BASE_CANVAS_SCALE, zoomCanvasView } from "./canvas-view.ts"
 import css from "./CanvasToolbar.module.css"
 import type { EditorWorkspace } from "./editor-workspace.ts"
 
@@ -27,6 +27,13 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 	const axes = useValue(workspace.font.selectors.editorAxesSource) ?? []
 	const location = useValue(workspace.ui.previewLocation)
 	const showNodes = useValue(workspace.ui.showNodes)
+	const metrics =
+		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
+	const showPixels = useValue(workspace.ui.visualDebug)["pixel-preview"]
+	const ppem = useValue(workspace.ui.pixelPpem)
+	const setPpem = useSetter(workspace.ui.pixelPpem)
+	const offset = useValue(workspace.ui.pixelOffset)
+	const setOffset = useSetter(workspace.ui.pixelOffset)
 	const showMeasures = useValue(workspace.ui.showMeasures)
 	const fontFeaturesEnabled = useValue(workspace.ui.fontFeaturesEnabled)
 	const setShowNodes = useSetter(workspace.ui.showNodes)
@@ -34,6 +41,7 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 	const view = useValue(workspace.ui.canvasView)
 	const setView = useSetter(workspace.ui.canvasView)
 	const viewport = useValue(workspace.ui.canvasViewport)
+	const cell = metrics.unitsPerEm / ppem
 	const zoom = (nextZoom: number): void => {
 		const focal = {
 			x: viewport.width > 0 ? viewport.width / 2 : 400,
@@ -160,6 +168,63 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 						<small>{showMeasures ? "On" : "Off"}</small>
 					</button>
 				)}
+				{editingTextIndex !== null || showPixels ? (
+					<button
+						type="button"
+						data-pixels
+						aria-label="Toggle pixel preview"
+						aria-pressed={showPixels}
+						onClick={() => workspace.actions.toggleVisualDebug("pixel-preview")}
+					>
+						<span>Pixel preview</span>
+						<small>{showPixels ? "On" : "Off"}</small>
+					</button>
+				) : null}
+				{showPixels && editingTextIndex !== null ? (
+					<>
+						<axis-control>
+							<label htmlFor={instanceId + "-ppem"}>
+								<span>Pixels per em</span>
+								<small>ppem</small>
+							</label>
+							<input
+								id={instanceId + "-ppem"}
+								type="range"
+								aria-label="Pixels per em"
+								min={4}
+								max={128}
+								step={1}
+								value={ppem}
+								onInput={(event) => setPpem(event.currentTarget.valueAsNumber)}
+							/>
+							<output>{ppem}</output>
+						</axis-control>
+						<axis-control>
+							<label htmlFor={instanceId + "-offset"}>
+								<span>Horizontal offset</span>
+								<small>px</small>
+							</label>
+							<input
+								id={instanceId + "-offset"}
+								type="range"
+								aria-label="Horizontal pixel offset"
+								min={0}
+								max={1}
+								step={0.05}
+								value={offset}
+								onInput={(event) =>
+									setOffset(event.currentTarget.valueAsNumber)
+								}
+							/>
+							<output>{offset.toFixed(2)}</output>
+						</axis-control>
+						<p>
+							{cell * BASE_CANVAS_SCALE * view.zoom < 5
+								? "Zoom in to see the pixel grid."
+								: `Unhinted coverage · ${Number(cell.toFixed(2))} units per pixel`}
+						</p>
+					</>
+				) : null}
 			</toolbar-section>
 		</canvas-toolbar>
 	)

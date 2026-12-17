@@ -114,7 +114,16 @@ canvas-toolbar.class {
 			}
 		}
 
-		> button[data-features] {
+		> p {
+			margin: 0;
+			font-size: 10px;
+			line-height: 1.4;
+			color: var(--ink-muted);
+		}
+
+		> button[data-features],
+		> button[data-measures],
+		> button[data-pixels] {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;

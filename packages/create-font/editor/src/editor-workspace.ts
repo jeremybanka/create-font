@@ -290,6 +290,14 @@ export function createEditorWorkspace(
 		key: "canvasViewport",
 		default: { width: 0, height: 0 },
 	})
+	const pixelPpemAtom = font.silo.atom<number>({
+		key: "pixelPpem",
+		default: 12,
+	})
+	const pixelOffsetAtom = font.silo.atom<number>({
+		key: "pixelOffset",
+		default: 0,
+	})
 	const visualDebugAtom = font.silo.atom<VisualDebugState>({
 		key: "visualDebug",
 		default: DEFAULT_VISUAL_DEBUG_STATE,
@@ -1179,6 +1187,8 @@ export function createEditorWorkspace(
 			canvasView: canvasViewAtom,
 			canvasViewport: canvasViewportAtom,
 			visualDebug: visualDebugAtom,
+			pixelPpem: pixelPpemAtom,
+			pixelOffset: pixelOffsetAtom,
 			compatibilityGhostOffset: compatibilityGhostOffsetAtom,
 			validation: validationAtom,
 			pathname: pathnameAtom,
