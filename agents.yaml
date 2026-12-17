@@ -2,7 +2,7 @@ version: 1
 documents:
   - path: ./node_modules/agents.yaml/AGENTS.md
     description: A CLI for discovering and curating agent-readable documentation in agents.yaml.
-  - path: ./node_modules/vite-plus/AGENTS.md
+  - path: ./node_modules/vite-plus/AGENTS.template.md
     description: The Unified Toolchain for the Web
   - path: ./packages/create-font/editor/node_modules/lasertag/AGENTS.md
     description: zero-runtime structural css for jsx with css modules
