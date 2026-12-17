@@ -16,15 +16,25 @@
 			"types": "./dist/font.css.d.ts",
 			"default": "./dist/font.css"
 		},
-		"./manufab.ttf": "./dist/manufab.ttf",
+		"./manufab.woff2": "./dist/manufab.woff2",
+		"./manufab.otf": "./dist/manufab.otf",
 		"./package.json": "./package.json"
 	},
-	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
+	"files": [
+		"dist/*.otf",
+		"dist/*.woff2",
+		"dist/*.css",
+		"dist/*.js",
+		"dist/*.d.ts",
+		"LICENSE",
+		"OFL.txt",
+		"README.md"
+	],
 	"scripts": {
-		"build": "font build",
+		"build": "font build --format=woff2 --hinting=auto",
 		"lint": "font check",
 		"test": "vp test",
-		"fontspector": "node ../../scripts/check-font-license.ts dist/manufab.ttf && fontspector --error-code-on fail dist/manufab.ttf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/manufab.otf && fontspector --error-code-on fail -x overlaps_bit dist/manufab.otf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

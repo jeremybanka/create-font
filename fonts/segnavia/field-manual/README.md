@@ -1,6 +1,6 @@
 # Segnavia / Tipografia per l’orientamento
 
-A 16-page pocket specimen, set in the two built Segnavia fonts.
+A 16-page pocket specimen, set in the upright and italic Segnavia CFF2 fonts.
 Run these commands from the repository root after installing the workspace.
 
 ```sh
@@ -20,7 +20,8 @@ leaves from the cover inward in order of their front pages, 1, 3, 5, 7.
 A borderless printer carries the colour all the way to the edges.
 
 `book.ts` contains the text, lettering sizes and vector drawings.
-`press.ts` uses the workspace font service to shape the variable fonts,
+`press.ts` resolves the package's public `segnavia.otf` and
+`segnavia-italic.otf` exports. It shapes each weight with the font service,
 then uses the mondrian.pdf object builder to embed the resulting glyphs
 as Type 3 subsets with Unicode maps. The reader and print editions use
 the same page descriptions. The proof renders both with PDFium and compares

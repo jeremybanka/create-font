@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename, join } from "node:path"
 
-// Fontspector groups inputs by directory. Passing OFL.txt and dist/*.ttf
+// Fontspector groups inputs by directory. Passing OFL.txt and dist/*.otf
 // separately skips the comparison of the license text with the actual fonts.
 const checks = [
 	"googlefonts/family/has_license",

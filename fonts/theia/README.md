@@ -30,15 +30,16 @@ document.body.style.fontFamily = `${theia.family}, monospace`
 ```
 
 - `@librefonts/theia/font.css` declares `@font-face` for the family "Theia"
-  over its whole weight range, 100 to 500. Its `url()` is relative, so a
-  bundler such as Vite or webpack copies the font into the build with a
-  content hash, and a font upgrade changes the cache key.
+  and loads one variable WOFF2 for weights 100 to 500. Its relative URL lets a
+  bundler copy the font alongside the stylesheet.
 - The default export describes the font: family, version, weight axis, named
   instances, layout features and vertical metrics. Its types are the literal
   values, so a weight outside the axis or a feature the font lacks fails to
   type-check.
-- `@librefonts/theia/theia.ttf` is the font itself, for desktop installs and
-  native apps.
+- Use `@librefonts/theia/theia.woff2` for a custom web stylesheet.
+- Install `@librefonts/theia/theia.otf` for the variable CFF2 desktop font.
+
+The OTF and WOFF2 share the same cubic outlines and hints.
 
 The npm version is the font's version: the build writes it into the font
 revision and version string, so the version in a lockfile is the version the
@@ -46,9 +47,9 @@ font reports.
 
 ## Building
 
-The package's `build` script, `font build`, writes `dist/`: the variable
-TrueType font, the stylesheet and the description. From the repository root,
-`pnpm font build theia` does the same.
+Run `pnpm --filter @librefonts/theia build` from the repository root to
+write the variable OTF and WOFF2, the web stylesheet and typed metadata to
+`dist/`. The standalone `pnpm font build theia` defaults to TrueType.
 
 ## Checks
 

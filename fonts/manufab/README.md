@@ -13,9 +13,13 @@ import manufab from "@librefonts/manufab"
 document.body.style.fontFamily = `${manufab.family}, sans-serif`
 ```
 
-The package exports the variable TrueType font at
-`@librefonts/manufab/manufab.ttf`. The stylesheet covers the full weight range.
+The stylesheet loads one variable WOFF2 across the full weight range.
 The default export describes the family, axes, instances, metrics and features.
+
+- Use `@librefonts/manufab/manufab.woff2` for a custom web stylesheet.
+- Install `@librefonts/manufab/manufab.otf` for the variable CFF2 desktop font.
+
+The OTF and WOFF2 share the same cubic outlines and hints.
 
 ## Source and coverage
 
