@@ -19,7 +19,10 @@ export function alignmentZones(font: VariableFont) {
 	const em = font.metadata.unitsPerEm
 	const regions: VariationRegion[] = []
 	const indices = new Map<string, number>()
-	for (const zone of font.alignmentZones ?? [])
+	for (const zone of [
+		...(font.alignmentZones ?? []),
+		...(font.stemWidths ?? []),
+	])
 		for (const { region } of zone.variations) {
 			const key = JSON.stringify(region)
 			if (!indices.has(key)) {
@@ -98,7 +101,36 @@ export function alignmentZones(font: VariableFont) {
 				"CFF2 requires 1–7 BlueValues pairs and at most 5 OtherBlues pairs.",
 			)
 	}
-	return { em, regions, blues, otherBlues, maxDepth }
+	function widths(horizontal: boolean) {
+		const rows: Value[] = []
+		for (const stem of font.stemWidths ?? []) {
+			if (stem.horizontal !== horizontal) continue
+			const row = [stem.width, ...regions.map(() => 0)]
+			for (const d of stem.variations) {
+				const i = indices.get(JSON.stringify(d.region))!
+				row[i] = row[i]! + d.width
+			}
+			if (min(row) < 0 || max(row) > 32767)
+				throw new RangeError("CFF2 stem width outside the supported range.")
+			// Keep the first authored width as the standard, even if another is narrower.
+			if (!rows.some((other) => other[0] === row[0])) rows.push(row)
+			if (rows.length === 12) break
+		}
+		const standard = rows.slice(0, 1)
+		// CFF2 recommends no vertical snap array in italic faces.
+		const snap =
+			!horizontal && font.style.italic ? [] : rows.sort((a, b) => a[0]! - b[0]!)
+		return { standard, snap }
+	}
+	return {
+		em,
+		regions,
+		blues,
+		otherBlues,
+		maxDepth,
+		horizontal: widths(true),
+		vertical: widths(false),
+	}
 }
 
 function difference(a: Value, b: Value) {

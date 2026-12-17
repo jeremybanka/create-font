@@ -225,6 +225,34 @@ describe("Glyphs.app import", () => {
 		])
 	})
 
+	it("keeps Glyphs 2 and interleaved Glyphs 3 stem slots including unused widths", () => {
+		const legacy = importGlyphsSource(
+			glyphsFixture.replace(
+				"id = regular;",
+				"horizontalStems = (120,0); verticalStems = (130,140); id = regular;",
+			),
+		)
+		const modern = importGlyphsSource(
+			glyphsV3Fixture
+				.replace(
+					"fontMaster =",
+					"stems = ({horizontal=1;},{name=v0;},{horizontal=1;},{name=v1;}); fontMaster =",
+				)
+				.replace(
+					"id = regular;",
+					"stemValues = (120,130,0,140); id = regular;",
+				),
+		)
+		for (const result of [legacy, modern]) {
+			if (!result.ok) throw new Error(JSON.stringify(result.errors))
+			expect(result.value.source.masters[0]?.stemWidths).toEqual({
+				horizontal: [120, 0],
+				vertical: [130, 140],
+			})
+			expect(result.value.source.masters[1]?.stemWidths).toBeUndefined()
+		}
+	})
+
 	it("reads signed Glyphs 2 zones, including a changing x-height and an extra top", () => {
 		const result = importGlyphsSource(
 			glyphsFixture

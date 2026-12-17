@@ -22,6 +22,24 @@ MODES = (
 WIDTH, HEIGHT = 212, 40
 
 
+def verify_widths(name, weight, private):
+    # Check both standard widths and the full snap arrays after avar and blending.
+    if name.startswith("segnavia"):
+        h, v = {
+            100: ([27, 30], [30, 32]), 400: ([120, 130], [130, 140]),
+            550: ([155, 173.75], [173.75, 183.75]), 700: ([200, 230], [230, 240]),
+        }[weight]
+    elif name == "theia":
+        h, v = {100: ([27], [30]), 500: ([135], [140])}[weight]
+    else:
+        h, v = {10: ([9, 10], [10]), 400: ([75.134, 80.656], [85.743]),
+                700: ([126, 135], [144])}[weight]
+    italic = name.endswith("-italic")
+    assert abs(private.StdHW - h[0]) < .001 and abs(private.StdVW - v[0]) < .001
+    assert [round(x, 3) for x in private.StemSnapH] == (h[:1] if italic else h)
+    assert [round(x, 3) for x in getattr(private, "StemSnapV", [])] == ([] if italic else v)
+
+
 def verify_zones(name, font):
     # Instantiate the DICT independently, including avar and blended delta arrays.
     if name.startswith("segnavia"):
@@ -32,10 +50,11 @@ def verify_zones(name, font):
                     400: [-20, 0, 503, 520, 670, 690],
                     700: [-20, 0, 520, 540, 700, 720]}
     else:
-        expected = {500: [-30, 0, 864, 894, 1044, 1074, 1152, 1182]}
+        expected = {w: [-30, 0, 864, 894, 1044, 1074, 1152, 1182] for w in (100, 500)}
     for weight, zones in expected.items():
         instance = instantiateVariableFont(font, {"wght": weight})
         private = instance["CFF2"].cff.topDictIndex[0].FDArray[0].Private
+        verify_widths(name, weight, private)
         assert private.BlueValues == zones, (name, weight, private.BlueValues)
         if name.startswith("segnavia"):
             assert private.OtherBlues == [-478, -448]

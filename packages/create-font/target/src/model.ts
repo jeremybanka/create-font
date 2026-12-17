@@ -197,7 +197,17 @@ export interface AlignmentZone<Region> {
 	}[]
 }
 
+export interface StemWidth<Region> {
+	readonly horizontal: boolean
+	readonly width: number
+	readonly variations: readonly {
+		readonly region: Region
+		readonly width: number
+	}[]
+}
+
 export interface VariableFontSource {
+	readonly stemWidths?: readonly StemWidth<VariationRegionSource>[]
 	readonly alignmentZones?: readonly AlignmentZone<VariationRegionSource>[]
 	readonly format: typeof CREATE_FONT_FORMAT | typeof CREATE_CUBIC_FONT_FORMAT
 	readonly irVersion: typeof CREATE_FONT_IR_VERSION
@@ -349,6 +359,7 @@ export interface KerningPair {
 }
 
 export type VariableFont = {
+	readonly stemWidths?: readonly StemWidth<VariationRegion>[]
 	readonly alignmentZones?: readonly AlignmentZone<VariationRegion>[]
 	readonly format: typeof CREATE_FONT_FORMAT | typeof CREATE_CUBIC_FONT_FORMAT
 	readonly irVersion: typeof CREATE_FONT_IR_VERSION

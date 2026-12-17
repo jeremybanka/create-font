@@ -20,6 +20,20 @@ outline variation model. For 30-unit zones the exporter sets `BlueScale` to
 0.033 so the full overshoot fits. It estimates zones only when the design
 has no overshoot data.
 
+## Authored stem widths
+
+Glyphs 2 and 3 imports retain each master’s horizontal and vertical widths.
+The first active width in each direction sets `StdHW` or `StdVW`. The encoder
+writes up to twelve distinct widths in ascending order to each snap array.
+An unused zero slot stays in the source. Italic faces retain the primary
+vertical width and omit `StemSnapV`, following the [CFF2 recommendations](https://learn.microsoft.com/en-us/typography/opentype/spec/cff2#stems).
+
+Segnavia’s vertical standards are 30, 130 and 230 units. Theia’s are 30 and
+140. Manufab’s are 10 and 144. They vary with the same regions as the outlines.
+At Segnavia Regular 12 ppem the three stems of m are each 130 units wide,
+but FreeType’s native CFF raster still spreads the middle stem across two
+columns. These settings do not guarantee equal pixel coverage.
+
 ## Restored alignment zones
 
 The matching master IDs in the original Brahmin Roman and Italic sources
@@ -51,10 +65,10 @@ operator. Sizes are uncompressed bytes.
 
 | Face            |     TTF |    CFF2 | Hinted CFF2 | Added | Glyphs with hints |
 | --------------- | ------: | ------: | ----------: | ----: | ----------------: |
-| Segnavia        | 640,152 | 338,444 |     367,408 |  8.6% |         758 / 813 |
-| Segnavia Italic | 825,060 | 344,548 |     362,448 |  5.2% |         753 / 813 |
-| Theia           | 285,184 | 141,992 |     151,908 |  7.0% |         456 / 610 |
-| Manufab         |  40,620 |  19,596 |      21,512 |  9.8% |          98 / 107 |
+| Segnavia        | 640,152 | 338,444 |     367,456 |  8.6% |         758 / 813 |
+| Segnavia Italic | 825,060 | 344,548 |     362,760 |  5.3% |         753 / 813 |
+| Theia           | 285,184 | 141,992 |     151,936 |  7.0% |         456 / 610 |
+| Manufab         |  40,620 |  19,596 |      21,544 |  9.9% |          98 / 107 |
 
 HarfBuzz shapes each sample at design scale. FreeType draws grayscale
 bitmaps with integer origins rounded from cumulative positions and no

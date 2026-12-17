@@ -1560,6 +1560,41 @@ function validateStyleAxes(
 	}
 }
 
+function parseStemWidths(
+	value: unknown,
+	axes: readonly VariationAxis[],
+	context: ValidationContext,
+): NonNullable<VariableFont["stemWidths"]> {
+	return asArray(value, "$.stemWidths", context, "CFF2").map((item, i) => {
+		const at = "$.stemWidths[" + i + "]"
+		const stem = asRecord(item, at, context, "CFF2") ?? {}
+		exactKeys(stem, ["horizontal", "width", "variations"], at, context, "CFF2")
+		return {
+			horizontal: asBoolean(
+				stem.horizontal,
+				at + ".horizontal",
+				context,
+				"CFF2",
+			),
+			width: asInteger(stem.width, 1, 32767, at + ".width", context, "CFF2"),
+			variations: asArray(
+				stem.variations,
+				at + ".variations",
+				context,
+				"CFF2",
+			).map((v, j) => {
+				const loc = at + ".variations[" + j + "]"
+				const d = asRecord(v, loc, context, "CFF2") ?? {}
+				exactKeys(d, ["width", "region"], loc, context, "CFF2")
+				return {
+					width: asFUnit(d.width, loc + ".width", context, "CFF2"),
+					region: parseRegion(d.region, axes, loc + ".region", context),
+				}
+			}),
+		}
+	})
+}
+
 function parseAlignmentZones(
 	value: unknown,
 	axes: readonly VariationAxis[],
@@ -2699,7 +2734,9 @@ function ingestVariableFontData(value: unknown): IngestResult {
 		[
 			"format",
 			"irVersion",
-			...(source.format === CREATE_CUBIC_FONT_FORMAT ? ["alignmentZones"] : []),
+			...(source.format === CREATE_CUBIC_FONT_FORMAT
+				? ["alignmentZones", "stemWidths"]
+				: []),
 			"metadata",
 			"names",
 			"metrics",
@@ -2739,6 +2776,10 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const metrics = parseMetrics(source.metrics, context)
 	const style = parseStyle(source.style, context)
 	const axes = parseAxes(source.axes, context)
+	const stemWidths =
+		context.cubic && own(source, "stemWidths")
+			? parseStemWidths(source.stemWidths, axes, context)
+			: undefined
 	const alignmentZones =
 		context.cubic && own(source, "alignmentZones")
 			? parseAlignmentZones(source.alignmentZones, axes, context)
@@ -2775,6 +2816,7 @@ function ingestVariableFontData(value: unknown): IngestResult {
 	const font = {
 		format: context.cubic ? CREATE_CUBIC_FONT_FORMAT : CREATE_FONT_FORMAT,
 		irVersion: CREATE_FONT_IR_VERSION,
+		...(stemWidths ? { stemWidths } : {}),
 		...(alignmentZones ? { alignmentZones } : {}),
 		metadata,
 		names,

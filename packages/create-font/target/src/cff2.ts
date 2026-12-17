@@ -276,16 +276,14 @@ function assemble(
 	if (zones) {
 		// Private DICT blends use operator 23. Both the default and
 		// every region encode successive differences in a deltaArray.
-		const writeZones = (rows: number[][], op: number) => {
+		const writeValues = (rows: number[][], op: number) => {
 			if (!rows.length) return
 			const values = rows.map((row, i) =>
 				row.map((v, k) => v - (rows[i - 1]?.[k] ?? 0)),
 			)
 			const varying = values.some((row) => row.slice(1).some((n) => n !== 0))
 			if (varying && rows.length * (zones.regions.length + 1) > 512)
-				throw new RangeError(
-					"CFF2 alignment zone blend exceeds the DICT stack.",
-				)
+				throw new RangeError("CFF2 hint blend exceeds the DICT stack.")
 			for (const row of values) operand(privateDict, row[0]!)
 			if (varying) {
 				for (const row of values)
@@ -293,10 +291,15 @@ function assemble(
 				operand(privateDict, rows.length)
 				privateDict.u8(23)
 			}
-			privateDict.u8(op)
+			if (op > 255) privateDict.u8(12)
+			privateDict.u8(op & 255)
 		}
-		writeZones(zones.blues, 6)
-		writeZones(zones.otherBlues, 7)
+		writeValues(zones.blues, 6)
+		writeValues(zones.otherBlues, 7)
+		writeValues(zones.horizontal.standard, 10)
+		writeValues(zones.vertical.standard, 11)
+		writeValues(zones.horizontal.snap, 0x0c0c)
+		writeValues(zones.vertical.snap, 0x0c0d)
 		// Keep BlueScale * zone height below one even at the
 		// widest master, without clipping authored overshoots.
 		if (zones.maxDepth * 0.039625 >= 1) {

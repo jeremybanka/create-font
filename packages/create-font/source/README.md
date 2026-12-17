@@ -89,6 +89,9 @@ cmap/
 - each entity family has an ordered `index.json` whose entries pair an
   identity with an explicit safe relative path.
 - `masters/index.json` also owns the default-master reference.
+- An optional master `stemWidths` object holds `horizontal` and `vertical`
+  arrays in design units. Keep slots aligned across masters. Zero marks
+  an unused slot. The first active width in each direction is dominant.
 - CFF2 hinting reads `metrics.json` overshoot depths from design guides.
   A master can add an `alignmentZones` array. Entries such as
   `{ "name": "xHeight", "position": 840, "overshoot": 30 }` override the

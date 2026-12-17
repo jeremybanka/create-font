@@ -421,6 +421,26 @@ function masterMetric(
 	}
 }
 
+function masterStemWidths(root: PlistDictionary, master: PlistDictionary) {
+	const slots = dictionaries(root.stems)
+	const values = array(master.stemValues)
+	const width = (value: PlistValue | undefined) =>
+		Math.max(0, Math.min(32767, Math.round(number(value) ?? 0)))
+	const horizontal = array(master.horizontalStems).map(width)
+	const vertical = array(master.verticalStems).map(width)
+	if (values.length && slots.length) {
+		horizontal.length = 0
+		vertical.length = 0
+		for (const [i, slot] of slots.entries()) {
+			const group = enabled(slot.horizontal, false) ? horizontal : vertical
+			group.push(width(values[i]))
+		}
+	}
+	return horizontal.length || vertical.length
+		? { stemWidths: { horizontal, vertical } }
+		: {}
+}
+
 function legacyZones(master: PlistDictionary) {
 	return array(master.alignmentZones).flatMap((value) => {
 		const pair = legacyPoint(value) ?? tupleNumbers(value, 2)
@@ -2005,7 +2025,11 @@ export function lowerGlyphsSource(
 			)
 				zones.push(zone)
 		}
-		return zones.length ? { ...master, alignmentZones: zones } : master
+		return {
+			...master,
+			...masterStemWidths(root, rawMasters[i]!),
+			...(zones.length ? { alignmentZones: zones } : {}),
+		}
 	})
 	const legacy = legacyFontNames(family, subfamily)
 	const source: EditorFontSource = {

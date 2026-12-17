@@ -8,4 +8,4 @@
 "@librefonts/manufab": patch
 ---
 
-Preserve Glyphs alignment zones and use authored overshoots in hinted CFF2 builds. Restore Segnavia, Theia and Manufab design guides and interpolate zone positions and depths across weights.
+Preserve Glyphs alignment zones and stem widths and use these design settings in hinted CFF2 builds. Restore Segnavia, Theia and Manufab design guides and interpolate zone positions and depths across weights.

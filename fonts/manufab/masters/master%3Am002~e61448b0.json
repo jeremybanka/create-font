@@ -8,5 +8,6 @@
 	"kind": "source",
 	"location": { "axis:wght": 10 },
 	"name": "Light",
+	"stemWidths": { "horizontal": [9, 10], "vertical": [10] },
 	"support": { "kind": "non-intermediate" }
 }

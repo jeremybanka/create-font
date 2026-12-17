@@ -79,7 +79,14 @@ export interface EditorAlignmentZone {
 	readonly overshoot: number
 }
 
+/** Per-master Glyphs stem slots. Zero marks an unused slot. */
+export interface EditorStemWidths {
+	readonly horizontal: readonly number[]
+	readonly vertical: readonly number[]
+}
+
 export interface EditorDefaultMasterSource {
+	readonly stemWidths?: EditorStemWidths
 	readonly alignmentZones?: readonly EditorAlignmentZone[]
 	readonly id: MasterId
 	readonly kind: "default"
@@ -106,6 +113,7 @@ export type EditorMasterSupportSource =
  * explicitly bounded support region.
  */
 export interface EditorSourceMasterSource {
+	readonly stemWidths?: EditorStemWidths
 	readonly alignmentZones?: readonly EditorAlignmentZone[]
 	readonly id: MasterId
 	readonly kind: "source"

@@ -1,7 +1,12 @@
-import type { AlignmentZone, VariationRegionSource } from "@create-font/target"
+import type {
+	AlignmentZone,
+	StemWidth,
+	VariationRegionSource,
+} from "@create-font/target"
 import type { VariationModelProjection } from "./state.ts"
 import type {
 	EditorAlignmentZone,
+	EditorStemWidths,
 	EditorFontMetricsSource,
 	MasterId,
 	ProjectionResult,
@@ -55,5 +60,34 @@ export function projectAlignmentZones(
 			.filter((d) => d.position || d.overshoot)
 		output.push({ position: base, overshoot, variations })
 	}
+	return { ok: true, value: output, warnings: [] }
+}
+
+export function projectStemWidths(
+	defaultId: MasterId,
+	model: VariationModelProjection,
+	read: (id: MasterId) => EditorStemWidths | undefined,
+): ProjectionResult<readonly StemWidth<VariationRegionSource>[]> {
+	const base = read(defaultId)
+	const output: StemWidth<VariationRegionSource>[] = []
+	if (base)
+		for (const key of ["horizontal", "vertical"] as const) {
+			for (const [i, width] of base[key].entries()) {
+				if (!width) continue
+				const values = model.masterIds.map((id) => read(id)?.[key][i] ?? width)
+				// An explicit empty slot cannot describe a positive width across the axis.
+				if (values.includes(0)) continue
+				const deltas = solveMasterDeltaVectors(
+					model.scalarMatrix,
+					[values.map((v) => v - width)],
+					"$.stemWidths." + key + "[" + i + "]",
+				)
+				if (!deltas.ok) return deltas
+				const variations = model.regions
+					.map((region, j) => ({ region, width: deltas.value[0]![j]! }))
+					.filter((d) => d.width)
+				output.push({ horizontal: key === "horizontal", width, variations })
+			}
+		}
 	return { ok: true, value: output, warnings: [] }
 }

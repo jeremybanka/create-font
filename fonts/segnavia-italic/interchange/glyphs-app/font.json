@@ -885,6 +885,7 @@
 							{ "over": 30, "pos": 1044 }
 						],
 						"name": "Thin Italic",
+						"stemValues": [27, 0, 30, 32],
 						"userData": {
 							"GSCornerRadius": 40,
 							"GSOffsetHorizontal": 36,
@@ -915,6 +916,7 @@
 							{ "over": 30, "pos": 1044 }
 						],
 						"name": "Italic",
+						"stemValues": [120, 0, 130, 140],
 						"userData": {
 							"GSCornerRadius": 40,
 							"GSOffsetHorizontal": 36,
@@ -945,6 +947,7 @@
 							{ "over": 30, "pos": 1044 }
 						],
 						"name": "Bold Italic",
+						"stemValues": [200, 0, 230, 240],
 						"userData": {
 							"GSCornerRadius": 15,
 							"GSOffsetHorizontal": 34,
@@ -1888,7 +1891,16 @@
 					}
 				]
 			],
-			["stems", 0, []],
+			[
+				"stems",
+				0,
+				[
+					{ "horizontal": 1, "name": "hStem0" },
+					{ "horizontal": 1, "name": "hStem1" },
+					{ "name": "vStem0" },
+					{ "name": "vStem1" }
+				]
+			],
 			["unitsPerEm", 0, 1728],
 			[
 				"userData",
@@ -2982,6 +2994,7 @@
 				"kind": "source",
 				"location": { "axis:wght": 30 },
 				"name": "Thin Italic",
+				"stemWidths": { "horizontal": [27, 0], "vertical": [30, 32] },
 				"support": { "kind": "non-intermediate" }
 			},
 			{
@@ -2990,7 +3003,8 @@
 				],
 				"id": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B",
 				"kind": "default",
-				"name": "Italic"
+				"name": "Italic",
+				"stemWidths": { "horizontal": [120, 0], "vertical": [130, 140] }
 			},
 			{
 				"alignmentZones": [
@@ -3000,6 +3014,7 @@
 				"kind": "source",
 				"location": { "axis:wght": 210 },
 				"name": "Bold Italic",
+				"stemWidths": { "horizontal": [200, 0], "vertical": [230, 240] },
 				"support": { "kind": "non-intermediate" }
 			}
 		],

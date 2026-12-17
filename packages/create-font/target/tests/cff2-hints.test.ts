@@ -9,7 +9,12 @@ import {
 import { makeGeometricOFont } from "./fixtures/geometric-o.ts"
 
 // The second stem moves through the first as weight increases.
-function bars(shift: number, zones?: VariableFontSource["alignmentZones"]) {
+function bars(
+	shift: number,
+	zones?: VariableFontSource["alignmentZones"],
+	stemWidths?: VariableFontSource["stemWidths"],
+	italic = false,
+) {
 	const source = makeGeometricOFont()
 	const bar = (x: number) => [
 		{ x, y: 0, onCurve: true },
@@ -20,6 +25,8 @@ function bars(shift: number, zones?: VariableFontSource["alignmentZones"]) {
 	const contours = [bar(100), bar(300)]
 	const parsed = ingestVariableFont({
 		...source,
+		style: { ...source.style, italic },
+		...(stemWidths ? { stemWidths } : {}),
 		...(zones ? { alignmentZones: zones } : {}),
 		format: CREATE_CUBIC_FONT_FORMAT,
 		glyphs: source.glyphs.map((glyph) => ({
@@ -51,6 +58,24 @@ function bars(shift: number, zones?: VariableFontSource["alignmentZones"]) {
 }
 
 describe("automatic cubic hinting", () => {
+	it("keeps the authored dominant width, sorts snap widths and omits italic vertical snaps", () => {
+		const { font } = bars(0)
+		const widths = [120, 95, 120].map((width) => ({
+			horizontal: false,
+			width,
+			variations: [],
+		}))
+		const input = bars(0, undefined, widths).font
+		expect(alignmentZones(input).vertical).toEqual({
+			standard: [[120]],
+			snap: [[95], [120]],
+		})
+		expect(
+			alignmentZones(bars(0, undefined, widths, true).font).vertical,
+		).toEqual({ standard: [[120]], snap: [] })
+		expect(serializeVariableFont(input)).toEqual(serializeVariableFont(font))
+	})
+
 	it("deduplicates coincident design lines and keeps bottom zones separate", () => {
 		const zone = (position: number, overshoot: number) => ({
 			position,

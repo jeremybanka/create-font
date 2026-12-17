@@ -553,7 +553,8 @@
 			{
 				"id": "master:3EE564BB-C759-4107-843B-67A1C852E843",
 				"kind": "default",
-				"name": "Bold"
+				"name": "Bold",
+				"stemWidths": { "horizontal": [126, 135], "vertical": [144] }
 			},
 			{
 				"alignmentZones": [
@@ -565,6 +566,7 @@
 				"kind": "source",
 				"location": { "axis:wght": 10 },
 				"name": "Light",
+				"stemWidths": { "horizontal": [9, 10], "vertical": [10] },
 				"support": { "kind": "non-intermediate" }
 			}
 		],

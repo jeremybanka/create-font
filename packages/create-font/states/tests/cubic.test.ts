@@ -7,6 +7,34 @@ import {
 import { createFontEditorState } from "../src/index.ts"
 import { makeGeometricOEditorFont } from "./fixtures/geometric-o.ts"
 
+it("projects master stem widths without treating empty slots as stems", () => {
+	const source = makeGeometricOEditorFont()
+	const editor = createFontEditorState({
+		key: "cubic/stems",
+		outlines: "cubic",
+	})
+	editor.actions.load({
+		...source,
+		masters: source.masters.map((m) => ({
+			...m,
+			stemWidths: {
+				horizontal: [40, 0],
+				vertical: [m.kind === "default" ? 60 : 110],
+			},
+		})),
+	})
+	const result = editor.read.compilation()
+	if (!result.ok) throw new Error(JSON.stringify(result))
+	expect(result.font.stemWidths).toEqual([
+		{ horizontal: true, width: 40, variations: [] },
+		{
+			horizontal: false,
+			width: 60,
+			variations: [expect.objectContaining({ width: 50 })],
+		},
+	])
+})
+
 it("projects design zones independently from line spacing and solves master overrides", () => {
 	const source = makeGeometricOEditorFont()
 	const editor = createFontEditorState({

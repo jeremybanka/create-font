@@ -38,6 +38,11 @@ The serializer emits an `OTTO` file with
 CharStrings, [HVAR](https://learn.microsoft.com/en-us/typography/opentype/spec/hvar)
 advance deltas and a version 0.5 `maxp`. Bearings follow the varied outlines.
 The encoder uses inline commands. By default the font is unhinted.
+Optional cubic `stemWidths` entries encode a width, a horizontal flag and
+variation deltas. The first width per direction sets the standard width.
+The serializer sorts and deduplicates the snap arrays, omitting vertical
+snaps for italic designs.
+
 Pass `serializeVariableFont(font, { hinting: "auto" })` to derive CFF2
 stem and edge hints from the final contours. A cubic target can supply
 `alignmentZones` with a design position, signed overshoot and variation

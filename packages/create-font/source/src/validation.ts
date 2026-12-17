@@ -858,6 +858,35 @@ function parseMaster(
 	}
 	const kind = requiredString(record, "kind", path, context)
 	const id = requiredId<MasterId>(record, "id", "master:", path, context)
+	const stemPath = path + ".stemWidths"
+	const stems =
+		record.stemWidths === undefined
+			? undefined
+			: objectValue(record.stemWidths, stemPath, context)
+	if (stems) checkShape(stems, ["horizontal", "vertical"], stemPath, context)
+	function widths(key: "horizontal" | "vertical") {
+		const field = stemPath + "." + key
+		return (arrayValue(stems?.[key], field, context) ?? []).map((item, i) => {
+			const at = field + "[" + i + "]"
+			const width = numberValue(item, at, context)
+			if (!Number.isInteger(width) || width < 0 || width > 32767)
+				add(
+					context,
+					"source.number",
+					at,
+					"Expected a non-negative stem width up to 32767.",
+				)
+			return width
+		})
+	}
+	const stemFields = stems
+		? {
+				stemWidths: {
+					horizontal: widths("horizontal"),
+					vertical: widths("vertical"),
+				},
+			}
+		: {}
 	const zonesPath = path + ".alignmentZones"
 	const names = new Set<string>()
 	const zones =
@@ -896,13 +925,26 @@ function parseMaster(
 				}
 	const name = requiredString(record, "name", path, context)
 	if (kind === "default") {
-		checkShape(record, ["id", "kind", "name", "alignmentZones"], path, context)
-		return { id, kind, name, ...zones }
+		checkShape(
+			record,
+			["id", "kind", "name", "alignmentZones", "stemWidths"],
+			path,
+			context,
+		)
+		return { id, kind, name, ...zones, ...stemFields }
 	}
 	if (kind === "source") {
 		checkShape(
 			record,
-			["id", "kind", "name", "location", "support", "alignmentZones"],
+			[
+				"id",
+				"kind",
+				"name",
+				"location",
+				"support",
+				"alignmentZones",
+				"stemWidths",
+			],
 			path,
 			context,
 		)
@@ -913,6 +955,7 @@ function parseMaster(
 			kind,
 			name,
 			...zones,
+			...stemFields,
 			location: parseLocation(
 				locationValue === ABSENT ? {} : locationValue,
 				`${path}.location`,
@@ -933,7 +976,15 @@ function parseMaster(
 	)
 	checkShape(
 		record,
-		["id", "kind", "name", "location", "support", "alignmentZones"],
+		[
+			"id",
+			"kind",
+			"name",
+			"location",
+			"support",
+			"alignmentZones",
+			"stemWidths",
+		],
 		path,
 		context,
 	)

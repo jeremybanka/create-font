@@ -4,5 +4,6 @@
 	"kind": "source",
 	"location": { "axis:wght": 210 },
 	"name": "Bold",
+	"stemWidths": { "horizontal": [200, 230], "vertical": [230, 240] },
 	"support": { "kind": "non-intermediate" }
 }
