@@ -18,8 +18,11 @@ The default export describes the family, axes, instances, metrics and features.
 
 - Use `@librefonts/manufab/manufab.woff2` for a custom web stylesheet.
 - Install `@librefonts/manufab/manufab.otf` for the variable CFF2 desktop font.
+- For a single weight, use a hinted static OTF such as
+  `@librefonts/manufab/static/Manufab-Razor.otf`. Replace `Razor` with
+  `Thin`, `Ultralight`, `Light`, `Book`, `Regular`, `Medium`, `Demibold` or `Bold`.
 
-The OTF and WOFF2 share the same cubic outlines and hints.
+The variable OTF and WOFF2 share the same cubic outlines and hints.
 
 ## Source and coverage
 

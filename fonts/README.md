@@ -22,12 +22,25 @@ It references only WOFF2 files. Import `@librefonts/<family>` for typed
 metadata without loading a font. Segnavia also exposes italic metadata at
 `@librefonts/segnavia/italic`.
 
-The public filenames use lowercase family names, with `-italic` for Segnavia's
+The variable font filenames use lowercase family names, with `-italic` for Segnavia's
 second style. For example, `@librefonts/segnavia/segnavia-italic.woff2` and
 `@librefonts/segnavia/segnavia-italic.otf` provide the same variable CFF2
 outlines and hints for web and desktop use. Replace any direct `.ttf` import with `.otf`
 for desktop use or `.woff2` for web use. The standalone `font build` command
 still produces a TrueType file by default.
+
+For print and applications without variable font controls, each named style
+has a separate hinted OpenType/CFF file. Resolve the case-sensitive path
+`@librefonts/<family>/static/<Family>-<Style>.otf`, omitting spaces in the
+style name. For example, a Node application can find the file with
+
+```ts
+const bold = import.meta
+	.resolve("@librefonts/segnavia/static/Segnavia-BoldItalic.otf")
+```
+
+These files add to the npm download. The web stylesheet still loads only
+the variable WOFF2 files.
 
 ## A font as a package
 
@@ -37,10 +50,16 @@ released like any other. Theia (`fonts/theia`) is the model. Its
 
 | Script        | Command                                                   | What it guards                                                          |
 | ------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `build`       | `font build --format=woff2 --hinting=auto`                | Build a matching OTF and WOFF2 and reference the WOFF2 in CSS.          |
+| `build`       | `font build` and `package-static-fonts.ts`                | Build variable OTF and WOFF2, static OTFs, metadata and CSS.            |
 | `lint`        | `font check`                                              | The Adobe feature sources compile without diagnostics.                  |
 | `test`        | `vp test`                                                 | The checked-in specimens match the font as it renders now.              |
 | `fontspector` | `fontspector --error-code-on fail -x overlaps_bit <font>` | The built font passes Google's quality checks with no FAIL diagnostics. |
+
+The static packaging script stages the current batch in `dist/instances/`.
+This keeps earlier CLI builds in `dist/static/` out of the archive and allows
+Theia's public filenames to stay stable across versions. Segnavia stages both
+projects together. The package checks resolve every exported instance from
+the tarball and compare its weight and style to the typed metadata.
 
 The Libre Fonts packages also run the Google Fonts licensing checks before the
 universal profile on the OTFs. Fontspector 1.9.3 expects a TrueType `gvar`
