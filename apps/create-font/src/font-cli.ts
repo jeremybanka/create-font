@@ -51,7 +51,9 @@ const buildOptions = options(
 			.enum(["none", "auto"], { error: "Hinting must be none or auto." })
 			.optional(),
 		format: z
-			.enum(["ttf", "cff2"], { error: "Format must be ttf or cff2." })
+			.enum(["ttf", "cff2", "woff2"], {
+				error: "Format must be ttf, cff2 or woff2.",
+			})
 			.optional(),
 	}),
 	{
@@ -65,7 +67,8 @@ const buildOptions = options(
 		},
 		format: {
 			completion: { repeatable: false },
-			description: "Variable TrueType (ttf, default) or cubic OpenType (cff2).",
+			description:
+				"Variable TrueType (ttf, default), cubic OpenType (cff2), or a matching webfont and OpenType pair (woff2).",
 			example: "--format=cff2",
 			flag: "f",
 			required: false,

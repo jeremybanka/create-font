@@ -4,7 +4,9 @@ import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { promisify } from "node:util"
 
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { brotliDecompressSync } from "node:zlib"
+import * as woff2 from "../src/woff2.ts"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createFontRpc } from "../src/rpc.ts"
 import { buildProject } from "../src/build.ts"
@@ -86,6 +88,8 @@ describe(`buildProject`, () => {
 			["", "ttf"],
 			["?format=cff2", "otf"],
 			["?format=cff2&hinting=auto", "otf"],
+			["?format=woff2", "woff2"],
+			["?format=woff2&hinting=auto", "woff2"],
 		] as const) {
 			const result = await (await request(query)).json()
 			expect(result.ok).toBe(true)
@@ -93,6 +97,122 @@ describe(`buildProject`, () => {
 				resolve(root, "dist", "test-font." + extension),
 			)
 		}
+	})
+
+	it("packages a repeatable WOFF2 and its exact companion OTF with the same hints and metadata", async () => {
+		const root = await createTestProject()
+		const dir = resolve(root, "dist")
+		const file = (name: string) => readFile(resolve(dir, name))
+		for (const mode of ["none", "auto"] as const) {
+			const otf = await buildProject(root, "cff2", mode)
+			if (!otf.ok) throw new Error(JSON.stringify(otf.errors))
+			const original = await file("test-font.otf")
+			const metadata = await file("index.js")
+			const web = await buildProject(root, "woff2", mode)
+			if (!web.ok) throw new Error(JSON.stringify(web.errors))
+			expect(web.outputs.slice(0, 2)).toEqual([
+				resolve(dir, "test-font.woff2"),
+				resolve(dir, "test-font.otf"),
+			])
+			expect(await file("test-font.otf")).toEqual(original)
+			expect(await file("index.js")).toEqual(metadata)
+			expect((await file("font.css")).toString()).toContain(
+				'url("./test-font.woff2") format("woff2")',
+			)
+			const bytes = await file("test-font.woff2")
+			expect(bytes.length).toBeLessThan(original.length)
+			expect(bytes.toString("ascii", 0, 8)).toBe("wOF2OTTO")
+			expect(bytes.readUInt32BE(8)).toBe(bytes.length)
+			expect(bytes.readUInt16BE(12)).toBe(original.readUInt16BE(4))
+			expect(bytes.readUInt32BE(16)).toBe(original.length)
+			expect(bytes.subarray(28, 48)).toEqual(Buffer.alloc(20))
+			// Read the directory independently. Numeric indices from WOFF2 §4.1.
+			const tags: Record<number, string> = {
+				0: "cmap",
+				1: "head",
+				2: "hhea",
+				3: "hmtx",
+				4: "maxp",
+				5: "name",
+				6: "OS/2",
+				7: "post",
+				26: "GDEF",
+				27: "GPOS",
+				28: "GSUB",
+				39: "avar",
+				47: "fvar",
+			}
+			let cursor = 48
+			const entries = tableTags(original).map((expected, i) => {
+				const flag = bytes[cursor++]!
+				let tag = tags[flag]
+				if (flag === 63) {
+					tag = bytes.toString("ascii", cursor, cursor + 4)
+					cursor += 4
+				}
+				expect(tag).toBe(expected)
+				let size = 0
+				expect(bytes[cursor]).not.toBe(0x80)
+				for (let n = 0; n < 5; n++) {
+					const b = bytes[cursor++]!
+					size = 128 * size + (b & 127)
+					if (!(b & 128)) break
+				}
+				const offset = original.readUInt32BE(20 + 16 * i)
+				expect(size).toBe(original.readUInt32BE(24 + 16 * i))
+				const table = Buffer.from(original.subarray(offset, offset + size))
+				if (tag === "head")
+					table.writeUInt16BE(table.readUInt16BE(16) | 0x800, 16)
+				return table
+			})
+			const end = cursor + bytes.readUInt32BE(20)
+			expect(bytes.length).toBe(Math.ceil(end / 4) * 4)
+			expect(bytes.subarray(end)).toEqual(Buffer.alloc(bytes.length - end))
+			expect(brotliDecompressSync(bytes.subarray(cursor, end))).toEqual(
+				Buffer.concat(entries),
+			)
+			expect((await buildProject(root, "woff2", mode)).ok).toBe(true)
+			expect(await file("test-font.woff2")).toEqual(bytes)
+		}
+	})
+
+	it("keeps every last-good output if webfont encoding fails", async () => {
+		const root = await createTestProject()
+		const good = await buildProject(root, "woff2")
+		if (!good.ok) throw new Error(JSON.stringify(good.errors))
+		const files = () => Promise.all(good.outputs.map((path) => readFile(path)))
+		const before = await files()
+		const encoder = vi
+			.spyOn(woff2, "encodeWoff2")
+			.mockRejectedValueOnce(new Error("Compression failed"))
+		try {
+			expect(await buildProject(root, "woff2", "auto")).toMatchObject({
+				ok: false,
+				errors: [
+					{
+						code: "build.woff2_failed",
+						path: good.outputs[0],
+						message: "Compression failed",
+					},
+				],
+			})
+			expect(await files()).toEqual(before)
+		} finally {
+			encoder.mockRestore()
+		}
+	})
+
+	it("rejects incomplete sfnt input instead of silently truncating tables", async () => {
+		const root = await createTestProject()
+		const result = await buildProject(root, "cff2")
+		if (!result.ok) throw new Error(JSON.stringify(result.errors))
+		const bytes = await readFile(result.outputs[0]!)
+		await expect(woff2.encodeWoff2(bytes.subarray(0, 16))).rejects.toThrow(
+			"directory",
+		)
+		await expect(
+			woff2.encodeWoff2(bytes.subarray(0, bytes.length - 4)),
+		).rejects.toThrow("range")
 	})
 
 	it("preserves the last good font and package if hinting is unavailable", async () => {

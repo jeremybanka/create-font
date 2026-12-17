@@ -1,0 +1,35 @@
+name: WOFF2 proofs
+
+on:
+  pull_request:
+    paths:
+      - "apps/create-font/src/woff2.ts"
+      - "apps/create-font/src/build.ts"
+      - "apps/create-font/src/font-package.ts"
+      - "apps/create-font/scripts/woff2.ts"
+      - "scripts/woff2/**"
+      - ".github/workflows/woff2.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  webfonts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup-node-test-runtime
+      - run: >-
+          pnpm
+          --filter create-font...
+          --filter '!dprint-plugin-fea'
+          --filter '!@create-font/fea-rs-wasm'
+          build
+      - run: node --conditions=development apps/create-font/scripts/woff2.ts
+      - name: Compare decoded tables, text advances and rendered pixels
+        run: |
+          python3 -m venv "$RUNNER_TEMP/woff2"
+          "$RUNNER_TEMP/woff2/bin/pip" install -r scripts/woff2/requirements.txt
+          CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/woff2/bin/python" scripts/woff2/proof.py
