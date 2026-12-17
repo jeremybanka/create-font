@@ -1,5 +1,12 @@
 # @create-font/glyphs-app
 
+## 0.1.3
+
+### Patch Changes
+
+- @create-font/states@0.8.3
+  - @create-font/source@0.3.3
+
 ## 0.1.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @create-font/server
 
+## 0.3.2
+
+### Patch Changes
+
+- 7ab5337: Export all named styles as static OpenType/CFF fonts with `font build --format=otf`. Select one style with `--instance` or enable automatic CFF hints with `--hinting=auto`.
+
 ## 0.3.1
 
 ### Patch Changes

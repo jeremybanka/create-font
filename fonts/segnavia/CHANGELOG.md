@@ -1,5 +1,11 @@
 # @librefonts/segnavia
 
+## 0.2.1
+
+### Patch Changes
+
+- 65e6967: Install individual named styles from `./static/<Family>-<Style>.otf` for desktop and print workflows. Each style includes classic CFF hints. The existing variable OTF, WOFF2 and stylesheet imports are unchanged.
+
 ## 0.2.0
 
 ### Minor Changes
