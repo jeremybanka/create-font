@@ -49,8 +49,10 @@ stem and edge hints from the final contours. A cubic target can supply
 deltas for both. Include the baseline at zero. The encoder writes blended
 `BlueValues` and `OtherBlues`, merges identical pairs, and rejects zones
 that could collide. Without zones it estimates baseline, x-height and
-cap-height bands. The encoder omits potentially conflicting
-hints and skips stems it cannot identify. TrueType rejects this option.
+cap-height bands. The encoder can switch active hints at contour boundaries to
+keep competing stems separate. It accepts sustained straight strokes near
+the authored italic angle. Three vertical stems with a common span, similar
+widths and similar gaps can receive a counter mask. TrueType rejects this option.
 
 The encoder reports an error if a relative
 operand, blend stack, variation store or CharString exceeds its supported

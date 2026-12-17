@@ -278,7 +278,10 @@ function pairs(
 				width[0]! <= zones.em / 4 &&
 				positive(width, axis === "y" ? zones.em / 64 : 1 / 64)
 			) {
-				result.push({ low: a.position, high: b.position })
+				result.push({
+					low: a.position,
+					high: b.position,
+				})
 				i++
 				continue
 			}
@@ -378,7 +381,7 @@ function planAxis(
 	const used = stems
 		.filter((s) => active.some((a) => a.has(s)))
 		.sort((a, b) => a.low[0]! - b.low[0]!)
-	return { stems: used, active, values: operands(used) }
+	return { stems: used, active, values: operands(used), edges: all }
 }
 
 function bits(flags: boolean[]) {
@@ -386,6 +389,58 @@ function bits(flags: boolean[]) {
 	for (const [i, set] of flags.entries())
 		if (set) mask[i >> 3] = mask[i >> 3]! | (128 >> (i % 8))
 	return mask
+}
+
+// Only prioritize the two counters of a regular vertical triplet. Grouping
+// unrelated horizontal strokes can compress numerators in fractions.
+function repeated(stems: Stem[], edges: Edge[], em: number) {
+	if (stems.length !== 3) return false
+	// A shoulder can split a single stem into multiple straight runs.
+	// Require a common sustained span across all six straight edges.
+	const sides = stems.flatMap((s) =>
+		[s.low, s.high].map((pos, i) =>
+			edges.filter(
+				(e) =>
+					!e.slanted &&
+					e.leading === (i === 0) &&
+					e.position.every((p, k) => p === pos[k]) &&
+					e.high - e.low >= em / 8,
+			),
+		),
+	)
+	if (
+		!sides
+			.flat()
+			.some(({ low }) =>
+				sides.every((runs) =>
+					runs.some((r) => r.low <= low && r.high >= low + em / 8),
+				),
+			)
+	)
+		return false
+	const similar = (a: Value, b: Value) =>
+		positive(
+			difference(
+				a.map((v) => 1.2 * v),
+				b,
+			),
+			0,
+		) &&
+		positive(
+			difference(
+				b.map((v) => 1.2 * v),
+				a,
+			),
+			0,
+		)
+	const [a, b, c] = stems as [Stem, Stem, Stem]
+	const width = (s: Stem) => difference(s.high, s.low)
+	return (
+		similar(width(a), width(b)) &&
+		similar(width(b), width(c)) &&
+		similar(width(a), width(c)) &&
+		similar(difference(b.low, a.high), difference(c.low, b.high))
+	)
 }
 
 export function hintPlan(
@@ -399,7 +454,6 @@ export function hintPlan(
 	const limit = classic ? 23 : 48
 	const h = planAxis(glyph, variations, reverse, "y", zones, limit)
 	const v = planAxis(glyph, variations, reverse, "x", zones, limit)
-	const stems = [...h.stems, ...v.stems]
 	const sets = h.active.map((a, i) => [
 		...h.stems.map((s) => a.has(s)),
 		...v.stems.map((s) => v.active[i]!.has(s)),
@@ -415,21 +469,9 @@ export function hintPlan(
 				return mask
 			})
 		: []
-	// Give repeated stems counter priority only if all are compatible.
-	const counters = stems.map(() => false)
-	for (const group of [h, v]) {
-		const real = group.stems.filter(
-			(s) => !s.ghost && group.active.every((a) => a.has(s)),
-		)
-		if (real.length < 3) continue
-		const widths = real.map((s) => s.high[0]! - s.low[0]!)
-		if (Math.max(...widths) > 1.3 * Math.min(...widths)) continue
-		for (const stem of real) counters[stems.indexOf(stem)] = true
-	}
-	return {
-		horizontal: h.values,
-		vertical: v.values,
-		masks,
-		counter: counters.includes(true) ? bits(counters) : undefined,
-	}
+	const counter =
+		repeated(v.stems, v.edges, zones.em) && v.active.every((a) => a.size === 3)
+			? bits([...h.stems.map(() => false), true, true, true])
+			: undefined
+	return { horizontal: h.values, vertical: v.values, masks, counter }
 }

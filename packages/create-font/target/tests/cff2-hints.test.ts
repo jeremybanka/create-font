@@ -16,6 +16,7 @@ function bars(
 	italic = false,
 	slant = 0,
 	count = 2,
+	widen = 30,
 ) {
 	const source = makeGeometricOFont()
 	const bar = (x: number) => [
@@ -40,7 +41,14 @@ function bars(
 					region: { peak: { wght: 1 } },
 					deltas: {
 						points: contours.flat().map((_, i) => ({
-							x: i === 0 || i === 3 ? 10 : i < 4 ? 40 : shift,
+							x:
+								i === 0 || i === 3
+									? 10
+									: i < 4
+										? 10 + widen
+										: i < 8
+											? shift
+											: 0,
 							y: 0,
 						})),
 						phantom: { left: 0, right: 0, top: 0, bottom: 0 },
@@ -158,12 +166,26 @@ describe("automatic cubic hinting", () => {
 		])
 		// Both alignment edges stay active. Each bar gets just its own vstem.
 		expect(plan.masks).toEqual([Uint8Array.of(0xe0), Uint8Array.of(0xd0)])
-		expect(plan.counter).toBeUndefined()
 	})
-	it("encodes counter groups MSB-first across byte boundaries and leaves the ghost edges out", () => {
-		const { plan } = bars(0, undefined, undefined, false, 0, 9)
-		expect(plan.masks).toEqual([])
-		expect(plan.counter).toEqual(Uint8Array.of(0x3f, 0xe0))
+	it("encodes masks MSB-first across bytes and skips repeated sets", () => {
+		const { plan } = bars(-290, undefined, undefined, false, 0, 9)
+		// Two ghosts, one of the first pair, and all seven later stems.
+		expect(plan.masks.slice(0, 2)).toEqual([
+			Uint8Array.of(0xef, 0xe0),
+			Uint8Array.of(0xdf, 0xe0),
+		])
+		expect(plan.masks.slice(3).every((m) => m === undefined)).toBe(true)
+	})
+	it("ignores contour-local strokes wider than the authored dominant range", () => {
+		const widths = [{ horizontal: false, width: 40, variations: [] }]
+		expect(bars(-290, undefined, widths).plan.masks).toEqual([])
+	})
+	it("groups three matching verticals only while both gaps and widths stay similar", () => {
+		const triplet = (shift: number, widen = 0) =>
+			bars(shift, undefined, undefined, false, 0, 3, widen).plan.counter
+		expect(triplet(5)).toEqual(Uint8Array.of(0x38))
+		expect(triplet(50)).toBeUndefined()
+		expect(triplet(5, 30)).toBeUndefined()
 		expect(bars(0).plan.counter).toBeUndefined()
 	})
 	it("tracks italic stem midpoints and rejects unrelated diagonals", () => {

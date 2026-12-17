@@ -61,8 +61,11 @@ class MaskReader(T2OutlineExtractor):
         self.check(active)
         if counter:
             assert not any(stem[3] for stem in active)
-            for axis in (False, True):
-                assert sum(s[0] == axis for s in active) not in (1, 2)
+            assert len(active) == 3 and all(s[0] for s in active)
+            widths = [hi - lo for _, lo, hi, _ in active]
+            gaps = [b[1] - a[2] for a, b in zip(active, active[1:])]
+            for measures in (widths, gaps):
+                assert max(measures) <= 1.2 * min(measures) + .001
             self.counters.append(mask)
         else:
             assert self.masked

@@ -168,7 +168,6 @@ def proof(name, writer, plans):
                     row[-1] != row[-2]])
         sheet.save(ROOT / f"{name}-{weight}.png")
 
-
     return weights
 
 
@@ -183,13 +182,22 @@ def control(source, destination):
     f = TTFont(source, recalcTimestamp=False)
     table = "CFF2" if "CFF2" in f else "CFF "
     top = f[table].cff.topDictIndex[0]
+    removed = 0
     for name in f.getGlyphOrder():
         cs = top.CharStrings[name]
+        original = cs.bytecode
         cs.decompile()
+        if "cntrmask" not in cs.program:
+            cs.setBytecode(original)
+            continue
         while "cntrmask" in cs.program:
             i = cs.program.index("cntrmask")
             del cs.program[i:i+2]
-    f.save(destination)
+            removed += 1
+    if removed:
+        f.save(destination)
+    else:
+        destination.write_bytes(source.read_bytes())
 
 
 def compare_counters(name, weights, plans):
@@ -212,7 +220,7 @@ def compare_counters(name, weights, plans):
     return changed, total
 
 
-def static_proofs(name, plans, counter_plans, writer):
+def static_proofs(name, plans, counter_plans, matches, writer):
     variable = ROOT / (name + "-hinted.otf")
     vf = TTFont(variable)
     varying = ft.Face(str(variable))
@@ -247,6 +255,8 @@ def static_proofs(name, plans, counter_plans, writer):
             run = shape(paths[0], 0, text)
             assert run == shape(paths[1], 0, text) == shape(variable, weight, text), (ps, text)
             plan(plans, ps, 0, run)
+            print(name, int(weight), file=matches)
+            plan(matches, ps, 0, run)
             for size in range(9, 25):
                 y = 34 + (2 * (size - 9) + j) * HEIGHT
                 draw.text((6, y + 18), str(size), 0)
@@ -273,14 +283,16 @@ if __name__ == "__main__":
         writer = csv.writer(stream)
         writer.writerow(["face", "weight", "ppem", "sample", *[m[0] for m in MODES], "changed"])
         count = changed = total = 0
-        with (ROOT / "static.csv").open("w", newline="") as cuts, (ROOT / "counters.txt").open("w") as counters:
+        with ((ROOT / "static.csv").open("w", newline="") as cuts,
+              (ROOT / "counters.txt").open("w") as counters,
+              (ROOT / "matches.txt").open("w") as matches):
             stats = csv.writer(cuts)
             stats.writerow(["style", "weight", "ppem", "sample", "raw", "runtime", "native off",
                             "native on", "variable native on", "different from variable"])
             for name in ("segnavia", "segnavia-italic", "theia", "manufab"):
                 weights = proof(name, writer, plans)
                 delta, n = compare_counters(name, weights, counters)
-                styles, static_delta, static_n = static_proofs(name, plans, counters, stats)
+                styles, static_delta, static_n = static_proofs(name, plans, counters, matches, stats)
                 count += styles
                 changed += delta + static_delta
                 total += n + static_n

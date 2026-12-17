@@ -22,17 +22,24 @@ void check(HRESULT hr, int line) {
 
 #define CHECK(call) check((call), __LINE__)
 
-int compare(bool counters) {
+enum class Proof { hints, counters, matched };
+
+int compare(Proof proof) {
+    const bool counters = proof == Proof::counters;
+    const bool matchedCuts = proof == Proof::matched;
     ComPtr<IDWriteFactory6> factory;
     CHECK(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory6),
                               reinterpret_cast<IUnknown**>(factory.GetAddressOf())));
 
-    std::ifstream input(counters ? "counters.txt" : "runs.txt");
+    std::ifstream input(matchedCuts ? "matches.txt" : counters ? "counters.txt" : "runs.txt");
     std::string family;
-    int weight, count;
+    int runWeight, count;
+    std::string variableName;
+    int coordinate = 0;
     constexpr int width = 212, height = 40;
     int samples = 0, changed = 0, variable = 0, staticChanged = 0;
-    while (input >> family >> weight >> count) {
+    while ((!matchedCuts || (input >> variableName >> coordinate)) &&
+           (input >> family >> runWeight >> count)) {
         std::vector<UINT16> ids(count);
         std::vector<DWRITE_GLYPH_OFFSET> positions(count);
         std::vector<float> advances(count, 0);
@@ -41,7 +48,11 @@ int compare(bool counters) {
                 return 1;
         std::vector<BYTE> pixels(2 * width * height * 16, 255);
         for (int side = 0; side < 2; ++side) {
-            auto path = std::filesystem::absolute(family + (side ? "-hinted.otf" : (counters ? "-nocounter.otf" : ".otf")));
+            // Matched cuts show static on the left and the same variable instance on the right.
+            const bool instance = matchedCuts && side;
+            const int weight = instance ? coordinate : runWeight;
+            auto suffix = side || matchedCuts ? "-hinted.otf" : counters ? "-nocounter.otf" : ".otf";
+            auto path = std::filesystem::absolute((instance ? variableName : family) + suffix);
             ComPtr<IDWriteFontFile> file;
             CHECK(factory->CreateFontFileReference(path.c_str(), nullptr, &file));
             ComPtr<IDWriteFontResource> resource;
@@ -89,16 +100,20 @@ int compare(bool counters) {
                     return 1;
                 }
                 changed += different;
-                if (!weight) staticChanged += different;
+                if (!runWeight) staticChanged += different;
             }
         }
-        if (weight) variable += 16;
-        std::ofstream out(std::string(counters ? "counter-" : "") + family + "-" + std::to_string(weight) + "-" +
+        if (runWeight) variable += 16;
+        std::ofstream out(std::string(matchedCuts ? "match-" : counters ? "counter-" : "") + family + "-" + std::to_string(runWeight) + "-" +
                           std::to_string(samples % 2) + ".pgm", std::ios::binary);
         out << "P5\n" << 2 * width << " " << 16 * height << "\n255\n";
         out.write(reinterpret_cast<char*>(pixels.data()), pixels.size());
         if (!out) return 1;
         ++samples;
+    }
+    if (matchedCuts) {
+        std::cout << changed << "/" << samples * 16 << " static pairs differ from the variable instance\n";
+        return samples == 60 ? 0 : 1;
     }
     std::cout << (counters ? "Counter masks" : "Embedded hints") << " changed "
               << changed - staticChanged << "/" << variable << " variable pairs and "
@@ -107,5 +122,5 @@ int compare(bool counters) {
 }
 
 int main() {
-    return compare(false) || compare(true);
+    return compare(Proof::hints) || compare(Proof::counters) || compare(Proof::matched);
 }
