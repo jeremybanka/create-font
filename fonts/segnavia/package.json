@@ -18,6 +18,7 @@
 		},
 		"./segnavia.woff2": "./dist/segnavia.woff2",
 		"./segnavia.otf": "./dist/segnavia.otf",
+		"./static/*": "./dist/instances/*",
 		"./package.json": "./package.json",
 		"./italic": {
 			"types": "./dist/italic.d.ts",
@@ -28,6 +29,7 @@
 	},
 	"files": [
 		"dist/*.otf",
+		"dist/instances/*.otf",
 		"dist/*.woff2",
 		"dist/*.css",
 		"dist/*.js",
@@ -37,11 +39,11 @@
 		"README.md"
 	],
 	"scripts": {
-		"build": "font build --format=woff2 --hinting=auto && font build --root=../segnavia-italic --format=woff2 --hinting=auto && node package-family.ts",
+		"build": "font build --format=woff2 --hinting=auto && font build --root=../segnavia-italic --format=woff2 --hinting=auto && node package-family.ts && node --conditions=development ../../apps/create-font/scripts/package-static-fonts.ts ../segnavia-italic",
 		"lint": "font check && font check --root=../segnavia-italic",
 		"test": "vp test && node --conditions=development field-manual/book.ts --check",
 		"field-manual": "node --conditions=development field-manual/book.ts",
-		"fontspector": "node ../../scripts/check-font-license.ts dist/segnavia.otf dist/Segnavia-Italic.otf && fontspector --error-code-on fail -x overlaps_bit dist/segnavia.otf dist/Segnavia-Italic.otf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/segnavia.otf dist/Segnavia-Italic.otf && node ../../scripts/check-font-license.ts dist/instances/*.otf && fontspector --error-code-on fail -x overlaps_bit dist/segnavia.otf dist/Segnavia-Italic.otf dist/instances/*.otf"
 	},
 	"devDependencies": {
 		"@create-font/font-service": "workspace:*",

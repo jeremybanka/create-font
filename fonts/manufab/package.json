@@ -18,10 +18,12 @@
 		},
 		"./manufab.woff2": "./dist/manufab.woff2",
 		"./manufab.otf": "./dist/manufab.otf",
+		"./static/*": "./dist/instances/*",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/*.otf",
+		"dist/instances/*.otf",
 		"dist/*.woff2",
 		"dist/*.css",
 		"dist/*.js",
@@ -31,10 +33,10 @@
 		"README.md"
 	],
 	"scripts": {
-		"build": "font build --format=woff2 --hinting=auto",
+		"build": "font build --format=woff2 --hinting=auto && node --conditions=development ../../apps/create-font/scripts/package-static-fonts.ts",
 		"lint": "font check",
 		"test": "vp test",
-		"fontspector": "node ../../scripts/check-font-license.ts dist/manufab.otf && fontspector --error-code-on fail -x overlaps_bit dist/manufab.otf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/manufab.otf && node ../../scripts/check-font-license.ts dist/instances/*.otf && fontspector --error-code-on fail -x overlaps_bit dist/manufab.otf dist/instances/*.otf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

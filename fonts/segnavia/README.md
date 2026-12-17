@@ -49,7 +49,7 @@ For direct access, append a filename below to `@librefonts/segnavia/`.
 | Custom web stylesheet | `segnavia.woff2` | `segnavia-italic.woff2` |
 | Desktop (CFF2)        | `segnavia.otf`   | `segnavia-italic.otf`   |
 
-Install both OTFs for style linking. Each variable
+Install both variable OTFs for style linking. Each variable
 OTF and its matching WOFF2 share the same cubic outlines and hints.
 
 | Weight | Name              |
@@ -62,6 +62,12 @@ OTF and its matching WOFF2 share the same cubic outlines and hints.
 | 500    | Medium            |
 | 600    | SemiBold          |
 | 700    | Bold              |
+
+For a desktop app or printer that needs a single style, the package includes
+16 hinted static OTFs. Use `@librefonts/segnavia/static/Segnavia-Bold.otf`
+or `@librefonts/segnavia/static/Segnavia-BoldItalic.otf`. Use the names
+above without spaces. At weight 400 the files are `Segnavia-Regular.otf`
+and `Segnavia-Italic.otf`.
 
 ## Source and checks
 

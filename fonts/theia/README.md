@@ -19,7 +19,7 @@ repository's real-world round-trip and layout fixture.
 
 Theia is published to npm as `@librefonts/theia`, so an application depends
 on an exact version of the font like any other package, and upgrades it the
-same way. The package holds the variable font, a stylesheet and a typed
+same way. The package includes variable and static fonts, a stylesheet and a typed
 description of the font:
 
 ```ts
@@ -38,8 +38,12 @@ document.body.style.fontFamily = `${theia.family}, monospace`
   type-check.
 - Use `@librefonts/theia/theia.woff2` for a custom web stylesheet.
 - Install `@librefonts/theia/theia.otf` for the variable CFF2 desktop font.
+- For a single weight, use a hinted static OTF such as
+  `@librefonts/theia/static/Theia-Regular.otf`. The other styles are
+  `Thin`, `ExtraLight`, `Light` and `Medium`. The import path stays the
+  same when the version in the installed family name changes.
 
-The OTF and WOFF2 share the same cubic outlines and hints.
+The variable OTF and WOFF2 share the same cubic outlines and hints.
 
 The npm version is the font's version: the build writes it into the font
 revision and version string, so the version in a lockfile is the version the
@@ -48,7 +52,7 @@ font reports.
 ## Building
 
 Run `pnpm --filter @librefonts/theia build` from the repository root to
-write the variable OTF and WOFF2, the web stylesheet and typed metadata to
+write the variable OTF and WOFF2, five static OTFs, the web stylesheet and typed metadata to
 `dist/`. The standalone `pnpm font build theia` defaults to TrueType.
 
 ## Checks
