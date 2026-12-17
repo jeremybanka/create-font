@@ -16,17 +16,21 @@
 			"types": "./dist/font.css.d.ts",
 			"default": "./dist/font.css"
 		},
+		"./segnavia.woff2": "./dist/segnavia.woff2",
+		"./segnavia.otf": "./dist/segnavia.otf",
 		"./segnavia.ttf": "./dist/segnavia.ttf",
 		"./package.json": "./package.json",
 		"./italic": {
 			"types": "./dist/italic.d.ts",
 			"default": "./dist/italic.js"
 		},
+		"./segnavia-italic.woff2": "./dist/Segnavia-Italic.woff2",
+		"./segnavia-italic.otf": "./dist/Segnavia-Italic.otf",
 		"./segnavia-italic.ttf": "./dist/Segnavia-Italic.ttf"
 	},
 	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
 	"scripts": {
-		"build": "font build && font build --root=../segnavia-italic && node package-family.ts",
+		"build": "font build && font build --format=woff2 --hinting=auto && font build --root=../segnavia-italic && font build --root=../segnavia-italic --format=woff2 --hinting=auto && node package-family.ts",
 		"lint": "font check && font check --root=../segnavia-italic",
 		"test": "vp test && node --conditions=development field-manual/book.ts --check",
 		"field-manual": "node --conditions=development field-manual/book.ts",

@@ -15,18 +15,31 @@ multiple projects, pass the directory name, as in `font dev <name>`. Run
 - [Segnavia](segnavia/) includes upright and [italic](segnavia-italic/) styles.
 - [Theia](theia/) is a monospaced coding family with contextual alternates.
 
+## Choosing a format
+
+Import `@librefonts/<family>/font.css` once to register the family on the web.
+It references only WOFF2 files. Import `@librefonts/<family>` for typed
+metadata without loading a font. Segnavia also exposes italic metadata at
+`@librefonts/segnavia/italic`.
+
+The public filenames use lowercase family names, with `-italic` for Segnavia's
+second style. For example, `@librefonts/segnavia/segnavia-italic.woff2` and
+`@librefonts/segnavia/segnavia-italic.otf` provide the same variable CFF2
+outlines and hints for web and desktop use. The existing `.ttf` imports
+remain available for TrueType consumers.
+
 ## A font as a package
 
 A font project is also a workspace package, and it is built, checked and
 released like any other. Theia (`fonts/theia`) is the model. Its
 `package.json` carries the scripts that CI runs:
 
-| Script        | Command                                   | What it guards                                                          |
-| ------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| `build`       | `font build`                              | The font compiles, and `dist/` holds what the package publishes.        |
-| `lint`        | `font check`                              | The Adobe feature sources compile without diagnostics.                  |
-| `test`        | `vp test`                                 | The checked-in specimens match the font as it renders now.              |
-| `fontspector` | `fontspector --error-code-on fail <font>` | The built font passes Google's quality checks with no FAIL diagnostics. |
+| Script        | Command                                                      | What it guards                                                          |
+| ------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `build`       | `font build` then `font build --format=woff2 --hinting=auto` | Build TTF first so the final stylesheet references the WOFF2.           |
+| `lint`        | `font check`                                                 | The Adobe feature sources compile without diagnostics.                  |
+| `test`        | `vp test`                                                    | The checked-in specimens match the font as it renders now.              |
+| `fontspector` | `fontspector --error-code-on fail <font>`                    | The built font passes Google's quality checks with no FAIL diagnostics. |
 
 The Libre Fonts packages also run the Google Fonts licensing checks before the
 universal profile. Pass the built fonts and the matching `OFL.txt` together
@@ -59,6 +72,9 @@ The Fonts job in `.github/workflows/test.yml` runs these scripts for every
 package under `fonts/` that defines them:
 
 - it builds each font with its dependencies, then lints it;
+- `node scripts/check-font-packages.ts` packs the three public families and
+  verifies their metadata, stylesheets and binary exports from a temporary
+  consumer project;
 - it verifies its specimen through the `fonts` test shard in
   `scripts/node-test-shards.ts`;
 - it runs fontspector, installed by mise as `cargo:fontspector`, logs each

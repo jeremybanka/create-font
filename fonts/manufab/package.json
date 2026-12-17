@@ -16,12 +16,14 @@
 			"types": "./dist/font.css.d.ts",
 			"default": "./dist/font.css"
 		},
+		"./manufab.woff2": "./dist/manufab.woff2",
+		"./manufab.otf": "./dist/manufab.otf",
 		"./manufab.ttf": "./dist/manufab.ttf",
 		"./package.json": "./package.json"
 	},
 	"files": ["dist", "LICENSE", "OFL.txt", "README.md"],
 	"scripts": {
-		"build": "font build",
+		"build": "font build && font build --format=woff2 --hinting=auto",
 		"lint": "font check",
 		"test": "vp test",
 		"fontspector": "node ../../scripts/check-font-license.ts dist/manufab.ttf && fontspector --error-code-on fail dist/manufab.ttf"

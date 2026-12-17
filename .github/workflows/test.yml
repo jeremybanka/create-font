@@ -196,6 +196,8 @@ jobs:
           --filter '!dprint-plugin-fea'
           --filter '!@create-font/fea-rs-wasm'
           build
+      - name: Verify packed font exports
+        run: node scripts/check-font-packages.ts
       - name: Lint fonts
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm --filter './fonts/*' --if-present --no-bail run lint

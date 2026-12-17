@@ -25,7 +25,7 @@ document.body.style.fontFamily = `${segnavia.family}, sans-serif`
 console.log(italic.instances)
 ```
 
-The stylesheet registers two variable fonts under the family name
+The stylesheet registers two variable WOFF2 files under the family name
 `Segnavia`. Use `font-style: italic` or an `<em>` element for the drawn
 italic. The typed exports describe each style's version, weight axis,
 named instances, OpenType features and metrics.
@@ -42,9 +42,16 @@ abbr {
 }
 ```
 
-For desktop or native use, the package exports
-`@librefonts/segnavia/segnavia.ttf` and
-`@librefonts/segnavia/segnavia-italic.ttf`. Install both for style linking.
+For direct access, append a filename below to `@librefonts/segnavia/`.
+
+| Use                    | Upright          | Italic                  |
+| ---------------------- | ---------------- | ----------------------- |
+| Custom web stylesheet  | `segnavia.woff2` | `segnavia-italic.woff2` |
+| Desktop (CFF2)         | `segnavia.otf`   | `segnavia-italic.otf`   |
+| TrueType compatibility | `segnavia.ttf`   | `segnavia-italic.ttf`   |
+
+Install both styles of one desktop format for style linking. Each variable
+OTF and its matching WOFF2 share the same cubic outlines and hints.
 
 | Weight | Name              |
 | ------ | ----------------- |
