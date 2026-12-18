@@ -4,6 +4,14 @@
 	"layers": [
 		{
 			"advanceWidth": 1170,
+			"anchors": [
+				{
+					"id": "anchor:Uhorn:A3C9B703-72F4-4F0D-9958-30991330B555:top",
+					"name": "top",
+					"x": 639,
+					"y": 1152
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:U",
@@ -24,6 +32,14 @@
 		},
 		{
 			"advanceWidth": 1110,
+			"anchors": [
+				{
+					"id": "anchor:Uhorn:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
+					"name": "top",
+					"x": 609,
+					"y": 1152
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:U",
@@ -44,6 +60,14 @@
 		},
 		{
 			"advanceWidth": 1110,
+			"anchors": [
+				{
+					"id": "anchor:Uhorn:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
+					"name": "top",
+					"x": 601,
+					"y": 1300
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:U",

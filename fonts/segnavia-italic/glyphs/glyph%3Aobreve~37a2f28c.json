@@ -12,10 +12,9 @@
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:brevecomb",
 					"id": "component:obreve:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 195,
+					"x": 147,
 					"y": 0
 				}
 			],
@@ -33,10 +32,9 @@
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:brevecomb",
 					"id": "component:obreve:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 223,
+					"x": 155,
 					"y": 0
 				}
 			],
@@ -54,10 +52,9 @@
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:brevecomb",
 					"id": "component:obreve:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 305,
+					"x": 194,
 					"y": 96
 				}
 			],

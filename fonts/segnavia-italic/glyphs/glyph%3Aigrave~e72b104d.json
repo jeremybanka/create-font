@@ -14,12 +14,12 @@
 				{
 					"glyphId": "glyph:gravecomb",
 					"id": "component:igrave:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": -100,
+					"x": -20,
 					"y": 0
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 37,
+			"leftSideBearing": 117,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -34,12 +34,12 @@
 				{
 					"glyphId": "glyph:gravecomb",
 					"id": "component:igrave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": -100,
+					"x": -16,
 					"y": 0
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -40,
+			"leftSideBearing": 44,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
@@ -54,12 +54,12 @@
 				{
 					"glyphId": "glyph:gravecomb",
 					"id": "component:igrave:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": -76,
+					"x": -15,
 					"y": 72
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -76,
+			"leftSideBearing": -15,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

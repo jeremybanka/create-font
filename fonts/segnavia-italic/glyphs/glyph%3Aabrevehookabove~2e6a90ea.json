@@ -14,7 +14,7 @@
 				{
 					"glyphId": "glyph:brevecomb_hookabovecomb",
 					"id": "component:abrevehookabove:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 124,
+					"x": 153,
 					"y": 0
 				}
 			],
@@ -34,7 +34,7 @@
 				{
 					"glyphId": "glyph:brevecomb_hookabovecomb",
 					"id": "component:abrevehookabove:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 274,
+					"x": 190,
 					"y": 0
 				}
 			],
@@ -54,12 +54,12 @@
 				{
 					"glyphId": "glyph:brevecomb_hookabovecomb",
 					"id": "component:abrevehookabove:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 40,
-					"y": 72
+					"x": 204,
+					"y": 96
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 18,
+			"leftSideBearing": 37.63262353275752,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

@@ -6,17 +6,15 @@
 			"advanceWidth": 1034,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:Y",
 					"id": "component:Yacute:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Yacute:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 189,
+					"x": 230,
 					"y": 384
 				}
 			],
@@ -36,7 +34,7 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Yacute:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 109,
+					"x": 181,
 					"y": 384
 				}
 			],
@@ -56,7 +54,7 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Yacute:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 245,
+					"x": 176,
 					"y": 384
 				}
 			],

@@ -21,7 +21,7 @@
 				{
 					"id": "anchor:e:A3C9B703-72F4-4F0D-9958-30991330B555:top",
 					"name": "top",
-					"x": 507,
+					"x": 522,
 					"y": 768
 				}
 			],
@@ -146,7 +146,7 @@
 				{
 					"id": "anchor:e:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
 					"name": "top",
-					"x": 457,
+					"x": 482,
 					"y": 768
 				}
 			],
@@ -271,8 +271,8 @@
 				{
 					"id": "anchor:e:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
 					"name": "top",
-					"x": 376,
-					"y": 768
+					"x": 519,
+					"y": 840
 				}
 			],
 			"contours": [

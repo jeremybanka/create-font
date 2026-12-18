@@ -6,17 +6,15 @@
 			"advanceWidth": 1374,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:Ohorn",
 					"id": "component:Ohorngrave:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:gravecomb",
 					"id": "component:Ohorngrave:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 357,
+					"x": 382,
 					"y": 384
 				}
 			],
@@ -36,7 +34,7 @@
 				{
 					"glyphId": "glyph:gravecomb",
 					"id": "component:Ohorngrave:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 177,
+					"x": 311,
 					"y": 384
 				}
 			],
@@ -56,7 +54,7 @@
 				{
 					"glyphId": "glyph:gravecomb",
 					"id": "component:Ohorngrave:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 400,
+					"x": 367,
 					"y": 384
 				}
 			],
