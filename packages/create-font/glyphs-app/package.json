@@ -1,6 +1,6 @@
 {
 	"name": "@create-font/glyphs-app",
-	"version": "0.1.3",
+	"version": "0.1.4",
 	"description": "Glyphs.app source parsing and create-font import",
 	"repository": {
 		"type": "git",
