@@ -1,5 +1,7 @@
 import {
 	createFontEditorState,
+	componentTransform,
+	transformPoint,
 	createKerningResolver,
 	kerningAtLocation,
 	kerningPairKey,
@@ -35,7 +37,12 @@ import {
 	type PreviewCluster,
 } from "./preview-shaping.ts"
 import { createLiveFontCompiler } from "./live-font-compilation.ts"
-import { resolveVariableGlyph, type ResolvedGlyph } from "./geometry.ts"
+import { faceSlant } from "./slant-guides.ts"
+import {
+	contoursToPath,
+	resolveVariableGlyph,
+	type ResolvedGlyph,
+} from "./geometry.ts"
 import type { EditorSelectionTarget } from "./outline-selection.ts"
 import type { TextareaSelectionRange } from "./textarea-selection.ts"
 import { isRoute, type Pathname, type Route, routeName } from "./routing.ts"
@@ -790,6 +797,54 @@ export function createEditorWorkspace(
 				.sort((left, right) => left.name.localeCompare(right.name))
 		},
 	})
+	const faceSlantSelector = font.silo.selector<number>({
+		key: "faceSlant",
+		get: ({ get }) =>
+			faceSlant(
+				get(font.atoms.style)?.italicAngle ?? 0,
+				get(font.selectors.editorAxesSource) ?? [],
+				get(font.selectors.editorMasterSource, get(activeMasterIdAtom)),
+			),
+	})
+	// The editable contours omit components. Draw them read-only in the guide
+	// overlay using the same master and transforms as the compiled glyph.
+	const slantComponentsSelector = font.silo.selector<
+		readonly {
+			readonly id: string
+			readonly path: string
+			readonly points: readonly { readonly x: number; readonly y: number }[]
+		}[]
+	>({
+		key: "slantComponents",
+		get: ({ get }) => {
+			if (!get(visualDebugAtom)["slant-guides"]) return []
+			const masterId = get(activeMasterIdAtom)
+			const layer = get(activeGlyphSourceSelector)?.layers.find(
+				(layer) => layer.masterId === masterId,
+			)
+			return (layer?.components ?? []).flatMap((component) => {
+				const result = get(font.selectors.glyphLayer, [
+					masterId,
+					component.glyphId,
+				])
+				if (!result.ok) return []
+				const transform = componentTransform(component)
+				const contours = result.value.contours.map((contour) =>
+					contour.map((point) => ({
+						...transformPoint(transform, point),
+						onCurve: point.onCurve,
+					})),
+				)
+				return [
+					{
+						id: component.id,
+						path: contoursToPath(contours),
+						points: contours.flat().filter((point) => point.onCurve),
+					},
+				]
+			})
+		},
+	})
 	const activeLayerSelector = font.silo.selector<EditorCanvasLayer | null>({
 		key: "activeLayer",
 		get: ({ get }) => {
@@ -1187,6 +1242,8 @@ export function createEditorWorkspace(
 			canvasView: canvasViewAtom,
 			canvasViewport: canvasViewportAtom,
 			visualDebug: visualDebugAtom,
+			faceSlant: faceSlantSelector,
+			slantComponents: slantComponentsSelector,
 			pixelPpem: pixelPpemAtom,
 			pixelOffset: pixelOffsetAtom,
 			compatibilityGhostOffset: compatibilityGhostOffsetAtom,

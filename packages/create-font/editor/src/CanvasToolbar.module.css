@@ -123,6 +123,7 @@ canvas-toolbar.class {
 
 		> button[data-features],
 		> button[data-measures],
+		> button[data-slant],
 		> button[data-pixels] {
 			display: flex;
 			align-items: center;
