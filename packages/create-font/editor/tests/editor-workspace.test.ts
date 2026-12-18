@@ -275,6 +275,51 @@ describe("editor anchors", () => {
 	})
 })
 
+describe("component slant guides", () => {
+	it("shows transformed references only when enabled and leaves the source intact", () => {
+		const font = makeDemoFont()
+		const workspace = createEditorWorkspace({
+			...font,
+			glyphs: font.glyphs.map((g) =>
+				g.id !== aGlyphId
+					? g
+					: {
+							...g,
+							layers: g.layers.map((l) => ({
+								...l,
+								contours: [],
+								components: [
+									{
+										id: `component:A:${l.masterId}` as const,
+										glyphId: oGlyphId,
+										x: 30,
+										y: 250,
+										scaleX: 0.5,
+									},
+								],
+							})),
+						},
+			),
+		})
+		const { silo, selectors } = workspace.font
+		const masterId = silo.getState(workspace.ui.activeMasterId)
+		const base = silo.getState(selectors.glyphLayer, [masterId, oGlyphId])
+		if (!base.ok) throw new Error("Missing O layer")
+		const source = silo.getState(selectors.editorSource)
+		expect(silo.getState(workspace.ui.slantComponents)).toEqual([])
+		workspace.actions.toggleVisualDebug("slant-guides")
+		const [component] = silo.getState(workspace.ui.slantComponents)
+		expect(component?.path).toContain("M ")
+		expect(component?.points.map((p) => [p.x, p.y])).toEqual(
+			base.value.contours
+				.flat()
+				.filter((p) => p.onCurve)
+				.map((p) => [p.x * 0.5 + 30, p.y + 250]),
+		)
+		expect(silo.getState(selectors.editorSource)).toBe(source)
+	})
+})
+
 describe("editor workspace", () => {
 	it("commits coordinated UI transition facts to their final values", () => {
 		const workspace = createEditorWorkspace()
@@ -568,11 +613,13 @@ describe("editor workspace", () => {
 		expect(workspace.font.silo.getState(workspace.ui.visualDebug)).toEqual({
 			"hit-targets": false,
 			"pixel-preview": false,
+			"slant-guides": false,
 			compatibility: false,
 		})
 
 		workspace.actions.toggleVisualDebug("hit-targets")
 		workspace.actions.toggleVisualDebug("pixel-preview")
+		workspace.actions.toggleVisualDebug("slant-guides")
 		workspace.font.silo.setState(workspace.ui.pixelPpem, 24)
 		workspace.font.silo.setState(workspace.ui.pixelOffset, 0.5)
 		workspace.actions.enterGlyphEdit(0, oGlyphId)
@@ -583,6 +630,7 @@ describe("editor workspace", () => {
 		expect(workspace.font.silo.getState(workspace.ui.visualDebug)).toEqual({
 			"hit-targets": true,
 			"pixel-preview": true,
+			"slant-guides": true,
 			compatibility: false,
 		})
 	})

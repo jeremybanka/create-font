@@ -18,6 +18,18 @@ const VISUAL_DEBUG_TOGGLES = [
 		displayName: "Show pixel preview",
 		keywords: ["grid", "pixels", "ppem", "em", "raster", "coverage", "hinting"],
 	},
+	{
+		id: "slant-guides",
+		displayName: "Show slant guides",
+		keywords: [
+			"angle",
+			"italic",
+			"axis",
+			"centerline",
+			"diacritics",
+			"alignment",
+		],
+	},
 ] as const
 
 export type VisualDebugToggleId = (typeof VISUAL_DEBUG_TOGGLES)[number]["id"]
@@ -26,6 +38,7 @@ export type VisualDebugState = Readonly<Record<VisualDebugToggleId, boolean>>
 export const DEFAULT_VISUAL_DEBUG_STATE: VisualDebugState = Object.freeze({
 	"hit-targets": false,
 	"pixel-preview": false,
+	"slant-guides": false,
 	compatibility: false,
 })
 

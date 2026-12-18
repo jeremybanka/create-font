@@ -147,6 +147,31 @@ function doubleClickContourSegment(
 	})
 }
 
+describe("GlyphCanvas slant guides", () => {
+	it("updates the face reference independently of the selection axis", () => {
+		const { workspace, stage } = mountTransformSelection()
+		expect(stage.findOne(".slant-guides")).toBeUndefined()
+		act(() => workspace.actions.toggleVisualDebug("slant-guides"))
+		const read = () =>
+			stage.findOne(".face-slant")?.getAttr("points") as number[]
+		const original = read()
+		expect(original[0]).toBe(original[2])
+		const measured = stage.findOne(".selected-axis")?.getAttr("points")
+		expect(measured).toBeDefined()
+		act(() =>
+			workspace.font.silo.setState(
+				workspace.font.atoms.style,
+				(style) => style && { ...style, italicAngle: -4 },
+			),
+		)
+		const [x0, y0, x1, y1] = read()
+		expect((x1! - x0!) / (y1! - y0!)).toBeCloseTo(Math.tan((4 * Math.PI) / 180))
+		expect(stage.findOne(".selected-axis")?.getAttr("points")).toEqual(measured)
+		act(() => workspace.actions.toggleVisualDebug("slant-guides"))
+		expect(stage.findOne(".face-slant")).toBeUndefined()
+	})
+})
+
 describe("GlyphCanvas center transform", () => {
 	it("selects a whole contour and refreshes Transform bounds immediately", () => {
 		const { stage, workspace } = mountTransformSelection()
