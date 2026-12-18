@@ -14,17 +14,10 @@
 				},
 				{
 					"alignment": "disabled",
-					"glyphId": "glyph:circumflexcomb",
+					"glyphId": "glyph:circumflexcomb_hookabovecomb",
 					"id": "component:ecircumflexhookabove:A3C9B703-72F4-4F0D-9958-30991330B555:1",
 					"x": 263,
 					"y": 0
-				},
-				{
-					"alignment": "disabled",
-					"glyphId": "glyph:hookabovecomb",
-					"id": "component:ecircumflexhookabove:A3C9B703-72F4-4F0D-9958-30991330B555:2",
-					"x": 321,
-					"y": 508
 				}
 			],
 			"contours": [],
@@ -42,17 +35,10 @@
 				},
 				{
 					"alignment": "disabled",
-					"glyphId": "glyph:circumflexcomb",
+					"glyphId": "glyph:circumflexcomb_hookabovecomb",
 					"id": "component:ecircumflexhookabove:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
 					"x": 245,
 					"y": 0
-				},
-				{
-					"alignment": "disabled",
-					"glyphId": "glyph:hookabovecomb",
-					"id": "component:ecircumflexhookabove:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2",
-					"x": 296,
-					"y": 442
 				}
 			],
 			"contours": [],
@@ -70,17 +56,10 @@
 				},
 				{
 					"alignment": "disabled",
-					"glyphId": "glyph:circumflexcomb",
+					"glyphId": "glyph:circumflexcomb_hookabovecomb",
 					"id": "component:ecircumflexhookabove:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
 					"x": 223,
 					"y": 96
-				},
-				{
-					"alignment": "disabled",
-					"glyphId": "glyph:hookabovecomb",
-					"id": "component:ecircumflexhookabove:59F31D40-6FCC-412D-85D2-AC9268FECF70:2",
-					"x": 346,
-					"y": 572
 				}
 			],
 			"contours": [],

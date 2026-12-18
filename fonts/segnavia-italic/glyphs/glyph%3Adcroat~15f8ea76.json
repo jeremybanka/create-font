@@ -21,26 +21,26 @@
 						{
 							"id": "point:dcroat:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
 							"mode": "hard",
-							"x": 415,
-							"y": 1079
+							"x": 502,
+							"y": 997
 						},
 						{
 							"id": "point:dcroat:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
 							"mode": "hard",
-							"x": 415,
-							"y": 1106
+							"x": 502,
+							"y": 1024
 						},
 						{
 							"id": "point:dcroat:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
 							"mode": "hard",
-							"x": 1003,
-							"y": 1106
+							"x": 1090,
+							"y": 1024
 						},
 						{
 							"id": "point:dcroat:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
 							"mode": "hard",
-							"x": 1003,
-							"y": 1079
+							"x": 1090,
+							"y": 997
 						}
 					]
 				}
@@ -111,25 +111,25 @@
 						{
 							"id": "point:dcroat:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
 							"mode": "hard",
-							"x": 395,
+							"x": 517,
 							"y": 982
 						},
 						{
 							"id": "point:dcroat:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
 							"mode": "hard",
-							"x": 395,
+							"x": 517,
 							"y": 1152
 						},
 						{
 							"id": "point:dcroat:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
 							"mode": "hard",
-							"x": 983,
+							"x": 1105,
 							"y": 1152
 						},
 						{
 							"id": "point:dcroat:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
 							"mode": "hard",
-							"x": 983,
+							"x": 1105,
 							"y": 982
 						}
 					]

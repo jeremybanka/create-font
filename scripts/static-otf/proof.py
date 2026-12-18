@@ -4,6 +4,8 @@ from pathlib import Path
 import freetype as ft
 import uharfbuzz as hb
 from fontTools.pens.basePen import NullPen
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import AxisLimits, instantiateOTL
@@ -102,12 +104,26 @@ def verify(path, instance, vf, ps):
                 assert caret.Format == (1 if font is sf else 3)
                 assert 0 < caret.Coordinate < font["hmtx"][name][0]
         if ps.endswith("Italic"):
-            # The stem and bar of đ used to cancel in both exports, so a
-            # comparison between the two alone could not catch the hole.
+            # Sample both exports directly. The bar and stem can cancel in
+            # both formats and still pass a raster comparison.
             for glyphs in (vf.getGlyphSet(location=location), sf.getGlyphSet()):
-                pen = PointInsidePen(glyphs, (800, 1092))
-                glyphs["dcroat"].draw(pen)
-                assert pen.getResult(), (ps, "dcroat", "crossbar intersection")
+                for name, center in (("dcroat", 780), ("hbar", 240)):
+                    bounds = BoundsPen(glyphs)
+                    glyphs[name].draw(bounds)
+                    bar_top = bounds.bounds[3] - 128
+                    for x in range(center - 240, center + 241, 12):
+                        pen = PointInsidePen(glyphs, (x, bar_top - 6))
+                        glyphs[name].draw(pen)
+                        assert pen.getResult(), (ps, name, "broken bar", x)
+                    for x in (center - 200, center + 200):
+                        pen = PointInsidePen(glyphs, (x, bar_top + 6))
+                        glyphs[name].draw(pen)
+                        assert not pen.getResult(), (ps, name, "bar too high")
+            # Static overlap removal leaves the two contours of e and one
+            # connected hook/circumflex above it.
+            outline = RecordingPen()
+            sf.getGlyphSet()["ecircumflexhookabove"].draw(outline)
+            assert sum(op == "moveTo" for op, _ in outline.value) == 3, ps
     # Normalize both encodings with the same writer. This covers even the
     # positioning pairs, marks and substitutions absent from the samples.
     reference = TTFont(path)

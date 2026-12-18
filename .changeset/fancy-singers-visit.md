@@ -2,4 +2,4 @@
 "@librefonts/segnavia": patch
 ---
 
-Align circumflexes, carons and breves with the curves of italic c, e, o and s in Segnavia. Give these marks more clearance at heavier weights. Align stacked accents and dots below on the affected Vietnamese forms. Keep accents clear of neighboring dots and ascenders in pairs such as ĉi and ši. Fill the gap where the crossbar meets the stem of italic đ.
+Align circumflexes, carons and breves with the curves of italic c, e, o and s in Segnavia. Give these marks more clearance at heavier weights. Align stacked accents and dots below on the affected Vietnamese forms. Keep accents clear of neighboring dots and ascenders in pairs such as ĉi and ši. Center the crossbars of italic đ and ħ on their stems, fill both intersections and keep a short stem above each bar. Preserve the connected hook and circumflex in italic ể.
