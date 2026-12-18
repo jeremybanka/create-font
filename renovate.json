@@ -24,6 +24,11 @@
 	],
 	"packageRules": [
 		{
+			"description": "Exempt Node runtime releases from the release-age wait",
+			"matchDatasources": ["node-version"],
+			"minimumReleaseAge": null
+		},
+		{
 			"groupName": "atom.io",
 			"matchPackageNames": ["atom.io", "@atom.io/*"],
 			"separateMajorMinor": false,
