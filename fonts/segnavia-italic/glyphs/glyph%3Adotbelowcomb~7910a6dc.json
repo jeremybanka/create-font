@@ -9,13 +9,13 @@
 				{
 					"id": "anchor:dotbelowcomb:A3C9B703-72F4-4F0D-9958-30991330B555:_bottom",
 					"name": "_bottom",
-					"x": 319,
+					"x": 322,
 					"y": 0
 				},
 				{
 					"id": "anchor:dotbelowcomb:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
 					"name": "bottom",
-					"x": 297,
+					"x": 300,
 					"y": -320
 				}
 			],
@@ -23,12 +23,12 @@
 				{
 					"glyphId": "glyph:period",
 					"id": "component:dotbelowcomb:A3C9B703-72F4-4F0D-9958-30991330B555:0",
-					"x": 102,
+					"x": 105,
 					"y": -348
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 200,
+			"leftSideBearing": 203,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -37,13 +37,13 @@
 				{
 					"id": "anchor:dotbelowcomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:_bottom",
 					"name": "_bottom",
-					"x": 284,
+					"x": 282,
 					"y": 0
 				},
 				{
 					"id": "anchor:dotbelowcomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
 					"name": "bottom",
-					"x": 262,
+					"x": 260,
 					"y": -320
 				}
 			],
@@ -51,12 +51,12 @@
 				{
 					"glyphId": "glyph:period",
 					"id": "component:dotbelowcomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
-					"x": 102,
+					"x": 100,
 					"y": -348
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 161,
+			"leftSideBearing": 159,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
@@ -65,13 +65,13 @@
 				{
 					"id": "anchor:dotbelowcomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:_bottom",
 					"name": "_bottom",
-					"x": 323,
+					"x": 322,
 					"y": 0
 				},
 				{
 					"id": "anchor:dotbelowcomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
 					"name": "bottom",
-					"x": 301,
+					"x": 300,
 					"y": -320
 				}
 			],
@@ -79,12 +79,12 @@
 				{
 					"glyphId": "glyph:period",
 					"id": "component:dotbelowcomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
-					"x": 102,
+					"x": 101,
 					"y": -348
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 171,
+			"leftSideBearing": 170,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

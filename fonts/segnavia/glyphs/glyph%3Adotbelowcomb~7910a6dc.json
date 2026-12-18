@@ -65,13 +65,13 @@
 				{
 					"id": "anchor:dotbelowcomb:21D66A2E-3203-408D-B482-78BB09110413:_bottom",
 					"name": "_bottom",
-					"x": 306,
+					"x": 308,
 					"y": 0
 				},
 				{
 					"id": "anchor:dotbelowcomb:21D66A2E-3203-408D-B482-78BB09110413:bottom",
 					"name": "bottom",
-					"x": 306,
+					"x": 308,
 					"y": -320
 				}
 			],
@@ -79,12 +79,12 @@
 				{
 					"glyphId": "glyph:period",
 					"id": "component:dotbelowcomb:21D66A2E-3203-408D-B482-78BB09110413:0",
-					"x": 102,
+					"x": 104,
 					"y": -348
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 171,
+			"leftSideBearing": 173,
 			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
 		}
 	],

@@ -1,5 +1,6 @@
 """Compare every static glyph to its CFF2 instance using independent consumers."""
 from pathlib import Path
+from string import ascii_letters
 
 import freetype as ft
 import uharfbuzz as hb
@@ -175,6 +176,13 @@ def verify(path, instance, vf, ps):
             raise AssertionError((ps, name)) from exc
         diff_total += diff
         ink_total += ink
+    if ps.startswith("Segnavia-"):
+        # A variable shaper can round the distance between two anchors
+        # differently from a static font that rounds each anchor separately.
+        for letter in ascii_letters:
+            sample = letter + "\u0323"
+            variable, fixed = shape(ha, sample), shape(hbfont, sample)
+            assert variable == fixed, (ps, sample, variable, fixed)
     offsets = []
     for text in (SAMPLE, "Ta WA Yo LT AT VA V. Te AVATAR", "ff ffi ffl fl fi", "A\u0301 n\u0323 a\u0308"):
         a, b = shape(ha, text), shape(hbfont, text)
