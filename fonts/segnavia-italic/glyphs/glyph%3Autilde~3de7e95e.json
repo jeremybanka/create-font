@@ -16,7 +16,7 @@
 					"alignment": "disabled",
 					"glyphId": "glyph:tildecomb",
 					"id": "component:utilde:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 164,
+					"x": 225,
 					"y": 0
 				}
 			],
@@ -34,9 +34,10 @@
 					"y": 0
 				},
 				{
+					"alignment": "disabled",
 					"glyphId": "glyph:tildecomb",
 					"id": "component:utilde:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 234,
+					"x": 210,
 					"y": 0
 				}
 			],
@@ -54,9 +55,10 @@
 					"y": 0
 				},
 				{
+					"alignment": "disabled",
 					"glyphId": "glyph:tildecomb",
 					"id": "component:utilde:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 136,
+					"x": 227,
 					"y": 72
 				}
 			],
