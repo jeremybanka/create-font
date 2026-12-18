@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { alignmentZones, stemHints } from "../src/cff2-hints.ts"
+import { alignmentZones, hintPlan } from "../src/cff2-hints.ts"
 import {
 	CREATE_CUBIC_FONT_FORMAT,
 	type VariableFontSource,
@@ -14,18 +14,21 @@ function bars(
 	zones?: VariableFontSource["alignmentZones"],
 	stemWidths?: VariableFontSource["stemWidths"],
 	italic = false,
+	slant = 0,
+	count = 2,
+	widen = 30,
 ) {
 	const source = makeGeometricOFont()
 	const bar = (x: number) => [
 		{ x, y: 0, onCurve: true },
 		{ x: x + 80, y: 0, onCurve: true },
-		{ x: x + 80, y: 800, onCurve: true },
-		{ x, y: 800, onCurve: true },
+		{ x: x + 80 + slant, y: 800, onCurve: true },
+		{ x: x + slant, y: 800, onCurve: true },
 	]
-	const contours = [bar(100), bar(300)]
+	const contours = Array.from({ length: count }, (_, i) => bar(100 + i * 200))
 	const parsed = ingestVariableFont({
 		...source,
-		style: { ...source.style, italic },
+		style: { ...source.style, italic, italicAngle: italic ? -4 : 0 },
 		...(stemWidths ? { stemWidths } : {}),
 		...(zones ? { alignmentZones: zones } : {}),
 		format: CREATE_CUBIC_FONT_FORMAT,
@@ -37,8 +40,15 @@ function bars(
 				{
 					region: { peak: { wght: 1 } },
 					deltas: {
-						points: contours.flat().map(({ x }) => ({
-							x: x === 100 ? 10 : x === 180 ? 40 : shift,
+						points: contours.flat().map((_, i) => ({
+							x:
+								i === 0 || i === 3
+									? 10
+									: i < 4
+										? 10 + widen
+										: i < 8
+											? shift
+											: 0,
 							y: 0,
 						})),
 						phantom: { left: 0, right: 0, top: 0, bottom: 0 },
@@ -50,10 +60,15 @@ function bars(
 	if (!parsed.ok) throw new Error(JSON.stringify(parsed.errors))
 	const font = parsed.value
 	const glyph = font.glyphs[1]!
+	const plan = () =>
+		hintPlan(glyph, glyph.variations, false, alignmentZones(font))
 	return {
 		font,
+		get plan() {
+			return plan()
+		},
 		hints: (axis: "x" | "y") =>
-			stemHints(glyph, glyph.variations, false, axis, alignmentZones(font)),
+			axis === "x" ? plan().vertical : plan().horizontal,
 	}
 }
 
@@ -139,13 +154,50 @@ describe("automatic cubic hinting", () => {
 		expect(hinted).not.toEqual(plain)
 		expect(serializeVariableFont(font, { hinting: "auto" })).toEqual(hinted)
 	})
-	it("drops a conflicting hint even when the two masters are disjoint", () => {
+	it("switches conflicting stems even when the two masters are disjoint", () => {
 		// At peak the second bar is entirely to the left. In between,
 		// its left edge passes through the first stem.
-		expect(bars(-290).hints("x")).toEqual([
+		const { plan } = bars(-290)
+		expect(plan.vertical).toEqual([
 			[100, 10],
 			[80, 30],
+			[120, -330],
+			[80, 0],
 		])
+		// Both alignment edges stay active. Each bar gets just its own vstem.
+		expect(plan.masks).toEqual([Uint8Array.of(0xe0), Uint8Array.of(0xd0)])
+	})
+	it("encodes masks MSB-first across bytes and skips repeated sets", () => {
+		const { plan } = bars(-290, undefined, undefined, false, 0, 9)
+		// Two ghosts, one of the first pair, and all seven later stems.
+		expect(plan.masks.slice(0, 2)).toEqual([
+			Uint8Array.of(0xef, 0xe0),
+			Uint8Array.of(0xdf, 0xe0),
+		])
+		expect(plan.masks.slice(3).every((m) => m === undefined)).toBe(true)
+	})
+	it("ignores contour-local strokes wider than the authored dominant range", () => {
+		const widths = [{ horizontal: false, width: 40, variations: [] }]
+		expect(bars(-290, undefined, widths).plan.masks).toEqual([])
+	})
+	it("groups three matching verticals only while both gaps and widths stay similar", () => {
+		const triplet = (shift: number, widen = 0) =>
+			bars(shift, undefined, undefined, false, 0, 3, widen).plan.counter
+		expect(triplet(5)).toEqual(Uint8Array.of(0x38))
+		expect(triplet(50)).toBeUndefined()
+		expect(triplet(5, 30)).toBeUndefined()
+		expect(bars(0).plan.counter).toBeUndefined()
+	})
+	it("tracks italic stem midpoints and rejects unrelated diagonals", () => {
+		const tilted = bars(0, undefined, undefined, true, 56)
+		expect(tilted.plan.vertical).toEqual([
+			[128, 10],
+			[80, 30],
+			[120, -40],
+			[80, 0],
+		])
+		expect(bars(0, undefined, undefined, false, 56).plan.vertical).toEqual([])
+		expect(bars(0, undefined, undefined, true, 300).plan.vertical).toEqual([])
 	})
 	it("rejects unavailable TrueType instructions", () => {
 		const parsed = ingestVariableFont(makeGeometricOFont())

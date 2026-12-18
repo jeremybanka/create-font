@@ -22,17 +22,24 @@ void check(HRESULT hr, int line) {
 
 #define CHECK(call) check((call), __LINE__)
 
-int main() {
+enum class Proof { hints, counters, matched };
+
+int compare(Proof proof) {
+    const bool counters = proof == Proof::counters;
+    const bool matchedCuts = proof == Proof::matched;
     ComPtr<IDWriteFactory6> factory;
     CHECK(DWriteCreateFactory(DWRITE_FACTORY_TYPE_ISOLATED, __uuidof(IDWriteFactory6),
                               reinterpret_cast<IUnknown**>(factory.GetAddressOf())));
 
-    std::ifstream input("runs.txt");
+    std::ifstream input(matchedCuts ? "matches.txt" : counters ? "counters.txt" : "runs.txt");
     std::string family;
-    int weight, count;
+    int runWeight, count;
+    std::string variableName;
+    int coordinate = 0;
     constexpr int width = 212, height = 40;
-    int samples = 0, changed = 0;
-    while (input >> family >> weight >> count) {
+    int samples = 0, changed = 0, variable = 0, staticChanged = 0;
+    while ((!matchedCuts || (input >> variableName >> coordinate)) &&
+           (input >> family >> runWeight >> count)) {
         std::vector<UINT16> ids(count);
         std::vector<DWRITE_GLYPH_OFFSET> positions(count);
         std::vector<float> advances(count, 0);
@@ -41,20 +48,26 @@ int main() {
                 return 1;
         std::vector<BYTE> pixels(2 * width * height * 16, 255);
         for (int side = 0; side < 2; ++side) {
-            auto path = std::filesystem::absolute(family + (side ? "-hinted.otf" : ".otf"));
+            // Matched cuts show static on the left and the same variable instance on the right.
+            const bool instance = matchedCuts && side;
+            const int weight = instance ? coordinate : runWeight;
+            auto suffix = side || matchedCuts ? "-hinted.otf" : counters ? "-nocounter.otf" : ".otf";
+            auto path = std::filesystem::absolute((instance ? variableName : family) + suffix);
             ComPtr<IDWriteFontFile> file;
             CHECK(factory->CreateFontFileReference(path.c_str(), nullptr, &file));
             ComPtr<IDWriteFontResource> resource;
             CHECK(factory->CreateFontResource(file.Get(), 0, &resource));
             DWRITE_FONT_AXIS_VALUE axis{DWRITE_FONT_AXIS_TAG_WEIGHT, float(weight)};
             ComPtr<IDWriteFontFace5> face;
-            CHECK(resource->CreateFontFace(DWRITE_FONT_SIMULATIONS_NONE, &axis, 1, &face));
+            // A zero in the run file denotes a static face with no design axes.
+            CHECK(resource->CreateFontFace(DWRITE_FONT_SIMULATIONS_NONE, weight ? &axis : nullptr,
+                                           weight ? 1 : 0, &face));
             std::vector<DWRITE_FONT_AXIS_VALUE> actual(face->GetFontAxisValueCount());
-            CHECK(face->GetFontAxisValues(actual.data(), UINT32(actual.size())));
+            if (weight) CHECK(face->GetFontAxisValues(actual.data(), UINT32(actual.size())));
             bool matched = false;
             for (auto value : actual)
                 if (value.axisTag == axis.axisTag && value.value == axis.value) matched = true;
-            if (!matched) {
+            if (weight && !matched) {
                 std::cerr << "Weight mismatch for " << family << " at " << weight << '\n';
                 return 1;
             }
@@ -87,15 +100,27 @@ int main() {
                     return 1;
                 }
                 changed += different;
+                if (!runWeight) staticChanged += different;
             }
         }
-        std::ofstream out(family + "-" + std::to_string(weight) + "-" +
+        if (runWeight) variable += 16;
+        std::ofstream out(std::string(matchedCuts ? "match-" : counters ? "counter-" : "") + family + "-" + std::to_string(runWeight) + "-" +
                           std::to_string(samples % 2) + ".pgm", std::ios::binary);
         out << "P5\n" << 2 * width << " " << 16 * height << "\n255\n";
         out.write(reinterpret_cast<char*>(pixels.data()), pixels.size());
         if (!out) return 1;
         ++samples;
     }
-    std::cout << "DirectWrite changed " << changed << " of " << samples * 16 << " pairs\n";
-    return samples == 32 ? 0 : 1;
+    if (matchedCuts) {
+        std::cout << changed << "/" << samples * 16 << " static pairs differ from the variable instance\n";
+        return samples == 60 ? 0 : 1;
+    }
+    std::cout << (counters ? "Counter masks" : "Embedded hints") << " changed "
+              << changed - staticChanged << "/" << variable << " variable pairs and "
+              << staticChanged << "/" << samples * 16 - variable << " static pairs\n";
+    return variable == 512 && samples == 92 ? 0 : 1;
+}
+
+int main() {
+    return compare(Proof::hints) || compare(Proof::counters) || compare(Proof::matched);
 }
