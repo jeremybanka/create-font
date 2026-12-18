@@ -21,31 +21,31 @@
 						{
 							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
 							"mode": "hard",
-							"x": -47,
+							"x": -15,
 							"y": 997
 						},
 						{
 							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
 							"mode": "hard",
-							"x": -47,
+							"x": -15,
 							"y": 1024
 						},
 						{
 							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
 							"mode": "hard",
-							"x": 541,
+							"x": 573,
 							"y": 1024
 						},
 						{
 							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
 							"mode": "hard",
-							"x": 541,
+							"x": 573,
 							"y": 997
 						}
 					]
 				}
 			],
-			"leftSideBearing": -47,
+			"leftSideBearing": -15,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -67,31 +67,31 @@
 						{
 							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
 							"mode": "hard",
-							"x": -60,
+							"x": -8,
 							"y": 1032
 						},
 						{
 							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
 							"mode": "hard",
-							"x": -60,
+							"x": -8,
 							"y": 1152
 						},
 						{
 							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
 							"mode": "hard",
-							"x": 528,
+							"x": 580,
 							"y": 1152
 						},
 						{
 							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
 							"mode": "hard",
-							"x": 528,
+							"x": 580,
 							"y": 1032
 						}
 					]
 				}
 			],
-			"leftSideBearing": -60,
+			"leftSideBearing": -8,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
@@ -113,31 +113,31 @@
 						{
 							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
 							"mode": "hard",
-							"x": -59,
+							"x": 5,
 							"y": 982
 						},
 						{
 							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
 							"mode": "hard",
-							"x": -59,
+							"x": 5,
 							"y": 1152
 						},
 						{
 							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
 							"mode": "hard",
-							"x": 529,
+							"x": 593,
 							"y": 1152
 						},
 						{
 							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
 							"mode": "hard",
-							"x": 529,
+							"x": 593,
 							"y": 982
 						}
 					]
 				}
 			],
-			"leftSideBearing": -59,
+			"leftSideBearing": 5,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

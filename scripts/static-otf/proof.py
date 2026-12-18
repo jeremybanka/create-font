@@ -118,9 +118,17 @@ def verify(path, instance, vf, ps):
                     width = glyphs[cmap[ord(base)]].width
                     for variant in variants:
                         assert glyphs[cmap[ord(variant)]].width == width, (ps, variant, base)
-                for name, center in (("dcroat", 780), ("hbar", 240)):
+                for name, center in (("dcroat", 780), ("hbar", 290)):
                     bounds = BoundsPen(glyphs)
                     glyphs[name].draw(bounds)
+                    if name == "hbar":
+                        # The left tip must clear the dots in Maltese jħ and iħ
+                        # at the base advances, even with kerning disabled.
+                        for prev in ("j", "i"):
+                            dot = BoundsPen(glyphs)
+                            glyphs[prev].draw(dot)
+                            gap = glyphs[prev].width + bounds.bounds[0] - dot.bounds[2]
+                            assert gap > 0, (ps, prev + "ħ", gap)
                     bar_top = bounds.bounds[3] - 128
                     for x in range(center - 240, center + 241, 12):
                         pen = PointInsidePen(glyphs, (x, bar_top - 6))
