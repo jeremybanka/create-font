@@ -16,8 +16,8 @@
 					"glyphId": "glyph:hacek",
 					"id": "component:tcaron:A3C9B703-72F4-4F0D-9958-30991330B555:1",
 					"scaleX": 0.9,
-					"x": 270,
-					"y": -32
+					"x": 298,
+					"y": 13
 				}
 			],
 			"contours": [],
@@ -36,9 +36,10 @@
 				{
 					"glyphId": "glyph:hacek",
 					"id": "component:tcaron:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"scaleX": 0.74,
-					"x": 331,
-					"y": -32
+					"scaleX": 0.89,
+					"scaleY": 1.04,
+					"x": 325,
+					"y": -22.56
 				}
 			],
 			"contours": [],
@@ -57,9 +58,10 @@
 				{
 					"glyphId": "glyph:hacek",
 					"id": "component:tcaron:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"scaleX": 0.61,
-					"x": 409,
-					"y": 40
+					"scaleX": 0.8,
+					"scaleY": 1.06,
+					"x": 415,
+					"y": 31.66
 				}
 			],
 			"contours": [],
