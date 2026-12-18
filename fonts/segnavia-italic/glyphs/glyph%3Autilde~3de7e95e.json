@@ -3,10 +3,9 @@
 	"id": "glyph:utilde",
 	"layers": [
 		{
-			"advanceWidth": 946,
+			"advanceWidth": 980,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:u",
 					"id": "component:utilde:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,

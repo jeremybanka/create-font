@@ -3,10 +3,9 @@
 	"id": "glyph:ocircumflexdotbelow",
 	"layers": [
 		{
-			"advanceWidth": 820,
+			"advanceWidth": 880,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:o",
 					"id": "component:ocircumflexdotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,

@@ -107,6 +107,17 @@ def verify(path, instance, vf, ps):
             # Sample both exports directly. The bar and stem can cancel in
             # both formats and still pass a raster comparison.
             for glyphs in (vf.getGlyphSet(location=location), sf.getGlyphSet()):
+                # Manual mark placement must keep the base's advance in
+                # both variable and static cuts, including the lightest ones.
+                cmap = sf.getBestCmap()
+                for base, variants in (
+                    ("a", "ã"), ("c", "čĉ"), ("e", "ĕěẽêếềễểệ"), ("h", "ħ"),
+                    ("ı", "ĩ"), ("n", "ñ"), ("o", "ŏǒõôốồỗổộ"), ("s", "šŝ"),
+                    ("u", "ũ"), ("y", "ỹ"),
+                ):
+                    width = glyphs[cmap[ord(base)]].width
+                    for variant in variants:
+                        assert glyphs[cmap[ord(variant)]].width == width, (ps, variant, base)
                 for name, center in (("dcroat", 780), ("hbar", 240)):
                     bounds = BoundsPen(glyphs)
                     glyphs[name].draw(bounds)

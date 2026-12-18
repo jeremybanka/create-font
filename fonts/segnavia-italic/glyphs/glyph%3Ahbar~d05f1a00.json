@@ -3,10 +3,10 @@
 	"id": "glyph:hbar",
 	"layers": [
 		{
-			"advanceWidth": 854,
+			"advanceWidth": 1022,
 			"components": [
 				{
-					"alignment": "disabled",
+					"alignment": "forced",
 					"glyphId": "glyph:h",
 					"id": "component:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
@@ -49,10 +49,10 @@
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
-			"advanceWidth": 854,
+			"advanceWidth": 930,
 			"components": [
 				{
-					"alignment": "disabled",
+					"alignment": "forced",
 					"glyphId": "glyph:h",
 					"id": "component:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
 					"x": 0,
@@ -95,10 +95,10 @@
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
-			"advanceWidth": 920,
+			"advanceWidth": 959,
 			"components": [
 				{
-					"alignment": "disabled",
+					"alignment": "forced",
 					"glyphId": "glyph:h",
 					"id": "component:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,

@@ -3,10 +3,9 @@
 	"id": "glyph:obreve",
 	"layers": [
 		{
-			"advanceWidth": 820,
+			"advanceWidth": 880,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:o",
 					"id": "component:obreve:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
@@ -46,10 +45,9 @@
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
-			"advanceWidth": 940,
+			"advanceWidth": 900,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:o",
 					"id": "component:obreve:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,
