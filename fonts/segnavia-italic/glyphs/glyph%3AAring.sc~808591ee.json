@@ -12,10 +12,11 @@
 					"y": 0
 				},
 				{
+					"anchor": "top_ring",
 					"glyphId": "glyph:ringcomb",
 					"id": "component:Aring.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 201,
-					"y": 276
+					"x": 193,
+					"y": 164
 				}
 			],
 			"contours": [],
@@ -32,10 +33,11 @@
 					"y": 0
 				},
 				{
+					"anchor": "top_ring",
 					"glyphId": "glyph:ringcomb",
 					"id": "component:Aring.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 423,
-					"y": 281
+					"x": 414,
+					"y": 150
 				}
 			],
 			"contours": [],
@@ -52,10 +54,11 @@
 					"y": 0
 				},
 				{
+					"anchor": "top_ring",
 					"glyphId": "glyph:ringcomb",
 					"id": "component:Aring.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 374,
-					"y": 315
+					"x": 363,
+					"y": 157
 				}
 			],
 			"contours": [],

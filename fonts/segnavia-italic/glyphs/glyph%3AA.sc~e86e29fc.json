@@ -22,6 +22,12 @@
 					"name": "top",
 					"x": 571,
 					"y": 1044
+				},
+				{
+					"id": "anchor:A.sc:A3C9B703-72F4-4F0D-9958-30991330B555:top_ring",
+					"name": "top_ring",
+					"x": 563,
+					"y": 932
 				}
 			],
 			"contours": [
@@ -141,6 +147,12 @@
 					"name": "top",
 					"x": 705,
 					"y": 1044
+				},
+				{
+					"id": "anchor:A.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top_ring",
+					"name": "top_ring",
+					"x": 696,
+					"y": 913
 				}
 			],
 			"contours": [
@@ -260,6 +272,12 @@
 					"name": "top",
 					"x": 653,
 					"y": 1044
+				},
+				{
+					"id": "anchor:A.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:top_ring",
+					"name": "top_ring",
+					"x": 642,
+					"y": 886
 				}
 			],
 			"contours": [
