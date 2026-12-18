@@ -4,6 +4,7 @@ from pathlib import Path
 import freetype as ft
 import uharfbuzz as hb
 from fontTools.pens.basePen import NullPen
+from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import AxisLimits, instantiateOTL
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
@@ -100,6 +101,13 @@ def verify(path, instance, vf, ps):
                 caret, = record.CaretValue
                 assert caret.Format == (1 if font is sf else 3)
                 assert 0 < caret.Coordinate < font["hmtx"][name][0]
+        if ps.endswith("Italic"):
+            # The stem and bar of đ used to cancel in both exports, so a
+            # comparison between the two alone could not catch the hole.
+            for glyphs in (vf.getGlyphSet(location=location), sf.getGlyphSet()):
+                pen = PointInsidePen(glyphs, (800, 1092))
+                glyphs["dcroat"].draw(pen)
+                assert pen.getResult(), (ps, "dcroat", "crossbar intersection")
     # Normalize both encodings with the same writer. This covers even the
     # positioning pairs, marks and substitutions absent from the samples.
     reference = TTFont(path)
