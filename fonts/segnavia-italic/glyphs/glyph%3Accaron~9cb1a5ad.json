@@ -15,7 +15,7 @@
 					"glyphId": "glyph:caroncomb",
 					"id": "component:ccaron:A3C9B703-72F4-4F0D-9958-30991330B555:1",
 					"x": 206,
-					"y": 0
+					"y": 6
 				}
 			],
 			"contours": [],
@@ -35,7 +35,7 @@
 					"glyphId": "glyph:caroncomb",
 					"id": "component:ccaron:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
 					"x": 169,
-					"y": 0
+					"y": 6
 				}
 			],
 			"contours": [],
@@ -54,12 +54,12 @@
 				{
 					"glyphId": "glyph:caroncomb",
 					"id": "component:ccaron:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 179,
-					"y": 96
+					"x": 181,
+					"y": 120
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 42.34351834613575,
+			"leftSideBearing": 42.343518346135745,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

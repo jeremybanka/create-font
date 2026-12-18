@@ -14,12 +14,12 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:lacute:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": -59,
+					"x": -69,
 					"y": 384
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 153,
+			"leftSideBearing": 143,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -34,12 +34,12 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:lacute:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": -65,
+					"x": -76,
 					"y": 512
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 81,
+			"leftSideBearing": 70,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
@@ -54,12 +54,12 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:lacute:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": -87,
+					"x": -92,
 					"y": 512
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 19,
+			"leftSideBearing": 14,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

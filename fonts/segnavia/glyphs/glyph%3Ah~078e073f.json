@@ -21,8 +21,8 @@
 				{
 					"id": "anchor:h:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:top",
 					"name": "top",
-					"x": 476,
-					"y": 768
+					"x": 209,
+					"y": 1152
 				}
 			],
 			"contours": [
@@ -152,8 +152,8 @@
 				{
 					"id": "anchor:h:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:top",
 					"name": "top",
-					"x": 426,
-					"y": 768
+					"x": 209,
+					"y": 1280
 				}
 			],
 			"contours": [
@@ -283,8 +283,8 @@
 				{
 					"id": "anchor:h:21D66A2E-3203-408D-B482-78BB09110413:top",
 					"name": "top",
-					"x": 464,
-					"y": 768
+					"x": 205,
+					"y": 1280
 				}
 			],
 			"contours": [

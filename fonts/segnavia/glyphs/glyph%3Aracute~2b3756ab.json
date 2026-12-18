@@ -14,12 +14,12 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:racute:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": -24,
-					"y": 0
+					"x": 63,
+					"y": 8
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 188,
+			"leftSideBearing": 194,
 			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
 		},
 		{
@@ -34,8 +34,8 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:racute:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 26,
-					"y": 0
+					"x": 53,
+					"y": 8
 				}
 			],
 			"contours": [],
@@ -54,8 +54,8 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:racute:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 81,
-					"y": 0
+					"x": 69,
+					"y": 96
 				}
 			],
 			"contours": [],

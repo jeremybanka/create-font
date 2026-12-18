@@ -14,8 +14,8 @@
 				{
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Hcircumflex.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": 399,
-					"y": 252
+					"x": 389,
+					"y": 276
 				}
 			],
 			"contours": [],
@@ -35,7 +35,7 @@
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Hcircumflex.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
 					"x": 349,
-					"y": 252
+					"y": 276
 				}
 			],
 			"contours": [],
@@ -46,18 +46,16 @@
 			"advanceWidth": 1334,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:H.sc",
 					"id": "component:Hcircumflex.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Hcircumflex.sc:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 367,
-					"y": 252
+					"x": 400,
+					"y": 276
 				}
 			],
 			"contours": [],

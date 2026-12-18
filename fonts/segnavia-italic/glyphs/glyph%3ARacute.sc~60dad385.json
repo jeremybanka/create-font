@@ -14,8 +14,8 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Racute.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 373,
-					"y": 276
+					"x": 374,
+					"y": 291
 				}
 			],
 			"contours": [],
@@ -35,7 +35,7 @@
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Racute.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
 					"x": 413,
-					"y": 276
+					"y": 280
 				}
 			],
 			"contours": [],
@@ -54,8 +54,8 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Racute.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 339,
-					"y": 276
+					"x": 340,
+					"y": 288
 				}
 			],
 			"contours": [],
