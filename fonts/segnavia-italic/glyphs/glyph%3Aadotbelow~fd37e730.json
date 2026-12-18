@@ -6,17 +6,15 @@
 			"advanceWidth": 847,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:a",
 					"id": "component:adotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:adotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 140,
+					"x": 99,
 					"y": 0
 				}
 			],
@@ -36,8 +34,8 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:adotbelow:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 164,
-					"y": -6
+					"x": 134,
+					"y": 0
 				}
 			],
 			"contours": [],
@@ -56,7 +54,7 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:adotbelow:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 6,
+					"x": 107,
 					"y": 0
 				}
 			],

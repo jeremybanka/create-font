@@ -9,14 +9,14 @@
 				{
 					"id": "anchor:a:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
 					"name": "bottom",
-					"x": 484,
-					"y": -6
+					"x": 418,
+					"y": 0
 				},
 				{
 					"id": "anchor:a:A3C9B703-72F4-4F0D-9958-30991330B555:ogonek",
 					"name": "ogonek",
-					"x": 723,
-					"y": 0
+					"x": 722,
+					"y": 7
 				},
 				{
 					"id": "anchor:a:A3C9B703-72F4-4F0D-9958-30991330B555:top",
@@ -146,14 +146,14 @@
 				{
 					"id": "anchor:a:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
 					"name": "bottom",
-					"x": 464,
-					"y": -6
+					"x": 418,
+					"y": 0
 				},
 				{
 					"id": "anchor:a:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:ogonek",
 					"name": "ogonek",
-					"x": 742,
-					"y": -2
+					"x": 695,
+					"y": 37
 				},
 				{
 					"id": "anchor:a:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
@@ -283,14 +283,14 @@
 				{
 					"id": "anchor:a:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
 					"name": "bottom",
-					"x": 306,
+					"x": 430,
 					"y": 0
 				},
 				{
 					"id": "anchor:a:59F31D40-6FCC-412D-85D2-AC9268FECF70:ogonek",
 					"name": "ogonek",
-					"x": 620,
-					"y": 10
+					"x": 732,
+					"y": 40
 				},
 				{
 					"id": "anchor:a:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
