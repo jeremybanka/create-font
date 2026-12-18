@@ -14,13 +14,13 @@
 				{
 					"glyphId": "glyph:dieresiscomb",
 					"id": "component:Udieresismacron.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": 362,
+					"x": 364,
 					"y": 276
 				},
 				{
 					"glyphId": "glyph:macroncomb",
 					"id": "component:Udieresismacron.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:2",
-					"x": 362,
+					"x": 364,
 					"y": 619
 				}
 			],
@@ -40,13 +40,13 @@
 				{
 					"glyphId": "glyph:dieresiscomb",
 					"id": "component:Udieresismacron.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 342,
+					"x": 343,
 					"y": 276
 				},
 				{
 					"glyphId": "glyph:macroncomb",
 					"id": "component:Udieresismacron.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:2",
-					"x": 342,
+					"x": 343,
 					"y": 619
 				}
 			],
@@ -58,25 +58,22 @@
 			"advanceWidth": 1290,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:U.sc",
 					"id": "component:Udieresismacron.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:dieresiscomb",
 					"id": "component:Udieresismacron.sc:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 357,
-					"y": 182
+					"x": 400,
+					"y": 300
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:macroncomb",
 					"id": "component:Udieresismacron.sc:21D66A2E-3203-408D-B482-78BB09110413:2",
-					"x": 357,
-					"y": 600
+					"x": 400,
+					"y": 718
 				}
 			],
 			"contours": [],

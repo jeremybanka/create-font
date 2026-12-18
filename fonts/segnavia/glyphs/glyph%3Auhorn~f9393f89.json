@@ -4,6 +4,14 @@
 	"layers": [
 		{
 			"advanceWidth": 996,
+			"anchors": [
+				{
+					"id": "anchor:uhorn:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:top",
+					"name": "top",
+					"x": 487,
+					"y": 768
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:u",
@@ -24,6 +32,14 @@
 		},
 		{
 			"advanceWidth": 946,
+			"anchors": [
+				{
+					"id": "anchor:uhorn:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:top",
+					"name": "top",
+					"x": 467,
+					"y": 780
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:u",
@@ -34,7 +50,7 @@
 				{
 					"glyphId": "glyph:horncomb",
 					"id": "component:uhorn:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 572,
+					"x": 558,
 					"y": -10
 				}
 			],
@@ -44,6 +60,14 @@
 		},
 		{
 			"advanceWidth": 950,
+			"anchors": [
+				{
+					"id": "anchor:uhorn:21D66A2E-3203-408D-B482-78BB09110413:top",
+					"name": "top",
+					"x": 475,
+					"y": 936
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:u",
@@ -54,8 +78,8 @@
 				{
 					"glyphId": "glyph:horncomb",
 					"id": "component:uhorn:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 490,
-					"y": 0
+					"x": 500,
+					"y": 72
 				}
 			],
 			"contours": [],

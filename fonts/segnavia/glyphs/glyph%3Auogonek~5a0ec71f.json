@@ -46,17 +46,15 @@
 			"advanceWidth": 920,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:u",
 					"id": "component:uogonek:21D66A2E-3203-408D-B482-78BB09110413:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:ogonekcomb",
 					"id": "component:uogonek:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 438,
+					"x": 458,
 					"y": -1
 				}
 			],

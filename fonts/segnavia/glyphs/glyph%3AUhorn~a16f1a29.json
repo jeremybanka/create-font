@@ -14,8 +14,8 @@
 				{
 					"glyphId": "glyph:horncomb",
 					"id": "component:Uhorn:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": 894,
-					"y": -2
+					"x": 892,
+					"y": 374
 				}
 			],
 			"contours": [],
@@ -34,7 +34,7 @@
 				{
 					"glyphId": "glyph:horncomb",
 					"id": "component:Uhorn:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 820,
+					"x": 774,
 					"y": 374
 				}
 			],
@@ -54,7 +54,7 @@
 				{
 					"glyphId": "glyph:horncomb",
 					"id": "component:Uhorn:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 704,
+					"x": 718,
 					"y": 384
 				}
 			],

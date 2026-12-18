@@ -15,7 +15,7 @@
 					"glyphId": "glyph:gravecomb",
 					"id": "component:Igrave.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
 					"x": 189,
-					"y": 252
+					"y": 276
 				}
 			],
 			"contours": [],
@@ -46,22 +46,20 @@
 			"advanceWidth": 918,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:I.sc",
 					"id": "component:Igrave.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:gravecomb",
 					"id": "component:Igrave.sc:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 158,
-					"y": 276
+					"x": 199,
+					"y": 300
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 158,
+			"leftSideBearing": 160,
 			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
 		}
 	],
