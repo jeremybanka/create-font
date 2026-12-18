@@ -1,6 +1,6 @@
 {
 	"name": "@create-font/server",
-	"version": "0.3.2",
+	"version": "0.3.3",
 	"description": "Elysia workspace RPC contracts and Eden client for create-font",
 	"repository": {
 		"type": "git",

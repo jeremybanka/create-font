@@ -1,5 +1,18 @@
 # create-font
 
+## 0.4.4
+
+### Patch Changes
+
+- 1a4fdc4: Automatic CFF and CFF2 hinting now recognizes straight strokes near the italic angle and switches active hints between contours when strokes compete. It also groups evenly spaced vertical stems for renderers that support counter hints. Unhinted exports are unchanged.
+- Updated dependencies [1a4fdc4]
+  - @create-font/target@0.1.4
+  - @create-font/server@0.3.3
+  - @create-font/editor@0.10.4
+  - @create-font/states@0.8.4
+  - @create-font/glyphs-app@0.1.4
+  - @create-font/source@0.3.4
+
 ## 0.4.3
 
 ### Patch Changes

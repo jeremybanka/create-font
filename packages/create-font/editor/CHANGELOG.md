@@ -1,5 +1,13 @@
 # @create-font/editor
 
+## 0.10.4
+
+### Patch Changes
+
+- Updated dependencies [1a4fdc4]
+  - @create-font/target@0.1.4
+  - @create-font/states@0.8.4
+
 ## 0.10.3
 
 ### Patch Changes
