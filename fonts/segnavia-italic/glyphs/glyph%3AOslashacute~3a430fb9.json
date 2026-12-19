@@ -6,40 +6,36 @@
 			"advanceWidth": 1374,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:Oslash",
 					"id": "component:Oslashacute:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Oslashacute:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 305,
-					"y": 384
+					"x": 282,
+					"y": 578
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -31,
+			"leftSideBearing": 2,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
 			"advanceWidth": 1374,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:Oslash",
 					"id": "component:Oslashacute:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Oslashacute:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 305,
-					"y": 384
+					"x": 244,
+					"y": 578
 				}
 			],
 			"contours": [],
@@ -58,8 +54,8 @@
 				{
 					"glyphId": "glyph:acutecomb",
 					"id": "component:Oslashacute:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 344,
-					"y": 384
+					"x": 275,
+					"y": 507
 				}
 			],
 			"contours": [],

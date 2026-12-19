@@ -4,25 +4,24 @@
 	"kerningGroups": { "left": "t" },
 	"layers": [
 		{
-			"advanceWidth": 650,
+			"advanceWidth": 900,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:t",
 					"id": "component:tcaron:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
-					"glyphId": "glyph:caroncomb",
+					"glyphId": "glyph:hacek",
 					"id": "component:tcaron:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": -32,
-					"y": 200
+					"scaleX": 0.9,
+					"x": 298,
+					"y": 13
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -12,
+			"leftSideBearing": 137,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -35,32 +34,34 @@
 					"y": 0
 				},
 				{
-					"glyphId": "glyph:caroncomb",
+					"glyphId": "glyph:hacek",
 					"id": "component:tcaron:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": -22,
-					"y": 200
+					"scaleX": 0.89,
+					"scaleY": 1.04,
+					"x": 325,
+					"y": -22.56
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -9,
+			"leftSideBearing": 97,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
-			"advanceWidth": 708,
+			"advanceWidth": 840,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:t",
 					"id": "component:tcaron:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
-					"glyphId": "glyph:caroncomb",
+					"glyphId": "glyph:hacek",
 					"id": "component:tcaron:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 74,
-					"y": 0
+					"scaleX": 0.8,
+					"scaleY": 1.06,
+					"x": 415,
+					"y": 31.66
 				}
 			],
 			"contours": [],

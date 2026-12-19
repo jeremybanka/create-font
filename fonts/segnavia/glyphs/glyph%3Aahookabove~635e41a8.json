@@ -14,8 +14,8 @@
 				{
 					"glyphId": "glyph:hookabovecomb",
 					"id": "component:ahookabove:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": 161,
-					"y": 2
+					"x": 124,
+					"y": 115
 				}
 			],
 			"contours": [],
@@ -34,8 +34,8 @@
 				{
 					"glyphId": "glyph:hookabovecomb",
 					"id": "component:ahookabove:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 116,
-					"y": 14
+					"x": 78,
+					"y": 115
 				}
 			],
 			"contours": [],
@@ -46,22 +46,20 @@
 			"advanceWidth": 840,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:a",
 					"id": "component:ahookabove:21D66A2E-3203-408D-B482-78BB09110413:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:hookabovecomb",
 					"id": "component:ahookabove:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 84,
-					"y": 14
+					"x": 113,
+					"y": 215
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 64,
+			"leftSideBearing": 70,
 			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
 		}
 	],

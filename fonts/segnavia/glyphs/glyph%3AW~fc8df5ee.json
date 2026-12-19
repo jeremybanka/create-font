@@ -16,7 +16,7 @@
 					"id": "anchor:W:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:top",
 					"name": "top",
 					"x": 854,
-					"y": 1152
+					"y": 1177
 				}
 			],
 			"contours": [
@@ -132,14 +132,14 @@
 				{
 					"id": "anchor:W:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:bottom",
 					"name": "bottom",
-					"x": 979,
+					"x": 828,
 					"y": 0
 				},
 				{
 					"id": "anchor:W:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:top",
 					"name": "top",
-					"x": 989,
-					"y": 1152
+					"x": 828,
+					"y": 1177
 				}
 			],
 			"contours": [
@@ -255,14 +255,14 @@
 				{
 					"id": "anchor:W:21D66A2E-3203-408D-B482-78BB09110413:bottom",
 					"name": "bottom",
-					"x": 742,
+					"x": 767,
 					"y": 0
 				},
 				{
 					"id": "anchor:W:21D66A2E-3203-408D-B482-78BB09110413:top",
 					"name": "top",
-					"x": 752,
-					"y": 1152
+					"x": 767,
+					"y": 1187
 				}
 			],
 			"contours": [

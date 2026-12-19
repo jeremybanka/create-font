@@ -14,8 +14,8 @@
 				{
 					"glyphId": "glyph:macroncomb",
 					"id": "component:Emacron.sc:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": 268,
-					"y": 252
+					"x": 275,
+					"y": 276
 				}
 			],
 			"contours": [],
@@ -34,34 +34,32 @@
 				{
 					"glyphId": "glyph:macroncomb",
 					"id": "component:Emacron.sc:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 228,
-					"y": 252
+					"x": 245,
+					"y": 276
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 193,
+			"leftSideBearing": 200,
 			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
 		},
 		{
 			"advanceWidth": 1074,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:E.sc",
 					"id": "component:Emacron.sc:21D66A2E-3203-408D-B482-78BB09110413:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:macroncomb",
 					"id": "component:Emacron.sc:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 200,
-					"y": 276
+					"x": 295,
+					"y": 300
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 135,
+			"leftSideBearing": 180,
 			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
 		}
 	],

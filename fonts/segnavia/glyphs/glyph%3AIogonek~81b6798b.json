@@ -14,12 +14,12 @@
 				{
 					"glyphId": "glyph:ogonekcomb",
 					"id": "component:Iogonek:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": -124,
+					"x": -134,
 					"y": -10
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -34,
+			"leftSideBearing": -44,
 			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
 		},
 		{
@@ -34,12 +34,12 @@
 				{
 					"glyphId": "glyph:ogonekcomb",
 					"id": "component:Iogonek:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": 126,
+					"x": -92,
 					"y": 0
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 144,
+			"leftSideBearing": -47,
 			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
 		},
 		{
@@ -54,8 +54,8 @@
 				{
 					"glyphId": "glyph:ogonekcomb",
 					"id": "component:Iogonek:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": 31,
-					"y": -1
+					"x": -52,
+					"y": 0
 				}
 			],
 			"contours": [],

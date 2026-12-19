@@ -14,12 +14,14 @@
 				{
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:icircumflex:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": -100,
-					"y": 0
+					"scaleX": 0.88,
+					"scaleY": 0.97,
+					"x": -24,
+					"y": 23
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -80,
+			"leftSideBearing": -6.399999999999999,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -34,34 +36,36 @@
 				{
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:icircumflex:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": -100,
-					"y": 0
+					"scaleX": 0.86,
+					"scaleY": 0.97,
+					"x": -16,
+					"y": 23
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -74,
+			"leftSideBearing": 6.359999999999999,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
 			"advanceWidth": 410,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:idotless",
 					"id": "component:icircumflex:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:icircumflex:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": -99,
-					"y": 0
+					"scaleX": 0.68,
+					"scaleY": 0.88,
+					"x": -1,
+					"y": 185
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -53,
+			"leftSideBearing": 30.28,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

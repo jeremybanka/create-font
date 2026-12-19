@@ -1,9 +1,13 @@
 """Compare every static glyph to its CFF2 instance using independent consumers."""
 from pathlib import Path
+from string import ascii_letters
 
 import freetype as ft
 import uharfbuzz as hb
 from fontTools.pens.basePen import NullPen
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import AxisLimits, instantiateOTL
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
@@ -100,6 +104,46 @@ def verify(path, instance, vf, ps):
                 caret, = record.CaretValue
                 assert caret.Format == (1 if font is sf else 3)
                 assert 0 < caret.Coordinate < font["hmtx"][name][0]
+        if ps.endswith("Italic"):
+            # Sample both exports directly. The bar and stem can cancel in
+            # both formats and still pass a raster comparison.
+            for glyphs in (vf.getGlyphSet(location=location), sf.getGlyphSet()):
+                # Manual mark placement must keep the base's advance in
+                # both variable and static cuts, including the lightest ones.
+                cmap = sf.getBestCmap()
+                for base, variants in (
+                    ("a", "ã"), ("c", "čĉ"), ("e", "ĕěẽêếềễểệ"), ("h", "ħ"),
+                    ("ı", "ĩ"), ("n", "ñ"), ("o", "ŏǒõôốồỗổộ"), ("s", "šŝ"),
+                    ("u", "ũ"), ("y", "ỹ"),
+                ):
+                    width = glyphs[cmap[ord(base)]].width
+                    for variant in variants:
+                        assert glyphs[cmap[ord(variant)]].width == width, (ps, variant, base)
+                for name, center in (("dcroat", 780), ("hbar", 290)):
+                    bounds = BoundsPen(glyphs)
+                    glyphs[name].draw(bounds)
+                    if name == "hbar":
+                        # The left tip must clear the dots in Maltese jħ and iħ
+                        # at the base advances, even with kerning disabled.
+                        for prev in ("j", "i"):
+                            dot = BoundsPen(glyphs)
+                            glyphs[prev].draw(dot)
+                            gap = glyphs[prev].width + bounds.bounds[0] - dot.bounds[2]
+                            assert gap > 0, (ps, prev + "ħ", gap)
+                    bar_top = bounds.bounds[3] - 128
+                    for x in range(center - 240, center + 241, 12):
+                        pen = PointInsidePen(glyphs, (x, bar_top - 6))
+                        glyphs[name].draw(pen)
+                        assert pen.getResult(), (ps, name, "broken bar", x)
+                    for x in (center - 200, center + 200):
+                        pen = PointInsidePen(glyphs, (x, bar_top + 6))
+                        glyphs[name].draw(pen)
+                        assert not pen.getResult(), (ps, name, "bar too high")
+            # Static overlap removal leaves the two contours of e and one
+            # connected hook/circumflex above it.
+            outline = RecordingPen()
+            sf.getGlyphSet()["ecircumflexhookabove"].draw(outline)
+            assert sum(op == "moveTo" for op, _ in outline.value) == 3, ps
     # Normalize both encodings with the same writer. This covers even the
     # positioning pairs, marks and substitutions absent from the samples.
     reference = TTFont(path)
@@ -132,6 +176,13 @@ def verify(path, instance, vf, ps):
             raise AssertionError((ps, name)) from exc
         diff_total += diff
         ink_total += ink
+    if ps.startswith("Segnavia-"):
+        # A variable shaper can round the distance between two anchors
+        # differently from a static font that rounds each anchor separately.
+        for letter in ascii_letters:
+            sample = letter + "\u0323"
+            variable, fixed = shape(ha, sample), shape(hbfont, sample)
+            assert variable == fixed, (ps, sample, variable, fixed)
     offsets = []
     for text in (SAMPLE, "Ta WA Yo LT AT VA V. Te AVATAR", "ff ffi ffl fl fi", "A\u0301 n\u0323 a\u0308"):
         a, b = shape(ha, text), shape(hbfont, text)

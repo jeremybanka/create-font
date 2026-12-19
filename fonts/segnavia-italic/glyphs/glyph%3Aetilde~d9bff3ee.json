@@ -3,20 +3,18 @@
 	"id": "glyph:etilde",
 	"layers": [
 		{
-			"advanceWidth": 750,
+			"advanceWidth": 900,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:e",
 					"id": "component:etilde:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:tildecomb",
 					"id": "component:etilde:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 133,
+					"x": 240,
 					"y": 0
 				}
 			],
@@ -36,7 +34,7 @@
 				{
 					"glyphId": "glyph:tildecomb",
 					"id": "component:etilde:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 157,
+					"x": 200,
 					"y": 0
 				}
 			],
@@ -56,8 +54,8 @@
 				{
 					"glyphId": "glyph:tildecomb",
 					"id": "component:etilde:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 76,
-					"y": 0
+					"x": 236,
+					"y": 72
 				}
 			],
 			"contours": [],

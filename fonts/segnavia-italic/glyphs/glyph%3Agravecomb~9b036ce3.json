@@ -9,14 +9,14 @@
 				{
 					"id": "anchor:gravecomb:A3C9B703-72F4-4F0D-9958-30991330B555:_top",
 					"name": "_top",
-					"x": 300,
+					"x": 242,
 					"y": 768
 				},
 				{
 					"id": "anchor:gravecomb:A3C9B703-72F4-4F0D-9958-30991330B555:top",
 					"name": "top",
-					"x": 305,
-					"y": 1180
+					"x": 267,
+					"y": 1126
 				}
 			],
 			"contours": [
@@ -60,14 +60,14 @@
 				{
 					"id": "anchor:gravecomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:_top",
 					"name": "_top",
-					"x": 300,
+					"x": 243,
 					"y": 768
 				},
 				{
 					"id": "anchor:gravecomb:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
 					"name": "top",
-					"x": 305,
-					"y": 1180
+					"x": 266,
+					"y": 1094
 				}
 			],
 			"contours": [
@@ -111,14 +111,14 @@
 				{
 					"id": "anchor:gravecomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:_top",
 					"name": "_top",
-					"x": 301,
+					"x": 234,
 					"y": 768
 				},
 				{
 					"id": "anchor:gravecomb:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
 					"name": "top",
-					"x": 305,
-					"y": 1180
+					"x": 258,
+					"y": 1102
 				}
 			],
 			"contours": [

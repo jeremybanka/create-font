@@ -3,69 +3,141 @@
 	"id": "glyph:hbar",
 	"layers": [
 		{
-			"advanceWidth": 854,
+			"advanceWidth": 1022,
 			"components": [
 				{
-					"alignment": "disabled",
+					"alignment": "forced",
 					"glyphId": "glyph:h",
 					"id": "component:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
-				},
-				{
-					"alignment": "disabled",
-					"glyphId": "glyph:strokeshortcomb",
-					"id": "component:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": -87,
-					"y": 672
 				}
 			],
-			"contours": [],
-			"leftSideBearing": -37,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0",
+					"points": [
+						{
+							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:0",
+							"mode": "hard",
+							"x": -15,
+							"y": 997
+						},
+						{
+							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:1",
+							"mode": "hard",
+							"x": -15,
+							"y": 1024
+						},
+						{
+							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:2",
+							"mode": "hard",
+							"x": 573,
+							"y": 1024
+						},
+						{
+							"id": "point:hbar:A3C9B703-72F4-4F0D-9958-30991330B555:0:3",
+							"mode": "hard",
+							"x": 573,
+							"y": 997
+						}
+					]
+				}
+			],
+			"leftSideBearing": -15,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
-			"advanceWidth": 854,
+			"advanceWidth": 930,
 			"components": [
 				{
-					"alignment": "disabled",
+					"alignment": "forced",
 					"glyphId": "glyph:h",
 					"id": "component:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
 					"x": 0,
 					"y": 0
-				},
-				{
-					"alignment": "disabled",
-					"glyphId": "glyph:strokeshortcomb",
-					"id": "component:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": -87,
-					"y": 672
 				}
 			],
-			"contours": [],
-			"leftSideBearing": -37,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
+					"points": [
+						{
+							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:0",
+							"mode": "hard",
+							"x": -8,
+							"y": 1032
+						},
+						{
+							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:1",
+							"mode": "hard",
+							"x": -8,
+							"y": 1152
+						},
+						{
+							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:2",
+							"mode": "hard",
+							"x": 580,
+							"y": 1152
+						},
+						{
+							"id": "point:hbar:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0:3",
+							"mode": "hard",
+							"x": 580,
+							"y": 1032
+						}
+					]
+				}
+			],
+			"leftSideBearing": -8,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
-			"advanceWidth": 920,
+			"advanceWidth": 959,
 			"components": [
 				{
-					"alignment": "disabled",
+					"alignment": "forced",
 					"glyphId": "glyph:h",
 					"id": "component:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,
 					"y": 0
-				},
-				{
-					"alignment": "disabled",
-					"glyphId": "glyph:strokeshortcomb",
-					"id": "component:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": -98,
-					"y": 635
 				}
 			],
-			"contours": [],
-			"leftSideBearing": -48,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
+					"points": [
+						{
+							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:0",
+							"mode": "hard",
+							"x": 5,
+							"y": 982
+						},
+						{
+							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:1",
+							"mode": "hard",
+							"x": 5,
+							"y": 1152
+						},
+						{
+							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:2",
+							"mode": "hard",
+							"x": 593,
+							"y": 1152
+						},
+						{
+							"id": "point:hbar:59F31D40-6FCC-412D-85D2-AC9268FECF70:0:3",
+							"mode": "hard",
+							"x": 593,
+							"y": 982
+						}
+					]
+				}
+			],
+			"leftSideBearing": 5,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],

@@ -6,25 +6,22 @@
 			"advanceWidth": 1302,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:O.sc",
 					"id": "component:Ocircumflexdotbelow.sc:A3C9B703-72F4-4F0D-9958-30991330B555:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Ocircumflexdotbelow.sc:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 351,
+					"x": 331,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Ocircumflexdotbelow.sc:A3C9B703-72F4-4F0D-9958-30991330B555:2",
-					"x": 351,
-					"y": 252
+					"x": 446,
+					"y": 276
 				}
 			],
 			"contours": [],
@@ -35,25 +32,22 @@
 			"advanceWidth": 1302,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:O.sc",
 					"id": "component:Ocircumflexdotbelow.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Ocircumflexdotbelow.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 351,
+					"x": 341,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Ocircumflexdotbelow.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2",
-					"x": 351,
-					"y": 252
+					"x": 413,
+					"y": 276
 				}
 			],
 			"contours": [],
@@ -64,25 +58,22 @@
 			"advanceWidth": 1356,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:O.sc",
 					"id": "component:Ocircumflexdotbelow.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Ocircumflexdotbelow.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 378,
+					"x": 299,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Ocircumflexdotbelow.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:2",
-					"x": 378,
-					"y": 276
+					"x": 371,
+					"y": 300
 				}
 			],
 			"contours": [],

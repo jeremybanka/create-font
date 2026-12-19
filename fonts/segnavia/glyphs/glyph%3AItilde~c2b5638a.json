@@ -14,12 +14,12 @@
 				{
 					"glyphId": "glyph:tildecomb",
 					"id": "component:Itilde:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": -82,
+					"x": -84,
 					"y": 384
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -73.40274571911526,
+			"leftSideBearing": -75.40274571911526,
 			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
 		},
 		{
@@ -34,12 +34,12 @@
 				{
 					"glyphId": "glyph:tildecomb",
 					"id": "component:Itilde:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": -84,
+					"x": -86,
 					"y": 384
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -84,
+			"leftSideBearing": -86,
 			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
 		},
 		{

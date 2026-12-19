@@ -1911,6 +1911,10 @@
 	{ "id": "glyph:ftof", "path": "glyphs/glyph%3Aftof~021f3b02.json" },
 	{ "id": "glyph:fx", "path": "glyphs/glyph%3Afx~1fa46c6b.json" },
 	{ "id": "glyph:hacek", "path": "glyphs/glyph%3Ahacek~4bb55ae3.json" },
+	{
+		"id": "glyph:hookabovecomb.i",
+		"path": "glyphs/glyph%3Ahookabovecomb.i~65e061c3.json"
+	},
 	{ "id": "glyph:ijacute", "path": "glyphs/glyph%3Aijacute~fca89eae.json" },
 	{ "id": "glyph:rx", "path": "glyphs/glyph%3Arx~27d615cf.json" },
 	{

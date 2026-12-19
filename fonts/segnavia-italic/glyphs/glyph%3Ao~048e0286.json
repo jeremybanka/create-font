@@ -9,31 +9,31 @@
 				{
 					"id": "anchor:o:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
 					"name": "bottom",
-					"x": 450,
+					"x": 412,
 					"y": 0
 				},
 				{
 					"id": "anchor:o:A3C9B703-72F4-4F0D-9958-30991330B555:center",
 					"name": "center",
-					"x": 450,
+					"x": 439,
 					"y": 384
 				},
 				{
 					"id": "anchor:o:A3C9B703-72F4-4F0D-9958-30991330B555:ogonek",
 					"name": "ogonek",
-					"x": 821,
-					"y": 10
+					"x": 487,
+					"y": 9
 				},
 				{
 					"id": "anchor:o:A3C9B703-72F4-4F0D-9958-30991330B555:top",
 					"name": "top",
-					"x": 450,
+					"x": 466,
 					"y": 768
 				},
 				{
 					"id": "anchor:o:A3C9B703-72F4-4F0D-9958-30991330B555:topright",
 					"name": "topright",
-					"x": 592,
+					"x": 648,
 					"y": 748
 				}
 			],
@@ -124,25 +124,25 @@
 				{
 					"id": "anchor:o:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
 					"name": "bottom",
-					"x": 420,
+					"x": 383,
 					"y": 0
 				},
 				{
 					"id": "anchor:o:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:center",
 					"name": "center",
-					"x": 420,
+					"x": 410,
 					"y": 384
 				},
 				{
 					"id": "anchor:o:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:ogonek",
 					"name": "ogonek",
-					"x": 791,
-					"y": 10
+					"x": 439,
+					"y": 62
 				},
 				{
 					"id": "anchor:o:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
 					"name": "top",
-					"x": 420,
+					"x": 437,
 					"y": 768
 				},
 				{
@@ -239,31 +239,31 @@
 				{
 					"id": "anchor:o:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
 					"name": "bottom",
-					"x": 394,
+					"x": 420,
 					"y": 0
 				},
 				{
 					"id": "anchor:o:59F31D40-6FCC-412D-85D2-AC9268FECF70:center",
 					"name": "center",
-					"x": 394,
-					"y": 384
+					"x": 450,
+					"y": 420
 				},
 				{
 					"id": "anchor:o:59F31D40-6FCC-412D-85D2-AC9268FECF70:ogonek",
 					"name": "ogonek",
-					"x": 765,
-					"y": 10
+					"x": 457,
+					"y": 84
 				},
 				{
 					"id": "anchor:o:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
 					"name": "top",
-					"x": 394,
-					"y": 768
+					"x": 479,
+					"y": 840
 				},
 				{
 					"id": "anchor:o:59F31D40-6FCC-412D-85D2-AC9268FECF70:topright",
 					"name": "topright",
-					"x": 536,
+					"x": 660,
 					"y": 748
 				}
 			],

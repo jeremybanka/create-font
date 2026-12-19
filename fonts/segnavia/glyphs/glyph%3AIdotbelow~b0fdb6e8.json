@@ -14,12 +14,12 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Idotbelow:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:1",
-					"x": -82,
+					"x": -84,
 					"y": 0
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 118,
+			"leftSideBearing": 116,
 			"masterId": "master:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2"
 		},
 		{
@@ -34,12 +34,12 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Idotbelow:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:1",
-					"x": -84,
+					"x": -86,
 					"y": 0
 				}
 			],
 			"contours": [],
-			"leftSideBearing": 116,
+			"leftSideBearing": 114,
 			"masterId": "master:B520048A-B5B0-4F8C-90F0-FFAF6C62D524"
 		},
 		{
@@ -54,12 +54,12 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Idotbelow:21D66A2E-3203-408D-B482-78BB09110413:1",
-					"x": -202,
+					"x": -118,
 					"y": 0
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -31,
+			"leftSideBearing": 55,
 			"masterId": "master:21D66A2E-3203-408D-B482-78BB09110413"
 		}
 	],

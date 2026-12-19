@@ -8,7 +8,7 @@
 				{
 					"id": "anchor:oe:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
 					"name": "bottom",
-					"x": 510,
+					"x": 483,
 					"y": 0
 				},
 				{
@@ -20,8 +20,8 @@
 				{
 					"id": "anchor:oe:A3C9B703-72F4-4F0D-9958-30991330B555:ogonek",
 					"name": "ogonek",
-					"x": 881,
-					"y": 10
+					"x": 652,
+					"y": 7
 				},
 				{
 					"id": "anchor:oe:A3C9B703-72F4-4F0D-9958-30991330B555:top",
@@ -32,7 +32,7 @@
 				{
 					"id": "anchor:oe:A3C9B703-72F4-4F0D-9958-30991330B555:topright",
 					"name": "topright",
-					"x": 774,
+					"x": 768,
 					"y": 700
 				}
 			],
@@ -241,7 +241,7 @@
 				{
 					"id": "anchor:oe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
 					"name": "bottom",
-					"x": 480,
+					"x": 453,
 					"y": 0
 				},
 				{
@@ -253,8 +253,8 @@
 				{
 					"id": "anchor:oe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:ogonek",
 					"name": "ogonek",
-					"x": 851,
-					"y": 10
+					"x": 643,
+					"y": 23
 				},
 				{
 					"id": "anchor:oe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
@@ -265,8 +265,8 @@
 				{
 					"id": "anchor:oe:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:topright",
 					"name": "topright",
-					"x": 622,
-					"y": 748
+					"x": 664,
+					"y": 730
 				}
 			],
 			"contours": [
@@ -474,20 +474,20 @@
 				{
 					"id": "anchor:oe:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
 					"name": "bottom",
-					"x": 400,
+					"x": 404,
 					"y": 0
 				},
 				{
 					"id": "anchor:oe:59F31D40-6FCC-412D-85D2-AC9268FECF70:center",
 					"name": "center",
-					"x": 400,
+					"x": 431,
 					"y": 384
 				},
 				{
 					"id": "anchor:oe:59F31D40-6FCC-412D-85D2-AC9268FECF70:ogonek",
 					"name": "ogonek",
-					"x": 752,
-					"y": 10
+					"x": 610,
+					"y": 40
 				},
 				{
 					"id": "anchor:oe:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
@@ -498,8 +498,8 @@
 				{
 					"id": "anchor:oe:59F31D40-6FCC-412D-85D2-AC9268FECF70:topright",
 					"name": "topright",
-					"x": 820,
-					"y": 768
+					"x": 607,
+					"y": 730
 				}
 			],
 			"contours": [

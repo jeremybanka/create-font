@@ -14,13 +14,13 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Acircumflexdotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": 243,
+					"x": 168,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Acircumflexdotbelow:A3C9B703-72F4-4F0D-9958-30991330B555:2",
-					"x": 238,
+					"x": 291,
 					"y": 384
 				}
 			],
@@ -40,13 +40,13 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Acircumflexdotbelow:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": 243,
+					"x": 152,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Acircumflexdotbelow:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:2",
-					"x": 238,
+					"x": 232,
 					"y": 384
 				}
 			],
@@ -66,14 +66,14 @@
 				{
 					"glyphId": "glyph:dotbelowcomb",
 					"id": "component:Acircumflexdotbelow:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": 304,
+					"x": 190,
 					"y": 0
 				},
 				{
 					"glyphId": "glyph:circumflexcomb",
 					"id": "component:Acircumflexdotbelow:59F31D40-6FCC-412D-85D2-AC9268FECF70:2",
-					"x": 304,
-					"y": 384
+					"x": 270,
+					"y": 408
 				}
 			],
 			"contours": [],

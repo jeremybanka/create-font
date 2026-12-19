@@ -1383,6 +1383,86 @@
 		}
 	},
 	{
+		"left": "glyph:ccaron",
+		"right": "glyph:b",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 140 }
+	},
+	{
+		"left": "glyph:ccaron",
+		"right": "glyph:h",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 140 }
+	},
+	{
+		"left": "glyph:ccaron",
+		"right": "glyph:i",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 184 }
+	},
+	{
+		"left": "glyph:ccaron",
+		"right": "glyph:j",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 124 }
+	},
+	{
+		"left": "glyph:ccaron",
+		"right": "glyph:k",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 140 }
+	},
+	{
+		"left": "glyph:ccaron",
+		"right": "glyph:l",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 140 }
+	},
+	{
+		"left": "glyph:ccircumflex",
+		"right": "glyph:b",
+		"values": {
+			"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 130,
+			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 32
+		}
+	},
+	{
+		"left": "glyph:ccircumflex",
+		"right": "glyph:h",
+		"values": {
+			"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 130,
+			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 32
+		}
+	},
+	{
+		"left": "glyph:ccircumflex",
+		"right": "glyph:i",
+		"values": {
+			"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 168,
+			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 32,
+			"master:A3C9B703-72F4-4F0D-9958-30991330B555": 44
+		}
+	},
+	{
+		"left": "glyph:ccircumflex",
+		"right": "glyph:j",
+		"values": {
+			"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 108,
+			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 48,
+			"master:A3C9B703-72F4-4F0D-9958-30991330B555": 24
+		}
+	},
+	{
+		"left": "glyph:ccircumflex",
+		"right": "glyph:k",
+		"values": {
+			"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 130,
+			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 32
+		}
+	},
+	{
+		"left": "glyph:ccircumflex",
+		"right": "glyph:l",
+		"values": {
+			"master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 130,
+			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": 32
+		}
+	},
+	{
 		"left": "glyph:colon",
 		"right": "glyph:space",
 		"values": {
@@ -1506,6 +1586,16 @@
 			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": -30,
 			"master:A3C9B703-72F4-4F0D-9958-30991330B555": -30
 		}
+	},
+	{
+		"left": "glyph:ebreve",
+		"right": "glyph:i",
+		"values": { "master:A3C9B703-72F4-4F0D-9958-30991330B555": 56 }
+	},
+	{
+		"left": "glyph:ebreve",
+		"right": "glyph:j",
+		"values": { "master:A3C9B703-72F4-4F0D-9958-30991330B555": 40 }
 	},
 	{
 		"left": "glyph:ellipsis",
@@ -1947,6 +2037,16 @@
 			"master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B": -60,
 			"master:A3C9B703-72F4-4F0D-9958-30991330B555": -60
 		}
+	},
+	{
+		"left": "glyph:scaron",
+		"right": "glyph:i",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 76 }
+	},
+	{
+		"left": "glyph:scircumflex",
+		"right": "glyph:i",
+		"values": { "master:59F31D40-6FCC-412D-85D2-AC9268FECF70": 64 }
 	},
 	{
 		"left": "glyph:seven",

@@ -122,7 +122,7 @@
 				{
 					"id": "anchor:idotless:21D66A2E-3203-408D-B482-78BB09110413:bottom",
 					"name": "bottom",
-					"x": 196,
+					"x": 205,
 					"y": 0
 				},
 				{
@@ -134,7 +134,7 @@
 				{
 					"id": "anchor:idotless:21D66A2E-3203-408D-B482-78BB09110413:top",
 					"name": "top",
-					"x": 201,
+					"x": 205,
 					"y": 840
 				}
 			],

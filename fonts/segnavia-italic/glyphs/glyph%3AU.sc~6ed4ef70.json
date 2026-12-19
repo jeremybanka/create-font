@@ -8,26 +8,26 @@
 				{
 					"id": "anchor:U.sc:A3C9B703-72F4-4F0D-9958-30991330B555:bottom",
 					"name": "bottom",
-					"x": 746,
-					"y": -30
+					"x": 693,
+					"y": 0
 				},
 				{
 					"id": "anchor:U.sc:A3C9B703-72F4-4F0D-9958-30991330B555:ogonek",
 					"name": "ogonek",
-					"x": 1257,
-					"y": 10
+					"x": 1142,
+					"y": 7
 				},
 				{
 					"id": "anchor:U.sc:A3C9B703-72F4-4F0D-9958-30991330B555:top",
 					"name": "top",
-					"x": 746,
+					"x": 766,
 					"y": 1044
 				},
 				{
 					"id": "anchor:U.sc:A3C9B703-72F4-4F0D-9958-30991330B555:topright",
 					"name": "topright",
-					"x": 1168,
-					"y": 840
+					"x": 1212,
+					"y": 1044
 				}
 			],
 			"contours": [
@@ -135,26 +135,26 @@
 				{
 					"id": "anchor:U.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:bottom",
 					"name": "bottom",
-					"x": 754,
-					"y": -30
+					"x": 648,
+					"y": 0
 				},
 				{
 					"id": "anchor:U.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:ogonek",
 					"name": "ogonek",
-					"x": 1265,
-					"y": 10
+					"x": 1075,
+					"y": 37
 				},
 				{
 					"id": "anchor:U.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:top",
 					"name": "top",
-					"x": 754,
+					"x": 721,
 					"y": 1044
 				},
 				{
 					"id": "anchor:U.sc:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:topright",
 					"name": "topright",
-					"x": 1176,
-					"y": 840
+					"x": 1103,
+					"y": 1044
 				}
 			],
 			"contours": [
@@ -262,26 +262,26 @@
 				{
 					"id": "anchor:U.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:bottom",
 					"name": "bottom",
-					"x": 792,
+					"x": 588,
 					"y": 0
 				},
 				{
 					"id": "anchor:U.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:ogonek",
 					"name": "ogonek",
-					"x": 1275,
-					"y": 10
+					"x": 1001,
+					"y": 40
 				},
 				{
 					"id": "anchor:U.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:top",
 					"name": "top",
-					"x": 792,
-					"y": 950
+					"x": 661,
+					"y": 1044
 				},
 				{
 					"id": "anchor:U.sc:59F31D40-6FCC-412D-85D2-AC9268FECF70:topright",
 					"name": "topright",
-					"x": 1254,
-					"y": 840
+					"x": 983,
+					"y": 1044
 				}
 			],
 			"contours": [

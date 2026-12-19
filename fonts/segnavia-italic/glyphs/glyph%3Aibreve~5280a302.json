@@ -14,12 +14,14 @@
 				{
 					"glyphId": "glyph:brevecomb",
 					"id": "component:ibreve:A3C9B703-72F4-4F0D-9958-30991330B555:1",
-					"x": -78,
-					"y": 0
+					"scaleX": 0.81,
+					"scaleY": 0.95,
+					"x": -36,
+					"y": 38
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -35.272062556869194,
+			"leftSideBearing": -1.390370671064046,
 			"masterId": "master:A3C9B703-72F4-4F0D-9958-30991330B555"
 		},
 		{
@@ -34,34 +36,36 @@
 				{
 					"glyphId": "glyph:brevecomb",
 					"id": "component:ibreve:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B:1",
-					"x": -78,
-					"y": 0
+					"scaleX": 0.88,
+					"scaleY": 0.84,
+					"x": -21,
+					"y": 123
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -35.79066742690649,
+			"leftSideBearing": 16.14421266432229,
 			"masterId": "master:8F4C15E6-FE25-4FE1-BA9A-20FEE9FEA92B"
 		},
 		{
 			"advanceWidth": 410,
 			"components": [
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:idotless",
 					"id": "component:ibreve:59F31D40-6FCC-412D-85D2-AC9268FECF70:0",
 					"x": 0,
 					"y": 0
 				},
 				{
-					"alignment": "disabled",
 					"glyphId": "glyph:brevecomb",
 					"id": "component:ibreve:59F31D40-6FCC-412D-85D2-AC9268FECF70:1",
-					"x": -99,
-					"y": 0
+					"scaleX": 0.76,
+					"scaleY": 0.78,
+					"x": 2,
+					"y": 260
 				}
 			],
 			"contours": [],
-			"leftSideBearing": -104,
+			"leftSideBearing": -1.7999999999999998,
 			"masterId": "master:59F31D40-6FCC-412D-85D2-AC9268FECF70"
 		}
 	],
