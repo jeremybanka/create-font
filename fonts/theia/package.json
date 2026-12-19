@@ -40,7 +40,7 @@
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",
-		"mondrian.pdf": "0.2.0",
+		"mondrian.pdf": "0.2.1",
 		"vitest": "catalog:"
 	},
 	"publishConfig": { "access": "public" }

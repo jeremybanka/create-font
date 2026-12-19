@@ -352,8 +352,8 @@ importers:
         specifier: 0.10.1
         version: 0.10.1(@types/react@19.3.4)(eslint@10.17.0(jiti@2.7.0))(happy-dom@21.0.4)
       mondrian.pdf:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(vitest@5.1.2)
       vite:
         specifier: 'catalog:'
         version: '@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)'
@@ -412,8 +412,8 @@ importers:
         specifier: 1.4.32
         version: 1.4.32(@sinclair/typebox@0.34.52)(exact-mirror@0.2.9(@sinclair/typebox@0.34.52))(file-type@22.0.1)(openapi-types@12.1.3)(typescript@7.1.2)
       mondrian.pdf:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(vitest@5.1.2)
       pathkit-wasm:
         specifier: 1.0.0
         version: 1.0.0
@@ -470,8 +470,8 @@ importers:
         specifier: workspace:*
         version: link:../../apps/create-font
       mondrian.pdf:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(vitest@5.1.2)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(happy-dom@21.0.4)
@@ -485,8 +485,8 @@ importers:
         specifier: workspace:*
         version: link:../../apps/create-font
       mondrian.pdf:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(vitest@5.1.2)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(happy-dom@21.0.4)
@@ -499,8 +499,8 @@ importers:
         specifier: workspace:*
         version: link:../../apps/create-font
       mondrian.pdf:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(vitest@5.1.2)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(happy-dom@21.0.4)
@@ -715,8 +715,8 @@ importers:
         specifier: workspace:*
         version: link:../text
       mondrian.pdf:
-        specifier: 0.2.0
-        version: 0.2.0(vitest@5.1.2)
+        specifier: 0.2.1
+        version: 0.2.1(vitest@5.1.2)
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -3988,8 +3988,8 @@ packages:
     resolution: {integrity: sha512-Rw0vY0wBdNtm3sbANVMDUgO5Htew9xotKoqcdK/a4rW8jf5KEl6MAWGMBhjKng6gpPjX8SmO8f+65ssnxNroTw==}
     engines: {node: '>= 0.4'}
 
-  mondrian.pdf@0.2.0:
-    resolution: {integrity: sha512-Ej70pXrP76d3t+Do3WJJZaBkomCQQu7lJOmL9gYnHxD4TQSX43imk1cWpIk+u0rK1hxqAnMK9novMTAty8Vklg==}
+  mondrian.pdf@0.2.1:
+    resolution: {integrity: sha512-Q9cwPXbga4sgWZRrjdokDirzJut2LyS/WjKwURgbfB2BaY31oCHgsSLM0JFle/cuCO2qJCSspsJpEQhxPualig==}
     engines: {node: '>=22.13.0'}
     hasBin: true
     peerDependencies:
@@ -7368,7 +7368,7 @@ snapshots:
       isarray: 2.0.5
       object-inspect: 1.13.4
 
-  mondrian.pdf@0.2.0(vitest@5.1.2):
+  mondrian.pdf@0.2.1(vitest@5.1.2):
     dependencies:
       '@embedpdf/pdfium': 2.15.1
       '@hpcc-js/wasm-zstd': 1.19.1
