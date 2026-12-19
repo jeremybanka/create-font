@@ -98,8 +98,8 @@ describe(`buildProject`, () => {
 		expect(original.readUInt16BE(tableOffset("hhea") + 34)).toBe(
 			original.readUInt16BE(tableOffset("maxp") + 4),
 		)
-		expect(tags).toEqual(expect.arrayContaining(["CFF ", "GSUB"]))
-		for (const tag of ["CFF2", "glyf", "gvar", "fvar", "HVAR", "avar", "STAT"])
+		expect(tags).toEqual(expect.arrayContaining(["CFF ", "GSUB", "STAT"]))
+		for (const tag of ["CFF2", "glyf", "gvar", "fvar", "HVAR", "avar"])
 			expect(tags).not.toContain(tag)
 		expect(original).not.toEqual(other)
 		expect(await buildProject(root, "otf", "none", "Razor")).toMatchObject({

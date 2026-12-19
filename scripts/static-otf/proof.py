@@ -71,7 +71,7 @@ def verify(path, instance, vf, ps):
     static = path.parent / "static" / (ps + ".otf")
     sf = TTFont(static, checkChecksums=2)
     assert sf.sfntVersion == "OTTO" and sf["post"].formatType == 3
-    assert not set(sf.keys()) & {"CFF2", "fvar", "gvar", "avar", "STAT", "HVAR", "MVAR", "VVAR"}
+    assert not set(sf.keys()) & {"CFF2", "fvar", "gvar", "avar", "HVAR", "MVAR", "VVAR"}
     assert not getattr(sf["GDEF"].table, "VarStore", None)
     assert sf["hhea"].numberOfHMetrics == sf["maxp"].numGlyphs
     assert sf.getGlyphOrder() == vf.getGlyphOrder()
@@ -80,6 +80,26 @@ def verify(path, instance, vf, ps):
     assert sf["name"].getBestFamilyName() == vf["name"].getBestFamilyName()
     assert sf["name"].getBestSubFamilyName() == vf["name"].getDebugName(instance.subfamilyNameID)
     assert sf["OS/2"].usWeightClass == round(location["wght"])
+    stat = sf["STAT"].table
+    axes = stat.DesignAxisRecord.Axis
+    assert [a.AxisTag for a in axes] == ["wght", "ital"]
+    assert all(sf["name"].getDebugName(a.AxisNameID) for a in axes)
+    values = stat.AxisValueArray.AxisValue
+    assert len(values) == 2 and all(v.Format == 1 for v in values)
+    assert {axes[v.AxisIndex].AxisTag: v.Value for v in values} == {
+        "wght": location["wght"], "ital": int(bool(sf["head"].macStyle & 2))}
+    assert all(sf["name"].getDebugName(v.ValueNameID) for v in values)
+    if ps.startswith("Segnavia-"):
+        for font in (vf, sf):
+            ss = [r.Feature.FeatureParams for r in font["GSUB"].table.FeatureList.FeatureRecord
+                  if r.FeatureTag == "ss01"]
+            assert ss and all(font["name"].getDebugName(p.UINameID) == "Alternate 4" for p in ss)
+            carets = font["GDEF"].table.LigCaretList
+            assert set(carets.Coverage.glyphs) == {"f_i.liga", "f_j.liga", "f_t.liga", "t_t.liga", "interrobang"}
+            for name, record in zip(carets.Coverage.glyphs, carets.LigGlyph):
+                caret, = record.CaretValue
+                assert caret.Format == (1 if font is sf else 3)
+                assert 0 < caret.Coordinate < font["hmtx"][name][0]
     # Normalize both encodings with the same writer. This covers even the
     # positioning pairs, marks and substitutions absent from the samples.
     reference = TTFont(path)

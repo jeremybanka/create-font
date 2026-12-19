@@ -4,6 +4,14 @@
 	"layers": [
 		{
 			"advanceWidth": 644,
+			"anchors": [
+				{
+					"id": "anchor:interrobang:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:caret",
+					"name": "caret",
+					"x": 322,
+					"y": 0
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:period",
@@ -141,6 +149,14 @@
 		},
 		{
 			"advanceWidth": 644,
+			"anchors": [
+				{
+					"id": "anchor:interrobang:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:caret",
+					"name": "caret",
+					"x": 322,
+					"y": 0
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:period",
@@ -278,6 +294,14 @@
 		},
 		{
 			"advanceWidth": 710,
+			"anchors": [
+				{
+					"id": "anchor:interrobang:21D66A2E-3203-408D-B482-78BB09110413:caret",
+					"name": "caret",
+					"x": 355,
+					"y": 0
+				}
+			],
 			"components": [
 				{
 					"glyphId": "glyph:period",

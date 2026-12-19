@@ -28,7 +28,10 @@ refreshes the variable package files. The comparison uses the Python
 dependencies pinned in `scripts/hinting/requirements.txt`.
 
 - FontTools checks style names, weight, style bits, CFF widths, hint data,
-  glyph order and the absence of live variation data. Manufab Regular is
+  glyph order and the absence of live variation data. Each cut has STAT
+  values for its weight and slope. For Segnavia the proof also resolves
+  the label of `ss01` and compares the five ligature caret positions to
+  the variable instance. Manufab Regular is
   between the Razor and Bold masters. Its `m` must have one contour and its
   `O` must keep the counter. FontTools also instantiates the reference's
   layout tables independently and re-encodes both sides for a byte comparison

@@ -4,6 +4,14 @@
 	"layers": [
 		{
 			"advanceWidth": 988,
+			"anchors": [
+				{
+					"id": "anchor:f_j.liga:4CECAF9F-8433-4C1D-B398-9C9ECB761FA2:caret",
+					"name": "caret",
+					"x": 603,
+					"y": 0
+				}
+			],
 			"contours": [
 				{
 					"closed": true,
@@ -165,6 +173,14 @@
 		},
 		{
 			"advanceWidth": 966,
+			"anchors": [
+				{
+					"id": "anchor:f_j.liga:B520048A-B5B0-4F8C-90F0-FFAF6C62D524:caret",
+					"name": "caret",
+					"x": 588,
+					"y": 0
+				}
+			],
 			"contours": [
 				{
 					"closed": true,
@@ -326,6 +342,14 @@
 		},
 		{
 			"advanceWidth": 1006,
+			"anchors": [
+				{
+					"id": "anchor:f_j.liga:21D66A2E-3203-408D-B482-78BB09110413:caret",
+					"name": "caret",
+					"x": 634,
+					"y": 0
+				}
+			],
 			"contours": [
 				{
 					"closed": true,

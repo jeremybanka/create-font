@@ -1,3 +1,4 @@
+import type { OpenTypeLayout } from "./layout.ts"
 import { createNamePlan } from "./name-plan.ts"
 import { createCmapEncodingPlan, type CmapEncodingPlan } from "./cmap.ts"
 export type { CmapEncodingPlan } from "./cmap.ts"
@@ -35,6 +36,7 @@ export type RequiredTableTag = (typeof REQUIRED_TABLE_TAGS)[number]
 export type TableTag = RequiredTableTag | "avar" | "GPOS" | "CFF2" | "HVAR"
 
 export interface CanonicalEncodingInput {
+	readonly layout?: OpenTypeLayout
 	readonly axes: readonly VariationAxis[]
 	readonly instances: readonly NamedInstance[]
 	readonly glyphs: readonly SimpleGlyph[]

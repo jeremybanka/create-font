@@ -68,7 +68,8 @@ with counters wound opposite to their outside contours. The CLI supplies
 Skia PathOps through PathKit for this step.
 
 The result contains classic Type 2 CharStrings, per-glyph metrics and
-static layout values. With `hinting: "auto"`, the encoder evaluates
+static layout values. Its STAT table describes the selected style using
+the source axes and only that instance’s values. With `hinting: "auto"`, the encoder evaluates
 alignment zones and stem widths at the selected coordinates and hints
 the resolved outlines. The default is unhinted.
 

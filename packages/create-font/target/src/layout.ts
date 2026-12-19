@@ -179,6 +179,13 @@ export interface LayoutTable<Lookup> {
 export type GlyphClass = 1 | 2 | 3 | 4
 
 export interface OpenTypeLayout {
+	/** Windows English UI labels for ss01 through ss20. */
+	readonly stylisticSetNames?: Readonly<Record<string, string>>
+	/** Horizontal insertion points measured from the glyph origin. */
+	readonly ligatureCarets?: readonly {
+		readonly glyph: number
+		readonly positions: readonly Pick<LayoutAnchor, "x" | "xDeltas">[]
+	}[]
 	readonly gsub?: LayoutTable<GsubLookup>
 	readonly gpos?: LayoutTable<GposLookup>
 	/**
@@ -203,6 +210,7 @@ export interface OpenTypeLayout {
 
 /** Layout produced from glyph data rather than written feature code. */
 export interface GeneratedLayout {
+	readonly ligatureCarets?: OpenTypeLayout["ligatureCarets"]
 	readonly kerning?: readonly LayoutKerningPair[]
 	readonly gposFeatures?: readonly {
 		readonly tag: string
@@ -331,6 +339,9 @@ export function withGeneratedLayout(
 		...layout,
 		...(gpos === undefined ? {} : { gpos }),
 		...(sets.length === 0 ? {} : { markFilteringSets: sets }),
+		...(generated.ligatureCarets === undefined
+			? {}
+			: { ligatureCarets: generated.ligatureCarets }),
 		...(generated.glyphClasses === undefined
 			? {}
 			: { glyphClasses: generated.glyphClasses }),
@@ -527,6 +538,7 @@ function classDefTable(classes: ReadonlyMap<number, number>): OTTable {
 // Validation
 
 interface LayoutContext {
+	readonly featureNameIds: ReadonlyMap<string, number> | undefined
 	readonly glyphCount: number
 	readonly markFilteringSetCount: number
 	readonly regionCount: number
@@ -613,6 +625,7 @@ function lookupTable(
 
 function layoutHeader<Lookup>(
 	table: LayoutTable<Lookup>,
+	featureNameIds: ReadonlyMap<string, number> | undefined,
 	lookups: (extension: boolean) => readonly OTTable[],
 ): Uint8Array {
 	// FeatureList and ScriptList records must be sorted by tag.
@@ -628,7 +641,12 @@ function layoutHeader<Lookup>(
 	for (const { feature } of order)
 		featureList.tag(feature.tag).offset16(
 			(() => {
-				const featureTable = new OTTable().u16(0).u16(feature.lookups.length)
+				const nameId = featureNameIds?.get(feature.tag)
+				const params =
+					nameId === undefined ? null : new OTTable().u16(0).u16(nameId)
+				const featureTable = new OTTable()
+					.offset16(params)
+					.u16(feature.lookups.length)
 				for (const lookup of feature.lookups) featureTable.u16(lookup)
 				return featureTable
 			})(),
@@ -865,7 +883,7 @@ function serializeGsubTable(
 	table.lookups.forEach((lookup, index) =>
 		checkGsubLookup(lookup, index, table.lookups.length, context),
 	)
-	return layoutHeader(table, (extension) =>
+	return layoutHeader(table, context.featureNameIds, (extension) =>
 		table.lookups.map((lookup) => {
 			const ext = extension ? 7 : undefined
 			switch (lookup.type) {
@@ -967,24 +985,28 @@ class ItemVariationStoreBuilder {
 	}
 }
 
+function variationIndex(
+	store: ItemVariationStoreBuilder,
+	deltas: readonly number[] | undefined,
+): OTTable | null {
+	if (
+		store.scalars !== undefined ||
+		deltas === undefined ||
+		deltas.every((delta) => Math.round(delta) === 0)
+	)
+		return null
+	const { outer, inner } = store.add(deltas)
+	return new OTTable().u16(outer).u16(inner).u16(0x8000)
+}
+
 function anchorTable(
 	anchor: LayoutAnchor,
 	store: ItemVariationStoreBuilder,
 ): OTTable {
-	const device = (deltas: readonly number[] | undefined): OTTable | null => {
-		if (
-			store.scalars !== undefined ||
-			deltas === undefined ||
-			deltas.every((delta) => Math.round(delta) === 0)
-		)
-			return null
-		const { outer, inner } = store.add(deltas)
-		return new OTTable().u16(outer).u16(inner).u16(0x8000)
-	}
 	const x = store.value(anchor.x, anchor.xDeltas)
 	const y = store.value(anchor.y, anchor.yDeltas)
-	const xDevice = device(anchor.xDeltas)
-	const yDevice = device(anchor.yDeltas)
+	const xDevice = variationIndex(store, anchor.xDeltas)
+	const yDevice = variationIndex(store, anchor.yDeltas)
 	if (xDevice === null && yDevice === null)
 		return new OTTable().u16(1).i16(x).i16(y)
 	return new OTTable().u16(3).i16(x).i16(y).offset16(xDevice).offset16(yDevice)
@@ -1346,7 +1368,7 @@ function serializeGposTable(
 	table.lookups.forEach((lookup, index) =>
 		checkGposLookup(lookup, index, table.lookups.length, context),
 	)
-	return layoutHeader(table, (extension) =>
+	return layoutHeader(table, context.featureNameIds, (extension) =>
 		table.lookups.map((lookup) => {
 			const ext = extension ? 9 : undefined
 			switch (lookup.type) {
@@ -1399,6 +1421,45 @@ function serializeGposTable(
 // ---------------------------------------------------------------------------
 // GDEF
 
+function ligatureCaretList(
+	layout: OpenTypeLayout,
+	context: LayoutContext,
+	store: ItemVariationStoreBuilder,
+) {
+	const entries = [...(layout.ligatureCarets ?? [])].sort(
+		(a, b) => a.glyph - b.glyph,
+	)
+	if (!entries.length) return null
+	const result = new OTTable()
+		.offset16(coverageTable(entries.map((e) => e.glyph)))
+		.u16(entries.length)
+	for (const [i, { glyph, positions }] of entries.entries()) {
+		checkGlyph(glyph, context, "GDEF.ligatureCarets")
+		if (!positions.length || entries[i - 1]?.glyph === glyph)
+			throw new RangeError("Expected one non-empty caret list per ligature.")
+		const ligature = new OTTable().u16(positions.length)
+		const resolved = positions
+			.map(({ x, xDeltas }) => {
+				if (xDeltas && xDeltas.length !== context.regionCount)
+					throw new RangeError(
+						"Caret deltas do not match the variation regions.",
+					)
+				return { coordinate: store.value(x, xDeltas), xDeltas }
+			})
+			.sort((a, b) => a.coordinate - b.coordinate)
+		for (const [index, { coordinate, xDeltas }] of resolved.entries()) {
+			if (resolved[index - 1]?.coordinate === coordinate)
+				throw new RangeError("Duplicate ligature caret position.")
+			const device = variationIndex(store, xDeltas)
+			const caret = new OTTable().u16(device ? 3 : 1).i16(coordinate)
+			if (device) caret.offset16(device)
+			ligature.offset16(caret)
+		}
+		result.offset16(ligature)
+	}
+	return result
+}
+
 function serializeGdefTable(
 	layout: OpenTypeLayout,
 	context: LayoutContext,
@@ -1416,15 +1477,17 @@ function serializeGdefTable(
 	for (const set of sets)
 		for (const glyph of set)
 			checkGlyph(glyph, context, "GDEF.markFilteringSets")
+	const carets = ligatureCaretList(layout, context, store)
 	const hasStore = store.data.length > 0
-	if (classes.size === 0 && sets.length === 0 && !hasStore) return undefined
+	if (classes.size === 0 && sets.length === 0 && !carets && !hasStore)
+		return undefined
 	const minor = hasStore ? 3 : sets.length > 0 ? 2 : 0
 	const header = new OTTable()
 		.u16(1)
 		.u16(minor)
 		.offset16(classes.size === 0 ? null : classDefTable(classes))
 		.offset16(null)
-		.offset16(null)
+		.offset16(carets)
 		.offset16(null)
 	if (minor >= 2) {
 		let markSets: OTTable | null = null
@@ -1448,6 +1511,8 @@ export interface SerializedLayout {
 }
 
 export interface SerializeLayoutContext {
+	/** Name IDs allocated by the surrounding SFNT writer. */
+	readonly featureNameIds?: ReadonlyMap<string, number>
 	/** For a static cut, fold each region into its anchor or pair value. */
 	readonly regionScalars?: readonly number[]
 	readonly glyphCount: number
@@ -1467,6 +1532,7 @@ export function serializeLayout(
 ): SerializedLayout {
 	const regionCount = layout.variationRegions?.length ?? 0
 	const validation: LayoutContext = {
+		featureNameIds: context.featureNameIds,
 		glyphCount: context.glyphCount,
 		markFilteringSetCount: layout.markFilteringSets?.length ?? 0,
 		regionCount,
@@ -1647,6 +1713,9 @@ export function remapLayoutGlyphs(
 						lookups: layout.gpos.lookups.map(gposLookup),
 					},
 				}),
+		...(layout.ligatureCarets === undefined
+			? {}
+			: { ligatureCarets: withGlyph(layout.ligatureCarets) }),
 		...(layout.glyphClasses === undefined
 			? {}
 			: { glyphClasses: withGlyph(layout.glyphClasses) }),

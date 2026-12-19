@@ -1275,5 +1275,8 @@ feature salt {
 
 # @glyphs feature ss01
 feature ss01 {
+  featureNames {
+    name "Alternate 4";
+  };
   sub four by four.ss01;
 } ss01;
