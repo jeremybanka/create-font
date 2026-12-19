@@ -1,5 +1,19 @@
 # create-font
 
+## 0.4.5
+
+### Patch Changes
+
+- 9d8921e: Static OTFs now identify their style in STAT. Export horizontal ligature carets from named anchors and English stylistic set labels from feature code. Segnavia includes insertion points for fi, fj, ft, tt and !? and labels ss01 “Alternate 4”.
+- 17c3797: Show the active face’s slant on the glyph canvas. Compare component centers and measure the lean between selected nodes or pairs of stroke edges.
+- Updated dependencies [9d8921e]
+- Updated dependencies [17c3797]
+  - @create-font/target@0.1.5
+  - @create-font/states@0.8.5
+  - @create-font/source@0.3.5
+  - @create-font/editor@0.10.5
+  - @create-font/glyphs-app@0.1.5
+
 ## 0.4.4
 
 ### Patch Changes

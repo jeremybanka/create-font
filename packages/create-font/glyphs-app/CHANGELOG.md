@@ -1,5 +1,13 @@
 # @create-font/glyphs-app
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies [9d8921e]
+  - @create-font/states@0.8.5
+  - @create-font/source@0.3.5
+
 ## 0.1.4
 
 ### Patch Changes
