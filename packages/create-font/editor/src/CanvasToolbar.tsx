@@ -29,7 +29,10 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 	const showNodes = useValue(workspace.ui.showNodes)
 	const metrics =
 		useValue(workspace.font.atoms.metrics) ?? workspace.document.metrics
-	const showPixels = useValue(workspace.ui.visualDebug)["pixel-preview"]
+	const debug = useValue(workspace.ui.visualDebug)
+	const showPixels = debug["pixel-preview"]
+	const showSlant = debug["slant-guides"]
+	const slant = useValue(workspace.ui.faceSlant)
 	const ppem = useValue(workspace.ui.pixelPpem)
 	const setPpem = useSetter(workspace.ui.pixelPpem)
 	const offset = useValue(workspace.ui.pixelOffset)
@@ -168,6 +171,19 @@ export function CanvasToolbar({ workspace }: CanvasToolbarProps) {
 						<small>{showMeasures ? "On" : "Off"}</small>
 					</button>
 				)}
+				{editingTextIndex !== null || showSlant ? (
+					<button
+						type="button"
+						data-slant
+						aria-label="Toggle slant guides"
+						aria-pressed={showSlant}
+						title="Face slant in degrees. Select two nodes or two pairs of stroke edges to compare their angle."
+						onClick={() => workspace.actions.toggleVisualDebug("slant-guides")}
+					>
+						<span>Slant guides</span>
+						<small>{Number(slant.toFixed(2))}°</small>
+					</button>
+				) : null}
 				{editingTextIndex !== null || showPixels ? (
 					<button
 						type="button"

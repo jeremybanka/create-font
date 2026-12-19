@@ -186,6 +186,12 @@ import {
 	shouldStartMomentaryPreview,
 } from "./momentary-preview.ts"
 import { useSetter, useValue } from "@atom.io/react"
+import {
+	guideLine,
+	referenceCenter,
+	selectedAxis,
+	slantSlope,
+} from "./slant-guides.ts"
 import { pixelCoverage, pixelGridPath, pixelWindow } from "./pixel-preview.ts"
 import { useCanvasTheme } from "./use-canvas-theme.ts"
 import { useElementSize } from "./use-element-size.ts"
@@ -464,6 +470,8 @@ export function GlyphCanvas({
 	const selectedRuleIds = useValue(workspace.ui.selectedRuleIds)
 	const setSelectedRuleIds = useSetter(workspace.ui.selectedRuleIds)
 	const visualDebug = useValue(workspace.ui.visualDebug)
+	const faceAngle = useValue(workspace.ui.faceSlant)
+	const guideComponents = useValue(workspace.ui.slantComponents)
 	const pixelPpem = useValue(workspace.ui.pixelPpem)
 	const pixelOffset = useValue(workspace.ui.pixelOffset)
 	const compatibilityOffsetPixels = useValue(
@@ -934,6 +942,15 @@ export function GlyphCanvas({
 	const inverseScale = 1 / worldScale
 	const showPixels =
 		visualDebug["pixel-preview"] && !momentaryPreview && layer !== null
+	const slant = visualDebug["slant-guides"] ? slantSlope(faceAngle) : null
+	const measured = slant === null ? null : selectedAxis(selectedPoints)
+	const reference =
+		slant === null
+			? null
+			: referenceCenter(
+					selectedPoints.length ? selectedPoints : allPoints,
+					slant,
+				)
 	const originX = editingPosition?.x
 	const baseline = editingPosition?.baseline
 	const grid = useMemo(
@@ -5617,6 +5634,73 @@ export function GlyphCanvas({
 											strokeWidth={2 * inverseScale}
 											listening={false}
 										/>
+									)}
+									{slant === null ? null : (
+										<Group name="slant-guides" listening={false}>
+											{guideComponents.map((component) => (
+												<Path
+													key={component.id}
+													name="slant-component"
+													data={component.path}
+													stroke={palette.outline}
+													strokeWidth={inverseScale}
+													fillEnabled={false}
+												/>
+											))}
+											{[
+												reference,
+												...guideComponents.map((c) =>
+													referenceCenter(c.points, slant),
+												),
+											].map((center, index) =>
+												center === null ? null : (
+													<Group key={index}>
+														<Line
+															name="face-slant"
+															points={guideLine(
+																center,
+																slant,
+																metrics.descender,
+																metrics.ascender,
+															)}
+															stroke={palette.guideStrong}
+															strokeWidth={1.5 * inverseScale}
+															dash={[6 * inverseScale, 4 * inverseScale]}
+														/>
+														<Circle
+															x={center.x}
+															y={center.y}
+															radius={3 * inverseScale}
+															fill={palette.guideStrong}
+														/>
+													</Group>
+												),
+											)}
+											{measured === null ? null : (
+												<Group>
+													<Line
+														name="selected-axis"
+														points={guideLine(
+															measured.low,
+															measured.slope,
+															metrics.descender,
+															metrics.ascender,
+														)}
+														stroke={palette.accent}
+														strokeWidth={1.5 * inverseScale}
+													/>
+													<Text
+														name="selected-angle"
+														x={measured.high.x + 12 * inverseScale}
+														y={measured.high.y + 24 * inverseScale}
+														scaleY={-1}
+														text={measured.angle.toFixed(1) + "°"}
+														fontSize={12 * inverseScale}
+														fill={palette.accent}
+													/>
+												</Group>
+											)}
+										</Group>
 									)}
 									{showNodes
 										? anchors.map((anchor) => {
