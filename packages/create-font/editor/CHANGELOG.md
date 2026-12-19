@@ -1,5 +1,14 @@
 # @create-font/editor
 
+## 0.10.5
+
+### Patch Changes
+
+- 17c3797: Show the active face’s slant on the glyph canvas. Compare component centers and measure the lean between selected nodes or pairs of stroke edges.
+- Updated dependencies [9d8921e]
+  - @create-font/target@0.1.5
+  - @create-font/states@0.8.5
+
 ## 0.10.4
 
 ### Patch Changes

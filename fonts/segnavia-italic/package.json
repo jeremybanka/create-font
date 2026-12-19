@@ -1,6 +1,6 @@
 {
 	"name": "@librefonts/segnavia-italic",
-	"version": "0.2.2",
+	"version": "0.2.3",
 	"private": true,
 	"description": "Italic sources for @librefonts/segnavia",
 	"license": "(MPL-2.0 OR OFL-1.1)"

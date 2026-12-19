@@ -1,5 +1,11 @@
 # @librefonts/manufab
 
+## 0.1.3
+
+### Patch Changes
+
+- 9d8921e: Static OTFs now identify their style in STAT. Export horizontal ligature carets from named anchors and English stylistic set labels from feature code. Segnavia includes insertion points for fi, fj, ft, tt and !? and labels ss01 “Alternate 4”.
+
 ## 0.1.2
 
 ### Patch Changes
