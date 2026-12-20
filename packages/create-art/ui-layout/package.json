@@ -47,7 +47,7 @@
 		"test:watch": "vp test watch"
 	},
 	"dependencies": {
-		"elysia": "1.4.33",
+		"elysia": "1.4.34",
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
