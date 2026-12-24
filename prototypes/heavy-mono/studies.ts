@@ -1,8 +1,9 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|weight|latest|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|alphabet|options|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
 import { barredArms, draft5, drawDraft5, notchedArms } from "./draft-5.ts"
+import { draft6, drawDraft6, shapes6, us } from "./draft-6.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -230,6 +231,40 @@ const sheets: Record<string, () => string> = {
 				),
 			)
 			.join(""),
+	alphabet: () => {
+		const rows = ["abcdefghi", "jklmnopqr", "stuvwxyz"]
+		const text = "quickbrownfoxjumpsoverthelazydog"
+		return `<section><h2>Draft 6</h2>${rows
+			.map((row) => svg(draft6, row, 250))
+			.join(
+				"<br>",
+			)}<br>${svg(draft6, text, 68)}<br>${svg(draft6, text, 32)}${svg(
+			draft6,
+			text,
+			18,
+		)}</section>`
+	},
+	options: () =>
+		(
+			[
+				["u with square corners", { u: us.square }, "uvnuyou", "vulturevuing"],
+				["u with a cut", { u: us.cut }, "uvnuyou", "vulturevuing"],
+				["u as a turned n", { u: us.notched }, "uvnuyou", "vulturevuing"],
+				["m with a short middle", { middle: 224 }, "mnwmumx", "minimumwarm"],
+				["m with even legs", { middle: 0 }, "mnwmumx", "minimumwarm"],
+				["y with a cut cup, c with arms of 270", {}, "yugycce", "cycleoccupy"],
+				[
+					"y with a square cup, c with arms of 224",
+					{ cup: 30, arm: 224 },
+					"yugycce",
+					"cycleoccupy",
+				],
+			] as const
+		)
+			.map(([label, change, big, text]) =>
+				lines(label, drawDraft6({ ...shapes6, ...change }), big, text),
+			)
+			.join(""),
 	weight: () =>
 		(
 			[
@@ -285,7 +320,7 @@ const sheets: Record<string, () => string> = {
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
 	throw new Error(
-		"usage: node studies.ts <a|l|opening|o|g|v|k|weight|latest|corners|family>",
+		"usage: node studies.ts <a|l|opening|o|g|v|k|alphabet|options|weight|latest|corners|family>",
 	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}

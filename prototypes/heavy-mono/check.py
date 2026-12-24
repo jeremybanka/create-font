@@ -32,13 +32,19 @@ def flat(nodes):
 def ours(ch):
     cs = list(contours(ch)); s = Polygon(cs[0][1]); assert s.is_valid, ch
     for k, n in cs[1:]:
-        h = Polygon(n if k == "poly" else flat(n)); assert h.is_valid, ch; assert s.contains(h), ch; s = s.difference(h)
+        h = Polygon(n if k == "poly" else flat(n)); assert h.is_valid, ch
+        if s.disjoint(h): s = s.union(h); continue
+        assert s.contains(h), ch; s = s.difference(h)
     return s
+def layer(name):
+    g = json.load(open(glob.glob(f"{src}/glyph%3A{name}~*.json")[0]))
+    return [l for l in g["layers"] if "75A0" in l["masterId"]][0]
 def theia(ch):
-    g = json.load(open(glob.glob(f"{src}/glyph%3A{ch}~*.json")[0]))
-    lay = [l for l in g["layers"] if "75A0" in l["masterId"]][0]
+    lay = layer(ch)
+    if lay.get("components"):
+        return unary_union([affinity.translate(theia(c["glyphId"].removeprefix("glyph:")), c["x"], c["y"]) for c in lay["components"]])
     ps = sorted((Polygon(flat(c["points"])).buffer(0) for c in lay["contours"]), key=lambda p: -p.area)
-    if ch not in "ogd": return unary_union(ps)
+    if ch not in "ogdbpq": return unary_union(ps)
     inner = [p for p in ps[1:] if ps[0].buffer(1).contains(p) and p.area > .5*ps[0].area]
     rest = [p for p in ps[1:] if not any(p is q for q in inner)]
     return unary_union([ps[0].difference(unary_union(inner))]+rest)
@@ -66,7 +72,8 @@ print("letter  Theia skeleton inside ink   ink in x-band   thinnest ink   where 
 for c, s in shapes.items():
     sk = theia(c); miss = sk.difference(s.buffer(1))
     band = s.intersection(box(0, 0, 1000, 864)).area/864000
-    thin = next((2*r for r in range(20, 300, 3) if s.buffer(-r).geom_type != "Polygon" or s.buffer(-r).is_empty), None)
+    parts = lambda g: len(getattr(g, "geoms", [g]))
+    thin = next((2*r for r in range(20, 300, 3) if s.buffer(-r).is_empty or parts(s.buffer(-r)) != parts(s)), None)
     where = [[round(v) for v in g.bounds] for g in getattr(miss, "geoms", [miss]) if g.area > 400]
     print(f"  {c}        {100*(1-miss.area/sk.area):5.1f}%              {band:.3f}         {thin}      {where}")
 word = [affinity.translate(shapes[c], i*1000) for i, c in enumerate(WORD)]

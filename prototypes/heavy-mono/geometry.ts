@@ -11,6 +11,8 @@ export interface Draft {
 	/** Cut on terminals and other near-square corners without their own. */
 	readonly nip: number
 	readonly outlines: Readonly<Record<string, readonly Vertex[]>>
+	/** Second, separate shapes, by letter. */
+	readonly dots?: Readonly<Record<string, readonly Vertex[]>>
 	/** Named sets of closed counters, by letter. */
 	readonly counters: Readonly<Record<string, Readonly<Record<string, Counter>>>>
 }
@@ -80,6 +82,11 @@ export function contours(
 	const outside: Contour = {
 		kind: "polygon",
 		points: wind(points(outline), "clockwise"),
+	}
+	const dot = draft.dots?.[letter]
+	if (dot !== undefined) {
+		const points = wind(chamfer(dot, draft.nip), "clockwise")
+		return [outside, { kind: "polygon", points }]
 	}
 	const counter = draft.counters[counters]?.[letter]
 	if (counter === undefined) return [outside]

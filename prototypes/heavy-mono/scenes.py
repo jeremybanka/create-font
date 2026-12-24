@@ -1,6 +1,6 @@
 """Paints a draft on worn concrete and renders it in perspective.
 
-usage: node draw.ts 5 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
+usage: node draw.ts 6 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
 
 Needs numpy, pillow and scipy."""
 import json, sys
@@ -20,6 +20,10 @@ def noise(h, w, low, high, beta=2.0, stretch=1.0):
     amp = np.where((f > 1 / high) & (f < 1 / low), np.maximum(f, 1e-9) ** (-beta / 2), 0)
     n = fft.irfft2(fft.rfft2(rng.standard_normal((h, w), np.float32), workers=2) * amp.astype(np.float32), (h, w), workers=2)
     return (n / n.std()).astype(np.float32)
+
+def solid(points):
+    """Outsides run clockwise, counters the other way."""
+    return sum(x * v - u * y for (x, y), (u, v) in zip(points, points[1:] + points[:1])) < 0
 
 class Surface:
     """A painted concrete rectangle, `w` by `h` metres."""
@@ -77,8 +81,8 @@ class Surface:
 
     def text(self, text, x, baseline, cell, tall=1.0):
         s = cell / 1000
-        return self.polygons([([(x + i * cell + px * s, baseline - py * s * tall) for px, py in c["points"]], j == 0)
-            for i, ch in enumerate(text) if ch != " " for j, c in enumerate(LETTERS[ch])])
+        return self.polygons([([(x + i * cell + px * s, baseline - py * s * tall) for px, py in c["points"]], solid(c["points"]))
+            for i, ch in enumerate(text) if ch != " " for c in LETTERS[ch]])
 
     def rect(self, x0, y0, x1, y1): return self.polygons([([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], True)])
 
@@ -230,9 +234,9 @@ def floor(s, x, z): return Plane(s, (x, 0, z), (1, 0, 0), (0, 0, 1))
 
 def scene_set():
     s = Surface(9.0, 5.6, 400, seams=(3.0, 1.87), cracks=5)
-    s.paint(s.rect(0, 2.86, 9.0, 5.6), YELLOW, wear=0.10, scuff=0.28)
-    s.paint(s.text("adeghk", 0.36, 2.16, 1.38), YELLOW, wear=0.07, scuff=0.3, drips=14)
-    s.paint(s.text("lnosvw", 0.36, 4.86, 1.38), BLACK, wear=0.08, scuff=0.1, drips=10)
+    s.paint(s.rect(0, 1.9, 9.0, 3.74), YELLOW, wear=0.10, scuff=0.28)
+    s.paint(s.text("abcdefghi", 0.315, 1.45, 0.93) + s.text("stuvwxyz", 0.78, 5.18, 0.93), YELLOW, wear=0.06, scuff=0.28, drips=14)
+    s.paint(s.text("jklmnopqr", 0.315, 3.31, 0.93), BLACK, wear=0.06, scuff=0.1, drips=10)
     s.grime(0.42, streaks=0.5, low=0.35, rust=[(0.6, 0.47, 1.4), (8.4, 2.34, 1.3)])
     return dict(planes=[Plane(s, (-4.5, 5.6, 0), (1, 0, 0), (0, -1, 0))], eye=(0, 2.8, 9), look=(0, 2.8, 0), fov=51.5, ambient=(0.34, 0.37, 0.42),
         lights=[dict(at=(-6, 8.5, 3.0), color=(105, 98, 86), size=0.3)], haze=0.0, exposure=1.15)

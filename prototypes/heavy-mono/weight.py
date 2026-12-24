@@ -1,6 +1,6 @@
 """Reports how dark each letter of a draft looks in text.
 
-usage: node draw.ts 5 cut | python weight.py
+usage: node draw.ts 6 cut | python weight.py
 
 Needs numpy, pillow and scipy."""
 import json, sys
@@ -13,11 +13,12 @@ SCALE = 4  # font units per pixel
 def raster(contours):
     image = Image.new("L", (1000 // SCALE, 1720 // SCALE), 0)
     draw = ImageDraw.Draw(image)
-    for i, contour in enumerate(contours):
+    for contour in contours:
         if contour["kind"] != "polygon":
             sys.exit("weight.py only reads the cut counters")
         points = [(x / SCALE, (1280 - y) / SCALE) for x, y in contour["points"]]
-        draw.polygon(points, fill=0 if i else 255)
+        counter = sum(x * v - u * y for (x, y), (u, v) in zip(points, points[1:] + points[:1])) < 0
+        draw.polygon(points, fill=0 if counter else 255)
     return np.array(image) > 128
 
 def measure(glyph, n):

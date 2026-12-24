@@ -12,6 +12,7 @@ after Cincinnati's Crosley Tower.
 - **Draft 3** keeps the slotted counters and divides space by the rules below.
 - **Draft 4** opens up the two-stem letters and follows the corner rules below.
 - **Draft 5** adds `w` and `k`, makes `v` a cup, and lightens `l`.
+- **Draft 6** adds the other 14 letters and completes the lowercase.
 
 ## How Helghast letters divide space
 
@@ -50,6 +51,18 @@ Draft 4 uses a nip of 30, a cut of 240 and an inside echo of 60. `h`, `n`,
 `study-v.png` and `study-k.png` show the options. The `u` on the `v` sheet is
 a stand-in to compare against, not a drawn letter.
 
+## The rest of the lowercase
+
+- `b` and `q` are half turns of each other, apart from the length of the stem.
+  So are `d` and `p`.
+- `m` keeps Theia's short middle, and `i`, `j`, `r` and `t` keep its flags and
+  feet. `u` is square, so that the big cut belongs to `v`.
+- Dots and the hook of `f` sit one slot above the x-height.
+- `f`, `r` and `t` have thinner stems, because a bar crosses them.
+
+`study-alphabet.png` shows the set and `study-options.png` the options for `u`,
+`m`, `y` and `c`.
+
 ## Optical weight
 
 `weight.py` sets each letter among `n`s, blurs the line and reports the darkest
@@ -61,11 +74,10 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 ## In use
 
 `scenes.py` paints a draft on concrete, wears it down and renders it in
-perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. They
-only use words the drawn letters can spell. From the repository root:
+perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 5 cut |
+node prototypes/heavy-mono/draw.ts 6 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
