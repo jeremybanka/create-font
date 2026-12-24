@@ -1,6 +1,7 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
+import { draft4, drawDraft4 } from "./draft-4.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -81,6 +82,31 @@ const l = (cap: number): Vertex[] => [
 	[30, 1152 - cap],
 ]
 
+/** Marks each corner: red for a cut, orange for its echo, blue for the rest. */
+function corners(draft: Draft): string {
+	return [...WORD]
+		.flatMap((letter, index) => {
+			const counter = draft.counters["cut"]?.[letter]
+			const slot = counter && "slot" in counter ? counter.slot : []
+			return [...draft.outlines[letter]!, ...slot].map(([x, y, cut]) => {
+				if (cut === 0 || cut === undefined || cut === draft.nip) return ""
+				const echo = cut === 60 && draft === draft4
+				const color = cut >= 200 ? "#e4002b" : echo ? "#f2900c" : "#1769ff"
+				return `<circle cx="${x + index * 1000}" cy="${1200 - y}" r="${
+					30 + cut / 5
+				}" fill="none" stroke="${color}" stroke-width="16"/>`
+			})
+		})
+		.join("")
+}
+
+const setting = (label: string, draft: Draft) =>
+	`<section><h2>${label}</h2>${svg(draft, WORD, 215)}<br>${svg(
+		draft,
+		"hndgo",
+		100,
+	)}${svg(draft, WORD, 60)}${svg(draft, WORD, 32)}${svg(draft, WORD, 18)}</section>`
+
 const sheets: Record<string, () => string> = {
 	a: () =>
 		row("1. Draft 2: wedge and a pinched bowl", "a", draft2) +
@@ -109,19 +135,71 @@ const sheets: Record<string, () => string> = {
 		[272, 340, 400, 460]
 			.map((cap) => row(`Flag and foot ${cap}`, "l", vary("l", l(cap))))
 			.join(""),
+	opening: () =>
+		[104, 180, 220, 280]
+			.map((width) =>
+				setting(
+					`Openings ${width}, stems ${470 - width / 2}`,
+					drawDraft4(width),
+				),
+			)
+			.join(""),
+	o: () =>
+		[draft4.nip, 110, 150, 240]
+			.map((corner) =>
+				setting(`Corners of o: ${corner}`, drawDraft4(220, corner)),
+			)
+			.join(""),
+	g: () =>
+		setting(
+			"Nicked ear",
+			drawDraft4(220, 240, [
+				[584, 864, 0],
+				[760, 1040],
+				[970, 1040],
+				[970, 968, 0],
+				[884, 882, 0],
+				[884, 846, 0],
+				[970, 760, 0],
+			]),
+		) +
+		setting(
+			"Leaning ear, one notch",
+			drawDraft4(220, 240, [
+				[500, 864, 0],
+				[676, 1040],
+				[970, 1040],
+				[794, 864, 0],
+				[970, 864],
+			]),
+		) +
+		setting("Ear flush with the bowl", draft4),
+	corners: () =>
+		[draft3, draft4]
+			.map(
+				(draft, index) =>
+					`<section><h2>Draft ${index + 3}</h2>${svg(
+						draft,
+						WORD,
+						230,
+						corners(draft),
+					)}</section>`,
+			)
+			.join(""),
 	family: () =>
-		["aes", "hnd", "dog", "gl", WORD]
+		["hnd", "dog", "aes", "gl", WORD]
 			.map((text) => {
 				const height = text === WORD ? 215 : 330
-				return `<section><h2>Draft 2, then draft 3</h2>${svg(draft2, text, height)}${
+				return `<section><h2>Draft 3, then draft 4</h2>${svg(draft3, text, height)}${
 					text === WORD ? "<br>" : ""
-				}${svg(draft3, text, height)}</section>`
+				}${svg(draft4, text, height)}</section>`
 			})
 			.join(""),
 }
 
 const sheet = sheets[process.argv[2] ?? ""]
-if (sheet === undefined) throw new Error("usage: node studies.ts <a|l|family>")
+if (sheet === undefined)
+	throw new Error("usage: node studies.ts <a|l|opening|o|g|corners|family>")
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}
 body{margin:24px;width:1560px;background:#fff}svg{margin-right:28px;overflow:visible}

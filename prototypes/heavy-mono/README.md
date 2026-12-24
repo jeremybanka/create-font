@@ -10,6 +10,7 @@ after Cincinnati's Crosley Tower.
   one big cut each except in o and v. It has two sets of closed counters, `round` and `cut`.
 
 - **Draft 3** keeps the slotted counters and divides space by the rules below.
+- **Draft 4** opens up the two-stem letters and follows the corner rules below.
 
 ## How Helghast letters divide space
 
@@ -23,8 +24,22 @@ Measured on Bradley Stewart's Helghan Sans, as shares of the glyph:
 
 Draft 3 applies these to `a`, `e` and `s`, and the slot width to `d`, `g` and
 `o`. The sloped arm of Theia's `a` and the bar of its `e` become the big cut.
-`study-a.png`, `study-l.png` and `study-family.png` show the options, printed
-by `studies.ts`.
+`study-a.png` and `study-l.png` show the options. `studies.ts` prints every
+study sheet.
+
+## How Helghast letters turn corners
+
+- There are two kinds of corner: one small nip, used on every square corner,
+  and one long diagonal cut. Nothing sits between them.
+- A wide opening answers the outside cut with a parallel cut inside. A narrow
+  slot doesn't. It ends in two even nips and never comes to a point.
+- A notch ends in a short flat, not a crease.
+- Two-stem letters have thin stems and wide openings, so they carry less ink
+  than letters with three bars.
+
+Draft 4 uses a nip of 30, a cut of 240 and an inside echo of 60. `h`, `n`,
+`d`, `g` and `o` share one opening, 220 wide. `study-opening.png`,
+`study-o.png`, `study-g.png` and `study-corners.png` show the options.
 
 ## Files
 
