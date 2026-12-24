@@ -92,11 +92,19 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 ## In use
 
 `scenes.py` paints a draft on concrete, wears it down and renders it in
-perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
+perspective. Its scenes are `set`, `slow`, `bay`, `nogo`, `weld`, `notice` and `code`,
+and you can give them other words. From the repository root:
 
 ```sh
 node prototypes/heavy-mono/draw.ts 21 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
+```
+
+To paint a built font instead:
+
+```sh
+python3 prototypes/heavy-mono/letters.py fonts/ferox/dist/ferox.ttf |
+	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png 1 hazard fuel jets
 ```
 
 ## Weight and angularity across the alphabet
@@ -283,4 +291,5 @@ node prototypes/heavy-mono/draw.ts 2 round |
 Draft 21 became the font [Ferox](../../fonts/ferox/). `ferox/` draws the glyphs
 that Theia has and draft 21 lacks, and `ferox/write.ts` writes the font's glyphs.
 The dots of `i` and `j` have changed since: they are as high as Ferox's other accents.
-Its `j` and `y` stand on the foot of `g`, mirrored.
+Its `j` and `y` stand on the foot of `g`, mirrored. Its `z` is three bars on two
+short spines, so the middle bar is its crossbar.

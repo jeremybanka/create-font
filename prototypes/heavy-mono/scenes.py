@@ -1,6 +1,10 @@
 """Paints a draft on worn concrete and renders it in perspective.
 
-usage: node draw.ts 21 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
+usage: node draw.ts 21 cut | python scenes.py <set|slow|bay|nogo|weld|notice|code> <out.png> [scale] [word ...]
+
+Words replace those of the scene, in the order of its parameters. letters.py
+reads the outlines of a built font instead. `code` takes a picture of text,
+white on black, so that ligatures can be set elsewhere.
 
 Needs numpy, pillow and scipy."""
 import json, sys
@@ -83,6 +87,12 @@ class Surface:
         s = cell / 1000
         return self.polygons([([(x + i * cell + px * s, baseline - py * s * tall) for px, py in c["points"]], solid(c["points"]))
             for i, ch in enumerate(text) if ch != " " for c in LETTERS[ch]])
+
+    def picture(self, path, x, y, w):
+        """Places a white on black picture, `w` metres wide."""
+        image = Image.open(path).convert("L"); W = round(w * self.ppm); H = round(W * image.height / image.width)
+        mask = Image.new("L", self.shape[::-1]); mask.paste(image.resize((W, H), Image.LANCZOS), (round(x * self.ppm), round(y * self.ppm)))
+        return np.asarray(mask, np.float32) / 255
 
     def rect(self, x0, y0, x1, y1): return self.polygons([([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], True)])
 
@@ -232,31 +242,49 @@ def render(scene, out, scale):
 
 def floor(s, x, z): return Plane(s, (x, 0, z), (1, 0, 0), (0, 0, 1))
 
-def scene_set(rows=("abcdefghi", "jklmnopqr", "stuvwxyz")):
+def scene_set(*rows):
+    rows = rows or ("abcdefghi", "jklmnopqr", "stuvwxyz")
     s = Surface(9.0, 5.6, 400, seams=(3.0, 1.87), cracks=5)
     s.paint(s.rect(0, 1.9, 9.0, 3.74), YELLOW, wear=0.10, scuff=0.28)
     s.paint(s.text(rows[0], 0.315, 1.45, 0.93) + s.text(rows[2], (9 - 0.93 * len(rows[2])) / 2, 5.18, 0.93), YELLOW, wear=0.06, scuff=0.28, drips=14)
     s.paint(s.text(rows[1], 0.315, 3.31, 0.93 * 9 / max(9, len(rows[1]))), BLACK, wear=0.06, scuff=0.1, drips=10)
     s.grime(0.42, streaks=0.5, low=0.35, rust=[(0.6, 0.47, 1.4), (8.4, 2.34, 1.3)])
+    return flat(s)
+
+def scene_capitals(): return scene_set("ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ")
+
+def scene_digits(): return scene_set("SECTOR 7", "0123456789", "No Entry!")
+
+def scene_marks(): return scene_set(".,:;!?'\"“", "()[]{}<>/", "*#$%&@+=~")
+
+def flat(s, **scene):
+    """Looks straight at a wall 9 metres wide."""
     return dict(planes=[Plane(s, (-4.5, 5.6, 0), (1, 0, 0), (0, -1, 0))], eye=(0, 2.8, 9), look=(0, 2.8, 0), fov=51.5, ambient=(0.34, 0.37, 0.42),
-        lights=[dict(at=(-6, 8.5, 3.0), color=(105, 98, 86), size=0.3)], haze=0.0, exposure=1.15)
+        lights=[dict(at=(-6, 8.5, 3.0), color=(105, 98, 86), size=0.3)], haze=0.0, exposure=1.15) | scene
 
-def scene_capitals(): return scene_set(("ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ"))
+def scene_notice(*lines):
+    s = Surface(9.0, 5.6, 400, seams=(3.0, 1.87), cracks=5); y = 0.3
+    for i, line in enumerate(lines or ("DANGER", "keep clear")):
+        cell = min(0.98, 8.3 / len(line)); x = (9 - cell * len(line)) / 2; base = y + 1.5 * cell
+        if i == 0: s.paint(s.rect(0, 0, 9, base + 0.32), YELLOW, wear=0.10, scuff=0.28)
+        s.paint(s.text(line, x, base, cell), YELLOW if i else BLACK, wear=0.025 if i else 0.06, scuff=0.12 if i else 0.1, drips=10); y = base + (0.32 if i == 0 else 0.26 * cell)
+    s.grime(0.42, streaks=0.5, low=0.35, rust=[(0.5, 0.3, 1.4), (8.5, 2.3, 1.3)]); return flat(s)
 
-def scene_digits(): return scene_set(("SECTOR 7", "0123456789", "No Entry!"))
+def scene_code(path):
+    s = Surface(9.0, 5.6, 400, seams=(3.0, 1.87), cracks=5)
+    s.paint(s.rect(0.25, 0.25, 8.75, 5.35), BLACK, wear=0.07, scuff=0.1); s.paint(s.picture(path, 0.5, 0.5, 8.0), YELLOW, wear=0.02, scuff=0.14, drips=6)
+    s.grime(0.4, streaks=0.5, low=0.35, rust=[(0.6, 0.47, 1.4), (8.4, 2.34, 1.3)]); return flat(s)
 
-def scene_marks(): return scene_set((".,:;!?'\"“", "()[]{}<>/", "*#$%&@+=~"))
-
-def scene_slow():
+def scene_slow(ground="slow", sign="eleven"):
     s = Surface(9, 15, 230, seams=(4.5, 5), cracks=9, tone=0.2, holes=False)
     xx = (np.arange(s.shape[1]) / 230)[None]; lanes = np.exp(-((xx - 2.9) / 0.5) ** 2) + np.exp(-((xx - 4.5) / 0.5) ** 2) - 0.35
-    s.paint(s.text("slow", 1.3, 11.6, 1.6, tall=2.4), YELLOW, wear=0.13, scuff=0.35, traffic=np.broadcast_to(lanes, s.shape))
+    s.paint(s.text(ground, 1.3, 11.6, 1.6, tall=2.4), YELLOW, wear=0.13, scuff=0.35, traffic=np.broadcast_to(lanes, s.shape))
     for x in (0.25, 8.05):
         s.paint(s.rect(x, 0, x + 0.7, 15), YELLOW, wear=0.12, scuff=0.35)
         t = s.polygons([([(x, y), (x + 0.7, y - 0.7), (x + 0.7, y - 0.25), (x, y + 0.45)], True) for y in np.arange(-0.5, 16.5, 0.9)]); s.paint(t, BLACK, wear=0.12, scuff=0.1)
     s.tyres([(2.7, 3.1, 0.3), (4.4, 4.5, 0.3), (3.5, 2.5, 0.24)], 0.72); s.grime(0.5); s.puddles(1.5)
     wall = Surface(9, 5, 180, seams=(3, 1.67), cracks=2, tone=0.22)
-    wall.paint(wall.text("eleven", 1.65, 3.0, 0.95), YELLOW, wear=0.09, scuff=0.3, drips=10); wall.grime(0.5, streaks=0.7, low=0.7)
+    wall.paint(wall.text(sign, 1.65, 3.0, 0.95), YELLOW, wear=0.09, scuff=0.3, drips=10); wall.grime(0.5, streaks=0.7, low=0.7)
     def panes(y, z):
         q = np.abs((z / 3.4) % 1 - 0.5); return (1 - smooth(q, 0.36, 0.365)) * smooth(y, 0.95, 0.97) * (1 - smooth(y, 4.3, 4.32)) * smooth(np.abs((z / 0.62) % 1 - 0.5), 0.02, 0.035) * smooth(np.abs((y / 0.93) % 1 - 0.5), 0.02, 0.035)
     def windows(p, l):
@@ -267,17 +295,17 @@ def scene_slow():
     return dict(planes=[floor(s, -4.5, -11), Plane(wall, (-4.5, 5, -11), (1, 0, 0), (0, -1, 0)), Plane(left, (-4.5, 5, 4), (0, 0, -1), (0, -1, 0)), Plane(right, (4.5, 5, -11), (0, 0, 1), (0, -1, 0), glow=lambda a, b: (panes(5 - b, a - 11), (2.2, 2.1, 1.9)), solid=False), Plane(roof, (-4.5, 5, 4), (1, 0, 0), (0, 0, -1))],
         eye=(0.4, 2.35, 3.9), look=(-0.3, 0.7, -3.6), fov=74, roll=0.015, ambient=(0.27, 0.295, 0.34), lights=[dict(sun=(0.8, 0.46, -0.12), color=(2.3, 1.95, 1.45), mask=windows), dict(at=(0, 4.8, -7.5), color=(15, 16, 17), size=0.6)], haze=0.022, mist=(0.12, 0.12, 0.115), exposure=1.3)
 
-def scene_bay():
+def scene_bay(side="engage", end="load", lane="hold"):
     left = Surface(12, 4.2, 240, seams=(3, 1.4), cracks=5, tone=0.25)
     left.paint(left.rect(0, 1.0, 12, 3.1), YELLOW, wear=0.13, scuff=0.3)
-    left.paint(left.text("engage", 3.1, 2.62, 1.36), BLACK, wear=0.07, scuff=0.1, drips=12); left.paint(left.hazard(0, 3.82, 12, 4.2, 0.6), YELLOW, wear=0.28, scuff=0.4)
+    left.paint(left.text(side, 3.1, 2.62, 1.36), BLACK, wear=0.07, scuff=0.1, drips=12); left.paint(left.hazard(0, 3.82, 12, 4.2, 0.6), YELLOW, wear=0.28, scuff=0.4)
     left.grime(0.5, streaks=0.65, low=0.75, rust=[(0.6, 0.35, 1.5), (6.6, 0.35, 1.7), (11.4, 0.35, 1.4)])
     back = Surface(6, 4.2, 260, seams=(3, 1.4), cracks=2, tone=0.23)
-    back.paint(back.rect(0.8, 0.7, 5.2, 4.2), BLACK, wear=0.12, scuff=0.1); back.paint(back.text("load", 1.08, 2.55, 0.96), YELLOW, wear=0.06, scuff=0.3, drips=8)
+    back.paint(back.rect(0.8, 0.7, 5.2, 4.2), BLACK, wear=0.12, scuff=0.1); back.paint(back.text(end, 1.08, 2.55, 0.96), YELLOW, wear=0.06, scuff=0.3, drips=8)
     back.paint(back.hazard(0.8, 3.3, 5.2, 3.8, 0.7), YELLOW, wear=0.16, scuff=0.4); back.grime(0.45, streaks=0.6, low=0.6)
     ground = Surface(6, 12, 230, seams=(3, 4), cracks=7, tone=0.17, holes=False)
     ground.paint(ground.rect(0.55, 0, 0.75, 12), YELLOW, wear=0.25, scuff=0.45); ground.paint(ground.rect(5.25, 0, 5.45, 12), YELLOW, wear=0.25, scuff=0.45)
-    ground.paint(ground.text("hold", 1.32, 8.6, 0.84, tall=1.9), YELLOW, wear=0.09, scuff=0.35)
+    ground.paint(ground.text(lane, 1.32, 8.6, 0.84, tall=1.9), YELLOW, wear=0.09, scuff=0.35)
     ground.tyres([(2.1, 2.5, 0.26), (3.9, 4.0, 0.26)], 0.65); ground.grime(0.5); ground.puddles(1.35)
     right = Surface(12, 4.2, 150, seams=(3, 1.4), cracks=4, tone=0.22); right.grime(0.6, streaks=0.7, low=0.7)
     roof = Surface(6, 12, 90, seams=(3, 1.5), cracks=0, tone=0.15, holes=False)
@@ -285,7 +313,7 @@ def scene_bay():
         eye=(2.2, 1.6, -0.2), look=(-1.3, 1.5, -6), fov=80, roll=-0.015, ambient=(0.13, 0.15, 0.18),
         lights=[dict(at=(0.4, 4.25, z), color=c, size=0.08) for z, c in ((-3.4, (14, 11.5, 8)), (-7, (3, 2.6, 2)), (-10.4, (13, 13.5, 14)))], haze=0.028, mist=(0.055, 0.06, 0.065), exposure=1.45)
 
-def scene_nogo():
+def scene_nogo(near="no", far_side="go"):
     def side(word, seed):
         s = Surface(2.6, 2.6, 640, cracks=3, tone=0.27)
         s.paint(s.rect(0, 0.42, 2.6, 2.0), YELLOW, wear=0.15, scuff=0.3); s.paint(s.text(word, 0.13, 1.72, 1.17), BLACK, wear=0.11, scuff=0.1, drips=6)
@@ -293,17 +321,17 @@ def scene_nogo():
     c = np.sqrt(0.5) * 2.6; top = Surface(2.6, 2.6, 120, cracks=1); g = Surface(14, 14, 190, seams=(3.5, 3.5), cracks=10, tone=0.17, holes=False)
     g.tyres([(5, 3.2, 0.3), (10.4, 11.6, 0.3)], 0.6); g.grime(0.55); g.puddles(0.7)
     far = Surface(14, 6, 110, seams=(3.5, 1.5), cracks=4, tone=0.2); far.paint(far.rect(0, 4.6, 14, 5.3), YELLOW, wear=0.25, scuff=0.4); far.grime(0.6, streaks=0.8, low=0.7)
-    return dict(planes=[Plane(side("no", 0.5), (-c, 2.6, -c), (1, 0, 1), (0, -1, 0)), Plane(side("go", 2.2), (0, 2.6, 0), (1, 0, -1), (0, -1, 0)), Plane(top, (-c, 2.6, -c), (1, 0, -1), (1, 0, 1)), floor(g, -7, -8), Plane(far, (-7, 6, -6.5), (1, 0, 0), (0, -1, 0))],
+    return dict(planes=[Plane(side(near, 0.5), (-c, 2.6, -c), (1, 0, 1), (0, -1, 0)), Plane(side(far_side, 2.2), (0, 2.6, 0), (1, 0, -1), (0, -1, 0)), Plane(top, (-c, 2.6, -c), (1, 0, -1), (1, 0, 1)), floor(g, -7, -8), Plane(far, (-7, 6, -6.5), (1, 0, 0), (0, -1, 0))],
         eye=(-0.35, 1.15, 4.1), look=(0, 1.22, 0), fov=58, roll=0.02, ambient=(0.2, 0.23, 0.29), void=(0.05, 0.056, 0.064),
         lights=[dict(at=(-5.5, 5.5, 4.5), color=(88, 76, 58), size=0.5), dict(at=(5.5, 4, 2.0), color=(9, 12, 17), size=1)], haze=0.05, mist=(0.055, 0.062, 0.07), exposure=1.2)
 
-def scene_weld():
+def scene_weld(word="weld"):
     s = Surface(14.0, 4.4, 370, seams=(2.25, 2.2), cracks=9, tone=0.28)
     s.paint(s.rect(0, 1.5, 14, 3.95), WHITE, wear=0.2, scuff=0.3); s.paint(s.rect(0, 1.5, 14, 3.8), YELLOW, wear=0.2, scuff=0.2, thick=0.003)
-    s.paint(s.text("weld", 2.0, 3.35, 1.2), BLACK, wear=0.06, scuff=0.1, thick=0.0026, drips=6); s.grime(0.35, streaks=0.4, rust=[(2.7, 0.55, 1.9), (4.95, 0.55, 2.2)])
+    s.paint(s.text(word, 2.0, 3.35, 1.2), BLACK, wear=0.06, scuff=0.1, thick=0.0026, drips=6); s.grime(0.35, streaks=0.4, rust=[(2.7, 0.55, 1.9), (4.95, 0.55, 2.2)])
     return dict(planes=[Plane(s, (-4.5, 4.4, 0), (1, 0, 0), (0, -1, 0))], eye=(-2.5, 1.0, 2.45), look=(-0.75, 1.72, 0), fov=76, roll=0.05, ambient=(0.16, 0.18, 0.22),
         lights=[dict(at=(-4.6, 3.6, 1.2), color=(27, 24, 19), size=0.12), dict(at=(4.5, 1.6, 2.4), color=(8, 9, 11.5), size=0.5)], haze=0.0, exposure=1.35)
 
 LETTERS = json.load(sys.stdin)
 if __name__ == "__main__":
-    name, out = sys.argv[1:3]; render(globals()[f"scene_{name}"](), out, float(sys.argv[3]) if len(sys.argv) > 3 else 1)
+    name, out = sys.argv[1:3]; render(globals()[f"scene_{name}"](*sys.argv[4:]), out, float(sys.argv[3]) if len(sys.argv) > 3 else 1)
