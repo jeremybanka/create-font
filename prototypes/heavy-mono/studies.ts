@@ -1,4 +1,4 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|specimen18|lines17|seventeen|cv16|sixteen|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|marks19|code19|specimen18|lines17|seventeen|cv16|sixteen|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
@@ -16,6 +16,7 @@ import { bowls, draft14, drawDraft14 } from "./draft-14.ts"
 import { draft15, draft15a, drawDraft15, systems } from "./draft-15.ts"
 import { draft16, drawDraft16, horizontals } from "./draft-16.ts"
 import { draft17, draft17a, drawDraft17, stages } from "./draft-17.ts"
+import { draft19 } from "./draft-19.ts"
 import { draft18 } from "./draft-18.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
@@ -34,12 +35,15 @@ function vary(letter: string, outline: Vertex[], slot?: Vertex[]): Draft {
 function svg(draft: Draft, text: string, height: number, extra = ""): string {
 	const path = [...text]
 		.flatMap((letter, index) =>
-			contours(draft, letter, "cut").map((contour) => {
-				if (contour.kind !== "polygon") throw new Error("Slotted drafts only")
-				return `M${contour.points
-					.map(([x, y]) => `${x + index * 1000} ${1200 - y}`)
-					.join("L")}Z`
-			}),
+			letter === " "
+				? []
+				: contours(draft, letter, "cut").map((contour) => {
+						if (contour.kind !== "polygon")
+							throw new Error("Slotted drafts only")
+						return `M${contour.points
+							.map(([x, y]) => `${x + index * 1000} ${1200 - y}`)
+							.join("L")}Z`
+					}),
 		)
 		.join("")
 	const box = `0 0 ${text.length * 1000} 1520`
@@ -52,8 +56,21 @@ const bands = [0, 224, 328, 536, 640, 864]
 		(y) => `<path d="M0 ${1200 - y}H1000" stroke="#e4002b" stroke-width="5"/>`,
 	)
 	.join("")
+/** Punctuation among letters. */
+const CODE = [
+	"halt! who goes there?",
+	"stop; wait, look: move.",
+	"“no entry” (it’s sealed)",
+	"if (a[i] < b && c >= d) {",
+	"  x += y * z / w % v;",
+	"} // user_name@host.dev",
+	"#main > .box { top: -$x }",
+	"`${a}` | ~b ^ c \\ 'd' \"e\"",
+]
+/** Punctuation, in rows. */
+const MARKS = [".,:;!?'\"‘’“”", "()[]{}<>/\\|_", "+-=~^`*#$%&@", "–—…·•"]
 const theia = (letter: string) =>
-	`<text y="1200" font-family="Theia" font-weight="100" font-size="1728" fill="#e4002b" stroke="#e4002b" stroke-width="8">${letter}</text>`
+	`<text y="1200" font-family="Theia" font-weight="100" font-size="1728" fill="#e4002b" stroke="#e4002b" stroke-width="8">${letter.replace(/[&<]/, (c) => `&#${c.charCodeAt(0)};`)}</text>`
 
 const row = (label: string, letter: string, draft: Draft) =>
 	`<section><h2>${label}</h2>${svg(draft, letter, 300, bands)}${svg(
@@ -263,6 +280,25 @@ const sheets: Record<string, () => string> = {
 			.join(""),
 	corners7: () => compare({ o: "onocodeo", r: "rnrkarmr", g: "gygaging" }),
 	weight7: () => compare({ s: "saseszsn", m: "mnmwmumo", z: "zsznazez" }),
+	marks19: () =>
+		`<section><h2>Over Theia Thin</h2>${MARKS.map((marks) =>
+			[...marks]
+				.map((mark) =>
+					svg(draft19, mark, 150, theia(mark)).replace(
+						"<path",
+						'<path fill="#c9c9c9"',
+					),
+				)
+				.join(""),
+		).join("<br>")}<h2>Draft 19</h2>${MARKS.map((marks) =>
+			svg(draft19, marks, 188),
+		).join("<br>")}</section>`,
+	code19: () =>
+		`<section><h2>Draft 19</h2>${CODE.map((line) =>
+			svg(draft19, line, 84),
+		).join(
+			"<br>",
+		)}<br>${CODE.map((line) => svg(draft19, line, 34)).join("<br>")}</section>`,
 	specimen18: () =>
 		`<section><h2>Draft 18</h2>${["abcdefghi", "jklmnopqr", "stuvwxyz"]
 			.map((row) => svg(draft18, row, 215))
@@ -778,7 +814,7 @@ const sheets: Record<string, () => string> = {
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
 	throw new Error(
-		"usage: node studies.ts <a|l|opening|o|g|v|k|specimen18|lines17|seventeen|cv16|sixteen|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
+		"usage: node studies.ts <a|l|opening|o|g|v|k|marks19|code19|specimen18|lines17|seventeen|cv16|sixteen|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
 	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}

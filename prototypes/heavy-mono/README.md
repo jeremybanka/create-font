@@ -95,7 +95,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 18 cut |
+node prototypes/heavy-mono/draw.ts 19 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -244,6 +244,12 @@ compares drafts 16, 17 and 17a.
 Draft 18 is the second of those stages: `c`, `v`, `h`, `m`, `n`, `u`, `w` and
 `y` are on the lines, and the closed counters, serifs and crossbars are as in
 draft 16. `study-specimen18.png` shows it.
+
+Draft 19 adds punctuation: the 32 ASCII marks, curly quotes, both dashes, the
+ellipsis, the middle dot and the bullet. It follows Theia, so commas and quotes
+are square corners, braces are zigzags and `@` is one spiral. The dots of `.`,
+`:` and `;` end on the two lines of the letters. `study-marks19.png` shows every
+mark over Theia Thin, and `study-code19.png` shows them among letters.
 
 ## Files
 

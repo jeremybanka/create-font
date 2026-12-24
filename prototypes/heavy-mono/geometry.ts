@@ -7,12 +7,20 @@ export type Counter =
 	| { readonly hole: Hole }
 	| { readonly slot: readonly Vertex[] }
 
+/** Separate shapes, and the counters inside them. */
+export interface Mark {
+	readonly parts: readonly (readonly Vertex[])[]
+	readonly holes?: readonly (readonly Vertex[])[]
+}
+
 export interface Draft {
 	/** Cut on terminals and other near-square corners without their own. */
 	readonly nip: number
 	readonly outlines: Readonly<Record<string, readonly Vertex[]>>
 	/** Second, separate shapes, by letter. */
 	readonly dots?: Readonly<Record<string, readonly Vertex[]>>
+	/** Punctuation, by character. */
+	readonly marks?: Readonly<Record<string, Mark>>
 	/** Named sets of closed counters, by letter. */
 	readonly counters: Readonly<Record<string, Readonly<Record<string, Counter>>>>
 }
@@ -77,6 +85,20 @@ export function contours(
 	counters: string,
 ): Contour[] {
 	const points = (vertices: readonly Vertex[]) => chamfer(vertices, draft.nip)
+	const mark = draft.marks?.[letter]
+	if (mark !== undefined) {
+		const polygon = (
+			vertices: readonly Vertex[],
+			direction: "clockwise" | "counter",
+		): Contour => ({
+			kind: "polygon",
+			points: wind(points(vertices), direction),
+		})
+		return [
+			...mark.parts.map((part) => polygon(part, "clockwise")),
+			...(mark.holes ?? []).map((hole) => polygon(hole, "counter")),
+		]
+	}
 	const outline = draft.outlines[letter]
 	if (outline === undefined) throw new Error(`No drawing for "${letter}"`)
 	const outside: Contour = {

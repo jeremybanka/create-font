@@ -6,6 +6,7 @@ import numpy as np
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from shapely import affinity
+from fontTools.agl import UV2AGL
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -37,12 +38,13 @@ def ours(ch):
         assert s.contains(h), ch; s = s.difference(h)
     return s
 def layer(name):
+    name = name if len(name) > 1 else UV2AGL[ord(name)]
     g = json.load(open(glob.glob(f"{src}/glyph%3A{name}~*.json")[0]))
     return [l for l in g["layers"] if "75A0" in l["masterId"]][0]
 def theia(ch):
     lay = layer(ch)
     if lay.get("components"):
-        return unary_union([affinity.translate(theia(c["glyphId"].removeprefix("glyph:")), c["x"], c["y"]) for c in lay["components"]])
+        return unary_union([affinity.translate(affinity.rotate(affinity.scale(theia(c["glyphId"].removeprefix("glyph:")), c.get("scaleX", 1), c.get("scaleY", 1), origin=(0, 0)), c.get("angle", 0), origin=(0, 0)), c["x"], c["y"]) for c in lay["components"]])
     ps = sorted((Polygon(flat(c["points"])).buffer(0) for c in lay["contours"]), key=lambda p: -p.area)
     if ch not in "ogdbpq": return unary_union(ps)
     inner = [p for p in ps[1:] if ps[0].buffer(1).contains(p) and p.area > .5*ps[0].area]
@@ -59,9 +61,9 @@ def pen_glyph(ch):
                 pen.curveTo((p["x"]+p["outgoing"][0], p["y"]+p["outgoing"][1]), (q["x"]+q["incoming"][0], q["y"]+q["incoming"][1]), (q["x"], q["y"]))
         pen.closePath()
     return tt.glyph()
-names = [".notdef", "space"]+sorted(LETTERS); fb = FontBuilder(1728, isTTF=True); fb.setupGlyphOrder(names)
-fb.setupCharacterMap({32: "space", **{ord(c): c for c in LETTERS}})
-fb.setupGlyf({n: (pen_glyph(n) if len(n) == 1 else TTGlyphPen(None).glyph()) for n in names})
+names = [".notdef", "space"]+[UV2AGL[ord(c)] for c in sorted(LETTERS)]; fb = FontBuilder(1728, isTTF=True); fb.setupGlyphOrder(names)
+fb.setupCharacterMap({32: "space", **{ord(c): UV2AGL[ord(c)] for c in LETTERS}})
+fb.setupGlyf({**{n: TTGlyphPen(None).glyph() for n in names[:2]}, **{UV2AGL[ord(c)]: pen_glyph(c) for c in LETTERS}})
 fb.setupHorizontalMetrics({n: (1000, getattr(fb.font["glyf"][n], "xMin", 0) or 0) for n in names})
 fb.setupHorizontalHeader(ascent=1796, descent=-752)
 fb.setupNameTable(dict(familyName="Heavy Mono Draft", styleName="Regular"))

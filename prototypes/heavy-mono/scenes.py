@@ -1,6 +1,6 @@
 """Paints a draft on worn concrete and renders it in perspective.
 
-usage: node draw.ts 18 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
+usage: node draw.ts 19 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
 
 Needs numpy, pillow and scipy."""
 import json, sys
@@ -232,14 +232,16 @@ def render(scene, out, scale):
 
 def floor(s, x, z): return Plane(s, (x, 0, z), (1, 0, 0), (0, 0, 1))
 
-def scene_set():
+def scene_set(rows=("abcdefghi", "jklmnopqr", "stuvwxyz")):
     s = Surface(9.0, 5.6, 400, seams=(3.0, 1.87), cracks=5)
     s.paint(s.rect(0, 1.9, 9.0, 3.74), YELLOW, wear=0.10, scuff=0.28)
-    s.paint(s.text("abcdefghi", 0.315, 1.45, 0.93) + s.text("stuvwxyz", 0.78, 5.18, 0.93), YELLOW, wear=0.06, scuff=0.28, drips=14)
-    s.paint(s.text("jklmnopqr", 0.315, 3.31, 0.93), BLACK, wear=0.06, scuff=0.1, drips=10)
+    s.paint(s.text(rows[0], 0.315, 1.45, 0.93) + s.text(rows[2], (9 - 0.93 * len(rows[2])) / 2, 5.18, 0.93), YELLOW, wear=0.06, scuff=0.28, drips=14)
+    s.paint(s.text(rows[1], 0.315, 3.31, 0.93), BLACK, wear=0.06, scuff=0.1, drips=10)
     s.grime(0.42, streaks=0.5, low=0.35, rust=[(0.6, 0.47, 1.4), (8.4, 2.34, 1.3)])
     return dict(planes=[Plane(s, (-4.5, 5.6, 0), (1, 0, 0), (0, -1, 0))], eye=(0, 2.8, 9), look=(0, 2.8, 0), fov=51.5, ambient=(0.34, 0.37, 0.42),
         lights=[dict(at=(-6, 8.5, 3.0), color=(105, 98, 86), size=0.3)], haze=0.0, exposure=1.15)
+
+def scene_marks(): return scene_set((".,:;!?'\"“", "()[]{}<>/", "*#$%&@+=~"))
 
 def scene_slow():
     s = Surface(9, 15, 230, seams=(4.5, 5), cracks=9, tone=0.2, holes=False)
