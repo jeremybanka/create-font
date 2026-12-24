@@ -29,6 +29,8 @@ after Cincinnati's Crosley Tower.
 - **Draft 15** gives the closed counters one shape. `15a` is the same with a
   square corner at the top right of `a`.
 - **Draft 16** keeps the square `a` and thickens the horizontals of `c` and `v`.
+- **Draft 17** makes `c` and `v` heavier again. `17a` moves the other letters
+  onto the same two lines.
 
 ## How Helghast letters divide space
 
@@ -222,6 +224,22 @@ of `a`, and `study-fifteen.png` compares drafts 14, 15 and 15a.
 
 `study-cv16.png` shows the options, and `study-sixteen.png` compares drafts 15a
 and 16.
+
+## The two lines of draft 17
+
+The arms of `c` and the floor of `v` are 350 thick, so everything below 350 and
+above 514 is solid. The white between is 164 tall, about as tall as the closed
+counters are wide.
+
+- `17` changes only `c` and `v`.
+- `17a` also moves the openings of `h`, `m`, `n`, `u`, `w` and `y`, the closed
+  counters of `b`, `d`, `g`, `o`, `p` and `q`, and the serifs, crossbars and
+  feet of `f`, `i`, `j`, `l`, `r` and `t`.
+- `a`, `e` and `s` stay as they were, because they have two openings, one above
+  the other. So do `k`, `x` and `z`.
+
+`study-lines17.png` shows the stages in between, and `study-seventeen.png`
+compares drafts 16, 17 and 17a.
 
 ## Files
 
