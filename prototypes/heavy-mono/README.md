@@ -28,6 +28,7 @@ after Cincinnati's Crosley Tower.
 - **Draft 14** makes `a` and `e` narrower and darker.
 - **Draft 15** gives the closed counters one shape. `15a` is the same with a
   square corner at the top right of `a`.
+- **Draft 16** keeps the square `a` and thickens the horizontals of `c` and `v`.
 
 ## How Helghast letters divide space
 
@@ -92,7 +93,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 15 cut |
+node prototypes/heavy-mono/draw.ts 16 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -213,6 +214,14 @@ and two kinds of corner.
 
 `study-counters15.png` shows the options, `study-a15.png` compares the two forms
 of `a`, and `study-fifteen.png` compares drafts 14, 15 and 15a.
+
+## What draft 16 thickens
+
+- The arms of `c` are 320 thick instead of 290, like the serifs and crossbars.
+- The floor of `v` is 320 thick instead of 224, like that of `w`.
+
+`study-cv16.png` shows the options, and `study-sixteen.png` compares drafts 15a
+and 16.
 
 ## Files
 

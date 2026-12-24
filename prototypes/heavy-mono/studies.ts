@@ -1,4 +1,4 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|cv16|sixteen|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
@@ -14,6 +14,7 @@ import { draft12, drawDraft12, tails } from "./draft-12.ts"
 import { draft13, drawDraft13, insets } from "./draft-13.ts"
 import { bowls, draft14, drawDraft14 } from "./draft-14.ts"
 import { draft15, draft15a, drawDraft15, systems } from "./draft-15.ts"
+import { draft16, drawDraft16, horizontals } from "./draft-16.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -260,6 +261,36 @@ const sheets: Record<string, () => string> = {
 			.join(""),
 	corners7: () => compare({ o: "onocodeo", r: "rnrkarmr", g: "gygaging" }),
 	weight7: () => compare({ s: "saseszsn", m: "mnmwmumo", z: "zsznazez" }),
+	cv16: () =>
+		[
+			["Draft 15a", draft15a] as const,
+			...Object.entries(horizontals).map(
+				([label, horizontal]) => [label, drawDraft16(horizontal)] as const,
+			),
+		]
+			.map(([label, draft]) =>
+				lines(label, draft, "cvuweocav", "vacuumcoverscavecivicvow"),
+			)
+			.join(""),
+	sixteen: () =>
+		(
+			[
+				["Draft 15a", draft15a],
+				["Draft 16", draft16],
+			] as const
+		)
+			.map(
+				([label, draft]) =>
+					`<section><h2>${label}</h2>${svg(draft, "cavehouse", 215)}<br>${[
+						"abcdefghijklm",
+						"nopqrstuvwxyz",
+					]
+						.map((row) => svg(draft, row, 140))
+						.join(
+							"<br>",
+						)}<br>${svg(draft, PANGRAM, 64)}${svg(draft, PANGRAM, 18)}</section>`,
+			)
+			.join(""),
 	counters15: () =>
 		[
 			["Draft 14", draft14] as const,
@@ -701,7 +732,7 @@ const sheets: Record<string, () => string> = {
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
 	throw new Error(
-		"usage: node studies.ts <a|l|opening|o|g|v|k|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
+		"usage: node studies.ts <a|l|opening|o|g|v|k|cv16|sixteen|counters15|a15|fifteen|bowls14|fourteen|spacing13|thirteen|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
 	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}
