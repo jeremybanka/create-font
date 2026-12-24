@@ -92,7 +92,7 @@
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.4.0",
-		"atom.io": "0.54.22",
+		"atom.io": "0.54.23",
 		"vite": "catalog:"
 	},
 	"engines": {

@@ -52,12 +52,12 @@
 		"@create-design/svg": "workspace:*",
 		"@create-design/text": "workspace:*",
 		"@radix-ui/react-icons": "^1.3.2",
-		"atom.io": "0.54.22",
+		"atom.io": "0.54.23",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
-		"@atom.io/eslint-plugin": "0.2.0",
+		"@atom.io/eslint-plugin": "0.2.1",
 		"@types/node": "26.6.12",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
