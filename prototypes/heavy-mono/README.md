@@ -18,6 +18,8 @@ after Cincinnati's Crosley Tower.
   diagonal arms.
 - **Draft 9** makes `x` and `k` heavier, sets `a` further apart from `e`, and
   notches the top of `m`.
+- **Draft 10** shows the stems of `u` and `y`, thickens the turns of `i`, `j`
+  and `t`, and fills out the top of `f`.
 
 ## How Helghast letters divide space
 
@@ -82,7 +84,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 9 cut |
+node prototypes/heavy-mono/draw.ts 10 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -130,6 +132,18 @@ thinner diagonal. `study-evened.png` compares drafts 6 and 7.
 
 `study-x9.png` and `study-ae9.png` show the options, `study-g9.png` some
 simpler ears for `g`, and `study-nine.png` compares drafts 8 and 9.
+
+## What draft 10 refines
+
+- The notches of `x` are 200 deep instead of 220.
+- `u` is `n` upside down, with its notch beside the stem. `y` has the same
+  notch, and its bowl has square corners like those of `u`.
+- The tail of `j` is shorter and thinner, and its diagonal is thicker.
+- The diagonals of `i` and `t` are thicker, and so is the stem of `t`.
+- The hook and stem of `f` are thicker, and its slot is shorter.
+
+`study-turns10.png` shows the options, and `study-ten.png` compares drafts 9
+and 10.
 
 ## Files
 
