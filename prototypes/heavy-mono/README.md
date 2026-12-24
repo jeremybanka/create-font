@@ -9,7 +9,26 @@ after Cincinnati's Crosley Tower.
 - **Draft 2** leans toward Helghast: square letters that fill the cell, with
   one big cut each except in o and v. It has two sets of closed counters, `round` and `cut`.
 
-`draft-1.ts` and `draft-2.ts` hold the drawings, `geometry.ts` turns them into
+- **Draft 3** keeps the slotted counters and divides space by the rules below.
+
+## How Helghast letters divide space
+
+Measured on Bradley Stewart's Helghan Sans, as shares of the glyph:
+
+- A letter with three bars splits its height 26/12/24/12/26. The bars are
+  nearly equal, and a slot is half a bar.
+- Horizontal and vertical slots have the same width.
+- Slots cut about 76% of the way across, so the bars get the space and the
+  spine keeps 24%.
+
+Draft 3 applies these to `a`, `e` and `s`, and the slot width to `d`, `g` and
+`o`. The sloped arm of Theia's `a` and the bar of its `e` become the big cut.
+`study-a.png`, `study-l.png` and `study-family.png` show the options, printed
+by `studies.ts`.
+
+## Files
+
+The `draft-*.ts` files hold the drawings, `geometry.ts` turns them into
 contours, and `draw.ts` prints the contours as JSON. `check.py` measures how
 much of Theia Thin falls inside each letter, then writes a TTF and an SVG. It
 needs Python with fontTools, numpy and shapely. From the repository root:

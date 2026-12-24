@@ -32,9 +32,9 @@ const arch = (top: number): Vertex[] => [
 
 /**
  * Helghast first. Letters fill the cell and stay square, and each gets one
- * big 45-degree cut where Theia's stroke turns, except the symmetrical `o` and `v`. Open counters are
- * slots.
- * Closed counters are punched holes (`round`) or nipped slots (`cut`).
+ * big 45-degree cut where Theia's stroke turns, except the symmetrical `o`
+ * and `v`. Open counters are slots. Closed counters are punched holes
+ * (`round`) or nipped slots (`cut`).
  */
 export const draft2: Draft = {
 	nip: 34,
