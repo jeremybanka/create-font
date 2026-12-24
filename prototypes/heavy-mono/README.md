@@ -14,6 +14,8 @@ after Cincinnati's Crosley Tower.
 - **Draft 5** adds `w` and `k`, makes `v` a cup, and lightens `l`.
 - **Draft 6** adds the other 14 letters and completes the lowercase.
 - **Draft 7** evens out the weight of `f`, `m`, `s`, `t` and `z`.
+- **Draft 8** uses fewer and more deliberate long cuts, and gives `k`
+  diagonal arms.
 
 ## How Helghast letters divide space
 
@@ -78,7 +80,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 6 cut |
+node prototypes/heavy-mono/draw.ts 8 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -100,6 +102,21 @@ curves turn into cuts. `study-corners7.png` tries fewer or more:
 `study-weight7.png` shows the letters that were too light or too dark. In draft
 7, `s` has a thicker spine, `m` a deeper roof and a longer middle, and `z` a
 thinner diagonal. `study-evened.png` compares drafts 6 and 7.
+
+## Where draft 8 puts its long cuts
+
+- Outer corners get a cut of 320: `o`, `c`, `v`, `w`, the lower left of `e`,
+  `i`, `l` and `t`, the lower right of `j` and `y`, and the top of `a`. The one
+  on `f` stops at 288, where it meets the crossbar.
+- Corners partway up a letter get 160: the bowls of `a` and `g`, the bar of
+  `e`, both shoulders of `s` and the cup of `y`.
+- The shoulders of `b`, `d`, `h`, `m`, `n`, `p` and `q` have no long cut. The
+  diagonal notch beside the stem stays. `study-joins.png` shows it squared off
+  and removed.
+- `k` keeps its flat crossbar, and its arms run at the angle of `x`.
+  `study-k8.png` shows the options.
+
+`study-mixed.png` compares drafts 7 and 8.
 
 ## Files
 

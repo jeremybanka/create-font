@@ -1,4 +1,4 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
@@ -6,6 +6,7 @@ import { barredArms, draft5, drawDraft5, notchedArms } from "./draft-5.ts"
 import { draft6, drawDraft6, shapes6, us } from "./draft-6.ts"
 import { draft7, options } from "./draft-7.ts"
 import { restyle } from "./restyle.ts"
+import { arms, draft8, drawDraft8, joins } from "./draft-8.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -252,6 +253,44 @@ const sheets: Record<string, () => string> = {
 			.join(""),
 	corners7: () => compare({ o: "onocodeo", r: "rnrkarmr", g: "gygaging" }),
 	weight7: () => compare({ s: "saseszsn", m: "mnmwmumo", z: "zsznazez" }),
+	joins: () =>
+		Object.entries(joins)
+			.map(([label, join]) =>
+				lines(
+					`Join: ${label}`,
+					drawDraft8(join, arms["Diagonal arms"]),
+					"hnbdpqrmu",
+					"quarterhandplumbednorm",
+				),
+			)
+			.join(""),
+	k8: () =>
+		Object.entries(arms)
+			.map(([label, arm]) =>
+				lines(
+					label,
+					drawDraft8(joins.diagonal, arm),
+					"khaekxnko",
+					"knockworkshake",
+				),
+			)
+			.join(""),
+	mixed: () =>
+		(
+			[
+				["Draft 7", draft7],
+				["Draft 8", draft8],
+			] as const
+		)
+			.map(
+				([label, draft]) =>
+					`<section><h2>${label}</h2>${["abcdefghi", "jklmnopqr", "stuvwxyz"]
+						.map((row) => svg(draft, row, 190))
+						.join(
+							"<br>",
+						)}<br>${svg(draft, PANGRAM, 64)}${svg(draft, PANGRAM, 18)}</section>`,
+			)
+			.join(""),
 	evened: () =>
 		(
 			[
@@ -405,7 +444,7 @@ const sheets: Record<string, () => string> = {
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
 	throw new Error(
-		"usage: node studies.ts <a|l|opening|o|g|v|k|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
+		"usage: node studies.ts <a|l|opening|o|g|v|k|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
 	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}

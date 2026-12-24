@@ -6,6 +6,7 @@ import { draft4 } from "./draft-4.ts"
 import { draft5 } from "./draft-5.ts"
 import { draft6 } from "./draft-6.ts"
 import { draft7 } from "./draft-7.ts"
+import { draft8 } from "./draft-8.ts"
 import { contours, type Draft } from "./geometry.ts"
 
 const drafts: Readonly<Record<string, Draft>> = {
@@ -16,12 +17,13 @@ const drafts: Readonly<Record<string, Draft>> = {
 	5: draft5,
 	6: draft6,
 	7: draft7,
+	8: draft8,
 }
 
 const [number = "", counters = ""] = process.argv.slice(2)
 const draft = drafts[number]
 if (draft?.counters[counters] === undefined) {
-	throw new Error("usage: node draw.ts <1|2|3|4|5|6|7> <round|cut>")
+	throw new Error("usage: node draw.ts <1|2|3|4|5|6|7|8> <round|cut>")
 }
 const letters = Object.keys(draft.outlines).map((letter) => [
 	letter,
