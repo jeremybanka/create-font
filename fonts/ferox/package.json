@@ -8,15 +8,10 @@
 		"directory": "fonts/ferox"
 	},
 	"license": "(MPL-2.0 OR OFL-1.1)",
-	"sideEffects": [
-		"*.css"
-	],
+	"sideEffects": ["*.css"],
 	"type": "module",
 	"exports": {
-		".": {
-			"types": "./dist/index.d.ts",
-			"default": "./dist/index.js"
-		},
+		".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
 		"./font.css": {
 			"types": "./dist/font.css.d.ts",
 			"default": "./dist/font.css"
@@ -48,7 +43,5 @@
 		"mondrian.pdf": "0.2.1",
 		"vitest": "catalog:"
 	},
-	"publishConfig": {
-		"access": "public"
-	}
+	"publishConfig": { "access": "public" }
 }
