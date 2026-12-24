@@ -23,6 +23,8 @@ after Cincinnati's Crosley Tower.
 - **Draft 11** gives `f`, `i`, `j`, `l`, `r` and `t` the same stems, serifs
   and crossbars.
 - **Draft 12** ends `i`, `j` and `l` in a diagonal tail instead of a flat foot.
+- **Draft 13** goes back to flat feet, evened out, and narrows the letters with
+  flat sides so the gaps between letters match better.
 
 ## How Helghast letters divide space
 
@@ -87,7 +89,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 12 cut |
+node prototypes/heavy-mono/draw.ts 13 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -168,6 +170,22 @@ and 11.
 
 `study-tails12.png` shows the options, and `study-twelve.png` compares drafts 11
 and 12.
+
+## How draft 13 is spaced
+
+Every letter has the same cell, so the space between letters comes from their
+sidebearings. Up to draft 12 they were all 30, which left flat sides almost
+touching and open letters far apart.
+
+- `spacing.py` measures the white on each side of a letter.
+- Flat sides, as in `n`, now have sidebearings of 80. The stems of `n` go from
+  360 to 340 and its opening from 220 to 160.
+- `a`, `e`, `g`, `k`, `m`, `s`, `t`, `v` and `w` move in by less, or on one
+  side, and `j` moves left.
+- `c`, `f`, `i`, `l`, `o`, `r`, `x` and `z` still fill the cell.
+
+`study-spacing13.png` shows the options, and `study-thirteen.png` compares draft
+12, with flat feet, and draft 13.
 
 ## Files
 
