@@ -113,9 +113,10 @@ const marks: Drawings = {
 		[410, HIGH],
 	]),
 	dieresiscomb: {
-		parts: [box([130, 448], [LOW, 1184]), box([552, 870], [LOW, 1184])],
+		parts: [box([130, 448], [LOW, HIGH]), box([552, 870], [LOW, HIGH])],
 	},
-	dotaccentcomb: one(box([320, 680], [LOW, 1152])),
+	// the dot of `i` and `j` too: as high as the acute
+	dotaccentcomb: one(box([320, 680], [LOW, HIGH])),
 	hungarumlautcomb: { parts: [stroke, shift(stroke, 400)] },
 	macroncomb: one(box([110, 890], [LOW, 1152])),
 	ringcomb: one(

@@ -282,3 +282,4 @@ node prototypes/heavy-mono/draw.ts 2 round |
 
 Draft 21 became the font [Ferox](../../fonts/ferox/). `ferox/` draws the glyphs
 that Theia has and draft 21 lacks, and `ferox/write.ts` writes the font's glyphs.
+The dots of `i` and `j` have changed since: they are as high as Ferox's other accents.
