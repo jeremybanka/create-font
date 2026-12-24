@@ -1,4 +1,4 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
@@ -10,6 +10,7 @@ import { arms, draft8, drawDraft8, joins } from "./draft-8.ts"
 import { draft9, drawDraft9, ears, shapes9 } from "./draft-9.ts"
 import { draft10, drawDraft10, options10 } from "./draft-10.ts"
 import { draft11, drawDraft11, options11 } from "./draft-11.ts"
+import { draft12, drawDraft12, tails } from "./draft-12.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -256,6 +257,36 @@ const sheets: Record<string, () => string> = {
 			.join(""),
 	corners7: () => compare({ o: "onocodeo", r: "rnrkarmr", g: "gygaging" }),
 	weight7: () => compare({ s: "saseszsn", m: "mnmwmumo", z: "zsznazez" }),
+	tails12: () =>
+		[
+			["Draft 11", draft11] as const,
+			...Object.entries(tails).map(
+				([label, tail]) => [label, drawDraft12(tail)] as const,
+			),
+		]
+			.map(([label, draft]) =>
+				lines(label, draft, "iljtxkani", "trilljiltfirfritter"),
+			)
+			.join(""),
+	twelve: () =>
+		(
+			[
+				["Draft 11", draft11],
+				["Draft 12", draft12],
+			] as const
+		)
+			.map(
+				([label, draft]) =>
+					`<section><h2>${label}</h2>${svg(draft, "iljtxkani", 215)}<br>${[
+						"abcdefghijklm",
+						"nopqrstuvwxyz",
+					]
+						.map((row) => svg(draft, row, 140))
+						.join(
+							"<br>",
+						)}<br>${svg(draft, PANGRAM, 64)}${svg(draft, PANGRAM, 18)}</section>`,
+			)
+			.join(""),
 	bars11: () =>
 		[
 			["Draft 10, heaviest", drawDraft10(options10["Thickest"])] as const,
@@ -561,7 +592,7 @@ const sheets: Record<string, () => string> = {
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
 	throw new Error(
-		"usage: node studies.ts <a|l|opening|o|g|v|k|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
+		"usage: node studies.ts <a|l|opening|o|g|v|k|tails12|twelve|bars11|eleven|turns10|ten|x9|ae9|g9|nine|joins|k8|mixed|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
 	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}

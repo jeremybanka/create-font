@@ -1,5 +1,6 @@
 /** Prints a draft's contours as JSON: `node draw.ts <draft> <counters>`. */
 import { draft1 } from "./draft-1.ts"
+import { draft12 } from "./draft-12.ts"
 import { draft11 } from "./draft-11.ts"
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
@@ -24,12 +25,15 @@ const drafts: Readonly<Record<string, Draft>> = {
 	9: draft9,
 	10: draft10,
 	11: draft11,
+	12: draft12,
 }
 
 const [number = "", counters = ""] = process.argv.slice(2)
 const draft = drafts[number]
 if (draft?.counters[counters] === undefined) {
-	throw new Error("usage: node draw.ts <1|2|3|4|5|6|7|8|9|10|11> <round|cut>")
+	throw new Error(
+		"usage: node draw.ts <1|2|3|4|5|6|7|8|9|10|11|12> <round|cut>",
+	)
 }
 const letters = Object.keys(draft.outlines).map((letter) => [
 	letter,

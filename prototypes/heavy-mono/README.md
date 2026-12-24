@@ -22,6 +22,7 @@ after Cincinnati's Crosley Tower.
   and `t`, and fills out the top of `f`.
 - **Draft 11** gives `f`, `i`, `j`, `l`, `r` and `t` the same stems, serifs
   and crossbars.
+- **Draft 12** ends `i`, `j` and `l` in a diagonal tail instead of a flat foot.
 
 ## How Helghast letters divide space
 
@@ -86,7 +87,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 11 cut |
+node prototypes/heavy-mono/draw.ts 12 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -157,6 +158,16 @@ and 10.
 
 `study-bars11.png` shows the options, and `study-eleven.png` compares drafts 10
 and 11.
+
+## How draft 12 ends its tails
+
+- The stems of `i`, `j` and `l` turn into a diagonal of the same thickness,
+  which ends like a leg of `x`.
+- `t` keeps a flat foot, because a diagonal one runs into its crossbar. The foot
+  is 320 thick, like the crossbar, and its turn is as thick as the stem.
+
+`study-tails12.png` shows the options, and `study-twelve.png` compares drafts 11
+and 12.
 
 ## Files
 
