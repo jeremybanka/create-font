@@ -53,15 +53,15 @@ def pen_glyph(ch):
                 pen.curveTo((p["x"]+p["outgoing"][0], p["y"]+p["outgoing"][1]), (q["x"]+q["incoming"][0], q["y"]+q["incoming"][1]), (q["x"], q["y"]))
         pen.closePath()
     return tt.glyph()
-names = [".notdef", "space"]+sorted(set(WORD)); fb = FontBuilder(1728, isTTF=True); fb.setupGlyphOrder(names)
-fb.setupCharacterMap({32: "space", **{ord(c): c for c in set(WORD)}})
+names = [".notdef", "space"]+sorted(LETTERS); fb = FontBuilder(1728, isTTF=True); fb.setupGlyphOrder(names)
+fb.setupCharacterMap({32: "space", **{ord(c): c for c in LETTERS}})
 fb.setupGlyf({n: (pen_glyph(n) if len(n) == 1 else TTGlyphPen(None).glyph()) for n in names})
 fb.setupHorizontalMetrics({n: (1000, getattr(fb.font["glyf"][n], "xMin", 0) or 0) for n in names})
 fb.setupHorizontalHeader(ascent=1796, descent=-752)
 fb.setupNameTable(dict(familyName="Heavy Mono Draft", styleName="Regular"))
 fb.setupOS2(sTypoAscender=1796, sTypoDescender=-752, usWinAscent=1796, usWinDescent=752, sxHeight=864)
 fb.setupPost(isFixedPitch=1); fb.save(f"{out}.ttf")
-shapes = {c: ours(c) for c in dict.fromkeys(WORD)}
+shapes = {c: ours(c) for c in LETTERS}
 print("letter  Theia skeleton inside ink   ink in x-band   thinnest ink   where the skeleton escapes")
 for c, s in shapes.items():
     sk = theia(c); miss = sk.difference(s.buffer(1))

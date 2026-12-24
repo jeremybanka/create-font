@@ -11,6 +11,7 @@ after Cincinnati's Crosley Tower.
 
 - **Draft 3** keeps the slotted counters and divides space by the rules below.
 - **Draft 4** opens up the two-stem letters and follows the corner rules below.
+- **Draft 5** adds `w` and `k`, makes `v` a cup, and lightens `l`.
 
 ## How Helghast letters divide space
 
@@ -40,6 +41,22 @@ study sheet.
 Draft 4 uses a nip of 30, a cut of 240 and an inside echo of 60. `h`, `n`,
 `d`, `g` and `o` share one opening, 220 wide. `study-opening.png`,
 `study-o.png`, `study-g.png` and `study-corners.png` show the options.
+
+## Where draft 5 leaves Theia
+
+- `v` and `w` are cups with one cut, 320 deep, at the lower right.
+- `k` is a Helghast letter: a stem, a flat crossbar, then two bars on a spine.
+
+`study-v.png` and `study-k.png` show the options. The `u` on the `v` sheet is
+a stand-in to compare against, not a drawn letter.
+
+## Optical weight
+
+`weight.py` sets each letter among `n`s, blurs the line and reports the darkest
+spot. It also reports the widest circle that fits inside the ink. `l` has the
+least ink in the x-height but was the darkest letter, because its ink sits in
+one mass with no counter to break it up. Draft 5 gives it the stem width of
+`n` and a flag and foot of 320. `study-weight.png` shows the options.
 
 ## Files
 

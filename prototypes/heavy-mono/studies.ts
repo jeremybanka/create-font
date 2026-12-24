@@ -1,7 +1,8 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
+import { barredArms, draft5, drawDraft5, notchedArms } from "./draft-5.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -107,6 +108,31 @@ const setting = (label: string, draft: Draft) =>
 		100,
 	)}${svg(draft, WORD, 60)}${svg(draft, WORD, 32)}${svg(draft, WORD, 18)}</section>`
 
+/** A stand-in `u`, to see that `v` stays apart from it. */
+const withU = (draft: Draft): Draft => ({
+	...draft,
+	outlines: {
+		...draft.outlines,
+		u: [
+			[970, 0],
+			[970, 864],
+			[610, 864],
+			[610, 224],
+			[390, 224, 60],
+			[390, 864],
+			[30, 864],
+			[30, 0, 240],
+		],
+	},
+})
+const shapes = { cut: 320, arms: barredArms, cap: 320, stem: 360 }
+const lines = (label: string, draft: Draft, big: string, text: string) =>
+	`<section><h2>${label}</h2>${svg(draft, big, 215)}<br>${svg(
+		draft,
+		text,
+		80,
+	)}${svg(draft, text, 32)}${svg(draft, text, 18)}</section>`
+
 const sheets: Record<string, () => string> = {
 	a: () =>
 		row("1. Draft 2: wedge and a pinched bowl", "a", draft2) +
@@ -174,6 +200,65 @@ const sheets: Record<string, () => string> = {
 			]),
 		) +
 		setting("Ear flush with the bowl", draft4),
+	v: () =>
+		[240, 320, 400]
+			.map((cut) =>
+				lines(
+					`Cut ${cut}: u v w`,
+					withU(drawDraft5({ ...shapes, cut })),
+					"uvwnodgvow",
+					"vowelwavenuke",
+				),
+			)
+			.join(""),
+	k: () =>
+		(
+			[
+				["Helghast letter, two bars and a spine", barredArms],
+				["Flared arms on a flat wall", notchedArms(200, 150)],
+				["Notch 170", notchedArms(170)],
+				["Notch 250", notchedArms(250)],
+				["Notch 300", notchedArms(300)],
+			] as const
+		)
+			.map(([label, arms]) =>
+				lines(
+					label,
+					drawDraft5({ ...shapes, arms }),
+					"khawkeaslo",
+					"walkawokeskn",
+				),
+			)
+			.join(""),
+	weight: () =>
+		(
+			[
+				[460, 400],
+				[400, 400],
+				[360, 400],
+				[360, 360],
+				[360, 320],
+				[320, 320],
+			] as const
+		)
+			.map(([stem, cap]) => {
+				const draft = drawDraft5({ ...shapes, stem, cap })
+				const text = "handglovesallkeln"
+				return `<section><h2>Stem ${stem}, flag and foot ${cap}</h2>${svg(
+					draft,
+					text,
+					125,
+				)}<br><span style="filter:blur(5px)">${svg(draft, text, 64)}</span>${svg(
+					draft,
+					text,
+					26,
+				)}</section>`
+			})
+			.join(""),
+	latest: () =>
+		lines("Draft 4", draft4, "handgloves", "handgloves") +
+		lines("Draft 5", draft5, "handgloves", "handgloveskw") +
+		lines("Draft 5", draft5, "walkowvek", "vowelsknowhawks"),
 	corners: () =>
 		[draft3, draft4]
 			.map(
@@ -199,7 +284,9 @@ const sheets: Record<string, () => string> = {
 
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
-	throw new Error("usage: node studies.ts <a|l|opening|o|g|corners|family>")
+	throw new Error(
+		"usage: node studies.ts <a|l|opening|o|g|v|k|weight|latest|corners|family>",
+	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}
 body{margin:24px;width:1560px;background:#fff}svg{margin-right:28px;overflow:visible}
