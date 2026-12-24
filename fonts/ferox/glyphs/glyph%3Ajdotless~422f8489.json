@@ -46,70 +46,94 @@
 							"id": "point:jdotless:Black:0:4",
 							"mode": "hard",
 							"x": 875,
-							"y": -40
+							"y": 220
 						},
 						{
 							"id": "point:jdotless:Black:0:5",
 							"mode": "hard",
-							"x": 635,
-							"y": -280
+							"x": 789,
+							"y": 134
 						},
 						{
 							"id": "point:jdotless:Black:0:6",
+							"mode": "hard",
+							"x": 789,
+							"y": 98
+						},
+						{
+							"id": "point:jdotless:Black:0:7",
+							"mode": "hard",
+							"x": 945,
+							"y": -58
+						},
+						{
+							"id": "point:jdotless:Black:0:8",
+							"mode": "hard",
+							"x": 945,
+							"y": -250
+						},
+						{
+							"id": "point:jdotless:Black:0:9",
+							"mode": "hard",
+							"x": 915,
+							"y": -280
+						},
+						{
+							"id": "point:jdotless:Black:0:10",
 							"mode": "hard",
 							"x": 125,
 							"y": -280
 						},
 						{
-							"id": "point:jdotless:Black:0:7",
+							"id": "point:jdotless:Black:0:11",
 							"mode": "hard",
 							"x": 95,
 							"y": -250
 						},
 						{
-							"id": "point:jdotless:Black:0:8",
+							"id": "point:jdotless:Black:0:12",
 							"mode": "hard",
 							"x": 95,
-							"y": 10
+							"y": -80
 						},
 						{
-							"id": "point:jdotless:Black:0:9",
+							"id": "point:jdotless:Black:0:13",
 							"mode": "hard",
 							"x": 125,
-							"y": 40
+							"y": -50
 						},
 						{
-							"id": "point:jdotless:Black:0:10",
+							"id": "point:jdotless:Black:0:14",
 							"mode": "hard",
 							"x": 445,
-							"y": 40
+							"y": -50
 						},
 						{
-							"id": "point:jdotless:Black:0:11",
+							"id": "point:jdotless:Black:0:15",
 							"mode": "hard",
 							"x": 515,
-							"y": 110
+							"y": 20
 						},
 						{
-							"id": "point:jdotless:Black:0:12",
+							"id": "point:jdotless:Black:0:16",
 							"mode": "hard",
 							"x": 515,
 							"y": 514
 						},
 						{
-							"id": "point:jdotless:Black:0:13",
+							"id": "point:jdotless:Black:0:17",
 							"mode": "hard",
 							"x": 485,
 							"y": 544
 						},
 						{
-							"id": "point:jdotless:Black:0:14",
+							"id": "point:jdotless:Black:0:18",
 							"mode": "hard",
 							"x": 125,
 							"y": 544
 						},
 						{
-							"id": "point:jdotless:Black:0:15",
+							"id": "point:jdotless:Black:0:19",
 							"mode": "hard",
 							"x": 95,
 							"y": 574
