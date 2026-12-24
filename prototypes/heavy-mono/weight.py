@@ -1,6 +1,6 @@
 """Reports how dark each letter of a draft looks in text.
 
-usage: node draw.ts 19 cut | python weight.py
+usage: node draw.ts 20 cut | python weight.py
 
 Needs numpy, pillow and scipy."""
 import json, sys

@@ -46,7 +46,7 @@ def theia(ch):
     if lay.get("components"):
         return unary_union([affinity.translate(affinity.rotate(affinity.scale(theia(c["glyphId"].removeprefix("glyph:")), c.get("scaleX", 1), c.get("scaleY", 1), origin=(0, 0)), c.get("angle", 0), origin=(0, 0)), c["x"], c["y"]) for c in lay["components"]])
     ps = sorted((Polygon(flat(c["points"])).buffer(0) for c in lay["contours"]), key=lambda p: -p.area)
-    if ch not in "ogdbpq": return unary_union(ps)
+    if ch not in "ogdbpqABDOPQR0469": return unary_union(ps)
     inner = [p for p in ps[1:] if ps[0].buffer(1).contains(p) and p.area > .5*ps[0].area]
     rest = [p for p in ps[1:] if not any(p is q for q in inner)]
     return unary_union([ps[0].difference(unary_union(inner))]+rest)

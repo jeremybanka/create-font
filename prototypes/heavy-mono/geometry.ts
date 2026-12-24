@@ -11,6 +11,8 @@ export type Counter =
 export interface Mark {
 	readonly parts: readonly (readonly Vertex[])[]
 	readonly holes?: readonly (readonly Vertex[])[]
+	/** Shapes inside the counters. */
+	readonly islands?: readonly (readonly Vertex[])[]
 }
 
 export interface Draft {
@@ -19,7 +21,7 @@ export interface Draft {
 	readonly outlines: Readonly<Record<string, readonly Vertex[]>>
 	/** Second, separate shapes, by letter. */
 	readonly dots?: Readonly<Record<string, readonly Vertex[]>>
-	/** Punctuation, by character. */
+	/** Characters with several parts or counters. */
 	readonly marks?: Readonly<Record<string, Mark>>
 	/** Named sets of closed counters, by letter. */
 	readonly counters: Readonly<Record<string, Readonly<Record<string, Counter>>>>
@@ -97,6 +99,7 @@ export function contours(
 		return [
 			...mark.parts.map((part) => polygon(part, "clockwise")),
 			...(mark.holes ?? []).map((hole) => polygon(hole, "counter")),
+			...(mark.islands ?? []).map((part) => polygon(part, "clockwise")),
 		]
 	}
 	const outline = draft.outlines[letter]

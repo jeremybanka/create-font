@@ -95,7 +95,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 19 cut |
+node prototypes/heavy-mono/draw.ts 20 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -250,6 +250,12 @@ ellipsis, the middle dot and the bullet. It follows Theia, so commas and quotes
 are square corners, braces are zigzags and `@` is one spiral. The dots of `.`,
 `:` and `;` end on the two lines of the letters. `study-marks19.png` shows every
 mark over Theia Thin, and `study-code19.png` shows them among letters.
+
+Draft 20 adds capitals and digits, 1040 tall like those of Theia. `I` and `J`
+have slabs, `Q` has a tail, `2` has a spur, `7` has a lip and `0` has a block
+inside. `V` and `W` are taller
+versions of `v` and `w`, and `V` has a deeper cut to set it apart from `U`. `study-capitals20.png`
+shows them over Theia Thin, and `study-text20.png` shows them in text.
 
 ## Files
 
