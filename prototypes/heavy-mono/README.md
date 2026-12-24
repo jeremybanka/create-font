@@ -58,6 +58,17 @@ least ink in the x-height but was the darkest letter, because its ink sits in
 one mass with no counter to break it up. Draft 5 gives it the stem width of
 `n` and a flag and foot of 320. `study-weight.png` shows the options.
 
+## In use
+
+`scenes.py` paints a draft on concrete, wears it down and renders it in
+perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. They
+only use words the drawn letters can spell. From the repository root:
+
+```sh
+node prototypes/heavy-mono/draw.ts 5 cut |
+	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
+```
+
 ## Files
 
 The `draft-*.ts` files hold the drawings, `geometry.ts` turns them into
