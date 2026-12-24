@@ -26,6 +26,8 @@ after Cincinnati's Crosley Tower.
 - **Draft 13** goes back to flat feet, evened out, and narrows the letters with
   flat sides so the gaps between letters match better.
 - **Draft 14** makes `a` and `e` narrower and darker.
+- **Draft 15** gives the closed counters one shape. `15a` is the same with a
+  square corner at the top right of `a`.
 
 ## How Helghast letters divide space
 
@@ -90,7 +92,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 14 cut |
+node prototypes/heavy-mono/draw.ts 15 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -197,6 +199,20 @@ touching and open letters far apart.
 
 `study-bowls14.png` shows the options, and `study-fourteen.png` compares drafts
 13 and 14.
+
+## How draft 15 shapes its counters
+
+Up to draft 14 the counters of `o`, `g` and `b`, `d`, `p`, `q` had three widths
+and two kinds of corner.
+
+- Closed counters are square, with the usual nips, even inside a long outer cut.
+  `a` and `e` already were.
+- Open turns, as in `c`, `i`, `j`, `l`, `t` and `v`, are cut on the inside.
+- The counters of `b`, `d`, `g`, `o`, `p` and `q` are 160 wide. All but that of
+  `g` run from 224 to 640. That of `g` starts at 279, because of its tail.
+
+`study-counters15.png` shows the options, `study-a15.png` compares the two forms
+of `a`, and `study-fifteen.png` compares drafts 14, 15 and 15a.
 
 ## Files
 
