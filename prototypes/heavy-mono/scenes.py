@@ -1,6 +1,6 @@
 """Paints a draft on worn concrete and renders it in perspective.
 
-usage: node draw.ts 20 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
+usage: node draw.ts 21 cut | python scenes.py <set|slow|bay|nogo|weld> <out.png> [scale]
 
 Needs numpy, pillow and scipy."""
 import json, sys

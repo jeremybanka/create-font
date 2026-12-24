@@ -95,7 +95,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 20 cut |
+node prototypes/heavy-mono/draw.ts 21 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -256,6 +256,12 @@ have slabs, `Q` has a tail, `2` has a spur, `7` has a lip and `0` has a block
 inside. `V` and `W` are taller
 versions of `v` and `w`, and `V` has a deeper cut to set it apart from `U`. `study-capitals20.png`
 shows them over Theia Thin, and `study-text20.png` shows them in text.
+
+Draft 21 evens out the capitals, digits and punctuation against the small
+letters, which do not change. Single stems go from 400 to 368, the dark
+crossings of `X`, `N` and `*` open up, `0`, `%` and `@` get heavier, and `M` gets
+the side space of `m`. `J` loses the end of its slab beyond the stem. `appraise.py` prints the measurements, and
+`study-appraisal21.png` shows both drafts.
 
 ## Files
 

@@ -126,8 +126,8 @@ const brace: Vertex[] = [
 ]
 
 /** Five equal arms, with a flat between each pair. */
-const asterisk = (() => {
-	const [cx, cy, reach, half] = [500, 620, 470, 160]
+export const asterisk = (half: number): Vertex[] => {
+	const [cx, cy, reach] = [500, 620, 470]
 	const at = (angle: number, along: number, across: number): Vertex => [
 		Math.round(cx + along * Math.sin(angle) + across * Math.cos(angle)),
 		Math.round(cy + along * Math.cos(angle) - across * Math.sin(angle)),
@@ -140,7 +140,7 @@ const asterisk = (() => {
 			at(angle, half / Math.tan(Math.PI / 5), half),
 		]
 	})
-})()
+}
 
 const s = draft18.outlines["s"]!
 /** `s` with a short stem above and below. */
@@ -271,7 +271,7 @@ const marks: Readonly<Record<string, Mark>> = {
 			],
 		],
 	},
-	"*": { parts: [asterisk] },
+	"*": { parts: [asterisk(160)] },
 	"#": {
 		parts: [
 			[

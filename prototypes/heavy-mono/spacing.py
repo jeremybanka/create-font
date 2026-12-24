@@ -1,4 +1,4 @@
-"""Measures the white beside each letter: `node draw.ts 20 cut | python spacing.py`.
+"""Measures the white beside each letter: `node draw.ts 21 cut | python spacing.py`.
 
 For every height within the x-height, light comes in from the edge of the cell and
 stops at the ink. It spreads at 45 degrees, so a thin slot lets little of it in, and
