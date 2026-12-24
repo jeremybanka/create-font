@@ -1,0 +1,80 @@
+{
+	"export": true,
+	"id": "glyph:bar.inun",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bar.inun:Black:0",
+					"points": [
+						{
+							"id": "point:bar.inun:Black:0:0",
+							"mode": "hard",
+							"x": 360,
+							"y": -350
+						},
+						{
+							"id": "point:bar.inun:Black:0:1",
+							"mode": "hard",
+							"x": 330,
+							"y": -320
+						},
+						{
+							"id": "point:bar.inun:Black:0:2",
+							"mode": "hard",
+							"x": 330,
+							"y": 1122
+						},
+						{
+							"id": "point:bar.inun:Black:0:3",
+							"mode": "hard",
+							"x": 360,
+							"y": 1152
+						},
+						{
+							"id": "point:bar.inun:Black:0:4",
+							"mode": "hard",
+							"x": 640,
+							"y": 1152
+						},
+						{
+							"id": "point:bar.inun:Black:0:5",
+							"mode": "hard",
+							"x": 670,
+							"y": 1122
+						},
+						{
+							"id": "point:bar.inun:Black:0:6",
+							"mode": "hard",
+							"x": 670,
+							"y": -10
+						},
+						{
+							"id": "point:bar.inun:Black:0:7",
+							"mode": "hard",
+							"x": 700,
+							"y": -40
+						},
+						{
+							"id": "point:bar.inun:Black:0:8",
+							"mode": "hard",
+							"x": 1010,
+							"y": -40
+						},
+						{
+							"id": "point:bar.inun:Black:0:9",
+							"mode": "hard",
+							"x": 1010,
+							"y": -350
+						}
+					]
+				}
+			],
+			"leftSideBearing": 330,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "bar.inun"
+}

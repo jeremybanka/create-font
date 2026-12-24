@@ -1,0 +1,92 @@
+{
+	"export": true,
+	"id": "glyph:less.lsbr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:less.lsbr:Black:0",
+					"points": [
+						{
+							"id": "point:less.lsbr:Black:0:0",
+							"mode": "hard",
+							"x": 1400,
+							"y": 812
+						},
+						{
+							"id": "point:less.lsbr:Black:0:1",
+							"mode": "hard",
+							"x": 1140,
+							"y": 812
+						},
+						{
+							"id": "point:less.lsbr:Black:0:2",
+							"mode": "hard",
+							"x": 620,
+							"y": 472
+						},
+						{
+							"id": "point:less.lsbr:Black:0:3",
+							"mode": "hard",
+							"x": 620,
+							"y": 400
+						},
+						{
+							"id": "point:less.lsbr:Black:0:4",
+							"mode": "hard",
+							"x": 1140,
+							"y": 60
+						},
+						{
+							"id": "point:less.lsbr:Black:0:5",
+							"mode": "hard",
+							"x": 1400,
+							"y": 60
+						},
+						{
+							"id": "point:less.lsbr:Black:0:6",
+							"mode": "hard",
+							"x": 1400,
+							"y": -280
+						},
+						{
+							"id": "point:less.lsbr:Black:0:7",
+							"mode": "hard",
+							"x": 1060,
+							"y": -280
+						},
+						{
+							"id": "point:less.lsbr:Black:0:8",
+							"mode": "hard",
+							"x": 40,
+							"y": 382
+						},
+						{
+							"id": "point:less.lsbr:Black:0:9",
+							"mode": "hard",
+							"x": 40,
+							"y": 490
+						},
+						{
+							"id": "point:less.lsbr:Black:0:10",
+							"mode": "hard",
+							"x": 1060,
+							"y": 1152
+						},
+						{
+							"id": "point:less.lsbr:Black:0:11",
+							"mode": "hard",
+							"x": 1400,
+							"y": 1152
+						}
+					]
+				}
+			],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "less.lsbr"
+}

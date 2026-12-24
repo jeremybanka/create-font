@@ -1,0 +1,116 @@
+{
+	"export": true,
+	"id": "glyph:bracketright",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bracketright:Black:0",
+					"points": [
+						{
+							"id": "point:bracketright:Black:0:0",
+							"mode": "hard",
+							"x": 120,
+							"y": 1122
+						},
+						{
+							"id": "point:bracketright:Black:0:1",
+							"mode": "hard",
+							"x": 150,
+							"y": 1152
+						},
+						{
+							"id": "point:bracketright:Black:0:2",
+							"mode": "hard",
+							"x": 770,
+							"y": 1152
+						},
+						{
+							"id": "point:bracketright:Black:0:3",
+							"mode": "hard",
+							"x": 800,
+							"y": 1122
+						},
+						{
+							"id": "point:bracketright:Black:0:4",
+							"mode": "hard",
+							"x": 800,
+							"y": -250
+						},
+						{
+							"id": "point:bracketright:Black:0:5",
+							"mode": "hard",
+							"x": 770,
+							"y": -280
+						},
+						{
+							"id": "point:bracketright:Black:0:6",
+							"mode": "hard",
+							"x": 150,
+							"y": -280
+						},
+						{
+							"id": "point:bracketright:Black:0:7",
+							"mode": "hard",
+							"x": 120,
+							"y": -250
+						},
+						{
+							"id": "point:bracketright:Black:0:8",
+							"mode": "hard",
+							"x": 120,
+							"y": -10
+						},
+						{
+							"id": "point:bracketright:Black:0:9",
+							"mode": "hard",
+							"x": 150,
+							"y": 20
+						},
+						{
+							"id": "point:bracketright:Black:0:10",
+							"mode": "hard",
+							"x": 402,
+							"y": 20
+						},
+						{
+							"id": "point:bracketright:Black:0:11",
+							"mode": "hard",
+							"x": 432,
+							"y": 50
+						},
+						{
+							"id": "point:bracketright:Black:0:12",
+							"mode": "hard",
+							"x": 432,
+							"y": 822
+						},
+						{
+							"id": "point:bracketright:Black:0:13",
+							"mode": "hard",
+							"x": 402,
+							"y": 852
+						},
+						{
+							"id": "point:bracketright:Black:0:14",
+							"mode": "hard",
+							"x": 150,
+							"y": 852
+						},
+						{
+							"id": "point:bracketright:Black:0:15",
+							"mode": "hard",
+							"x": 120,
+							"y": 882
+						}
+					]
+				}
+			],
+			"leftSideBearing": 120,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "bracketright"
+}

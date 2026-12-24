@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Ydieresis",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Y",
+					"id": "component:Ydieresis:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:Ydieresis:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Ydieresis"
+}

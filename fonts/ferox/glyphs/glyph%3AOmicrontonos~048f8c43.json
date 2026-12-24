@@ -1,0 +1,27 @@
+{
+	"export": false,
+	"id": "glyph:Omicrontonos",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Omicron",
+					"id": "component:Omicrontonos:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Omicrontonos:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Omicrontonos"
+}

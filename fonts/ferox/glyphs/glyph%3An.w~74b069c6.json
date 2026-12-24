@@ -1,0 +1,20 @@
+{
+	"export": false,
+	"id": "glyph:n.w",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:n.w:Black:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:n.w:Black:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{ "glyphId": "glyph:n", "id": "component:n.w:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "n.w"
+}

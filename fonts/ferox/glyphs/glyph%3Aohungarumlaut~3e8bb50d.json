@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:ohungarumlaut",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:o",
+					"id": "component:ohungarumlaut:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hungarumlautcomb",
+					"id": "component:ohungarumlaut:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "ohungarumlaut"
+}

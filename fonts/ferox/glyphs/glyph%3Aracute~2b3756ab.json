@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:racute",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:r",
+					"id": "component:racute:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:racute:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "racute"
+}

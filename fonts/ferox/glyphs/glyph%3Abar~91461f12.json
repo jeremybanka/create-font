@@ -1,0 +1,63 @@
+{
+	"export": true,
+	"id": "glyph:bar",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bar:Black:0",
+					"points": [
+						{
+							"id": "point:bar:Black:0:0",
+							"mode": "hard",
+							"x": 360,
+							"y": -280
+						},
+						{
+							"id": "point:bar:Black:0:1",
+							"mode": "hard",
+							"x": 330,
+							"y": -250
+						},
+						{
+							"id": "point:bar:Black:0:2",
+							"mode": "hard",
+							"x": 330,
+							"y": 1122
+						},
+						{
+							"id": "point:bar:Black:0:3",
+							"mode": "hard",
+							"x": 360,
+							"y": 1152
+						},
+						{
+							"id": "point:bar:Black:0:4",
+							"mode": "hard",
+							"x": 640,
+							"y": 1152
+						},
+						{
+							"id": "point:bar:Black:0:5",
+							"mode": "hard",
+							"x": 670,
+							"y": 1122
+						},
+						{
+							"id": "point:bar:Black:0:6",
+							"mode": "hard",
+							"x": 670,
+							"y": -250
+						},
+						{ "id": "point:bar:Black:0:7", "mode": "hard", "x": 640, "y": -280 }
+					]
+				}
+			],
+			"leftSideBearing": 330,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "bar"
+}

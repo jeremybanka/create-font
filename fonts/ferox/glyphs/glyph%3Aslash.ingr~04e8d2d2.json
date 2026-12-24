@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:slash.ingr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash",
+					"id": "component:slash.ingr:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "slash.ingr"
+}

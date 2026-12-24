@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Scaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:S",
+					"id": "component:Scaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Scaron:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Scaron"
+}

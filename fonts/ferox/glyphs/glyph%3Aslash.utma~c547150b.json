@@ -1,0 +1,28 @@
+{
+	"export": true,
+	"id": "glyph:slash.utma",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash",
+					"id": "component:slash.utma:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:macron.half",
+					"id": "component:slash.utma:Black:1",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "slash.utma"
+}

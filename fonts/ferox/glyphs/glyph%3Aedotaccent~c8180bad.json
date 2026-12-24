@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:edotaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:edotaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:edotaccent:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "edotaccent"
+}

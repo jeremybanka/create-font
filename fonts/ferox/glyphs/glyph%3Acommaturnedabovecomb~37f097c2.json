@@ -1,0 +1,107 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:commaturnedabovecomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:commaturnedabovecomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:commaturnedabovecomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:commaturnedabovecomb:Black:0",
+					"points": [
+						{
+							"id": "point:commaturnedabovecomb:Black:0:0",
+							"mode": "hard",
+							"x": 730,
+							"y": 998
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:1",
+							"mode": "hard",
+							"x": 700,
+							"y": 968
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:2",
+							"mode": "hard",
+							"x": 300,
+							"y": 968
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:3",
+							"mode": "hard",
+							"x": 270,
+							"y": 998
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:4",
+							"mode": "hard",
+							"x": 270,
+							"y": 1298
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:5",
+							"mode": "hard",
+							"x": 300,
+							"y": 1328
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:6",
+							"mode": "hard",
+							"x": 530,
+							"y": 1328
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:7",
+							"mode": "hard",
+							"x": 560,
+							"y": 1298
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:8",
+							"mode": "hard",
+							"x": 560,
+							"y": 1198
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:9",
+							"mode": "hard",
+							"x": 590,
+							"y": 1168
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:10",
+							"mode": "hard",
+							"x": 700,
+							"y": 1168
+						},
+						{
+							"id": "point:commaturnedabovecomb:Black:0:11",
+							"mode": "hard",
+							"x": 730,
+							"y": 1138
+						}
+					]
+				}
+			],
+			"leftSideBearing": 270,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "commaturnedabovecomb"
+}

@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:pencil",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:upWhiteArrow",
+					"id": "component:pencil:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "pencil"
+}

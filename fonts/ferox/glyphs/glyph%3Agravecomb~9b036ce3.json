@@ -1,0 +1,71 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:gravecomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:gravecomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:gravecomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:gravecomb:Black:0",
+					"points": [
+						{
+							"id": "point:gravecomb:Black:0:0",
+							"mode": "hard",
+							"x": 380,
+							"y": 968
+						},
+						{
+							"id": "point:gravecomb:Black:0:1",
+							"mode": "hard",
+							"x": 160,
+							"y": 1218
+						},
+						{
+							"id": "point:gravecomb:Black:0:2",
+							"mode": "hard",
+							"x": 170,
+							"y": 1240
+						},
+						{
+							"id": "point:gravecomb:Black:0:3",
+							"mode": "hard",
+							"x": 570,
+							"y": 1240
+						},
+						{
+							"id": "point:gravecomb:Black:0:4",
+							"mode": "hard",
+							"x": 733,
+							"y": 993
+						},
+						{
+							"id": "point:gravecomb:Black:0:5",
+							"mode": "hard",
+							"x": 720,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 160,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "gravecomb"
+}

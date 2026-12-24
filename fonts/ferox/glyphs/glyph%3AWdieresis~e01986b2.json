@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Wdieresis",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:W",
+					"id": "component:Wdieresis:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:Wdieresis:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 65,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Wdieresis"
+}

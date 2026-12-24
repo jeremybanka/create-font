@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:quotesinglbase",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quoteright",
+					"id": "component:quotesinglbase:Black:0",
+					"x": 0,
+					"y": -812
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 210,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "quotesinglbase"
+}

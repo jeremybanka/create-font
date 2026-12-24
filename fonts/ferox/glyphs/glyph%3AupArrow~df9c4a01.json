@@ -1,0 +1,128 @@
+{
+	"export": true,
+	"id": "glyph:upArrow",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upArrow:Black:0",
+					"points": [
+						{
+							"id": "point:upArrow:Black:0:0",
+							"mode": "hard",
+							"x": 660,
+							"y": -18
+						},
+						{
+							"id": "point:upArrow:Black:0:1",
+							"mode": "hard",
+							"x": 630,
+							"y": -48
+						},
+						{
+							"id": "point:upArrow:Black:0:2",
+							"mode": "hard",
+							"x": 370,
+							"y": -48
+						},
+						{
+							"id": "point:upArrow:Black:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": -18
+						},
+						{
+							"id": "point:upArrow:Black:0:4",
+							"mode": "hard",
+							"x": 340,
+							"y": 352
+						},
+						{
+							"id": "point:upArrow:Black:0:5",
+							"mode": "hard",
+							"x": 319,
+							"y": 361
+						},
+						{
+							"id": "point:upArrow:Black:0:6",
+							"mode": "hard",
+							"x": 130,
+							"y": 172
+						},
+						{
+							"id": "point:upArrow:Black:0:7",
+							"mode": "hard",
+							"x": 50,
+							"y": 172
+						},
+						{
+							"id": "point:upArrow:Black:0:8",
+							"mode": "hard",
+							"x": 20,
+							"y": 202
+						},
+						{
+							"id": "point:upArrow:Black:0:9",
+							"mode": "hard",
+							"x": 20,
+							"y": 472
+						},
+						{
+							"id": "point:upArrow:Black:0:10",
+							"mode": "hard",
+							"x": 450,
+							"y": 912
+						},
+						{
+							"id": "point:upArrow:Black:0:11",
+							"mode": "hard",
+							"x": 550,
+							"y": 912
+						},
+						{
+							"id": "point:upArrow:Black:0:12",
+							"mode": "hard",
+							"x": 980,
+							"y": 472
+						},
+						{
+							"id": "point:upArrow:Black:0:13",
+							"mode": "hard",
+							"x": 980,
+							"y": 202
+						},
+						{
+							"id": "point:upArrow:Black:0:14",
+							"mode": "hard",
+							"x": 950,
+							"y": 172
+						},
+						{
+							"id": "point:upArrow:Black:0:15",
+							"mode": "hard",
+							"x": 870,
+							"y": 172
+						},
+						{
+							"id": "point:upArrow:Black:0:16",
+							"mode": "hard",
+							"x": 681,
+							"y": 361
+						},
+						{
+							"id": "point:upArrow:Black:0:17",
+							"mode": "hard",
+							"x": 660,
+							"y": 352
+						}
+					]
+				}
+			],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "upArrow"
+}

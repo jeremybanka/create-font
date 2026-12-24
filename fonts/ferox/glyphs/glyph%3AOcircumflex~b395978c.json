@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Ocircumflex",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Ocircumflex:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:Ocircumflex:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Ocircumflex"
+}

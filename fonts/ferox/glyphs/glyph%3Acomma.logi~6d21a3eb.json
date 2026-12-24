@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:comma.logi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:comma",
+					"id": "component:comma.logi:Black:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 170,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "comma.logi"
+}

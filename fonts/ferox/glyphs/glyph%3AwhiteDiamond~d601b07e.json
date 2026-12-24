@@ -1,0 +1,122 @@
+{
+	"export": true,
+	"id": "glyph:whiteDiamond",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:whiteDiamond:Black:0",
+					"points": [
+						{
+							"id": "point:whiteDiamond:Black:0:0",
+							"mode": "hard",
+							"x": 430,
+							"y": 952
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:1",
+							"mode": "hard",
+							"x": 570,
+							"y": 952
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:2",
+							"mode": "hard",
+							"x": 1020,
+							"y": 502
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:3",
+							"mode": "hard",
+							"x": 1020,
+							"y": 362
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:4",
+							"mode": "hard",
+							"x": 570,
+							"y": -88
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:5",
+							"mode": "hard",
+							"x": 430,
+							"y": -88
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:6",
+							"mode": "hard",
+							"x": -20,
+							"y": 362
+						},
+						{
+							"id": "point:whiteDiamond:Black:0:7",
+							"mode": "hard",
+							"x": -20,
+							"y": 502
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:whiteDiamond:Black:1",
+					"points": [
+						{
+							"id": "point:whiteDiamond:Black:1:0",
+							"mode": "hard",
+							"x": 290,
+							"y": 460
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:1",
+							"mode": "hard",
+							"x": 290,
+							"y": 404
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:2",
+							"mode": "hard",
+							"x": 472,
+							"y": 222
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:3",
+							"mode": "hard",
+							"x": 528,
+							"y": 222
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:4",
+							"mode": "hard",
+							"x": 710,
+							"y": 404
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:5",
+							"mode": "hard",
+							"x": 710,
+							"y": 460
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:6",
+							"mode": "hard",
+							"x": 528,
+							"y": 642
+						},
+						{
+							"id": "point:whiteDiamond:Black:1:7",
+							"mode": "hard",
+							"x": 472,
+							"y": 642
+						}
+					]
+				}
+			],
+			"leftSideBearing": -20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "whiteDiamond"
+}

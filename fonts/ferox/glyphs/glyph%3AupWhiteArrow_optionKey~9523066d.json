@@ -1,0 +1,338 @@
+{
+	"export": false,
+	"id": "glyph:upWhiteArrow_optionKey",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upWhiteArrow_optionKey:Black:0",
+					"points": [
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:0",
+							"mode": "hard",
+							"x": 421,
+							"y": 1280
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:1",
+							"mode": "hard",
+							"x": 579,
+							"y": 1280
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:2",
+							"mode": "hard",
+							"x": 940,
+							"y": 960
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:3",
+							"mode": "hard",
+							"x": 940,
+							"y": 841
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:4",
+							"mode": "hard",
+							"x": 920,
+							"y": 821
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:5",
+							"mode": "hard",
+							"x": 775,
+							"y": 821
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:6",
+							"mode": "hard",
+							"x": 755,
+							"y": 801
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:7",
+							"mode": "hard",
+							"x": 755,
+							"y": 480
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:8",
+							"mode": "hard",
+							"x": 735,
+							"y": 460
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:9",
+							"mode": "hard",
+							"x": 265,
+							"y": 460
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:10",
+							"mode": "hard",
+							"x": 245,
+							"y": 480
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:11",
+							"mode": "hard",
+							"x": 245,
+							"y": 801
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:12",
+							"mode": "hard",
+							"x": 225,
+							"y": 821
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:13",
+							"mode": "hard",
+							"x": 80,
+							"y": 821
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:14",
+							"mode": "hard",
+							"x": 60,
+							"y": 841
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:0:15",
+							"mode": "hard",
+							"x": 60,
+							"y": 960
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:upWhiteArrow_optionKey:Black:1",
+					"points": [
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:0",
+							"mode": "hard",
+							"x": 69,
+							"y": 340
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:1",
+							"mode": "hard",
+							"x": 89,
+							"y": 360
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:2",
+							"mode": "hard",
+							"x": 438,
+							"y": 360
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:3",
+							"mode": "hard",
+							"x": 720,
+							"y": -104
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:4",
+							"mode": "hard",
+							"x": 911,
+							"y": -104
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:5",
+							"mode": "hard",
+							"x": 931,
+							"y": -124
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:6",
+							"mode": "hard",
+							"x": 931,
+							"y": -300
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:7",
+							"mode": "hard",
+							"x": 911,
+							"y": -320
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:8",
+							"mode": "hard",
+							"x": 526,
+							"y": -320
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:9",
+							"mode": "hard",
+							"x": 245,
+							"y": 144
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:10",
+							"mode": "hard",
+							"x": 89,
+							"y": 144
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:1:11",
+							"mode": "hard",
+							"x": 69,
+							"y": 164
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:upWhiteArrow_optionKey:Black:2",
+					"points": [
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:0",
+							"mode": "hard",
+							"x": 643,
+							"y": 144
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:1",
+							"mode": "hard",
+							"x": 623,
+							"y": 164
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:2",
+							"mode": "hard",
+							"x": 623,
+							"y": 340
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:3",
+							"mode": "hard",
+							"x": 643,
+							"y": 360
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:4",
+							"mode": "hard",
+							"x": 911,
+							"y": 360
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:5",
+							"mode": "hard",
+							"x": 931,
+							"y": 340
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:6",
+							"mode": "hard",
+							"x": 931,
+							"y": 164
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:2:7",
+							"mode": "hard",
+							"x": 911,
+							"y": 144
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:upWhiteArrow_optionKey:Black:3",
+					"points": [
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:0",
+							"mode": "hard",
+							"x": 542,
+							"y": 606
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:1",
+							"mode": "hard",
+							"x": 562,
+							"y": 626
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:2",
+							"mode": "hard",
+							"x": 562,
+							"y": 933
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:3",
+							"mode": "hard",
+							"x": 582,
+							"y": 953
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:4",
+							"mode": "hard",
+							"x": 594,
+							"y": 953
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:5",
+							"mode": "hard",
+							"x": 601,
+							"y": 968
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:6",
+							"mode": "hard",
+							"x": 526,
+							"y": 1051
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:7",
+							"mode": "hard",
+							"x": 474,
+							"y": 1051
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:8",
+							"mode": "hard",
+							"x": 399,
+							"y": 968
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:9",
+							"mode": "hard",
+							"x": 406,
+							"y": 953
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:10",
+							"mode": "hard",
+							"x": 418,
+							"y": 953
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:11",
+							"mode": "hard",
+							"x": 438,
+							"y": 933
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:12",
+							"mode": "hard",
+							"x": 438,
+							"y": 626
+						},
+						{
+							"id": "point:upWhiteArrow_optionKey:Black:3:13",
+							"mode": "hard",
+							"x": 458,
+							"y": 606
+						}
+					]
+				}
+			],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "upWhiteArrow_optionKey"
+}

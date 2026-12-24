@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:emacron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:emacron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:macroncomb",
+					"id": "component:emacron:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "emacron"
+}

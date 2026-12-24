@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:breve",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:breve:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "breve"
+}

@@ -1,0 +1,56 @@
+{
+	"export": false,
+	"id": "glyph:fraction",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:Black:0",
+					"points": [
+						{
+							"id": "point:fraction:Black:0:0",
+							"mode": "hard",
+							"x": -150,
+							"y": -280
+						},
+						{
+							"id": "point:fraction:Black:0:1",
+							"mode": "hard",
+							"x": -163,
+							"y": -255
+						},
+						{
+							"id": "point:fraction:Black:0:2",
+							"mode": "hard",
+							"x": 770,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Black:0:3",
+							"mode": "hard",
+							"x": 1150,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Black:0:4",
+							"mode": "hard",
+							"x": 1163,
+							"y": 1127
+						},
+						{
+							"id": "point:fraction:Black:0:5",
+							"mode": "hard",
+							"x": 230,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": -163,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "fraction"
+}

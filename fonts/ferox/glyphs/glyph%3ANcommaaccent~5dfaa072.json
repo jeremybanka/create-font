@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Ncommaaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:N",
+					"id": "component:Ncommaaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:commaaccentcomb",
+					"id": "component:Ncommaaccent:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Ncommaaccent"
+}

@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:leftSevenEighthsBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:leftSevenEighthsBlock:Black:0",
+					"points": [
+						{
+							"id": "point:leftSevenEighthsBlock:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:leftSevenEighthsBlock:Black:0:1",
+							"mode": "hard",
+							"x": 875,
+							"y": -448
+						},
+						{
+							"id": "point:leftSevenEighthsBlock:Black:0:2",
+							"mode": "hard",
+							"x": 875,
+							"y": 1552
+						},
+						{
+							"id": "point:leftSevenEighthsBlock:Black:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "leftSevenEighthsBlock"
+}

@@ -1,0 +1,56 @@
+{
+	"export": true,
+	"id": "glyph:uniE0B1",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:uniE0B1:Black:0",
+					"points": [
+						{
+							"id": "point:uniE0B1:Black:0:0",
+							"mode": "hard",
+							"x": 632,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B1:Black:0:1",
+							"mode": "hard",
+							"x": 632,
+							"y": 152
+						},
+						{
+							"id": "point:uniE0B1:Black:0:2",
+							"mode": "hard",
+							"x": 32,
+							"y": -448
+						},
+						{
+							"id": "point:uniE0B1:Black:0:3",
+							"mode": "hard",
+							"x": 208,
+							"y": -448
+						},
+						{
+							"id": "point:uniE0B1:Black:0:4",
+							"mode": "hard",
+							"x": 758,
+							"y": 102
+						},
+						{
+							"id": "point:uniE0B1:Black:0:5",
+							"mode": "hard",
+							"x": 758,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 32,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "uniE0B1"
+}

@@ -1,0 +1,260 @@
+{
+	"export": true,
+	"id": "glyph:daggerdbl",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:daggerdbl:Black:0",
+					"points": [
+						{
+							"id": "point:daggerdbl:Black:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 1122
+						},
+						{
+							"id": "point:daggerdbl:Black:0:1",
+							"mode": "hard",
+							"x": 370,
+							"y": 1152
+						},
+						{
+							"id": "point:daggerdbl:Black:0:2",
+							"mode": "hard",
+							"x": 630,
+							"y": 1152
+						},
+						{
+							"id": "point:daggerdbl:Black:0:3",
+							"mode": "hard",
+							"x": 660,
+							"y": 1122
+						},
+						{
+							"id": "point:daggerdbl:Black:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 960
+						},
+						{
+							"id": "point:daggerdbl:Black:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 930
+						},
+						{
+							"id": "point:daggerdbl:Black:0:6",
+							"mode": "hard",
+							"x": 910,
+							"y": 930
+						},
+						{
+							"id": "point:daggerdbl:Black:0:7",
+							"mode": "hard",
+							"x": 940,
+							"y": 900
+						},
+						{
+							"id": "point:daggerdbl:Black:0:8",
+							"mode": "hard",
+							"x": 940,
+							"y": 710
+						},
+						{
+							"id": "point:daggerdbl:Black:0:9",
+							"mode": "hard",
+							"x": 910,
+							"y": 680
+						},
+						{
+							"id": "point:daggerdbl:Black:0:10",
+							"mode": "hard",
+							"x": 690,
+							"y": 680
+						},
+						{
+							"id": "point:daggerdbl:Black:0:11",
+							"mode": "hard",
+							"x": 660,
+							"y": 650
+						},
+						{
+							"id": "point:daggerdbl:Black:0:12",
+							"mode": "hard",
+							"x": 660,
+							"y": 382
+						},
+						{
+							"id": "point:daggerdbl:Black:0:13",
+							"mode": "hard",
+							"x": 690,
+							"y": 352
+						},
+						{
+							"id": "point:daggerdbl:Black:0:14",
+							"mode": "hard",
+							"x": 910,
+							"y": 352
+						},
+						{
+							"id": "point:daggerdbl:Black:0:15",
+							"mode": "hard",
+							"x": 940,
+							"y": 322
+						},
+						{
+							"id": "point:daggerdbl:Black:0:16",
+							"mode": "hard",
+							"x": 940,
+							"y": 132
+						},
+						{
+							"id": "point:daggerdbl:Black:0:17",
+							"mode": "hard",
+							"x": 910,
+							"y": 102
+						},
+						{
+							"id": "point:daggerdbl:Black:0:18",
+							"mode": "hard",
+							"x": 690,
+							"y": 102
+						},
+						{
+							"id": "point:daggerdbl:Black:0:19",
+							"mode": "hard",
+							"x": 660,
+							"y": 72
+						},
+						{
+							"id": "point:daggerdbl:Black:0:20",
+							"mode": "hard",
+							"x": 660,
+							"y": -90
+						},
+						{
+							"id": "point:daggerdbl:Black:0:21",
+							"mode": "hard",
+							"x": 630,
+							"y": -120
+						},
+						{
+							"id": "point:daggerdbl:Black:0:22",
+							"mode": "hard",
+							"x": 370,
+							"y": -120
+						},
+						{
+							"id": "point:daggerdbl:Black:0:23",
+							"mode": "hard",
+							"x": 340,
+							"y": -90
+						},
+						{
+							"id": "point:daggerdbl:Black:0:24",
+							"mode": "hard",
+							"x": 340,
+							"y": 72
+						},
+						{
+							"id": "point:daggerdbl:Black:0:25",
+							"mode": "hard",
+							"x": 310,
+							"y": 102
+						},
+						{
+							"id": "point:daggerdbl:Black:0:26",
+							"mode": "hard",
+							"x": 90,
+							"y": 102
+						},
+						{
+							"id": "point:daggerdbl:Black:0:27",
+							"mode": "hard",
+							"x": 60,
+							"y": 132
+						},
+						{
+							"id": "point:daggerdbl:Black:0:28",
+							"mode": "hard",
+							"x": 60,
+							"y": 322
+						},
+						{
+							"id": "point:daggerdbl:Black:0:29",
+							"mode": "hard",
+							"x": 90,
+							"y": 352
+						},
+						{
+							"id": "point:daggerdbl:Black:0:30",
+							"mode": "hard",
+							"x": 310,
+							"y": 352
+						},
+						{
+							"id": "point:daggerdbl:Black:0:31",
+							"mode": "hard",
+							"x": 340,
+							"y": 382
+						},
+						{
+							"id": "point:daggerdbl:Black:0:32",
+							"mode": "hard",
+							"x": 340,
+							"y": 650
+						},
+						{
+							"id": "point:daggerdbl:Black:0:33",
+							"mode": "hard",
+							"x": 310,
+							"y": 680
+						},
+						{
+							"id": "point:daggerdbl:Black:0:34",
+							"mode": "hard",
+							"x": 90,
+							"y": 680
+						},
+						{
+							"id": "point:daggerdbl:Black:0:35",
+							"mode": "hard",
+							"x": 60,
+							"y": 710
+						},
+						{
+							"id": "point:daggerdbl:Black:0:36",
+							"mode": "hard",
+							"x": 60,
+							"y": 900
+						},
+						{
+							"id": "point:daggerdbl:Black:0:37",
+							"mode": "hard",
+							"x": 90,
+							"y": 930
+						},
+						{
+							"id": "point:daggerdbl:Black:0:38",
+							"mode": "hard",
+							"x": 310,
+							"y": 930
+						},
+						{
+							"id": "point:daggerdbl:Black:0:39",
+							"mode": "hard",
+							"x": 340,
+							"y": 960
+						}
+					]
+				}
+			],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "daggerdbl"
+}

@@ -1,0 +1,76 @@
+{
+	"export": true,
+	"id": "glyph:estroke",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:e",
+					"id": "component:estroke:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:estroke:Black:0",
+					"points": [
+						{
+							"id": "point:estroke:Black:0:0",
+							"mode": "hard",
+							"x": 190,
+							"y": -140
+						},
+						{
+							"id": "point:estroke:Black:0:1",
+							"mode": "hard",
+							"x": 171,
+							"y": -112
+						},
+						{
+							"id": "point:estroke:Black:0:2",
+							"mode": "hard",
+							"x": 609,
+							"y": 976
+						},
+						{
+							"id": "point:estroke:Black:0:3",
+							"mode": "hard",
+							"x": 650,
+							"y": 1004
+						},
+						{
+							"id": "point:estroke:Black:0:4",
+							"mode": "hard",
+							"x": 860,
+							"y": 1004
+						},
+						{
+							"id": "point:estroke:Black:0:5",
+							"mode": "hard",
+							"x": 879,
+							"y": 976
+						},
+						{
+							"id": "point:estroke:Black:0:6",
+							"mode": "hard",
+							"x": 441,
+							"y": -112
+						},
+						{
+							"id": "point:estroke:Black:0:7",
+							"mode": "hard",
+							"x": 400,
+							"y": -140
+						}
+					]
+				}
+			],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "estroke"
+}

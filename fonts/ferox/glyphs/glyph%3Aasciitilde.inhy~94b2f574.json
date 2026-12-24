@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:asciitilde.inhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:asciitilde",
+					"id": "component:asciitilde.inhy:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "asciitilde.inhy"
+}

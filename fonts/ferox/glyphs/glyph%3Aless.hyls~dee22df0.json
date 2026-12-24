@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:less.hyls",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.uthy",
+					"id": "component:less.hyls:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "less.hyls"
+}

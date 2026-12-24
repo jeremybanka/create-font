@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Gbreve",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:G",
+					"id": "component:Gbreve:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Gbreve:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Gbreve"
+}

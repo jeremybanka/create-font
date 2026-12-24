@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:leftArrow",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:rightArrow",
+					"id": "component:leftArrow:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "leftArrow"
+}

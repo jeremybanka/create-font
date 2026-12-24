@@ -1,0 +1,50 @@
+{
+	"export": true,
+	"id": "glyph:f",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:f:Black:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:f:Black:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:f:Black:0",
+					"points": [
+						{ "id": "point:f:Black:0:0", "mode": "hard", "x": 290, "y": 0 },
+						{ "id": "point:f:Black:0:1", "mode": "hard", "x": 260, "y": 30 },
+						{ "id": "point:f:Black:0:2", "mode": "hard", "x": 260, "y": 514 },
+						{ "id": "point:f:Black:0:3", "mode": "hard", "x": 230, "y": 544 },
+						{ "id": "point:f:Black:0:4", "mode": "hard", "x": 60, "y": 544 },
+						{ "id": "point:f:Black:0:5", "mode": "hard", "x": 30, "y": 574 },
+						{ "id": "point:f:Black:0:6", "mode": "hard", "x": 30, "y": 834 },
+						{ "id": "point:f:Black:0:7", "mode": "hard", "x": 60, "y": 864 },
+						{ "id": "point:f:Black:0:8", "mode": "hard", "x": 202, "y": 864 },
+						{ "id": "point:f:Black:0:9", "mode": "hard", "x": 490, "y": 1152 },
+						{ "id": "point:f:Black:0:10", "mode": "hard", "x": 940, "y": 1152 },
+						{ "id": "point:f:Black:0:11", "mode": "hard", "x": 970, "y": 1122 },
+						{ "id": "point:f:Black:0:12", "mode": "hard", "x": 970, "y": 934 },
+						{ "id": "point:f:Black:0:13", "mode": "hard", "x": 940, "y": 904 },
+						{ "id": "point:f:Black:0:14", "mode": "hard", "x": 710, "y": 904 },
+						{ "id": "point:f:Black:0:15", "mode": "hard", "x": 680, "y": 874 },
+						{ "id": "point:f:Black:0:16", "mode": "hard", "x": 680, "y": 830 },
+						{ "id": "point:f:Black:0:17", "mode": "hard", "x": 710, "y": 800 },
+						{ "id": "point:f:Black:0:18", "mode": "hard", "x": 940, "y": 800 },
+						{ "id": "point:f:Black:0:19", "mode": "hard", "x": 970, "y": 770 },
+						{ "id": "point:f:Black:0:20", "mode": "hard", "x": 970, "y": 574 },
+						{ "id": "point:f:Black:0:21", "mode": "hard", "x": 940, "y": 544 },
+						{ "id": "point:f:Black:0:22", "mode": "hard", "x": 650, "y": 544 },
+						{ "id": "point:f:Black:0:23", "mode": "hard", "x": 620, "y": 514 },
+						{ "id": "point:f:Black:0:24", "mode": "hard", "x": 620, "y": 30 },
+						{ "id": "point:f:Black:0:25", "mode": "hard", "x": 590, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "f"
+}

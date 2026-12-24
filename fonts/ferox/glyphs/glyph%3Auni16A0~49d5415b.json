@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:uni16A0",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:alternativekeysymbol",
+					"id": "component:uni16A0:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "uni16A0"
+}

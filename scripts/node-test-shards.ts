@@ -56,6 +56,7 @@ const shards = {
 		{
 			kind: `package-tests`,
 			packages: [
+				`@librefonts/ferox`,
 				`@librefonts/manufab`,
 				`@librefonts/segnavia`,
 				`@librefonts/theia`,

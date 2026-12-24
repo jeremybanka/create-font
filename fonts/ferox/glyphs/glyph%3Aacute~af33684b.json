@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:acute",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:grave",
+					"id": "component:acute:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 147,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "acute"
+}

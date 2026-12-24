@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:northEastArrow",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:southEastArrow",
+					"id": "component:northEastArrow:Black:0",
+					"scaleY": -1,
+					"x": 0,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 70,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "northEastArrow"
+}

@@ -1,0 +1,101 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:commaaccentcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:commaaccentcomb:Black:_bottom",
+					"name": "_bottom",
+					"x": 500,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:commaaccentcomb:Black:0",
+					"points": [
+						{
+							"id": "point:commaaccentcomb:Black:0:0",
+							"mode": "hard",
+							"x": 250,
+							"y": -100
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:1",
+							"mode": "hard",
+							"x": 280,
+							"y": -70
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:2",
+							"mode": "hard",
+							"x": 680,
+							"y": -70
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:3",
+							"mode": "hard",
+							"x": 710,
+							"y": -100
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:4",
+							"mode": "hard",
+							"x": 710,
+							"y": -400
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:5",
+							"mode": "hard",
+							"x": 680,
+							"y": -430
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:6",
+							"mode": "hard",
+							"x": 450,
+							"y": -430
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:7",
+							"mode": "hard",
+							"x": 420,
+							"y": -400
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:8",
+							"mode": "hard",
+							"x": 420,
+							"y": -300
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:9",
+							"mode": "hard",
+							"x": 390,
+							"y": -270
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:10",
+							"mode": "hard",
+							"x": 280,
+							"y": -270
+						},
+						{
+							"id": "point:commaaccentcomb:Black:0:11",
+							"mode": "hard",
+							"x": 250,
+							"y": -240
+						}
+					]
+				}
+			],
+			"leftSideBearing": 250,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "commaaccentcomb"
+}

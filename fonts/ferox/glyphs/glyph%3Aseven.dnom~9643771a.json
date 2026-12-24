@@ -1,0 +1,140 @@
+{
+	"export": false,
+	"id": "glyph:seven.dnom",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:seven.dnom:Black:0",
+					"points": [
+						{
+							"id": "point:seven.dnom:Black:0:0",
+							"mode": "hard",
+							"x": 104,
+							"y": 728
+						},
+						{
+							"id": "point:seven.dnom:Black:0:1",
+							"mode": "hard",
+							"x": 126,
+							"y": 750
+						},
+						{
+							"id": "point:seven.dnom:Black:0:2",
+							"mode": "hard",
+							"x": 874,
+							"y": 750
+						},
+						{
+							"id": "point:seven.dnom:Black:0:3",
+							"mode": "hard",
+							"x": 896,
+							"y": 728
+						},
+						{
+							"id": "point:seven.dnom:Black:0:4",
+							"mode": "hard",
+							"x": 896,
+							"y": 462
+						},
+						{
+							"id": "point:seven.dnom:Black:0:5",
+							"mode": "hard",
+							"x": 676,
+							"y": 281
+						},
+						{
+							"id": "point:seven.dnom:Black:0:6",
+							"mode": "hard",
+							"x": 676,
+							"y": 22
+						},
+						{
+							"id": "point:seven.dnom:Black:0:7",
+							"mode": "hard",
+							"x": 654,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:Black:0:8",
+							"mode": "hard",
+							"x": 337,
+							"y": 0
+						},
+						{
+							"id": "point:seven.dnom:Black:0:9",
+							"mode": "hard",
+							"x": 315,
+							"y": 22
+						},
+						{
+							"id": "point:seven.dnom:Black:0:10",
+							"mode": "hard",
+							"x": 315,
+							"y": 317
+						},
+						{
+							"id": "point:seven.dnom:Black:0:11",
+							"mode": "hard",
+							"x": 526,
+							"y": 490
+						},
+						{
+							"id": "point:seven.dnom:Black:0:12",
+							"mode": "hard",
+							"x": 526,
+							"y": 512
+						},
+						{
+							"id": "point:seven.dnom:Black:0:13",
+							"mode": "hard",
+							"x": 504,
+							"y": 534
+						},
+						{
+							"id": "point:seven.dnom:Black:0:14",
+							"mode": "hard",
+							"x": 381,
+							"y": 534
+						},
+						{
+							"id": "point:seven.dnom:Black:0:15",
+							"mode": "hard",
+							"x": 359,
+							"y": 512
+						},
+						{
+							"id": "point:seven.dnom:Black:0:16",
+							"mode": "hard",
+							"x": 359,
+							"y": 455
+						},
+						{
+							"id": "point:seven.dnom:Black:0:17",
+							"mode": "hard",
+							"x": 337,
+							"y": 433
+						},
+						{
+							"id": "point:seven.dnom:Black:0:18",
+							"mode": "hard",
+							"x": 126,
+							"y": 433
+						},
+						{
+							"id": "point:seven.dnom:Black:0:19",
+							"mode": "hard",
+							"x": 104,
+							"y": 455
+						}
+					]
+				}
+			],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "seven.dnom"
+}

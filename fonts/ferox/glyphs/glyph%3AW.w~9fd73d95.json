@@ -1,0 +1,123 @@
+{
+	"export": true,
+	"id": "glyph:W.w",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:W.w:Black:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:W.w:Black:top", "name": "top", "x": 500, "y": 1040 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:W.w:Black:0",
+					"points": [
+						{ "id": "point:W.w:Black:0:0", "mode": "hard", "x": 74, "y": 0 },
+						{ "id": "point:W.w:Black:0:1", "mode": "hard", "x": 44, "y": 30 },
+						{ "id": "point:W.w:Black:0:2", "mode": "hard", "x": 44, "y": 1010 },
+						{ "id": "point:W.w:Black:0:3", "mode": "hard", "x": 74, "y": 1040 },
+						{
+							"id": "point:W.w:Black:0:4",
+							"mode": "hard",
+							"x": 257,
+							"y": 1040
+						},
+						{
+							"id": "point:W.w:Black:0:5",
+							"mode": "hard",
+							"x": 287,
+							"y": 1010
+						},
+						{ "id": "point:W.w:Black:0:6", "mode": "hard", "x": 287, "y": 380 },
+						{ "id": "point:W.w:Black:0:7", "mode": "hard", "x": 317, "y": 350 },
+						{ "id": "point:W.w:Black:0:8", "mode": "hard", "x": 353, "y": 350 },
+						{ "id": "point:W.w:Black:0:9", "mode": "hard", "x": 383, "y": 380 },
+						{
+							"id": "point:W.w:Black:0:10",
+							"mode": "hard",
+							"x": 383,
+							"y": 1010
+						},
+						{
+							"id": "point:W.w:Black:0:11",
+							"mode": "hard",
+							"x": 413,
+							"y": 1040
+						},
+						{
+							"id": "point:W.w:Black:0:12",
+							"mode": "hard",
+							"x": 601,
+							"y": 1040
+						},
+						{
+							"id": "point:W.w:Black:0:13",
+							"mode": "hard",
+							"x": 631,
+							"y": 1010
+						},
+						{
+							"id": "point:W.w:Black:0:14",
+							"mode": "hard",
+							"x": 631,
+							"y": 380
+						},
+						{
+							"id": "point:W.w:Black:0:15",
+							"mode": "hard",
+							"x": 661,
+							"y": 350
+						},
+						{
+							"id": "point:W.w:Black:0:16",
+							"mode": "hard",
+							"x": 707,
+							"y": 350
+						},
+						{
+							"id": "point:W.w:Black:0:17",
+							"mode": "hard",
+							"x": 737,
+							"y": 380
+						},
+						{
+							"id": "point:W.w:Black:0:18",
+							"mode": "hard",
+							"x": 737,
+							"y": 1010
+						},
+						{
+							"id": "point:W.w:Black:0:19",
+							"mode": "hard",
+							"x": 767,
+							"y": 1040
+						},
+						{
+							"id": "point:W.w:Black:0:20",
+							"mode": "hard",
+							"x": 963,
+							"y": 1040
+						},
+						{
+							"id": "point:W.w:Black:0:21",
+							"mode": "hard",
+							"x": 993,
+							"y": 1010
+						},
+						{
+							"id": "point:W.w:Black:0:22",
+							"mode": "hard",
+							"x": 993,
+							"y": 320
+						},
+						{ "id": "point:W.w:Black:0:23", "mode": "hard", "x": 673, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 44,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "W.w"
+}

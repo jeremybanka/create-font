@@ -1,0 +1,29 @@
+{
+	"export": false,
+	"id": "glyph:Epsilon",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Epsilon:Black:topleft",
+					"name": "topleft",
+					"x": 190,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Epsilon:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Epsilon"
+}

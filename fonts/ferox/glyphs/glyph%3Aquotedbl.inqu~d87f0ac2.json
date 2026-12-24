@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:quotedbl.inqu",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quotedbl",
+					"id": "component:quotedbl.inqu:Black:0",
+					"x": 40,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "quotedbl.inqu"
+}

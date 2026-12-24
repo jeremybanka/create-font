@@ -1,0 +1,77 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:acutecomb.loclPLK",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:acutecomb.loclPLK:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:acutecomb.loclPLK:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:acutecomb.loclPLK:Black:0",
+					"points": [
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:0",
+							"mode": "hard",
+							"x": 360,
+							"y": 968
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:1",
+							"mode": "hard",
+							"x": 342,
+							"y": 995
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:2",
+							"mode": "hard",
+							"x": 438,
+							"y": 1213
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:3",
+							"mode": "hard",
+							"x": 480,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:4",
+							"mode": "hard",
+							"x": 760,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:5",
+							"mode": "hard",
+							"x": 775,
+							"y": 1214
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Black:0:6",
+							"mode": "hard",
+							"x": 630,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 342,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "acutecomb.loclPLK"
+}

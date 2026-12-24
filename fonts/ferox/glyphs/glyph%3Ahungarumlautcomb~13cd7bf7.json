@@ -1,0 +1,125 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:hungarumlautcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:hungarumlautcomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:hungarumlautcomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:Black:0",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:Black:0:0",
+							"mode": "hard",
+							"x": 120,
+							"y": 968
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:0:1",
+							"mode": "hard",
+							"x": 104,
+							"y": 995
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:0:2",
+							"mode": "hard",
+							"x": 216,
+							"y": 1213
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:0:3",
+							"mode": "hard",
+							"x": 260,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:0:4",
+							"mode": "hard",
+							"x": 490,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:0:5",
+							"mode": "hard",
+							"x": 506,
+							"y": 1214
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:0:6",
+							"mode": "hard",
+							"x": 370,
+							"y": 968
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:Black:1",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:Black:1:0",
+							"mode": "hard",
+							"x": 520,
+							"y": 968
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:1:1",
+							"mode": "hard",
+							"x": 504,
+							"y": 995
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:1:2",
+							"mode": "hard",
+							"x": 616,
+							"y": 1213
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:1:3",
+							"mode": "hard",
+							"x": 660,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:1:4",
+							"mode": "hard",
+							"x": 890,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:1:5",
+							"mode": "hard",
+							"x": 906,
+							"y": 1214
+						},
+						{
+							"id": "point:hungarumlautcomb:Black:1:6",
+							"mode": "hard",
+							"x": 770,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "hungarumlautcomb"
+}

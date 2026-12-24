@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Ccedilla",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:C",
+					"id": "component:Ccedilla:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:Ccedilla:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Ccedilla"
+}

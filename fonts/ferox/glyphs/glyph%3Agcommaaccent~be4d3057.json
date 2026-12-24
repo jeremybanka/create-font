@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:gcommaaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:g",
+					"id": "component:gcommaaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:commaturnedabovecomb",
+					"id": "component:gcommaaccent:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 65,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "gcommaaccent"
+}

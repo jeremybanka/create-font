@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:i",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:i:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:i:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "i"
+}

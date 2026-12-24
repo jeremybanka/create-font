@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:greater.hygr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater.uthy",
+					"id": "component:greater.hygr:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "greater.hygr"
+}

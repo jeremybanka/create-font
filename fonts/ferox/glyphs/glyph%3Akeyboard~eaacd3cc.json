@@ -1,0 +1,446 @@
+{
+	"export": true,
+	"id": "glyph:keyboard",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:0",
+					"points": [
+						{
+							"id": "point:keyboard:Black:0:0",
+							"mode": "hard",
+							"x": 30,
+							"y": -116
+						},
+						{
+							"id": "point:keyboard:Black:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": -86
+						},
+						{
+							"id": "point:keyboard:Black:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 950
+						},
+						{
+							"id": "point:keyboard:Black:0:3",
+							"mode": "hard",
+							"x": 30,
+							"y": 980
+						},
+						{
+							"id": "point:keyboard:Black:0:4",
+							"mode": "hard",
+							"x": 970,
+							"y": 980
+						},
+						{
+							"id": "point:keyboard:Black:0:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": 950
+						},
+						{
+							"id": "point:keyboard:Black:0:6",
+							"mode": "hard",
+							"x": 1000,
+							"y": -86
+						},
+						{
+							"id": "point:keyboard:Black:0:7",
+							"mode": "hard",
+							"x": 970,
+							"y": -116
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:1",
+					"points": [
+						{
+							"id": "point:keyboard:Black:1:0",
+							"mode": "hard",
+							"x": 290,
+							"y": 660
+						},
+						{
+							"id": "point:keyboard:Black:1:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 680
+						},
+						{
+							"id": "point:keyboard:Black:1:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 840
+						},
+						{
+							"id": "point:keyboard:Black:1:3",
+							"mode": "hard",
+							"x": 290,
+							"y": 860
+						},
+						{
+							"id": "point:keyboard:Black:1:4",
+							"mode": "hard",
+							"x": 110,
+							"y": 860
+						},
+						{
+							"id": "point:keyboard:Black:1:5",
+							"mode": "hard",
+							"x": 90,
+							"y": 840
+						},
+						{
+							"id": "point:keyboard:Black:1:6",
+							"mode": "hard",
+							"x": 90,
+							"y": 680
+						},
+						{
+							"id": "point:keyboard:Black:1:7",
+							"mode": "hard",
+							"x": 110,
+							"y": 660
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:2",
+					"points": [
+						{
+							"id": "point:keyboard:Black:2:0",
+							"mode": "hard",
+							"x": 590,
+							"y": 660
+						},
+						{
+							"id": "point:keyboard:Black:2:1",
+							"mode": "hard",
+							"x": 610,
+							"y": 680
+						},
+						{
+							"id": "point:keyboard:Black:2:2",
+							"mode": "hard",
+							"x": 610,
+							"y": 840
+						},
+						{
+							"id": "point:keyboard:Black:2:3",
+							"mode": "hard",
+							"x": 590,
+							"y": 860
+						},
+						{
+							"id": "point:keyboard:Black:2:4",
+							"mode": "hard",
+							"x": 410,
+							"y": 860
+						},
+						{
+							"id": "point:keyboard:Black:2:5",
+							"mode": "hard",
+							"x": 390,
+							"y": 840
+						},
+						{
+							"id": "point:keyboard:Black:2:6",
+							"mode": "hard",
+							"x": 390,
+							"y": 680
+						},
+						{
+							"id": "point:keyboard:Black:2:7",
+							"mode": "hard",
+							"x": 410,
+							"y": 660
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:3",
+					"points": [
+						{
+							"id": "point:keyboard:Black:3:0",
+							"mode": "hard",
+							"x": 890,
+							"y": 660
+						},
+						{
+							"id": "point:keyboard:Black:3:1",
+							"mode": "hard",
+							"x": 910,
+							"y": 680
+						},
+						{
+							"id": "point:keyboard:Black:3:2",
+							"mode": "hard",
+							"x": 910,
+							"y": 840
+						},
+						{
+							"id": "point:keyboard:Black:3:3",
+							"mode": "hard",
+							"x": 890,
+							"y": 860
+						},
+						{
+							"id": "point:keyboard:Black:3:4",
+							"mode": "hard",
+							"x": 710,
+							"y": 860
+						},
+						{
+							"id": "point:keyboard:Black:3:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 840
+						},
+						{
+							"id": "point:keyboard:Black:3:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 680
+						},
+						{
+							"id": "point:keyboard:Black:3:7",
+							"mode": "hard",
+							"x": 710,
+							"y": 660
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:4",
+					"points": [
+						{
+							"id": "point:keyboard:Black:4:0",
+							"mode": "hard",
+							"x": 290,
+							"y": 360
+						},
+						{
+							"id": "point:keyboard:Black:4:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 380
+						},
+						{
+							"id": "point:keyboard:Black:4:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 540
+						},
+						{
+							"id": "point:keyboard:Black:4:3",
+							"mode": "hard",
+							"x": 290,
+							"y": 560
+						},
+						{
+							"id": "point:keyboard:Black:4:4",
+							"mode": "hard",
+							"x": 110,
+							"y": 560
+						},
+						{
+							"id": "point:keyboard:Black:4:5",
+							"mode": "hard",
+							"x": 90,
+							"y": 540
+						},
+						{
+							"id": "point:keyboard:Black:4:6",
+							"mode": "hard",
+							"x": 90,
+							"y": 380
+						},
+						{
+							"id": "point:keyboard:Black:4:7",
+							"mode": "hard",
+							"x": 110,
+							"y": 360
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:5",
+					"points": [
+						{
+							"id": "point:keyboard:Black:5:0",
+							"mode": "hard",
+							"x": 590,
+							"y": 360
+						},
+						{
+							"id": "point:keyboard:Black:5:1",
+							"mode": "hard",
+							"x": 610,
+							"y": 380
+						},
+						{
+							"id": "point:keyboard:Black:5:2",
+							"mode": "hard",
+							"x": 610,
+							"y": 540
+						},
+						{
+							"id": "point:keyboard:Black:5:3",
+							"mode": "hard",
+							"x": 590,
+							"y": 560
+						},
+						{
+							"id": "point:keyboard:Black:5:4",
+							"mode": "hard",
+							"x": 410,
+							"y": 560
+						},
+						{
+							"id": "point:keyboard:Black:5:5",
+							"mode": "hard",
+							"x": 390,
+							"y": 540
+						},
+						{
+							"id": "point:keyboard:Black:5:6",
+							"mode": "hard",
+							"x": 390,
+							"y": 380
+						},
+						{
+							"id": "point:keyboard:Black:5:7",
+							"mode": "hard",
+							"x": 410,
+							"y": 360
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:6",
+					"points": [
+						{
+							"id": "point:keyboard:Black:6:0",
+							"mode": "hard",
+							"x": 890,
+							"y": 360
+						},
+						{
+							"id": "point:keyboard:Black:6:1",
+							"mode": "hard",
+							"x": 910,
+							"y": 380
+						},
+						{
+							"id": "point:keyboard:Black:6:2",
+							"mode": "hard",
+							"x": 910,
+							"y": 540
+						},
+						{
+							"id": "point:keyboard:Black:6:3",
+							"mode": "hard",
+							"x": 890,
+							"y": 560
+						},
+						{
+							"id": "point:keyboard:Black:6:4",
+							"mode": "hard",
+							"x": 710,
+							"y": 560
+						},
+						{
+							"id": "point:keyboard:Black:6:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 540
+						},
+						{
+							"id": "point:keyboard:Black:6:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 380
+						},
+						{
+							"id": "point:keyboard:Black:6:7",
+							"mode": "hard",
+							"x": 710,
+							"y": 360
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:keyboard:Black:7",
+					"points": [
+						{
+							"id": "point:keyboard:Black:7:0",
+							"mode": "hard",
+							"x": 780,
+							"y": 20
+						},
+						{
+							"id": "point:keyboard:Black:7:1",
+							"mode": "hard",
+							"x": 800,
+							"y": 40
+						},
+						{
+							"id": "point:keyboard:Black:7:2",
+							"mode": "hard",
+							"x": 800,
+							"y": 220
+						},
+						{
+							"id": "point:keyboard:Black:7:3",
+							"mode": "hard",
+							"x": 780,
+							"y": 240
+						},
+						{
+							"id": "point:keyboard:Black:7:4",
+							"mode": "hard",
+							"x": 220,
+							"y": 240
+						},
+						{
+							"id": "point:keyboard:Black:7:5",
+							"mode": "hard",
+							"x": 200,
+							"y": 220
+						},
+						{
+							"id": "point:keyboard:Black:7:6",
+							"mode": "hard",
+							"x": 200,
+							"y": 40
+						},
+						{
+							"id": "point:keyboard:Black:7:7",
+							"mode": "hard",
+							"x": 220,
+							"y": 20
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "keyboard"
+}

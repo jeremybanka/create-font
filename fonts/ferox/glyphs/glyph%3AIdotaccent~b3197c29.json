@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Idotaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:I",
+					"id": "component:Idotaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:Idotaccent:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Idotaccent"
+}

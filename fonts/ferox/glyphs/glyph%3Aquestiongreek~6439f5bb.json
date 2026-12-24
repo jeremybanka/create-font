@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:questiongreek",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:semicolon",
+					"id": "component:questiongreek:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 170,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "questiongreek"
+}

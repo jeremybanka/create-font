@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:greater.mdgr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.mdgr:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "greater.mdgr"
+}

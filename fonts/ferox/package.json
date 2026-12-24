@@ -1,0 +1,54 @@
+{
+	"name": "@librefonts/ferox",
+	"version": "0.1.0",
+	"description": "Ferox, an ultra-heavy, blocky monospaced font by Jeremy Banka",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/jeremybanka/create-font",
+		"directory": "fonts/ferox"
+	},
+	"license": "(MPL-2.0 OR OFL-1.1)",
+	"sideEffects": [
+		"*.css"
+	],
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./font.css": {
+			"types": "./dist/font.css.d.ts",
+			"default": "./dist/font.css"
+		},
+		"./ferox.woff2": "./dist/ferox.woff2",
+		"./ferox.otf": "./dist/ferox.otf",
+		"./static/*": "./dist/instances/*",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist/*.otf",
+		"dist/instances/*.otf",
+		"dist/*.woff2",
+		"dist/*.css",
+		"dist/*.js",
+		"dist/*.d.ts",
+		"LICENSE",
+		"OFL.txt",
+		"README.md"
+	],
+	"scripts": {
+		"build": "font build --format=woff2 --hinting=auto && node --conditions=development ../../apps/create-font/scripts/package-static-fonts.ts",
+		"lint": "font check",
+		"test": "vp test",
+		"fontspector": "node ../../scripts/check-font-license.ts dist/ferox.otf && node ../../scripts/check-font-license.ts dist/instances/*.otf && fontspector --error-code-on fail -x overlaps_bit -x opentype/fvar/regular_coords_correct dist/ferox.otf dist/instances/*.otf"
+	},
+	"devDependencies": {
+		"create-font": "workspace:*",
+		"mondrian.pdf": "0.2.1",
+		"vitest": "catalog:"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

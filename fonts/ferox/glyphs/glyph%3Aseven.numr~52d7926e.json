@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:seven.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:seven.dnom",
+					"id": "component:seven.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "seven.numr"
+}

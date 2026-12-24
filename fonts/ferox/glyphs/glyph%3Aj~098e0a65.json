@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:j",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:jdotless",
+					"id": "component:j:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:j:Black:1",
+					"x": 195,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "j"
+}

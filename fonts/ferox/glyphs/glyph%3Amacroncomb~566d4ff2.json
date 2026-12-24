@@ -1,0 +1,83 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:macroncomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:macroncomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:macroncomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:macroncomb:Black:0",
+					"points": [
+						{
+							"id": "point:macroncomb:Black:0:0",
+							"mode": "hard",
+							"x": 140,
+							"y": 968
+						},
+						{
+							"id": "point:macroncomb:Black:0:1",
+							"mode": "hard",
+							"x": 110,
+							"y": 998
+						},
+						{
+							"id": "point:macroncomb:Black:0:2",
+							"mode": "hard",
+							"x": 110,
+							"y": 1122
+						},
+						{
+							"id": "point:macroncomb:Black:0:3",
+							"mode": "hard",
+							"x": 140,
+							"y": 1152
+						},
+						{
+							"id": "point:macroncomb:Black:0:4",
+							"mode": "hard",
+							"x": 860,
+							"y": 1152
+						},
+						{
+							"id": "point:macroncomb:Black:0:5",
+							"mode": "hard",
+							"x": 890,
+							"y": 1122
+						},
+						{
+							"id": "point:macroncomb:Black:0:6",
+							"mode": "hard",
+							"x": 890,
+							"y": 998
+						},
+						{
+							"id": "point:macroncomb:Black:0:7",
+							"mode": "hard",
+							"x": 860,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 110,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "macroncomb"
+}

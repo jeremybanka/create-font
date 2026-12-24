@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:lowerLeftBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lowerLeftBlock:Black:0",
+					"points": [
+						{
+							"id": "point:lowerLeftBlock:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:lowerLeftBlock:Black:0:1",
+							"mode": "hard",
+							"x": 500,
+							"y": -448
+						},
+						{
+							"id": "point:lowerLeftBlock:Black:0:2",
+							"mode": "hard",
+							"x": 500,
+							"y": 552
+						},
+						{
+							"id": "point:lowerLeftBlock:Black:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "lowerLeftBlock"
+}

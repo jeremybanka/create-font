@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:scircumflex",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:s",
+					"id": "component:scircumflex:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:scircumflex:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 43,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "scircumflex"
+}

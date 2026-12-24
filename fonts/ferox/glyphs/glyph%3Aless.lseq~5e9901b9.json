@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:less.lseq",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.ineq",
+					"id": "component:less.lseq:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "less.lseq"
+}

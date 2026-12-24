@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Acaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Acaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Acaron:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Acaron"
+}

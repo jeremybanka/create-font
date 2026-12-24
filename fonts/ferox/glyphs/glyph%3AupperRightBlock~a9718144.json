@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:upperRightBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperRightBlock:Black:0",
+					"points": [
+						{
+							"id": "point:upperRightBlock:Black:0:0",
+							"mode": "hard",
+							"x": 500,
+							"y": 552
+						},
+						{
+							"id": "point:upperRightBlock:Black:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 552
+						},
+						{
+							"id": "point:upperRightBlock:Black:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1552
+						},
+						{
+							"id": "point:upperRightBlock:Black:0:3",
+							"mode": "hard",
+							"x": 500,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 500,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "upperRightBlock"
+}

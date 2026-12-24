@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:period.logi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:period.logi:Black:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "period.logi"
+}

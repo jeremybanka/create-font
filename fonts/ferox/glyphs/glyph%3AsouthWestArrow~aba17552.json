@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:southWestArrow",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:southEastArrow",
+					"id": "component:southWestArrow:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 70,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "southWestArrow"
+}

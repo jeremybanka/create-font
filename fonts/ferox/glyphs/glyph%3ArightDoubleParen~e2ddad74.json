@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:rightDoubleParen",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:leftDoubleParen",
+					"id": "component:rightDoubleParen:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "rightDoubleParen"
+}

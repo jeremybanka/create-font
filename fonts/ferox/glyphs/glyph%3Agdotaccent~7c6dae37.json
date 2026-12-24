@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:gdotaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:g",
+					"id": "component:gdotaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:gdotaccent:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 65,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "gdotaccent"
+}

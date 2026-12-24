@@ -1,0 +1,77 @@
+{
+	"export": true,
+	"id": "glyph:Q.r",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:Q.r:Black:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:Q.r:Black:top", "name": "top", "x": 500, "y": 1040 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Q.r:Black:0",
+					"points": [
+						{ "id": "point:Q.r:Black:0:0", "mode": "hard", "x": 351, "y": 0 },
+						{ "id": "point:Q.r:Black:0:1", "mode": "hard", "x": 31, "y": 320 },
+						{ "id": "point:Q.r:Black:0:2", "mode": "hard", "x": 31, "y": 720 },
+						{
+							"id": "point:Q.r:Black:0:3",
+							"mode": "hard",
+							"x": 351,
+							"y": 1040
+						},
+						{
+							"id": "point:Q.r:Black:0:4",
+							"mode": "hard",
+							"x": 673,
+							"y": 1040
+						},
+						{ "id": "point:Q.r:Black:0:5", "mode": "hard", "x": 993, "y": 720 },
+						{ "id": "point:Q.r:Black:0:6", "mode": "hard", "x": 993, "y": 270 },
+						{ "id": "point:Q.r:Black:0:7", "mode": "hard", "x": 922, "y": 200 },
+						{ "id": "point:Q.r:Black:0:8", "mode": "hard", "x": 922, "y": 170 },
+						{ "id": "point:Q.r:Black:0:9", "mode": "hard", "x": 1004, "y": 90 },
+						{
+							"id": "point:Q.r:Black:0:10",
+							"mode": "hard",
+							"x": 1004,
+							"y": -170
+						},
+						{
+							"id": "point:Q.r:Black:0:11",
+							"mode": "hard",
+							"x": 974,
+							"y": -200
+						},
+						{
+							"id": "point:Q.r:Black:0:12",
+							"mode": "hard",
+							"x": 717,
+							"y": -200
+						},
+						{ "id": "point:Q.r:Black:0:13", "mode": "hard", "x": 512, "y": 0 }
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:Q.r:Black:1",
+					"points": [
+						{ "id": "point:Q.r:Black:1:0", "mode": "hard", "x": 564, "y": 250 },
+						{ "id": "point:Q.r:Black:1:1", "mode": "hard", "x": 594, "y": 280 },
+						{ "id": "point:Q.r:Black:1:2", "mode": "hard", "x": 594, "y": 760 },
+						{ "id": "point:Q.r:Black:1:3", "mode": "hard", "x": 564, "y": 790 },
+						{ "id": "point:Q.r:Black:1:4", "mode": "hard", "x": 460, "y": 790 },
+						{ "id": "point:Q.r:Black:1:5", "mode": "hard", "x": 430, "y": 760 },
+						{ "id": "point:Q.r:Black:1:6", "mode": "hard", "x": 430, "y": 280 },
+						{ "id": "point:Q.r:Black:1:7", "mode": "hard", "x": 460, "y": 250 }
+					]
+				}
+			],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Q.r"
+}

@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:greater.lsgr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.lsgr",
+					"id": "component:greater.lsgr:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "greater.lsgr"
+}

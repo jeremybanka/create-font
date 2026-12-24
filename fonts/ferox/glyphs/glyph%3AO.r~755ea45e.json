@@ -1,0 +1,75 @@
+{
+	"export": true,
+	"id": "glyph:O.r",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:O.r:Black:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{
+					"id": "anchor:O.r:Black:center",
+					"name": "center",
+					"x": 530,
+					"y": 527
+				},
+				{ "id": "anchor:O.r:Black:ogonek", "name": "ogonek", "x": 760, "y": 0 },
+				{ "id": "anchor:O.r:Black:top", "name": "top", "x": 500, "y": 1040 },
+				{
+					"id": "anchor:O.r:Black:topleft",
+					"name": "topleft",
+					"x": 50,
+					"y": 1152
+				},
+				{
+					"id": "anchor:O.r:Black:topright",
+					"name": "topright",
+					"x": 1010,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:O.r:Black:0",
+					"points": [
+						{ "id": "point:O.r:Black:0:0", "mode": "hard", "x": 351, "y": 0 },
+						{ "id": "point:O.r:Black:0:1", "mode": "hard", "x": 31, "y": 320 },
+						{ "id": "point:O.r:Black:0:2", "mode": "hard", "x": 31, "y": 720 },
+						{
+							"id": "point:O.r:Black:0:3",
+							"mode": "hard",
+							"x": 351,
+							"y": 1040
+						},
+						{
+							"id": "point:O.r:Black:0:4",
+							"mode": "hard",
+							"x": 673,
+							"y": 1040
+						},
+						{ "id": "point:O.r:Black:0:5", "mode": "hard", "x": 993, "y": 720 },
+						{ "id": "point:O.r:Black:0:6", "mode": "hard", "x": 993, "y": 320 },
+						{ "id": "point:O.r:Black:0:7", "mode": "hard", "x": 673, "y": 0 }
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:O.r:Black:1",
+					"points": [
+						{ "id": "point:O.r:Black:1:0", "mode": "hard", "x": 564, "y": 250 },
+						{ "id": "point:O.r:Black:1:1", "mode": "hard", "x": 594, "y": 280 },
+						{ "id": "point:O.r:Black:1:2", "mode": "hard", "x": 594, "y": 760 },
+						{ "id": "point:O.r:Black:1:3", "mode": "hard", "x": 564, "y": 790 },
+						{ "id": "point:O.r:Black:1:4", "mode": "hard", "x": 460, "y": 790 },
+						{ "id": "point:O.r:Black:1:5", "mode": "hard", "x": 430, "y": 760 },
+						{ "id": "point:O.r:Black:1:6", "mode": "hard", "x": 430, "y": 280 },
+						{ "id": "point:O.r:Black:1:7", "mode": "hard", "x": 460, "y": 250 }
+					]
+				}
+			],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "O.r"
+}

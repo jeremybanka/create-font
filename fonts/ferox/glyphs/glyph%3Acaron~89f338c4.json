@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:caron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:caroncomb",
+					"id": "component:caron:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 111,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "caron"
+}

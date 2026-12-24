@@ -1,0 +1,112 @@
+{
+	"export": true,
+	"id": "glyph:colon",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:colon:Black:0",
+					"points": [
+						{ "id": "point:colon:Black:0:0", "mode": "hard", "x": 340, "y": 0 },
+						{
+							"id": "point:colon:Black:0:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 30
+						},
+						{
+							"id": "point:colon:Black:0:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 320
+						},
+						{
+							"id": "point:colon:Black:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 350
+						},
+						{
+							"id": "point:colon:Black:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 350
+						},
+						{
+							"id": "point:colon:Black:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 320
+						},
+						{
+							"id": "point:colon:Black:0:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 30
+						},
+						{ "id": "point:colon:Black:0:7", "mode": "hard", "x": 660, "y": 0 }
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:colon:Black:1",
+					"points": [
+						{
+							"id": "point:colon:Black:1:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 514
+						},
+						{
+							"id": "point:colon:Black:1:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 544
+						},
+						{
+							"id": "point:colon:Black:1:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 834
+						},
+						{
+							"id": "point:colon:Black:1:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 864
+						},
+						{
+							"id": "point:colon:Black:1:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 864
+						},
+						{
+							"id": "point:colon:Black:1:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 834
+						},
+						{
+							"id": "point:colon:Black:1:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 544
+						},
+						{
+							"id": "point:colon:Black:1:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 514
+						}
+					]
+				}
+			],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "colon"
+}

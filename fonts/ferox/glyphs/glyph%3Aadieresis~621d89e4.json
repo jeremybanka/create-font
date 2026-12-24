@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:adieresis",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:a",
+					"id": "component:adieresis:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:adieresis:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "adieresis"
+}

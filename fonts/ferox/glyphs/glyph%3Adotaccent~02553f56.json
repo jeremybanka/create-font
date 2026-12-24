@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:dotaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:dotaccent:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 320,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "dotaccent"
+}

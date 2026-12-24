@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:backslash.inhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash.uthy",
+					"id": "component:backslash.inhy:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "backslash.inhy"
+}

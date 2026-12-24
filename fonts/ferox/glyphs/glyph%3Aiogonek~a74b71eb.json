@@ -1,0 +1,33 @@
+{
+	"export": true,
+	"id": "glyph:iogonek",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iogonek:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:iogonek:Black:1",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:iogonek:Black:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "iogonek"
+}

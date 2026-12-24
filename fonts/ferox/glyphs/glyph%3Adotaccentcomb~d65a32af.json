@@ -1,0 +1,83 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:dotaccentcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:dotaccentcomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:dotaccentcomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dotaccentcomb:Black:0",
+					"points": [
+						{
+							"id": "point:dotaccentcomb:Black:0:0",
+							"mode": "hard",
+							"x": 350,
+							"y": 968
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:1",
+							"mode": "hard",
+							"x": 320,
+							"y": 998
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:2",
+							"mode": "hard",
+							"x": 320,
+							"y": 1122
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:3",
+							"mode": "hard",
+							"x": 350,
+							"y": 1152
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:4",
+							"mode": "hard",
+							"x": 650,
+							"y": 1152
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:5",
+							"mode": "hard",
+							"x": 680,
+							"y": 1122
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:6",
+							"mode": "hard",
+							"x": 680,
+							"y": 998
+						},
+						{
+							"id": "point:dotaccentcomb:Black:0:7",
+							"mode": "hard",
+							"x": 650,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 320,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "dotaccentcomb"
+}

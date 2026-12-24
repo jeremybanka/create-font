@@ -1,0 +1,92 @@
+{
+	"export": true,
+	"id": "glyph:asciicircum",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciicircum:Black:0",
+					"points": [
+						{
+							"id": "point:asciicircum:Black:0:0",
+							"mode": "hard",
+							"x": 370,
+							"y": 1152
+						},
+						{
+							"id": "point:asciicircum:Black:0:1",
+							"mode": "hard",
+							"x": 630,
+							"y": 1152
+						},
+						{
+							"id": "point:asciicircum:Black:0:2",
+							"mode": "hard",
+							"x": 980,
+							"y": 650
+						},
+						{
+							"id": "point:asciicircum:Black:0:3",
+							"mode": "hard",
+							"x": 980,
+							"y": 490
+						},
+						{
+							"id": "point:asciicircum:Black:0:4",
+							"mode": "hard",
+							"x": 950,
+							"y": 460
+						},
+						{
+							"id": "point:asciicircum:Black:0:5",
+							"mode": "hard",
+							"x": 680,
+							"y": 460
+						},
+						{
+							"id": "point:asciicircum:Black:0:6",
+							"mode": "hard",
+							"x": 540,
+							"y": 670
+						},
+						{
+							"id": "point:asciicircum:Black:0:7",
+							"mode": "hard",
+							"x": 460,
+							"y": 670
+						},
+						{
+							"id": "point:asciicircum:Black:0:8",
+							"mode": "hard",
+							"x": 320,
+							"y": 460
+						},
+						{
+							"id": "point:asciicircum:Black:0:9",
+							"mode": "hard",
+							"x": 50,
+							"y": 460
+						},
+						{
+							"id": "point:asciicircum:Black:0:10",
+							"mode": "hard",
+							"x": 20,
+							"y": 490
+						},
+						{
+							"id": "point:asciicircum:Black:0:11",
+							"mode": "hard",
+							"x": 20,
+							"y": 650
+						}
+					]
+				}
+			],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "asciicircum"
+}

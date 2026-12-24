@@ -277,3 +277,8 @@ node prototypes/heavy-mono/draw.ts 2 round |
 
 `proof.html` lays out draft 2. Open it from a directory that also holds
 `draft-2-round.ttf`, `draft-2-cut.ttf` and Theia's built `theia.ttf`.
+
+## Ferox
+
+Draft 21 became the font [Ferox](../../fonts/ferox/). `ferox/` draws the glyphs
+that Theia has and draft 21 lacks, and `ferox/write.ts` writes the font's glyphs.

@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:greater.greq",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater.ineq",
+					"id": "component:greater.greq:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "greater.greq"
+}

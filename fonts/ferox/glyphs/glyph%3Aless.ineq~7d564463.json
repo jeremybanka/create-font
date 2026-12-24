@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:less.ineq",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater.uteq",
+					"id": "component:less.ineq:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "less.ineq"
+}

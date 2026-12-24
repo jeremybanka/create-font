@@ -1,0 +1,56 @@
+{
+	"export": true,
+	"id": "glyph:upperLeftAndUpperRightAndLowerRightBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperLeftAndUpperRightAndLowerRightBlock:Black:0",
+					"points": [
+						{
+							"id": "point:upperLeftAndUpperRightAndLowerRightBlock:Black:0:0",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1552
+						},
+						{
+							"id": "point:upperLeftAndUpperRightAndLowerRightBlock:Black:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						},
+						{
+							"id": "point:upperLeftAndUpperRightAndLowerRightBlock:Black:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 552
+						},
+						{
+							"id": "point:upperLeftAndUpperRightAndLowerRightBlock:Black:0:3",
+							"mode": "hard",
+							"x": 500,
+							"y": 552
+						},
+						{
+							"id": "point:upperLeftAndUpperRightAndLowerRightBlock:Black:0:4",
+							"mode": "hard",
+							"x": 500,
+							"y": -448
+						},
+						{
+							"id": "point:upperLeftAndUpperRightAndLowerRightBlock:Black:0:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": -448
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "upperLeftAndUpperRightAndLowerRightBlock"
+}

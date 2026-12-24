@@ -1,0 +1,81 @@
+{
+	"export": true,
+	"id": "glyph:Tbar",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Tbar:Black:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:Tbar:Black:center",
+					"name": "center",
+					"x": 684,
+					"y": 676
+				},
+				{ "id": "anchor:Tbar:Black:top", "name": "top", "x": 500, "y": 1040 }
+			],
+			"components": [
+				{ "glyphId": "glyph:T", "id": "component:Tbar:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Tbar:Black:0",
+					"points": [
+						{
+							"id": "point:Tbar:Black:0:0",
+							"mode": "hard",
+							"x": 150,
+							"y": 330
+						},
+						{
+							"id": "point:Tbar:Black:0:1",
+							"mode": "hard",
+							"x": 120,
+							"y": 360
+						},
+						{
+							"id": "point:Tbar:Black:0:2",
+							"mode": "hard",
+							"x": 120,
+							"y": 550
+						},
+						{
+							"id": "point:Tbar:Black:0:3",
+							"mode": "hard",
+							"x": 150,
+							"y": 580
+						},
+						{
+							"id": "point:Tbar:Black:0:4",
+							"mode": "hard",
+							"x": 850,
+							"y": 580
+						},
+						{
+							"id": "point:Tbar:Black:0:5",
+							"mode": "hard",
+							"x": 880,
+							"y": 550
+						},
+						{
+							"id": "point:Tbar:Black:0:6",
+							"mode": "hard",
+							"x": 880,
+							"y": 360
+						},
+						{ "id": "point:Tbar:Black:0:7", "mode": "hard", "x": 850, "y": 330 }
+					]
+				}
+			],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Tbar"
+}

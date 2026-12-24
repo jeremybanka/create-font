@@ -1,0 +1,104 @@
+{
+	"export": true,
+	"id": "glyph:heavenTrigram",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:heavenTrigram:Black:0",
+					"points": [
+						{
+							"id": "point:heavenTrigram:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -154
+						},
+						{
+							"id": "point:heavenTrigram:Black:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -154
+						},
+						{
+							"id": "point:heavenTrigram:Black:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 26
+						},
+						{
+							"id": "point:heavenTrigram:Black:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 26
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:heavenTrigram:Black:1",
+					"points": [
+						{
+							"id": "point:heavenTrigram:Black:1:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 410
+						},
+						{
+							"id": "point:heavenTrigram:Black:1:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 410
+						},
+						{
+							"id": "point:heavenTrigram:Black:1:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 590
+						},
+						{
+							"id": "point:heavenTrigram:Black:1:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 590
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:heavenTrigram:Black:2",
+					"points": [
+						{
+							"id": "point:heavenTrigram:Black:2:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 974
+						},
+						{
+							"id": "point:heavenTrigram:Black:2:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 974
+						},
+						{
+							"id": "point:heavenTrigram:Black:2:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1154
+						},
+						{
+							"id": "point:heavenTrigram:Black:2:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1154
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "heavenTrigram"
+}

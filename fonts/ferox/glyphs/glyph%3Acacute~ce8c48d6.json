@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:cacute",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:c",
+					"id": "component:cacute:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:cacute:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "cacute"
+}

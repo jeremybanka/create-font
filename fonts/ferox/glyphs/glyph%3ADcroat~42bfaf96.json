@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:Dcroat",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Eth",
+					"id": "component:Dcroat:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Dcroat"
+}

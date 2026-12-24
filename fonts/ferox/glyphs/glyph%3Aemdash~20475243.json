@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:emdash",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:emdash:Black:0",
+					"points": [
+						{
+							"id": "point:emdash:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 272
+						},
+						{
+							"id": "point:emdash:Black:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 592
+						},
+						{
+							"id": "point:emdash:Black:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 592
+						},
+						{
+							"id": "point:emdash:Black:0:3",
+							"mode": "hard",
+							"x": 1000,
+							"y": 272
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "emdash"
+}

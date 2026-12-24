@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:greater.grhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater.inhy",
+					"id": "component:greater.grhy:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "greater.grhy"
+}

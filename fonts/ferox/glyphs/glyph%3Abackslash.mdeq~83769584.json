@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:backslash.mdeq",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash.mdeq",
+					"id": "component:backslash.mdeq:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "backslash.mdeq"
+}

@@ -1,0 +1,125 @@
+{
+	"export": true,
+	"id": "glyph:jdotless",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:jdotless:Black:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{ "id": "anchor:jdotless:Black:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:jdotless:Black:0",
+					"points": [
+						{
+							"id": "point:jdotless:Black:0:0",
+							"mode": "hard",
+							"x": 95,
+							"y": 834
+						},
+						{
+							"id": "point:jdotless:Black:0:1",
+							"mode": "hard",
+							"x": 125,
+							"y": 864
+						},
+						{
+							"id": "point:jdotless:Black:0:2",
+							"mode": "hard",
+							"x": 845,
+							"y": 864
+						},
+						{
+							"id": "point:jdotless:Black:0:3",
+							"mode": "hard",
+							"x": 875,
+							"y": 834
+						},
+						{
+							"id": "point:jdotless:Black:0:4",
+							"mode": "hard",
+							"x": 875,
+							"y": -40
+						},
+						{
+							"id": "point:jdotless:Black:0:5",
+							"mode": "hard",
+							"x": 635,
+							"y": -280
+						},
+						{
+							"id": "point:jdotless:Black:0:6",
+							"mode": "hard",
+							"x": 125,
+							"y": -280
+						},
+						{
+							"id": "point:jdotless:Black:0:7",
+							"mode": "hard",
+							"x": 95,
+							"y": -250
+						},
+						{
+							"id": "point:jdotless:Black:0:8",
+							"mode": "hard",
+							"x": 95,
+							"y": 10
+						},
+						{
+							"id": "point:jdotless:Black:0:9",
+							"mode": "hard",
+							"x": 125,
+							"y": 40
+						},
+						{
+							"id": "point:jdotless:Black:0:10",
+							"mode": "hard",
+							"x": 445,
+							"y": 40
+						},
+						{
+							"id": "point:jdotless:Black:0:11",
+							"mode": "hard",
+							"x": 515,
+							"y": 110
+						},
+						{
+							"id": "point:jdotless:Black:0:12",
+							"mode": "hard",
+							"x": 515,
+							"y": 514
+						},
+						{
+							"id": "point:jdotless:Black:0:13",
+							"mode": "hard",
+							"x": 485,
+							"y": 544
+						},
+						{
+							"id": "point:jdotless:Black:0:14",
+							"mode": "hard",
+							"x": 125,
+							"y": 544
+						},
+						{
+							"id": "point:jdotless:Black:0:15",
+							"mode": "hard",
+							"x": 95,
+							"y": 574
+						}
+					]
+				}
+			],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "jdotless"
+}

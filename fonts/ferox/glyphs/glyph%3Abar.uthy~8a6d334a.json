@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:bar.uthy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:bar.inhy",
+					"id": "component:bar.uthy:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "bar.uthy"
+}

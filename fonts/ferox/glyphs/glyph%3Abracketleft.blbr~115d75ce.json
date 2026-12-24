@@ -1,0 +1,92 @@
+{
+	"export": true,
+	"id": "glyph:bracketleft.blbr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bracketleft.blbr:Black:0",
+					"points": [
+						{
+							"id": "point:bracketleft.blbr:Black:0:0",
+							"mode": "hard",
+							"x": 1010,
+							"y": 852
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:1",
+							"mode": "hard",
+							"x": 598,
+							"y": 852
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:2",
+							"mode": "hard",
+							"x": 568,
+							"y": 822
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:3",
+							"mode": "hard",
+							"x": 568,
+							"y": 50
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:4",
+							"mode": "hard",
+							"x": 598,
+							"y": 20
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 20
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:6",
+							"mode": "hard",
+							"x": 1010,
+							"y": -280
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:7",
+							"mode": "hard",
+							"x": 230,
+							"y": -280
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:8",
+							"mode": "hard",
+							"x": 200,
+							"y": -250
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:9",
+							"mode": "hard",
+							"x": 200,
+							"y": 1122
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:10",
+							"mode": "hard",
+							"x": 230,
+							"y": 1152
+						},
+						{
+							"id": "point:bracketleft.blbr:Black:0:11",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1152
+						}
+					]
+				}
+			],
+			"leftSideBearing": 200,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "bracketleft.blbr"
+}

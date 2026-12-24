@@ -1,0 +1,63 @@
+{
+	"export": true,
+	"id": "glyph:period",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:period:Black:0",
+					"points": [
+						{
+							"id": "point:period:Black:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 0
+						},
+						{
+							"id": "point:period:Black:0:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 30
+						},
+						{
+							"id": "point:period:Black:0:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 320
+						},
+						{
+							"id": "point:period:Black:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 350
+						},
+						{
+							"id": "point:period:Black:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 350
+						},
+						{
+							"id": "point:period:Black:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 320
+						},
+						{
+							"id": "point:period:Black:0:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 30
+						},
+						{ "id": "point:period:Black:0:7", "mode": "hard", "x": 660, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "period"
+}

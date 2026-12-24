@@ -1,0 +1,131 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:brevecomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:brevecomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:brevecomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:brevecomb:Black:0",
+					"points": [
+						{
+							"id": "point:brevecomb:Black:0:0",
+							"mode": "hard",
+							"x": 380,
+							"y": 1240
+						},
+						{
+							"id": "point:brevecomb:Black:0:1",
+							"mode": "hard",
+							"x": 410,
+							"y": 1210
+						},
+						{
+							"id": "point:brevecomb:Black:0:2",
+							"mode": "hard",
+							"x": 410,
+							"y": 1160
+						},
+						{
+							"id": "point:brevecomb:Black:0:3",
+							"mode": "hard",
+							"x": 440,
+							"y": 1130
+						},
+						{
+							"id": "point:brevecomb:Black:0:4",
+							"mode": "hard",
+							"x": 560,
+							"y": 1130
+						},
+						{
+							"id": "point:brevecomb:Black:0:5",
+							"mode": "hard",
+							"x": 590,
+							"y": 1160
+						},
+						{
+							"id": "point:brevecomb:Black:0:6",
+							"mode": "hard",
+							"x": 590,
+							"y": 1210
+						},
+						{
+							"id": "point:brevecomb:Black:0:7",
+							"mode": "hard",
+							"x": 620,
+							"y": 1240
+						},
+						{
+							"id": "point:brevecomb:Black:0:8",
+							"mode": "hard",
+							"x": 830,
+							"y": 1240
+						},
+						{
+							"id": "point:brevecomb:Black:0:9",
+							"mode": "hard",
+							"x": 860,
+							"y": 1210
+						},
+						{
+							"id": "point:brevecomb:Black:0:10",
+							"mode": "hard",
+							"x": 860,
+							"y": 1088
+						},
+						{
+							"id": "point:brevecomb:Black:0:11",
+							"mode": "hard",
+							"x": 740,
+							"y": 968
+						},
+						{
+							"id": "point:brevecomb:Black:0:12",
+							"mode": "hard",
+							"x": 260,
+							"y": 968
+						},
+						{
+							"id": "point:brevecomb:Black:0:13",
+							"mode": "hard",
+							"x": 140,
+							"y": 1088
+						},
+						{
+							"id": "point:brevecomb:Black:0:14",
+							"mode": "hard",
+							"x": 140,
+							"y": 1210
+						},
+						{
+							"id": "point:brevecomb:Black:0:15",
+							"mode": "hard",
+							"x": 170,
+							"y": 1240
+						}
+					]
+				}
+			],
+			"leftSideBearing": 140,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "brevecomb"
+}

@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:eight.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:eight.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "eight.numr"
+}

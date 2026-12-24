@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:one.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:one.dnom",
+					"id": "component:one.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 144,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "one.numr"
+}

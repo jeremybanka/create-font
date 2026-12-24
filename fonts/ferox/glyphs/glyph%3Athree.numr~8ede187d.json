@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:three.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:three.dnom",
+					"id": "component:three.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "three.numr"
+}

@@ -54,11 +54,12 @@ The full license is in LICENSES/MPL-2.0.txt.
 Libre Fonts
 -----------
 
-You may use Manufab, Theia and Segnavia (upright and italic), including their
-sources and built fonts, under either the Mozilla Public License, version 2.0,
+You may use Manufab, Theia, Ferox and Segnavia (upright and italic), including
+their sources and built fonts, under either the Mozilla Public License, version 2.0,
 or the SIL Open Font License, version 1.1, at your choice.
 SPDX-License-Identifier: (MPL-2.0 OR OFL-1.1)
 
+- fonts/ferox/**
 - fonts/manufab/**
 - fonts/segnavia/**
 - fonts/segnavia-italic/**

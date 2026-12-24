@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:ogonek",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:ogonek:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 490,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "ogonek"
+}

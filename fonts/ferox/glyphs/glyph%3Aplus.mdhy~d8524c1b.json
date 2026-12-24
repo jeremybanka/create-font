@@ -1,0 +1,52 @@
+{
+	"export": true,
+	"id": "glyph:plus.mdhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:plus",
+					"id": "component:plus.mdhy:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:plus.mdhy:Black:0",
+					"points": [
+						{
+							"id": "point:plus.mdhy:Black:0:0",
+							"mode": "hard",
+							"x": -10,
+							"y": 272
+						},
+						{
+							"id": "point:plus.mdhy:Black:0:1",
+							"mode": "hard",
+							"x": -10,
+							"y": 592
+						},
+						{
+							"id": "point:plus.mdhy:Black:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 592
+						},
+						{
+							"id": "point:plus.mdhy:Black:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 272
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "plus.mdhy"
+}

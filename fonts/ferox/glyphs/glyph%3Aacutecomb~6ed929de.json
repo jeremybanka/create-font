@@ -1,0 +1,71 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:acutecomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:acutecomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:acutecomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:acutecomb:Black:0",
+					"points": [
+						{
+							"id": "point:acutecomb:Black:0:0",
+							"mode": "hard",
+							"x": 280,
+							"y": 968
+						},
+						{
+							"id": "point:acutecomb:Black:0:1",
+							"mode": "hard",
+							"x": 267,
+							"y": 993
+						},
+						{
+							"id": "point:acutecomb:Black:0:2",
+							"mode": "hard",
+							"x": 430,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb:Black:0:3",
+							"mode": "hard",
+							"x": 830,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb:Black:0:4",
+							"mode": "hard",
+							"x": 840,
+							"y": 1218
+						},
+						{
+							"id": "point:acutecomb:Black:0:5",
+							"mode": "hard",
+							"x": 620,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 267,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "acutecomb"
+}

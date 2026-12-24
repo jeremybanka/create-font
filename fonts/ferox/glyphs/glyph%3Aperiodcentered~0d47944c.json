@@ -1,0 +1,76 @@
+{
+	"export": true,
+	"id": "glyph:periodcentered",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:periodcentered:Black:_center",
+					"name": "_center",
+					"x": 125,
+					"y": 391
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Black:0",
+					"points": [
+						{
+							"id": "point:periodcentered:Black:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 257
+						},
+						{
+							"id": "point:periodcentered:Black:0:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 287
+						},
+						{
+							"id": "point:periodcentered:Black:0:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 577
+						},
+						{
+							"id": "point:periodcentered:Black:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 607
+						},
+						{
+							"id": "point:periodcentered:Black:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 607
+						},
+						{
+							"id": "point:periodcentered:Black:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 577
+						},
+						{
+							"id": "point:periodcentered:Black:0:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 287
+						},
+						{
+							"id": "point:periodcentered:Black:0:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 257
+						}
+					]
+				}
+			],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "periodcentered"
+}

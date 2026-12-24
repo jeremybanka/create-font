@@ -1,0 +1,64 @@
+{
+	"export": false,
+	"id": "glyph:tonos.case",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:tonos.case:Black:_topleft",
+					"name": "_topleft",
+					"x": 314,
+					"y": 1044
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:tonos.case:Black:0",
+					"points": [
+						{
+							"id": "point:tonos.case:Black:0:0",
+							"mode": "hard",
+							"x": 280,
+							"y": 968
+						},
+						{
+							"id": "point:tonos.case:Black:0:1",
+							"mode": "hard",
+							"x": 267,
+							"y": 993
+						},
+						{
+							"id": "point:tonos.case:Black:0:2",
+							"mode": "hard",
+							"x": 430,
+							"y": 1240
+						},
+						{
+							"id": "point:tonos.case:Black:0:3",
+							"mode": "hard",
+							"x": 830,
+							"y": 1240
+						},
+						{
+							"id": "point:tonos.case:Black:0:4",
+							"mode": "hard",
+							"x": 840,
+							"y": 1218
+						},
+						{
+							"id": "point:tonos.case:Black:0:5",
+							"mode": "hard",
+							"x": 620,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 267,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "tonos.case"
+}

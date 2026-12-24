@@ -1,0 +1,68 @@
+{
+	"export": true,
+	"id": "glyph:quotesingle",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:quotesingle:Black:0",
+					"points": [
+						{
+							"id": "point:quotesingle:Black:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 560
+						},
+						{
+							"id": "point:quotesingle:Black:0:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 590
+						},
+						{
+							"id": "point:quotesingle:Black:0:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 1122
+						},
+						{
+							"id": "point:quotesingle:Black:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 1152
+						},
+						{
+							"id": "point:quotesingle:Black:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 1152
+						},
+						{
+							"id": "point:quotesingle:Black:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 1122
+						},
+						{
+							"id": "point:quotesingle:Black:0:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 590
+						},
+						{
+							"id": "point:quotesingle:Black:0:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 560
+						}
+					]
+				}
+			],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "quotesingle"
+}

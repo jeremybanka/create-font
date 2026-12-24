@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:rightOneEighthBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:rightOneEighthBlock:Black:0",
+					"points": [
+						{
+							"id": "point:rightOneEighthBlock:Black:0:0",
+							"mode": "hard",
+							"x": 875,
+							"y": -448
+						},
+						{
+							"id": "point:rightOneEighthBlock:Black:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -448
+						},
+						{
+							"id": "point:rightOneEighthBlock:Black:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1552
+						},
+						{
+							"id": "point:rightOneEighthBlock:Black:0:3",
+							"mode": "hard",
+							"x": 875,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 875,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "rightOneEighthBlock"
+}

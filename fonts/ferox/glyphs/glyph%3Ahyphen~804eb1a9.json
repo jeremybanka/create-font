@@ -1,0 +1,68 @@
+{
+	"export": true,
+	"id": "glyph:hyphen",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen:Black:0",
+					"points": [
+						{
+							"id": "point:hyphen:Black:0:0",
+							"mode": "hard",
+							"x": 120,
+							"y": 272
+						},
+						{
+							"id": "point:hyphen:Black:0:1",
+							"mode": "hard",
+							"x": 90,
+							"y": 302
+						},
+						{
+							"id": "point:hyphen:Black:0:2",
+							"mode": "hard",
+							"x": 90,
+							"y": 562
+						},
+						{
+							"id": "point:hyphen:Black:0:3",
+							"mode": "hard",
+							"x": 120,
+							"y": 592
+						},
+						{
+							"id": "point:hyphen:Black:0:4",
+							"mode": "hard",
+							"x": 880,
+							"y": 592
+						},
+						{
+							"id": "point:hyphen:Black:0:5",
+							"mode": "hard",
+							"x": 910,
+							"y": 562
+						},
+						{
+							"id": "point:hyphen:Black:0:6",
+							"mode": "hard",
+							"x": 910,
+							"y": 302
+						},
+						{
+							"id": "point:hyphen:Black:0:7",
+							"mode": "hard",
+							"x": 880,
+							"y": 272
+						}
+					]
+				}
+			],
+			"leftSideBearing": 90,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "hyphen"
+}

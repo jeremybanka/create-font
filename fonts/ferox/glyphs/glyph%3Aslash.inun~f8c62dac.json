@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:slash.inun",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash",
+					"id": "component:slash.inun:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:underscore.half",
+					"id": "component:slash.inun:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "slash.inun"
+}

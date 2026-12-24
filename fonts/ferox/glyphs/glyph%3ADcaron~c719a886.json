@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Dcaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:D",
+					"id": "component:Dcaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Dcaron:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Dcaron"
+}

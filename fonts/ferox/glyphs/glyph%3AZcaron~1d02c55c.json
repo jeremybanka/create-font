@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Zcaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Z",
+					"id": "component:Zcaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb",
+					"id": "component:Zcaron:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Zcaron"
+}

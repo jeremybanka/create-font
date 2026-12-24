@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:periodcentered.loclCAT",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:periodcentered.loclCAT:Black:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "periodcentered.loclCAT"
+}

@@ -1,0 +1,29 @@
+{
+	"export": false,
+	"id": "glyph:Omicron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Omicron:Black:topleft",
+					"name": "topleft",
+					"x": 220,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Omicron:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Omicron"
+}

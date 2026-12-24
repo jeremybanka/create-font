@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:nine.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:nine.dnom",
+					"id": "component:nine.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "nine.numr"
+}

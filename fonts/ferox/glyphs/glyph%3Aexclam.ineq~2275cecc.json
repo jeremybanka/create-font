@@ -1,0 +1,106 @@
+{
+	"export": true,
+	"id": "glyph:exclam.ineq",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:exclam.logi",
+					"id": "component:exclam.ineq:Black:0",
+					"x": -190,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:exclam.ineq:Black:0",
+					"points": [
+						{
+							"id": "point:exclam.ineq:Black:0:0",
+							"mode": "hard",
+							"x": 640,
+							"y": 30
+						},
+						{
+							"id": "point:exclam.ineq:Black:0:1",
+							"mode": "hard",
+							"x": 610,
+							"y": 60
+						},
+						{
+							"id": "point:exclam.ineq:Black:0:2",
+							"mode": "hard",
+							"x": 610,
+							"y": 320
+						},
+						{
+							"id": "point:exclam.ineq:Black:0:3",
+							"mode": "hard",
+							"x": 640,
+							"y": 350
+						},
+						{
+							"id": "point:exclam.ineq:Black:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 350
+						},
+						{
+							"id": "point:exclam.ineq:Black:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 30
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam.ineq:Black:1",
+					"points": [
+						{
+							"id": "point:exclam.ineq:Black:1:0",
+							"mode": "hard",
+							"x": 640,
+							"y": 514
+						},
+						{
+							"id": "point:exclam.ineq:Black:1:1",
+							"mode": "hard",
+							"x": 610,
+							"y": 544
+						},
+						{
+							"id": "point:exclam.ineq:Black:1:2",
+							"mode": "hard",
+							"x": 610,
+							"y": 804
+						},
+						{
+							"id": "point:exclam.ineq:Black:1:3",
+							"mode": "hard",
+							"x": 640,
+							"y": 834
+						},
+						{
+							"id": "point:exclam.ineq:Black:1:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 834
+						},
+						{
+							"id": "point:exclam.ineq:Black:1:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 514
+						}
+					]
+				}
+			],
+			"leftSideBearing": 120,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "exclam.ineq"
+}

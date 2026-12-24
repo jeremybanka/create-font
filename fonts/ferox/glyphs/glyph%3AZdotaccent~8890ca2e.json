@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Zdotaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Z",
+					"id": "component:Zdotaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:Zdotaccent:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Zdotaccent"
+}

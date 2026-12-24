@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:ring",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:ringcomb",
+					"id": "component:ring:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 270,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "ring"
+}

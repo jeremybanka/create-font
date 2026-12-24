@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:lacute",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:l",
+					"id": "component:lacute:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:lacute:Black:1",
+					"x": 0,
+					"y": 288
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "lacute"
+}

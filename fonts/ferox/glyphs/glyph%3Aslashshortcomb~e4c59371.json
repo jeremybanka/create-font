@@ -1,0 +1,77 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:slashshortcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:slashshortcomb:Black:_center",
+					"name": "_center",
+					"x": 500,
+					"y": 521
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slashshortcomb:Black:0",
+					"points": [
+						{
+							"id": "point:slashshortcomb:Black:0:0",
+							"mode": "hard",
+							"x": 79,
+							"y": 227
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:1",
+							"mode": "hard",
+							"x": 50,
+							"y": 250
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:2",
+							"mode": "hard",
+							"x": 50,
+							"y": 410
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:3",
+							"mode": "hard",
+							"x": 79,
+							"y": 447
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:4",
+							"mode": "hard",
+							"x": 921,
+							"y": 643
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:5",
+							"mode": "hard",
+							"x": 950,
+							"y": 620
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:6",
+							"mode": "hard",
+							"x": 950,
+							"y": 460
+						},
+						{
+							"id": "point:slashshortcomb:Black:0:7",
+							"mode": "hard",
+							"x": 921,
+							"y": 423
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "slashshortcomb"
+}

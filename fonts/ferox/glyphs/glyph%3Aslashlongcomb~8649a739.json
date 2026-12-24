@@ -1,0 +1,30 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:slashlongcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:slashlongcomb:Black:_center",
+					"name": "_center",
+					"x": 403,
+					"y": 450
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:slash",
+					"id": "component:slashlongcomb:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "slashlongcomb"
+}

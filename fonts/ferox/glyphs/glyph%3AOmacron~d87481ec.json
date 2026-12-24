@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Omacron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Omacron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:macroncomb",
+					"id": "component:Omacron:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Omacron"
+}

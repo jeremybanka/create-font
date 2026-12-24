@@ -1,0 +1,77 @@
+{
+	"export": false,
+	"id": "glyph:Gamma",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Gamma:Black:0",
+					"points": [
+						{ "id": "point:Gamma:Black:0:0", "mode": "hard", "x": 120, "y": 0 },
+						{ "id": "point:Gamma:Black:0:1", "mode": "hard", "x": 90, "y": 30 },
+						{
+							"id": "point:Gamma:Black:0:2",
+							"mode": "hard",
+							"x": 90,
+							"y": 1010
+						},
+						{
+							"id": "point:Gamma:Black:0:3",
+							"mode": "hard",
+							"x": 120,
+							"y": 1040
+						},
+						{
+							"id": "point:Gamma:Black:0:4",
+							"mode": "hard",
+							"x": 900,
+							"y": 1040
+						},
+						{
+							"id": "point:Gamma:Black:0:5",
+							"mode": "hard",
+							"x": 930,
+							"y": 1010
+						},
+						{
+							"id": "point:Gamma:Black:0:6",
+							"mode": "hard",
+							"x": 930,
+							"y": 750
+						},
+						{
+							"id": "point:Gamma:Black:0:7",
+							"mode": "hard",
+							"x": 900,
+							"y": 720
+						},
+						{
+							"id": "point:Gamma:Black:0:8",
+							"mode": "hard",
+							"x": 488,
+							"y": 720
+						},
+						{
+							"id": "point:Gamma:Black:0:9",
+							"mode": "hard",
+							"x": 458,
+							"y": 690
+						},
+						{
+							"id": "point:Gamma:Black:0:10",
+							"mode": "hard",
+							"x": 458,
+							"y": 30
+						},
+						{ "id": "point:Gamma:Black:0:11", "mode": "hard", "x": 428, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 90,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Gamma"
+}

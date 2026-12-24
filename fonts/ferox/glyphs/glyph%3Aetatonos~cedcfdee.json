@@ -1,0 +1,13 @@
+{
+	"export": false,
+	"id": "glyph:etatonos",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "etatonos"
+}

@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:guillemetright",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:guillemetleft",
+					"id": "component:guillemetright:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "guillemetright"
+}

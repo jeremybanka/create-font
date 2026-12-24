@@ -1,0 +1,29 @@
+{
+	"export": false,
+	"id": "glyph:Alpha",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Alpha:Black:topleft",
+					"name": "topleft",
+					"x": 260,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Alpha:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Alpha"
+}

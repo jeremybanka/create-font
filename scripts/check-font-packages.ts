@@ -32,7 +32,7 @@ function tables(otf: Buffer) {
 const root = realpathSync(mkdtempSync(join(tmpdir(), "librefonts-")))
 const consumer = createRequire(join(root, "package.json"))
 try {
-	for (const family of ["manufab", "segnavia", "theia"]) {
+	for (const family of ["ferox", "manufab", "segnavia", "theia"]) {
 		const name = "@librefonts/" + family
 		const dir = join(root, "node_modules", name)
 		mkdirSync(dir, { recursive: true })
@@ -84,7 +84,11 @@ try {
 				assert(os2)
 				assert.equal(
 					os2.readUInt16BE(4),
-					Math.round(instance.coordinates.wght),
+					// A font with one weight hides its axis and states it in the CSS.
+					Math.round(
+						instance.coordinates.wght ??
+							Number(/font-weight: (\d+);/.exec(rules[index]!)?.[1]),
+					),
 					file,
 				)
 				assert.equal(

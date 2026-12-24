@@ -1,0 +1,95 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:caroncomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:caroncomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:Black:0",
+					"points": [
+						{
+							"id": "point:caroncomb:Black:0:0",
+							"mode": "hard",
+							"x": 400,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Black:0:1",
+							"mode": "hard",
+							"x": 470,
+							"y": 1158
+						},
+						{
+							"id": "point:caroncomb:Black:0:2",
+							"mode": "hard",
+							"x": 530,
+							"y": 1158
+						},
+						{
+							"id": "point:caroncomb:Black:0:3",
+							"mode": "hard",
+							"x": 600,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Black:0:4",
+							"mode": "hard",
+							"x": 880,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Black:0:5",
+							"mode": "hard",
+							"x": 889,
+							"y": 1219
+						},
+						{
+							"id": "point:caroncomb:Black:0:6",
+							"mode": "hard",
+							"x": 640,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Black:0:7",
+							"mode": "hard",
+							"x": 360,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Black:0:8",
+							"mode": "hard",
+							"x": 111,
+							"y": 1219
+						},
+						{
+							"id": "point:caroncomb:Black:0:9",
+							"mode": "hard",
+							"x": 120,
+							"y": 1240
+						}
+					]
+				}
+			],
+			"leftSideBearing": 111,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "caroncomb"
+}

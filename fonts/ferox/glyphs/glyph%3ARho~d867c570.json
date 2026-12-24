@@ -1,0 +1,16 @@
+{
+	"export": false,
+	"id": "glyph:Rho",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:P", "id": "component:Rho:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Rho"
+}

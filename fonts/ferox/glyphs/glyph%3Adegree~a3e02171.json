@@ -1,0 +1,122 @@
+{
+	"export": true,
+	"id": "glyph:degree",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:degree:Black:0",
+					"points": [
+						{
+							"id": "point:degree:Black:0:0",
+							"mode": "hard",
+							"x": 390,
+							"y": 612
+						},
+						{
+							"id": "point:degree:Black:0:1",
+							"mode": "hard",
+							"x": 230,
+							"y": 772
+						},
+						{
+							"id": "point:degree:Black:0:2",
+							"mode": "hard",
+							"x": 230,
+							"y": 992
+						},
+						{
+							"id": "point:degree:Black:0:3",
+							"mode": "hard",
+							"x": 390,
+							"y": 1152
+						},
+						{
+							"id": "point:degree:Black:0:4",
+							"mode": "hard",
+							"x": 610,
+							"y": 1152
+						},
+						{
+							"id": "point:degree:Black:0:5",
+							"mode": "hard",
+							"x": 770,
+							"y": 992
+						},
+						{
+							"id": "point:degree:Black:0:6",
+							"mode": "hard",
+							"x": 770,
+							"y": 772
+						},
+						{
+							"id": "point:degree:Black:0:7",
+							"mode": "hard",
+							"x": 610,
+							"y": 612
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:degree:Black:1",
+					"points": [
+						{
+							"id": "point:degree:Black:1:0",
+							"mode": "hard",
+							"x": 540,
+							"y": 822
+						},
+						{
+							"id": "point:degree:Black:1:1",
+							"mode": "hard",
+							"x": 560,
+							"y": 842
+						},
+						{
+							"id": "point:degree:Black:1:2",
+							"mode": "hard",
+							"x": 560,
+							"y": 922
+						},
+						{
+							"id": "point:degree:Black:1:3",
+							"mode": "hard",
+							"x": 540,
+							"y": 942
+						},
+						{
+							"id": "point:degree:Black:1:4",
+							"mode": "hard",
+							"x": 460,
+							"y": 942
+						},
+						{
+							"id": "point:degree:Black:1:5",
+							"mode": "hard",
+							"x": 440,
+							"y": 922
+						},
+						{
+							"id": "point:degree:Black:1:6",
+							"mode": "hard",
+							"x": 440,
+							"y": 842
+						},
+						{
+							"id": "point:degree:Black:1:7",
+							"mode": "hard",
+							"x": 460,
+							"y": 822
+						}
+					]
+				}
+			],
+			"leftSideBearing": 230,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "degree"
+}

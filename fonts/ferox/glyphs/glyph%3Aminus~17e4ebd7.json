@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:minus",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:hyphen",
+					"id": "component:minus:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "minus"
+}

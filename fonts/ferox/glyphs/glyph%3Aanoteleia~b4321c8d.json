@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:anoteleia",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:anoteleia:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "anoteleia"
+}

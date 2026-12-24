@@ -1,0 +1,92 @@
+{
+	"export": true,
+	"id": "glyph:guilsinglleft",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:guilsinglleft:Black:0",
+					"points": [
+						{
+							"id": "point:guilsinglleft:Black:0:0",
+							"mode": "hard",
+							"x": 800,
+							"y": 734
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:1",
+							"mode": "hard",
+							"x": 540,
+							"y": 460
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:2",
+							"mode": "hard",
+							"x": 540,
+							"y": 404
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:3",
+							"mode": "hard",
+							"x": 800,
+							"y": 130
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:4",
+							"mode": "hard",
+							"x": 800,
+							"y": 74
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:5",
+							"mode": "hard",
+							"x": 770,
+							"y": 44
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:6",
+							"mode": "hard",
+							"x": 480,
+							"y": 44
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:7",
+							"mode": "hard",
+							"x": 180,
+							"y": 374
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:8",
+							"mode": "hard",
+							"x": 180,
+							"y": 490
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:9",
+							"mode": "hard",
+							"x": 480,
+							"y": 820
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:10",
+							"mode": "hard",
+							"x": 770,
+							"y": 820
+						},
+						{
+							"id": "point:guilsinglleft:Black:0:11",
+							"mode": "hard",
+							"x": 800,
+							"y": 790
+						}
+					]
+				}
+			],
+			"leftSideBearing": 180,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "guilsinglleft"
+}

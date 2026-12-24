@@ -1,0 +1,68 @@
+{
+	"export": true,
+	"id": "glyph:leftBlackTriangle",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:leftBlackTriangle:Black:0",
+					"points": [
+						{
+							"id": "point:leftBlackTriangle:Black:0:0",
+							"mode": "hard",
+							"x": 900,
+							"y": -38
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:1",
+							"mode": "hard",
+							"x": 870,
+							"y": -68
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:2",
+							"mode": "hard",
+							"x": 770,
+							"y": -68
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:3",
+							"mode": "hard",
+							"x": 50,
+							"y": 340
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:4",
+							"mode": "hard",
+							"x": 50,
+							"y": 524
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:5",
+							"mode": "hard",
+							"x": 770,
+							"y": 932
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:6",
+							"mode": "hard",
+							"x": 870,
+							"y": 932
+						},
+						{
+							"id": "point:leftBlackTriangle:Black:0:7",
+							"mode": "hard",
+							"x": 900,
+							"y": 902
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "leftBlackTriangle"
+}

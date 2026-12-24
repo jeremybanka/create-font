@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:period.case",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:period.case:Black:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "period.case"
+}

@@ -1,0 +1,56 @@
+{
+	"export": true,
+	"id": "glyph:grave",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:grave:Black:0",
+					"points": [
+						{
+							"id": "point:grave:Black:0:0",
+							"mode": "hard",
+							"x": 147,
+							"y": 1127
+						},
+						{
+							"id": "point:grave:Black:0:1",
+							"mode": "hard",
+							"x": 160,
+							"y": 1152
+						},
+						{
+							"id": "point:grave:Black:0:2",
+							"mode": "hard",
+							"x": 560,
+							"y": 1152
+						},
+						{
+							"id": "point:grave:Black:0:3",
+							"mode": "hard",
+							"x": 853,
+							"y": 725
+						},
+						{
+							"id": "point:grave:Black:0:4",
+							"mode": "hard",
+							"x": 840,
+							"y": 700
+						},
+						{
+							"id": "point:grave:Black:0:5",
+							"mode": "hard",
+							"x": 440,
+							"y": 700
+						}
+					]
+				}
+			],
+			"leftSideBearing": 147,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "grave"
+}

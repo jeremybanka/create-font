@@ -28,7 +28,7 @@ SSH, and use a local browser.
 
 Canonical structured font data lives below `fonts/<project>/` in reviewable
 JSON files. The [font collection](fonts/README.md) includes Manufab, Segnavia
-(upright and italic), and Theia. Run `pnpm font dev manufab` to open Manufab.
+(upright and italic), Theia and Ferox. Run `pnpm font dev manufab` to open Manufab.
 Generated intermediates, binary outputs, and local editor state remain separate.
 Programmable behavior such as OpenType Layout rules may live in ordinary code files
 referenced by the project and compile to a sandboxed module format such as
@@ -132,7 +132,7 @@ documented source formats does not require using any repository code at all.
 
 ### Libre Fonts
 
-You can use [Manufab](fonts/manufab/), [Theia](fonts/theia/) and
+You can use [Manufab](fonts/manufab/), [Theia](fonts/theia/), [Ferox](fonts/ferox/) and
 [Segnavia](fonts/segnavia/), including [Segnavia Italic](fonts/segnavia-italic/), under either
 [MPL-2.0](LICENSES/MPL-2.0.txt) or [OFL-1.1](LICENSES/OFL-1.1.txt).
 The choice covers the source files and built fonts. Each font package

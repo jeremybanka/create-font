@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:tcaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:t",
+					"id": "component:tcaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:tcaron:Black:1",
+					"x": -25,
+					"y": 208
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "tcaron"
+}

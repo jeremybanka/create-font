@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:uniE0A1",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:lnSquare",
+					"id": "component:uniE0A1:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 86,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "uniE0A1"
+}

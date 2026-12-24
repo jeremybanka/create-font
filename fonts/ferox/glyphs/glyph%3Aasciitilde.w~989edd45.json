@@ -1,0 +1,164 @@
+{
+	"export": true,
+	"id": "glyph:asciitilde.w",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.w:Black:0",
+					"points": [
+						{
+							"id": "point:asciitilde.w:Black:0:0",
+							"mode": "hard",
+							"x": 69,
+							"y": 160
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:1",
+							"mode": "hard",
+							"x": 39,
+							"y": 190
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:2",
+							"mode": "hard",
+							"x": 39,
+							"y": 544
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:3",
+							"mode": "hard",
+							"x": 199,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:4",
+							"mode": "hard",
+							"x": 494,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:5",
+							"mode": "hard",
+							"x": 594,
+							"y": 604
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:6",
+							"mode": "hard",
+							"x": 594,
+							"y": 464
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:7",
+							"mode": "hard",
+							"x": 624,
+							"y": 434
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:8",
+							"mode": "hard",
+							"x": 659,
+							"y": 434
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:9",
+							"mode": "hard",
+							"x": 689,
+							"y": 464
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:10",
+							"mode": "hard",
+							"x": 689,
+							"y": 674
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:11",
+							"mode": "hard",
+							"x": 719,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:12",
+							"mode": "hard",
+							"x": 931,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:13",
+							"mode": "hard",
+							"x": 961,
+							"y": 674
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:14",
+							"mode": "hard",
+							"x": 961,
+							"y": 320
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:15",
+							"mode": "hard",
+							"x": 801,
+							"y": 160
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:16",
+							"mode": "hard",
+							"x": 506,
+							"y": 160
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:17",
+							"mode": "hard",
+							"x": 406,
+							"y": 260
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:18",
+							"mode": "hard",
+							"x": 406,
+							"y": 400
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:19",
+							"mode": "hard",
+							"x": 376,
+							"y": 430
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:20",
+							"mode": "hard",
+							"x": 341,
+							"y": 430
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:21",
+							"mode": "hard",
+							"x": 311,
+							"y": 400
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:22",
+							"mode": "hard",
+							"x": 311,
+							"y": 190
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:23",
+							"mode": "hard",
+							"x": 281,
+							"y": 160
+						}
+					]
+				}
+			],
+			"leftSideBearing": 39,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "asciitilde.w"
+}

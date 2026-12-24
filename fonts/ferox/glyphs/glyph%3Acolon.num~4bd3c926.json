@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:colon.num",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:colon",
+					"id": "component:colon.num:Black:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "colon.num"
+}

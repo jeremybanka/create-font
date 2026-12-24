@@ -1,0 +1,137 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:dieresiscomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:dieresiscomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:dieresiscomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dieresiscomb:Black:0",
+					"points": [
+						{
+							"id": "point:dieresiscomb:Black:0:0",
+							"mode": "hard",
+							"x": 160,
+							"y": 968
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:1",
+							"mode": "hard",
+							"x": 130,
+							"y": 998
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:2",
+							"mode": "hard",
+							"x": 130,
+							"y": 1154
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 1184
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:4",
+							"mode": "hard",
+							"x": 418,
+							"y": 1184
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:5",
+							"mode": "hard",
+							"x": 448,
+							"y": 1154
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:6",
+							"mode": "hard",
+							"x": 448,
+							"y": 998
+						},
+						{
+							"id": "point:dieresiscomb:Black:0:7",
+							"mode": "hard",
+							"x": 418,
+							"y": 968
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dieresiscomb:Black:1",
+					"points": [
+						{
+							"id": "point:dieresiscomb:Black:1:0",
+							"mode": "hard",
+							"x": 582,
+							"y": 968
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:1",
+							"mode": "hard",
+							"x": 552,
+							"y": 998
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:2",
+							"mode": "hard",
+							"x": 552,
+							"y": 1154
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:3",
+							"mode": "hard",
+							"x": 582,
+							"y": 1184
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:4",
+							"mode": "hard",
+							"x": 840,
+							"y": 1184
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:5",
+							"mode": "hard",
+							"x": 870,
+							"y": 1154
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:6",
+							"mode": "hard",
+							"x": 870,
+							"y": 998
+						},
+						{
+							"id": "point:dieresiscomb:Black:1:7",
+							"mode": "hard",
+							"x": 840,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 130,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "dieresiscomb"
+}

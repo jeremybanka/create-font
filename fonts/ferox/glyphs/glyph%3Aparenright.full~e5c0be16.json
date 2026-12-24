@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:parenright.full",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:parenright",
+					"id": "component:parenright.full:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "parenright.full"
+}

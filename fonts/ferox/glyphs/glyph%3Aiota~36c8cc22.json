@@ -1,0 +1,24 @@
+{
+	"export": false,
+	"id": "glyph:iota",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:iota:Black:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iota:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "iota"
+}

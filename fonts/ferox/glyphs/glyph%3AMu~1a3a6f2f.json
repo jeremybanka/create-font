@@ -1,0 +1,16 @@
+{
+	"export": false,
+	"id": "glyph:Mu",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:M", "id": "component:Mu:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 65,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Mu"
+}

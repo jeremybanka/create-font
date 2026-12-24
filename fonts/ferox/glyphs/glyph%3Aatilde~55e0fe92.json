@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:atilde",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:a",
+					"id": "component:atilde:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:atilde:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "atilde"
+}

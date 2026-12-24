@@ -1,0 +1,68 @@
+{
+	"export": true,
+	"id": "glyph:slash",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:slash:Black:0",
+					"points": [
+						{
+							"id": "point:slash:Black:0:0",
+							"mode": "hard",
+							"x": 50,
+							"y": -280
+						},
+						{
+							"id": "point:slash:Black:0:1",
+							"mode": "hard",
+							"x": 31,
+							"y": -252
+						},
+						{
+							"id": "point:slash:Black:0:2",
+							"mode": "hard",
+							"x": 579,
+							"y": 1124
+						},
+						{
+							"id": "point:slash:Black:0:3",
+							"mode": "hard",
+							"x": 620,
+							"y": 1152
+						},
+						{
+							"id": "point:slash:Black:0:4",
+							"mode": "hard",
+							"x": 950,
+							"y": 1152
+						},
+						{
+							"id": "point:slash:Black:0:5",
+							"mode": "hard",
+							"x": 969,
+							"y": 1124
+						},
+						{
+							"id": "point:slash:Black:0:6",
+							"mode": "hard",
+							"x": 421,
+							"y": -252
+						},
+						{
+							"id": "point:slash:Black:0:7",
+							"mode": "hard",
+							"x": 380,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": 31,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "slash"
+}

@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:boxHeavyHorizontal",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:boxHeavyHorizontal:Black:0",
+					"points": [
+						{
+							"id": "point:boxHeavyHorizontal:Black:0:0",
+							"mode": "hard",
+							"x": -10,
+							"y": 410
+						},
+						{
+							"id": "point:boxHeavyHorizontal:Black:0:1",
+							"mode": "hard",
+							"x": 1010,
+							"y": 410
+						},
+						{
+							"id": "point:boxHeavyHorizontal:Black:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 590
+						},
+						{
+							"id": "point:boxHeavyHorizontal:Black:0:3",
+							"mode": "hard",
+							"x": -10,
+							"y": 590
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "boxHeavyHorizontal"
+}

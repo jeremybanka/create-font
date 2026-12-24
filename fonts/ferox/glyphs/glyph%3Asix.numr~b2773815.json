@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:six.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:six.dnom",
+					"id": "component:six.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "six.numr"
+}

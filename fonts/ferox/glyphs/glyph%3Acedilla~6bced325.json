@@ -1,0 +1,29 @@
+{
+	"export": true,
+	"id": "glyph:cedilla",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:cedilla:Black:_bottom",
+					"name": "_bottom",
+					"x": 500,
+					"y": 0
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:cedilla:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 230,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "cedilla"
+}

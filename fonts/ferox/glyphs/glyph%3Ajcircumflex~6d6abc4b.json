@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:jcircumflex",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:jdotless",
+					"id": "component:jcircumflex:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:jcircumflex:Black:1",
+					"x": 80,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "jcircumflex"
+}

@@ -1,0 +1,44 @@
+{
+	"export": true,
+	"id": "glyph:underscore",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:underscore:Black:0",
+					"points": [
+						{
+							"id": "point:underscore:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -350
+						},
+						{
+							"id": "point:underscore:Black:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": -40
+						},
+						{
+							"id": "point:underscore:Black:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": -40
+						},
+						{
+							"id": "point:underscore:Black:0:3",
+							"mode": "hard",
+							"x": 1000,
+							"y": -350
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "underscore"
+}

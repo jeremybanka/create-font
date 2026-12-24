@@ -1,0 +1,279 @@
+{
+	"export": true,
+	"id": "glyph:Oslash",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Oslash:Black:0",
+					"points": [
+						{
+							"id": "point:Oslash:Black:0:0",
+							"mode": "hard",
+							"x": 350,
+							"y": 0
+						},
+						{
+							"id": "point:Oslash:Black:0:1",
+							"mode": "hard",
+							"x": 30,
+							"y": 320
+						},
+						{
+							"id": "point:Oslash:Black:0:2",
+							"mode": "hard",
+							"x": 30,
+							"y": 720
+						},
+						{
+							"id": "point:Oslash:Black:0:3",
+							"mode": "hard",
+							"x": 350,
+							"y": 1040
+						},
+						{
+							"id": "point:Oslash:Black:0:4",
+							"mode": "hard",
+							"x": 650,
+							"y": 1040
+						},
+						{
+							"id": "point:Oslash:Black:0:5",
+							"mode": "hard",
+							"x": 970,
+							"y": 720
+						},
+						{
+							"id": "point:Oslash:Black:0:6",
+							"mode": "hard",
+							"x": 970,
+							"y": 320
+						},
+						{ "id": "point:Oslash:Black:0:7", "mode": "hard", "x": 650, "y": 0 }
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:Oslash:Black:1",
+					"points": [
+						{
+							"id": "point:Oslash:Black:1:0",
+							"mode": "hard",
+							"x": 678,
+							"y": 970
+						},
+						{
+							"id": "point:Oslash:Black:1:1",
+							"mode": "hard",
+							"x": 668,
+							"y": 1004
+						},
+						{
+							"id": "point:Oslash:Black:1:2",
+							"mode": "hard",
+							"x": 800,
+							"y": 1180
+						},
+						{
+							"id": "point:Oslash:Black:1:3",
+							"mode": "hard",
+							"x": 970,
+							"y": 1180
+						},
+						{
+							"id": "point:Oslash:Black:1:4",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1150
+						},
+						{
+							"id": "point:Oslash:Black:1:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1110
+						},
+						{
+							"id": "point:Oslash:Black:1:6",
+							"mode": "hard",
+							"x": 868,
+							"y": 934
+						},
+						{
+							"id": "point:Oslash:Black:1:7",
+							"mode": "hard",
+							"x": 822,
+							"y": 920
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:Oslash:Black:2",
+					"points": [
+						{
+							"id": "point:Oslash:Black:2:0",
+							"mode": "hard",
+							"x": 322,
+							"y": 70
+						},
+						{
+							"id": "point:Oslash:Black:2:1",
+							"mode": "hard",
+							"x": 332,
+							"y": 36
+						},
+						{
+							"id": "point:Oslash:Black:2:2",
+							"mode": "hard",
+							"x": 200,
+							"y": -140
+						},
+						{
+							"id": "point:Oslash:Black:2:3",
+							"mode": "hard",
+							"x": 30,
+							"y": -140
+						},
+						{
+							"id": "point:Oslash:Black:2:4",
+							"mode": "hard",
+							"x": 0,
+							"y": -110
+						},
+						{
+							"id": "point:Oslash:Black:2:5",
+							"mode": "hard",
+							"x": 0,
+							"y": -70
+						},
+						{
+							"id": "point:Oslash:Black:2:6",
+							"mode": "hard",
+							"x": 132,
+							"y": 106
+						},
+						{
+							"id": "point:Oslash:Black:2:7",
+							"mode": "hard",
+							"x": 178,
+							"y": 120
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:Oslash:Black:3",
+					"points": [
+						{
+							"id": "point:Oslash:Black:3:0",
+							"mode": "hard",
+							"x": 390,
+							"y": 440
+						},
+						{
+							"id": "point:Oslash:Black:3:1",
+							"mode": "hard",
+							"x": 570,
+							"y": 746
+						},
+						{
+							"id": "point:Oslash:Black:3:2",
+							"mode": "hard",
+							"x": 570,
+							"y": 760
+						},
+						{
+							"id": "point:Oslash:Black:3:3",
+							"mode": "hard",
+							"x": 540,
+							"y": 790
+						},
+						{
+							"id": "point:Oslash:Black:3:4",
+							"mode": "hard",
+							"x": 370,
+							"y": 790
+						},
+						{
+							"id": "point:Oslash:Black:3:5",
+							"mode": "hard",
+							"x": 340,
+							"y": 760
+						},
+						{
+							"id": "point:Oslash:Black:3:6",
+							"mode": "hard",
+							"x": 340,
+							"y": 470
+						},
+						{
+							"id": "point:Oslash:Black:3:7",
+							"mode": "hard",
+							"x": 370,
+							"y": 440
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:Oslash:Black:4",
+					"points": [
+						{
+							"id": "point:Oslash:Black:4:0",
+							"mode": "hard",
+							"x": 610,
+							"y": 600
+						},
+						{
+							"id": "point:Oslash:Black:4:1",
+							"mode": "hard",
+							"x": 430,
+							"y": 294
+						},
+						{
+							"id": "point:Oslash:Black:4:2",
+							"mode": "hard",
+							"x": 430,
+							"y": 280
+						},
+						{
+							"id": "point:Oslash:Black:4:3",
+							"mode": "hard",
+							"x": 460,
+							"y": 250
+						},
+						{
+							"id": "point:Oslash:Black:4:4",
+							"mode": "hard",
+							"x": 630,
+							"y": 250
+						},
+						{
+							"id": "point:Oslash:Black:4:5",
+							"mode": "hard",
+							"x": 660,
+							"y": 280
+						},
+						{
+							"id": "point:Oslash:Black:4:6",
+							"mode": "hard",
+							"x": 660,
+							"y": 570
+						},
+						{
+							"id": "point:Oslash:Black:4:7",
+							"mode": "hard",
+							"x": 630,
+							"y": 600
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Oslash"
+}

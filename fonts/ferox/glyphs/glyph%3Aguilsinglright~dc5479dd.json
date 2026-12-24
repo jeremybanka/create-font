@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:guilsinglright",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:guilsinglleft",
+					"id": "component:guilsinglright:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 200,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "guilsinglright"
+}

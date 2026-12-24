@@ -1,0 +1,16 @@
+{
+	"export": false,
+	"id": "glyph:Tau",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:T", "id": "component:Tau:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Tau"
+}

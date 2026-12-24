@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:two.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:two.dnom",
+					"id": "component:two.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 98,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "two.numr"
+}

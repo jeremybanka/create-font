@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:lcaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:l",
+					"id": "component:lcaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:lcaron:Black:1",
+					"x": 10,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "lcaron"
+}

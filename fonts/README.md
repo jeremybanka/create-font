@@ -14,6 +14,7 @@ multiple projects, pass the directory name, as in `font dev <name>`. Run
   profile curve conversion and compare export formats.
 - [Segnavia](segnavia/) includes upright and [italic](segnavia-italic/) styles.
 - [Theia](theia/) is a monospaced coding family with contextual alternates.
+- [Ferox](ferox/) is an ultra-heavy, blocky companion to Theia with one weight.
 
 ## Choosing a format
 
@@ -94,7 +95,7 @@ The Fonts job in `.github/workflows/test.yml` runs these scripts for every
 package under `fonts/` that defines them:
 
 - it builds each font with its dependencies, then lints it;
-- `node scripts/check-font-packages.ts` packs the three public families and
+- `node scripts/check-font-packages.ts` packs the four public families and
   verifies their metadata, stylesheets and binary exports from a temporary
   consumer project;
 - it verifies its specimen through the `fonts` test shard in

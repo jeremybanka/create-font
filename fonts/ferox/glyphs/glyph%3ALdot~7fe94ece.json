@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:Ldot",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:L",
+					"id": "component:Ldot:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:Ldot:Black:1",
+					"x": 250,
+					"y": 220
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Ldot"
+}

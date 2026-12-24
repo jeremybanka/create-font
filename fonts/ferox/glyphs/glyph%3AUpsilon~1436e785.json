@@ -1,0 +1,35 @@
+{
+	"export": false,
+	"id": "glyph:Upsilon",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Upsilon:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 1040
+				},
+				{
+					"id": "anchor:Upsilon:Black:topleft",
+					"name": "topleft",
+					"x": 30,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:Y",
+					"id": "component:Upsilon:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Upsilon"
+}

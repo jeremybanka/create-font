@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:semicolon.num",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:semicolon",
+					"id": "component:semicolon.num:Black:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 170,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "semicolon.num"
+}

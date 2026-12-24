@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:questiondown",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:question",
+					"id": "component:questiondown:Black:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "questiondown"
+}

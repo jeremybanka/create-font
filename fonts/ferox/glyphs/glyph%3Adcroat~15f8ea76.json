@@ -1,0 +1,76 @@
+{
+	"export": true,
+	"id": "glyph:dcroat",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:d",
+					"id": "component:dcroat:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dcroat:Black:0",
+					"points": [
+						{
+							"id": "point:dcroat:Black:0:0",
+							"mode": "hard",
+							"x": 300,
+							"y": 940
+						},
+						{
+							"id": "point:dcroat:Black:0:1",
+							"mode": "hard",
+							"x": 270,
+							"y": 970
+						},
+						{
+							"id": "point:dcroat:Black:0:2",
+							"mode": "hard",
+							"x": 270,
+							"y": 1040
+						},
+						{
+							"id": "point:dcroat:Black:0:3",
+							"mode": "hard",
+							"x": 300,
+							"y": 1070
+						},
+						{
+							"id": "point:dcroat:Black:0:4",
+							"mode": "hard",
+							"x": 970,
+							"y": 1070
+						},
+						{
+							"id": "point:dcroat:Black:0:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1040
+						},
+						{
+							"id": "point:dcroat:Black:0:6",
+							"mode": "hard",
+							"x": 1000,
+							"y": 970
+						},
+						{
+							"id": "point:dcroat:Black:0:7",
+							"mode": "hard",
+							"x": 970,
+							"y": 940
+						}
+					]
+				}
+			],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "dcroat"
+}

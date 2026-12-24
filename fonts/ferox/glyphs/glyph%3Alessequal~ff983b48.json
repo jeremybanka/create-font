@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:lessequal",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greaterequal",
+					"id": "component:lessequal:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "lessequal"
+}

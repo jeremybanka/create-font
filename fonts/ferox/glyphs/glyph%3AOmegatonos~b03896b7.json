@@ -1,0 +1,27 @@
+{
+	"export": false,
+	"id": "glyph:Omegatonos",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Omega",
+					"id": "component:Omegatonos:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Omegatonos:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Omegatonos"
+}

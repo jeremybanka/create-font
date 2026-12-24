@@ -1,0 +1,56 @@
+{
+	"export": true,
+	"id": "glyph:rightHalfBlackCircle",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:rightHalfBlackCircle:Black:0",
+					"points": [
+						{
+							"id": "point:rightHalfBlackCircle:Black:0:0",
+							"mode": "hard",
+							"x": 500,
+							"y": -18
+						},
+						{
+							"id": "point:rightHalfBlackCircle:Black:0:1",
+							"mode": "hard",
+							"x": 500,
+							"y": 882
+						},
+						{
+							"id": "point:rightHalfBlackCircle:Black:0:2",
+							"mode": "hard",
+							"x": 686,
+							"y": 882
+						},
+						{
+							"id": "point:rightHalfBlackCircle:Black:0:3",
+							"mode": "hard",
+							"x": 950,
+							"y": 618
+						},
+						{
+							"id": "point:rightHalfBlackCircle:Black:0:4",
+							"mode": "hard",
+							"x": 950,
+							"y": 246
+						},
+						{
+							"id": "point:rightHalfBlackCircle:Black:0:5",
+							"mode": "hard",
+							"x": 686,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 500,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "rightHalfBlackCircle"
+}

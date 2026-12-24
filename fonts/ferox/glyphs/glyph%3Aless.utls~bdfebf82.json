@@ -1,0 +1,21 @@
+{
+	"export": true,
+	"id": "glyph:less.utls",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less",
+					"id": "component:less.utls:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "less.utls"
+}

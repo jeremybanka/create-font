@@ -1,0 +1,122 @@
+{
+	"export": true,
+	"id": "glyph:lozenge",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lozenge:Black:0",
+					"points": [
+						{
+							"id": "point:lozenge:Black:0:0",
+							"mode": "hard",
+							"x": 420,
+							"y": 1060
+						},
+						{
+							"id": "point:lozenge:Black:0:1",
+							"mode": "hard",
+							"x": 580,
+							"y": 1060
+						},
+						{
+							"id": "point:lozenge:Black:0:2",
+							"mode": "hard",
+							"x": 990,
+							"y": 570
+						},
+						{
+							"id": "point:lozenge:Black:0:3",
+							"mode": "hard",
+							"x": 990,
+							"y": 450
+						},
+						{
+							"id": "point:lozenge:Black:0:4",
+							"mode": "hard",
+							"x": 580,
+							"y": -40
+						},
+						{
+							"id": "point:lozenge:Black:0:5",
+							"mode": "hard",
+							"x": 420,
+							"y": -40
+						},
+						{
+							"id": "point:lozenge:Black:0:6",
+							"mode": "hard",
+							"x": 10,
+							"y": 450
+						},
+						{
+							"id": "point:lozenge:Black:0:7",
+							"mode": "hard",
+							"x": 10,
+							"y": 570
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lozenge:Black:1",
+					"points": [
+						{
+							"id": "point:lozenge:Black:1:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 530
+						},
+						{
+							"id": "point:lozenge:Black:1:1",
+							"mode": "hard",
+							"x": 340,
+							"y": 490
+						},
+						{
+							"id": "point:lozenge:Black:1:2",
+							"mode": "hard",
+							"x": 470,
+							"y": 340
+						},
+						{
+							"id": "point:lozenge:Black:1:3",
+							"mode": "hard",
+							"x": 530,
+							"y": 340
+						},
+						{
+							"id": "point:lozenge:Black:1:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 490
+						},
+						{
+							"id": "point:lozenge:Black:1:5",
+							"mode": "hard",
+							"x": 660,
+							"y": 530
+						},
+						{
+							"id": "point:lozenge:Black:1:6",
+							"mode": "hard",
+							"x": 530,
+							"y": 680
+						},
+						{
+							"id": "point:lozenge:Black:1:7",
+							"mode": "hard",
+							"x": 470,
+							"y": 680
+						}
+					]
+				}
+			],
+			"leftSideBearing": 10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "lozenge"
+}

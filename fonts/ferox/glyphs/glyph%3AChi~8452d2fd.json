@@ -1,0 +1,16 @@
+{
+	"export": false,
+	"id": "glyph:Chi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:X", "id": "component:Chi:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "Chi"
+}

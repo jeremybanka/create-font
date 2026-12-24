@@ -1,0 +1,27 @@
+{
+	"export": true,
+	"id": "glyph:otilde",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:o",
+					"id": "component:otilde:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:otilde:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "otilde"
+}

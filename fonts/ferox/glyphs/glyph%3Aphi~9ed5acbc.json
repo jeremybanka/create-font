@@ -1,0 +1,13 @@
+{
+	"export": false,
+	"id": "glyph:phi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "phi"
+}

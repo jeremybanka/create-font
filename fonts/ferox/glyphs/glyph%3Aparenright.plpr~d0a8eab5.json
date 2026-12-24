@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:parenright.plpr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:parenleft.plpr",
+					"id": "component:parenright.plpr:Black:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "parenright.plpr"
+}

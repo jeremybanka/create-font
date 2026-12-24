@@ -1,0 +1,22 @@
+{
+	"export": true,
+	"id": "glyph:exclamdown",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:exclam",
+					"id": "component:exclamdown:Black:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "exclamdown"
+}

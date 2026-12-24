@@ -1,0 +1,33 @@
+{
+	"export": false,
+	"id": "glyph:threequarters",
+	"layers": [
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:three.numr",
+					"id": "component:threequarters:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:threequarters:Black:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:four.dnom",
+					"id": "component:threequarters:Black:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "threequarters"
+}

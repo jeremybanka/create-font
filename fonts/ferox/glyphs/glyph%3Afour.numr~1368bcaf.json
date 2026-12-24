@@ -1,0 +1,21 @@
+{
+	"export": false,
+	"id": "glyph:four.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:four.dnom",
+					"id": "component:four.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 86,
+			"masterId": "master:Black"
+		}
+	],
+	"name": "four.numr"
+}
