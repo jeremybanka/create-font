@@ -25,6 +25,7 @@ after Cincinnati's Crosley Tower.
 - **Draft 12** ends `i`, `j` and `l` in a diagonal tail instead of a flat foot.
 - **Draft 13** goes back to flat feet, evened out, and narrows the letters with
   flat sides so the gaps between letters match better.
+- **Draft 14** makes `a` and `e` narrower and darker.
 
 ## How Helghast letters divide space
 
@@ -89,7 +90,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 13 cut |
+node prototypes/heavy-mono/draw.ts 14 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -186,6 +187,16 @@ touching and open letters far apart.
 
 `study-spacing13.png` shows the options, and `study-thirteen.png` compares draft
 12, with flat feet, and draft 13.
+
+## How draft 14 darkens `a` and `e`
+
+- Their sidebearings are 60 instead of 42.
+- Their closed counters are 280 wide instead of about 375, and the openings at
+  their sides are shorter to match.
+- By `weight.py`, both are now as dark as the median letter.
+
+`study-bowls14.png` shows the options, and `study-fourteen.png` compares drafts
+13 and 14.
 
 ## Files
 
