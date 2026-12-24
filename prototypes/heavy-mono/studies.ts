@@ -1,9 +1,11 @@
-/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|alphabet|options|weight|latest|corners|family>`. */
+/** Prints a comparison sheet as HTML: `node studies.ts <a|l|opening|o|g|v|k|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>`. */
 import { draft2 } from "./draft-2.ts"
 import { draft3 } from "./draft-3.ts"
 import { draft4, drawDraft4 } from "./draft-4.ts"
 import { barredArms, draft5, drawDraft5, notchedArms } from "./draft-5.ts"
 import { draft6, drawDraft6, shapes6, us } from "./draft-6.ts"
+import { draft7, options } from "./draft-7.ts"
+import { restyle } from "./restyle.ts"
 import { contours, type Counter, type Draft, type Vertex } from "./geometry.ts"
 
 const WORD = "handgloves"
@@ -127,12 +129,29 @@ const withU = (draft: Draft): Draft => ({
 	},
 })
 const shapes = { cut: 320, arms: barredArms, cap: 320, stem: 360 }
+const PANGRAM = "quickbrownfoxjumpsoverthelydg"
 const lines = (label: string, draft: Draft, big: string, text: string) =>
 	`<section><h2>${label}</h2>${svg(draft, big, 215)}<br>${svg(
 		draft,
 		text,
 		80,
 	)}${svg(draft, text, 32)}${svg(draft, text, 18)}</section>`
+
+const compare = (words: Partial<Record<keyof typeof options, string>>) =>
+	Object.entries(words)
+		.map(([letter, word]) =>
+			Object.entries(options[letter as keyof typeof options])
+				.map(
+					([label, draft]) =>
+						`<section><h2>${letter}: ${label}</h2>${svg(draft, word, 170)}${svg(
+							draft,
+							word,
+							40,
+						)}${svg(draft, word, 18)}</section>`,
+				)
+				.join(""),
+		)
+		.join("")
 
 const sheets: Record<string, () => string> = {
 	a: () =>
@@ -231,6 +250,72 @@ const sheets: Record<string, () => string> = {
 				),
 			)
 			.join(""),
+	corners7: () => compare({ o: "onocodeo", r: "rnrkarmr", g: "gygaging" }),
+	weight7: () => compare({ s: "saseszsn", m: "mnmwmumo", z: "zsznazez" }),
+	evened: () =>
+		(
+			[
+				["Draft 6", draft6],
+				["Draft 7", draft7],
+			] as const
+		)
+			.map(
+				([label, draft]) =>
+					`<section><h2>${label}</h2>${svg(draft, "smzftgoery", 215)}<br>${svg(
+						draft,
+						"abcdefghijklmnopqrstuvwxyz",
+						82,
+					)}<br><span style="filter:blur(6px)">${svg(
+						draft,
+						"abcdefghijklmnopqrstuvwxyz",
+						82,
+					)}</span><br>${svg(draft, "lazysmugmazestormfizz", 40)}${svg(
+						draft,
+						"lazysmugmazestormfizz",
+						18,
+					)}</section>`,
+			)
+			.join(""),
+	cuts: () =>
+		(
+			[
+				["No long cuts", { cut: 30, echo: 30 }],
+				["Cut 160", { cut: 160, echo: 30 }],
+				["Cut 240 (draft 6)", {}],
+				["Cut 320", { cut: 320, echo: 90 }],
+			] as const
+		)
+			.map(([label, style]) =>
+				lines(label, restyle(draft6, style), "acdnomevy", PANGRAM),
+			)
+			.join(""),
+	nips: () =>
+		(
+			[
+				["Nip 0", { nip: 0 }],
+				["Nip 16", { nip: 16 }],
+				["Nip 30 (draft 6)", {}],
+				["Nip 48", { nip: 48 }],
+			] as const
+		)
+			.map(([label, style]) =>
+				lines(label, restyle(draft6, style), "adkrustmi", PANGRAM),
+			)
+			.join(""),
+	heft: () =>
+		(
+			[
+				["Heavier: slots 76, openings 170", { slot: 76, opening: 170 }],
+				["Slots 90, openings 196", { slot: 90, opening: 196 }],
+				["Slots 104, openings 220 (draft 6)", {}],
+				["Slots 124, openings 250", { slot: 124, opening: 250 }],
+				["Lighter: slots 144, openings 280", { slot: 144, opening: 280 }],
+			] as const
+		)
+			.map(([label, style]) =>
+				lines(label, restyle(draft6, style), "aeswmkndo", "sawmakendhogwoven"),
+			)
+			.join(""),
 	alphabet: () => {
 		const rows = ["abcdefghi", "jklmnopqr", "stuvwxyz"]
 		const text = "quickbrownfoxjumpsoverthelazydog"
@@ -320,7 +405,7 @@ const sheets: Record<string, () => string> = {
 const sheet = sheets[process.argv[2] ?? ""]
 if (sheet === undefined)
 	throw new Error(
-		"usage: node studies.ts <a|l|opening|o|g|v|k|alphabet|options|weight|latest|corners|family>",
+		"usage: node studies.ts <a|l|opening|o|g|v|k|evened|cuts|corners7|weight7|nips|heft|alphabet|options|weight|latest|corners|family>",
 	)
 console.log(`<!doctype html><style>
 @font-face{font-family:Theia;src:url(theia.ttf);font-weight:100 500}

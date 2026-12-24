@@ -13,6 +13,7 @@ after Cincinnati's Crosley Tower.
 - **Draft 4** opens up the two-stem letters and follows the corner rules below.
 - **Draft 5** adds `w` and `k`, makes `v` a cup, and lightens `l`.
 - **Draft 6** adds the other 14 letters and completes the lowercase.
+- **Draft 7** evens out the weight of `f`, `m`, `s`, `t` and `z`.
 
 ## How Helghast letters divide space
 
@@ -80,6 +81,25 @@ perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From t
 node prototypes/heavy-mono/draw.ts 6 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
+
+## Weight and angularity across the alphabet
+
+`restyle.ts` moves the measurements all letters share, to compare whole
+alphabets. `study-cuts.png`, `study-nips.png` and `study-heft.png` show long
+cuts, nips, and slots with openings. All three stay as they were: a cut of 240,
+a nip of 30, slots of 104 and openings of 220.
+
+Most Helghast letters have no long cut. Nearly all of ours do, because Theia's
+curves turn into cuts. `study-corners7.png` tries fewer or more:
+
+- `o` needs all four. With two on the left it reads as `a`, and with none it
+  turns into a box.
+- `g` keeps the notch in its side. Without it, `g` starts to look like `d`.
+- `r` stays square. A cut on such a short arm leaves a point.
+
+`study-weight7.png` shows the letters that were too light or too dark. In draft
+7, `s` has a thicker spine, `m` a deeper roof and a longer middle, and `z` a
+thinner diagonal. `study-evened.png` compares drafts 6 and 7.
 
 ## Files
 
