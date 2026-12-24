@@ -95,7 +95,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 16 cut |
+node prototypes/heavy-mono/draw.ts 18 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -240,6 +240,10 @@ counters are wide.
 
 `study-lines17.png` shows the stages in between, and `study-seventeen.png`
 compares drafts 16, 17 and 17a.
+
+Draft 18 is the second of those stages: `c`, `v`, `h`, `m`, `n`, `u`, `w` and
+`y` are on the lines, and the closed counters, serifs and crossbars are as in
+draft 16. `study-specimen18.png` shows it.
 
 ## Files
 
