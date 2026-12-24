@@ -20,6 +20,8 @@ after Cincinnati's Crosley Tower.
   notches the top of `m`.
 - **Draft 10** shows the stems of `u` and `y`, thickens the turns of `i`, `j`
   and `t`, and fills out the top of `f`.
+- **Draft 11** gives `f`, `i`, `j`, `l`, `r` and `t` the same stems, serifs
+  and crossbars.
 
 ## How Helghast letters divide space
 
@@ -84,7 +86,7 @@ one mass with no counter to break it up. Draft 5 gives it the stem width of
 perspective. It has five scenes: `set`, `slow`, `bay`, `nogo` and `weld`. From the repository root:
 
 ```sh
-node prototypes/heavy-mono/draw.ts 10 cut |
+node prototypes/heavy-mono/draw.ts 11 cut |
 	python3 prototypes/heavy-mono/scenes.py bay /tmp/bay.png
 ```
 
@@ -144,6 +146,17 @@ simpler ears for `g`, and `study-nine.png` compares drafts 8 and 9.
 
 `study-turns10.png` shows the options, and `study-ten.png` compares drafts 9
 and 10.
+
+## What draft 11 shares
+
+- The stems of `f`, `i`, `j`, `l`, `r` and `t` are 360 wide.
+- The serifs of `i`, `j`, `l` and `r` and the crossbars of `f` and `t` are 320
+  thick, so they line up along the bottom.
+- The feet of `i`, `l` and `t` are 290 thick, which keeps the notch in `t` open.
+- The turns of `i`, `j`, `l` and `t` are cut by 240 outside and 180 inside.
+
+`study-bars11.png` shows the options, and `study-eleven.png` compares drafts 10
+and 11.
 
 ## Files
 
