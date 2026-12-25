@@ -79,7 +79,7 @@
 		"pathkit-wasm": "1.0.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"rolldown": "1.5.1",
+		"rolldown": "1.6.0",
 		"simple-git": "^4.3.0",
 		"vscode-languageclient": "12.0.0",
 		"vscode-languageserver": "11.0.2",
