@@ -297,9 +297,11 @@ capitals.
 `B`, `D`, `E`, `F`, `G`, `L`, `P` and `5` are the same shapes, moved by 10 or 15
 units (`NUDGES` in `ferox/shapes.ts`) because they looked off center.
 
-## A light master
+## Lighter masters
 
-`light.ts` draws "handgloves" with strokes of 32 units. Each corner belongs to a
-corner of the black letter, so the two weights interpolate. The sidebearings are
-close to those of Theia Thin. `study-light1.png` shows the letters over the black
-ones, the steps between them, and two feet for `g`. It is not part of Ferox yet.
+`masters.ts` draws "handgloves" at 100 and 400. Each corner belongs to a corner of
+the black letter, so the three weights interpolate. The strokes are 32 units wide
+at 100, and 128 by 112 at 400. The ear of `g` is a wedge in black, and only the
+right stem going upward from 400 down. `study-weights1.png` shows the steps and
+three feet for `g`, and `study-light1.png` the first sketch of 100, with the old
+ear. They are not part of Ferox yet.
