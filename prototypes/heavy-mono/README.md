@@ -299,9 +299,16 @@ units (`NUDGES` in `ferox/shapes.ts`) because they looked off center.
 
 ## Lighter masters
 
-`masters.ts` draws "handgloves" at 100 and 400. Each corner belongs to a corner of
-the black letter, so the three weights interpolate. The strokes are 32 units wide
-at 100, and 128 by 112 at 400. The ear of `g` is a wedge in black, and only the
-right stem going upward from 400 down. `study-weights1.png` shows the steps and
-three feet for `g`, and `study-light1.png` the first sketch of 100, with the old
-ear. They are not part of Ferox yet.
+`masters.ts` draws the lowercase at 100 and 400. Each corner belongs to a corner of
+the black letter, so the three weights interpolate. `study-lowercase.png` shows the
+letters and `study-blocks.png` blocks of text.
+
+- Strokes are 32 units wide at 100, and 128 by 112 at 400. Letters with little ink
+  are 5% heavier and dense ones 4% lighter. `m` and `w` have thinner strokes at 400.
+- The bowls of `b`, `d`, `p` and `q` are boxes, so they have nearly the sidebearings
+  of `n`. `c`, `f`, `i`, `l`, `r` and `t` are wide, to fill their cells.
+- The ear of `g` is a wedge in black, and only the right stem going upward from 400
+  down. `g`, `j` and `y` have a square foot. Its insides tilt between 500 and 800.
+
+`study-light1.png` and `study-weights1.png` are earlier sketches of "handgloves",
+the second with three feet for `g`. The masters are not part of Ferox yet.
