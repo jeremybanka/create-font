@@ -40,22 +40,45 @@ export type Contour =
 const SQUARE_ENOUGH = 118
 const CIRCLE = 0.5523
 
-function chamfer(vertices: readonly Vertex[], nip: number): Point[] {
-	return vertices.flatMap(([x, y, cut], index) => {
+/** The cut on each corner: its own, or the nip where it is near square. */
+export function cuts(vertices: readonly Vertex[], nip: number): number[] {
+	return vertices.map(([x, y, cut], index) => {
 		const before = vertices.at(index - 1)!
 		const after = vertices[(index + 1) % vertices.length]!
 		const a = [before[0] - x, before[1] - y] as const
 		const b = [after[0] - x, after[1] - y] as const
-		const la = Math.hypot(...a)
-		const lb = Math.hypot(...b)
-		const angle =
-			(Math.acos((a[0] * b[0] + a[1] * b[1]) / (la * lb)) * 180) / Math.PI
-		const c = cut ?? (angle <= SQUARE_ENOUGH ? nip : 0)
-		if (c === 0) return [[x, y]]
+		const cosine =
+			(a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))
+		const angle = (Math.acos(cosine) * 180) / Math.PI
+		return cut ?? (angle <= SQUARE_ENOUGH ? nip : 0)
+	})
+}
+
+/** The two points of a corner with a cut. */
+export function corner(
+	vertices: readonly Vertex[],
+	index: number,
+	cut: number,
+): [Point, Point] {
+	const [x, y] = vertices[index]!
+	const toward = ([ox, oy]: Vertex): Point => {
+		const length = Math.hypot(ox - x, oy - y)
+		if (cut === 0 || length === 0) return [x, y]
 		return [
-			[Math.round(x + (a[0] / la) * c), Math.round(y + (a[1] / la) * c)],
-			[Math.round(x + (b[0] / lb) * c), Math.round(y + (b[1] / lb) * c)],
+			Math.round(x + ((ox - x) / length) * cut),
+			Math.round(y + ((oy - y) / length) * cut),
 		]
+	}
+	return [
+		toward(vertices.at(index - 1)!),
+		toward(vertices[(index + 1) % vertices.length]!),
+	]
+}
+
+function chamfer(vertices: readonly Vertex[], nip: number): Point[] {
+	return cuts(vertices, nip).flatMap((cut, index): Point[] => {
+		const [x, y] = vertices[index]!
+		return cut === 0 ? [[x, y]] : corner(vertices, index, cut)
 	})
 }
 

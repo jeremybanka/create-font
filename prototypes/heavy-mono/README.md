@@ -296,3 +296,10 @@ short spines, so the middle bar is its crossbar. `Z` is the same at the height o
 capitals.
 `B`, `D`, `E`, `F`, `G`, `L`, `P` and `5` are the same shapes, moved by 10 or 15
 units (`NUDGES` in `ferox/shapes.ts`) because they looked off center.
+
+## A light master
+
+`light.ts` draws "handgloves" with strokes of 32 units. Each corner belongs to a
+corner of the black letter, so the two weights interpolate. The sidebearings are
+close to those of Theia Thin. `study-light1.png` shows the letters over the black
+ones, the steps between them, and two feet for `g`. It is not part of Ferox yet.
