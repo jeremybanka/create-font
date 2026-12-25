@@ -98,8 +98,30 @@ export const turn = (shape: Shape, axis = AXIS) => flip(mirror(shape), axis)
 export const shift = (shape: Shape, dx: number, dy = 0) =>
 	map(shape, (x, y) => [x + dx, y + dy])
 
+/**
+ * Letters that are open or cut on one side only look off center in their cell.
+ * These move by a few units, so that the white on both sides is more alike.
+ */
+const NUDGES: Readonly<Record<string, number>> = {
+	B: 10,
+	D: 10,
+	E: 10,
+	F: 15,
+	G: -10,
+	L: 10,
+	P: 15,
+	"5": 10,
+}
+
 /** The drawing of a character in draft 21, with counters as holes. */
 export function drawn(character: string): Drawing {
+	const nudge = NUDGES[character]
+	const drawing = original(character)
+	return nudge === undefined
+		? drawing
+		: every(drawing, (shape) => shift(shape, nudge))
+}
+export function original(character: string): Drawing {
 	const mark = draft21.marks?.[character]
 	if (mark !== undefined) return mark
 	const outline = draft21.outlines[character]

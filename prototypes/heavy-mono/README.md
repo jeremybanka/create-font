@@ -293,3 +293,5 @@ that Theia has and draft 21 lacks, and `ferox/write.ts` writes the font's glyphs
 The dots of `i` and `j` have changed since: they are as high as Ferox's other accents.
 Its `j` and `y` stand on the foot of `g`, mirrored. Its `z` is three bars on two
 short spines, so the middle bar is its crossbar.
+`B`, `D`, `E`, `F`, `G`, `L`, `P` and `5` are the same shapes, moved by 10 or 15
+units (`NUDGES` in `ferox/shapes.ts`) because they looked off center.

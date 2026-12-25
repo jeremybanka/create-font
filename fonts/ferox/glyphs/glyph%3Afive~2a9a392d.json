@@ -12,131 +12,131 @@
 						{
 							"id": "point:five:Black:0:0",
 							"mode": "hard",
-							"x": 80,
+							"x": 90,
 							"y": 1010
 						},
 						{
 							"id": "point:five:Black:0:1",
 							"mode": "hard",
-							"x": 110,
+							"x": 120,
 							"y": 1040
 						},
 						{
 							"id": "point:five:Black:0:2",
 							"mode": "hard",
-							"x": 880,
+							"x": 890,
 							"y": 1040
 						},
 						{
 							"id": "point:five:Black:0:3",
 							"mode": "hard",
-							"x": 910,
+							"x": 920,
 							"y": 1010
 						},
 						{
 							"id": "point:five:Black:0:4",
 							"mode": "hard",
-							"x": 910,
+							"x": 920,
 							"y": 793
 						},
 						{
 							"id": "point:five:Black:0:5",
 							"mode": "hard",
-							"x": 880,
+							"x": 890,
 							"y": 763
 						},
 						{
 							"id": "point:five:Black:0:6",
 							"mode": "hard",
-							"x": 470,
+							"x": 480,
 							"y": 763
 						},
 						{
 							"id": "point:five:Black:0:7",
 							"mode": "hard",
-							"x": 440,
+							"x": 450,
 							"y": 733
 						},
 						{
 							"id": "point:five:Black:0:8",
 							"mode": "hard",
-							"x": 440,
+							"x": 450,
 							"y": 689
 						},
 						{
 							"id": "point:five:Black:0:9",
 							"mode": "hard",
-							"x": 470,
+							"x": 480,
 							"y": 659
 						},
 						{
 							"id": "point:five:Black:0:10",
 							"mode": "hard",
-							"x": 710,
+							"x": 720,
 							"y": 659
 						},
 						{
 							"id": "point:five:Black:0:11",
 							"mode": "hard",
-							"x": 950,
+							"x": 960,
 							"y": 419
 						},
 						{
 							"id": "point:five:Black:0:12",
 							"mode": "hard",
-							"x": 950,
+							"x": 960,
 							"y": 240
 						},
-						{ "id": "point:five:Black:0:13", "mode": "hard", "x": 710, "y": 0 },
-						{ "id": "point:five:Black:0:14", "mode": "hard", "x": 90, "y": 0 },
-						{ "id": "point:five:Black:0:15", "mode": "hard", "x": 60, "y": 30 },
+						{ "id": "point:five:Black:0:13", "mode": "hard", "x": 720, "y": 0 },
+						{ "id": "point:five:Black:0:14", "mode": "hard", "x": 100, "y": 0 },
+						{ "id": "point:five:Black:0:15", "mode": "hard", "x": 70, "y": 30 },
 						{
 							"id": "point:five:Black:0:16",
 							"mode": "hard",
-							"x": 60,
+							"x": 70,
 							"y": 247
 						},
 						{
 							"id": "point:five:Black:0:17",
 							"mode": "hard",
-							"x": 90,
+							"x": 100,
 							"y": 277
 						},
 						{
 							"id": "point:five:Black:0:18",
 							"mode": "hard",
-							"x": 550,
+							"x": 560,
 							"y": 277
 						},
 						{
 							"id": "point:five:Black:0:19",
 							"mode": "hard",
-							"x": 580,
+							"x": 590,
 							"y": 307
 						},
 						{
 							"id": "point:five:Black:0:20",
 							"mode": "hard",
-							"x": 580,
+							"x": 590,
 							"y": 351
 						},
 						{
 							"id": "point:five:Black:0:21",
 							"mode": "hard",
-							"x": 550,
+							"x": 560,
 							"y": 381
 						},
 						{
 							"id": "point:five:Black:0:22",
 							"mode": "hard",
-							"x": 110,
+							"x": 120,
 							"y": 381
 						},
-						{ "id": "point:five:Black:0:23", "mode": "hard", "x": 80, "y": 411 }
+						{ "id": "point:five:Black:0:23", "mode": "hard", "x": 90, "y": 411 }
 					]
 				}
 			],
-			"leftSideBearing": 60,
+			"leftSideBearing": 70,
 			"masterId": "master:Black"
 		}
 	],

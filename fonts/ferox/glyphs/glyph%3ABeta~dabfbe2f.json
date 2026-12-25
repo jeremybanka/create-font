@@ -8,7 +8,7 @@
 				{ "glyphId": "glyph:B", "id": "component:Beta:Black:0", "x": 0, "y": 0 }
 			],
 			"contours": [],
-			"leftSideBearing": 80,
+			"leftSideBearing": 90,
 			"masterId": "master:Black"
 		}
 	],
