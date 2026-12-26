@@ -14,7 +14,7 @@ multiple projects, pass the directory name, as in `font dev <name>`. Run
   profile curve conversion and compare export formats.
 - [Segnavia](segnavia/) includes upright and [italic](segnavia-italic/) styles.
 - [Theia](theia/) is a monospaced coding family with contextual alternates.
-- [Ferox](ferox/) is an ultra-heavy, blocky companion to Theia with one weight.
+- [Ferox](ferox/) is a blocky companion to Theia, from thin to ultra-heavy.
 
 ## Choosing a format
 

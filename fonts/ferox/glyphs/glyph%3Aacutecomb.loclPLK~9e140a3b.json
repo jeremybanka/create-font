@@ -71,6 +71,144 @@
 			],
 			"leftSideBearing": 342,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:acutecomb.loclPLK:Thin:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:acutecomb.loclPLK:Thin:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:acutecomb.loclPLK:Thin:0",
+					"points": [
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:0",
+							"mode": "hard",
+							"x": 462,
+							"y": 968
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:1",
+							"mode": "hard",
+							"x": 462,
+							"y": 969
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:2",
+							"mode": "hard",
+							"x": 600,
+							"y": 1239
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:3",
+							"mode": "hard",
+							"x": 602,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:4",
+							"mode": "hard",
+							"x": 638,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:5",
+							"mode": "hard",
+							"x": 638,
+							"y": 1239
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Thin:0:6",
+							"mode": "hard",
+							"x": 499,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 462,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:acutecomb.loclPLK:Middle:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:acutecomb.loclPLK:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:acutecomb.loclPLK:Middle:0",
+					"points": [
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:0",
+							"mode": "hard",
+							"x": 394,
+							"y": 968
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:1",
+							"mode": "hard",
+							"x": 383,
+							"y": 986
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:2",
+							"mode": "hard",
+							"x": 505,
+							"y": 1222
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:3",
+							"mode": "hard",
+							"x": 534,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:4",
+							"mode": "hard",
+							"x": 706,
+							"y": 1240
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:5",
+							"mode": "hard",
+							"x": 717,
+							"y": 1222
+						},
+						{
+							"id": "point:acutecomb.loclPLK:Middle:0:6",
+							"mode": "hard",
+							"x": 586,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 383,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "acutecomb.loclPLK"

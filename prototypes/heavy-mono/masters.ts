@@ -16,6 +16,7 @@
  */
 import { capitals, FOLDS as MORE, sides } from "./masters-capitals.ts"
 import { glyphs } from "./ferox/glyphs.ts"
+import { apart, pinhole } from "./ferox/lighten.ts"
 import { drawn } from "./ferox/shapes.ts"
 import { corner, cuts, type Point, type Vertex } from "./geometry.ts"
 
@@ -459,7 +460,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 			],
 		}
 	}
-	/** A solid dot has a hole with no size, which the lighter weight opens. */
+	/** A solid dot has a hole two units wide, which the lighter weight opens. */
 	function dot(
 		center: number,
 		bottom: number,
@@ -473,7 +474,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 		]
 		return {
 			part: box(width / 2, height / 2),
-			hole: weight.hollow ? box(width / 2 - v, height / 2 - h) : box(0, 0),
+			hole: weight.hollow ? box(width / 2 - v, height / 2 - h) : box(1, 1),
 		}
 	}
 	/** The dot is flush with the right side of the stem. */
@@ -945,13 +946,13 @@ function unfold(character: string, outline: readonly Vertex[]) {
 	])
 }
 
-/** A hole with no size in the center of a black dot. */
+/** A hole two units wide in the center of a black dot, as in Theia. */
 function closed(dot: readonly Vertex[]): Vertex[] {
 	const middle = (axis: 0 | 1) => {
 		const all = dot.map((vertex) => vertex[axis])
 		return (Math.min(...all) + Math.max(...all)) / 2
 	}
-	return dot.map((): Vertex => [middle(0), middle(1), 0])
+	return pinhole([middle(0), middle(1)], dot)
 }
 
 /** A black letter in one piece, with the dot of `i` and `j`. */
@@ -988,10 +989,11 @@ function heavy(character: string) {
 }
 
 /** The points of a lighter outline, one for each point of the black one. */
-function follow(
+export function follow(
 	black: readonly Vertex[],
 	light: readonly Light[],
 	nip: number,
+	blackNip = BLACK_NIP,
 ): Point[] {
 	if (black.length !== light.length) {
 		throw new Error(`${black.length} corners, but ${light.length} here`)
@@ -1003,7 +1005,7 @@ function follow(
 			? [at[0], at[1] as number]
 			: (at as readonly [Point, Point])[side]
 	}
-	return cuts(black, BLACK_NIP).flatMap((cut, index): Point[] => {
+	return cuts(black, blackNip).flatMap((cut, index): Point[] => {
 		if (cut === 0) return [near(index, 0)]
 		const at = light[index]!
 		if (typeof at[0] !== "number") return [...(at as readonly [Point, Point])]
@@ -1012,19 +1014,71 @@ function follow(
 	})
 }
 
+/** A letter in another box than its cell: narrower, lower or a little wider. */
+export interface Fit {
+	readonly height: number
+	readonly x: readonly [number, number]
+	readonly y: readonly [number, number]
+	/** How heavy the strokes of the small letter are, next to those of a large one. */
+	readonly heft?: readonly [number, number]
+}
+
 /** Every outline of a letter at 100, 650 and 900. */
-export function masters(character: string) {
+export function masters(character: string, fit?: Fit) {
 	const black = heavy(character)
-	const letters = [WEIGHTS[100], WEIGHTS[650]].map(
-		(weight) =>
-			[weight.nip, draw(weigh(weight, character))[character]!] as const,
-	)
+	const sx = fit === undefined ? 1 : (fit.x[1] - fit.x[0]) / 1000
+	const sy = fit === undefined ? 1 : (fit.y[1] - fit.y[0]) / fit.height
+	const scale = Math.min(sx, sy, 1)
+	const place = <Outline extends readonly Light[]>(outline: Outline) => {
+		if (fit === undefined) return outline
+		const to = (x: number, y: number) => [
+			Math.round(fit.x[0] + x * sx),
+			Math.round(fit.y[0] + y * sy),
+		]
+		return outline.map((at) =>
+			typeof at[0] === "number"
+				? [
+						...to(at[0], at[1] as number),
+						...at.slice(2).map((cut) => Math.round((cut as number) * scale)),
+					]
+				: (at as readonly [Point, Point]).map(([x, y]) => to(x, y)),
+		) as unknown as Outline
+	}
+	const letters = ([100, 650] as const).map((which, index) => {
+		const weight = WEIGHTS[which]
+		const heft = fit?.heft?.[index]
+		// small letters have strokes that are heavier before they shrink
+		const own =
+			heft === undefined
+				? weigh(weight, character)
+				: {
+						...weight,
+						stem: Math.round((weight.stem * heft) / sx),
+						bar: Math.round((weight.bar * heft) / sy),
+						dense: Math.round((weight.dense * heft) / sx),
+					}
+		return [weight.nip * scale, draw(own)[character]!] as const
+	})
 	const every = (kind: "parts" | "holes") =>
 		(black[kind] ?? []).map((outline, index) => [
 			...letters.map(([nip, letter]) =>
-				follow(outline, letter[kind]![index]!, nip),
+				apart(
+					follow(
+						place(outline),
+						place(letter[kind]![index]!),
+						nip,
+						BLACK_NIP * scale,
+					),
+				),
 			),
-			follow(outline, outline, BLACK_NIP),
+			apart(
+				follow(
+					place(outline),
+					place(outline),
+					BLACK_NIP * scale,
+					BLACK_NIP * scale,
+				),
+			),
 		])
 	return { parts: every("parts"), holes: every("holes") }
 }

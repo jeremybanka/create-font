@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 490,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:ogonek:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 614,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:ogonek:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 546,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "ogonek"

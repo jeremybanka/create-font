@@ -122,6 +122,248 @@
 			],
 			"leftSideBearing": 70,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:southEastArrow:Thin:0",
+					"points": [
+						{
+							"id": "point:southEastArrow:Thin:0:0",
+							"mode": "hard",
+							"x": 121,
+							"y": 0
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:1",
+							"mode": "hard",
+							"x": 120,
+							"y": 1
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:2",
+							"mode": "hard",
+							"x": 120,
+							"y": 31
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:3",
+							"mode": "hard",
+							"x": 121,
+							"y": 32
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:4",
+							"mode": "hard",
+							"x": 824,
+							"y": 32
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:5",
+							"mode": "hard",
+							"x": 824,
+							"y": 33
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:6",
+							"mode": "hard",
+							"x": 120,
+							"y": 737
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:7",
+							"mode": "hard",
+							"x": 120,
+							"y": 781
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:8",
+							"mode": "hard",
+							"x": 120,
+							"y": 782
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:9",
+							"mode": "hard",
+							"x": 121,
+							"y": 781
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:10",
+							"mode": "hard",
+							"x": 847,
+							"y": 55
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:11",
+							"mode": "hard",
+							"x": 848,
+							"y": 55
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:12",
+							"mode": "hard",
+							"x": 848,
+							"y": 863
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:13",
+							"mode": "hard",
+							"x": 849,
+							"y": 864
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:14",
+							"mode": "hard",
+							"x": 879,
+							"y": 864
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:15",
+							"mode": "hard",
+							"x": 880,
+							"y": 863
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:16",
+							"mode": "hard",
+							"x": 880,
+							"y": 1
+						},
+						{
+							"id": "point:southEastArrow:Thin:0:17",
+							"mode": "hard",
+							"x": 879,
+							"y": 0
+						}
+					]
+				}
+			],
+			"leftSideBearing": 120,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:southEastArrow:Middle:0",
+					"points": [
+						{
+							"id": "point:southEastArrow:Middle:0:0",
+							"mode": "hard",
+							"x": 116,
+							"y": 0
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:1",
+							"mode": "hard",
+							"x": 96,
+							"y": 20
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:2",
+							"mode": "hard",
+							"x": 96,
+							"y": 144
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:3",
+							"mode": "hard",
+							"x": 116,
+							"y": 164
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:4",
+							"mode": "hard",
+							"x": 569,
+							"y": 164
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:5",
+							"mode": "hard",
+							"x": 575,
+							"y": 178
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:6",
+							"mode": "hard",
+							"x": 96,
+							"y": 657
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:7",
+							"mode": "hard",
+							"x": 96,
+							"y": 827
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:8",
+							"mode": "hard",
+							"x": 116,
+							"y": 847
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:9",
+							"mode": "hard",
+							"x": 156,
+							"y": 847
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:10",
+							"mode": "hard",
+							"x": 700,
+							"y": 303
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:11",
+							"mode": "hard",
+							"x": 714,
+							"y": 309
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:12",
+							"mode": "hard",
+							"x": 714,
+							"y": 844
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:13",
+							"mode": "hard",
+							"x": 734,
+							"y": 864
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:14",
+							"mode": "hard",
+							"x": 884,
+							"y": 864
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:15",
+							"mode": "hard",
+							"x": 904,
+							"y": 844
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:16",
+							"mode": "hard",
+							"x": 904,
+							"y": 20
+						},
+						{
+							"id": "point:southEastArrow:Middle:0:17",
+							"mode": "hard",
+							"x": 884,
+							"y": 0
+						}
+					]
+				}
+			],
+			"leftSideBearing": 96,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "southEastArrow"

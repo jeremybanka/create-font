@@ -100,6 +100,204 @@
 			],
 			"leftSideBearing": 120,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:exclam.logi",
+					"id": "component:exclam.ineq:Thin:0",
+					"x": -190,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:exclam.ineq:Thin:0",
+					"points": [
+						{
+							"id": "point:exclam.ineq:Thin:0:0",
+							"mode": "hard",
+							"x": 636,
+							"y": 182
+						},
+						{
+							"id": "point:exclam.ineq:Thin:0:1",
+							"mode": "hard",
+							"x": 630,
+							"y": 188
+						},
+						{
+							"id": "point:exclam.ineq:Thin:0:2",
+							"mode": "hard",
+							"x": 630,
+							"y": 207
+						},
+						{
+							"id": "point:exclam.ineq:Thin:0:3",
+							"mode": "hard",
+							"x": 637,
+							"y": 214
+						},
+						{
+							"id": "point:exclam.ineq:Thin:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 214
+						},
+						{
+							"id": "point:exclam.ineq:Thin:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 182
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam.ineq:Thin:1",
+					"points": [
+						{
+							"id": "point:exclam.ineq:Thin:1:0",
+							"mode": "hard",
+							"x": 637,
+							"y": 650
+						},
+						{
+							"id": "point:exclam.ineq:Thin:1:1",
+							"mode": "hard",
+							"x": 630,
+							"y": 657
+						},
+						{
+							"id": "point:exclam.ineq:Thin:1:2",
+							"mode": "hard",
+							"x": 630,
+							"y": 676
+						},
+						{
+							"id": "point:exclam.ineq:Thin:1:3",
+							"mode": "hard",
+							"x": 636,
+							"y": 682
+						},
+						{
+							"id": "point:exclam.ineq:Thin:1:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 682
+						},
+						{
+							"id": "point:exclam.ineq:Thin:1:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 650
+						}
+					]
+				}
+			],
+			"leftSideBearing": 144,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:exclam.logi",
+					"id": "component:exclam.ineq:Middle:0",
+					"x": -190,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:exclam.ineq:Middle:0",
+					"points": [
+						{
+							"id": "point:exclam.ineq:Middle:0:0",
+							"mode": "hard",
+							"x": 635,
+							"y": 102
+						},
+						{
+							"id": "point:exclam.ineq:Middle:0:1",
+							"mode": "hard",
+							"x": 616,
+							"y": 121
+						},
+						{
+							"id": "point:exclam.ineq:Middle:0:2",
+							"mode": "hard",
+							"x": 616,
+							"y": 256
+						},
+						{
+							"id": "point:exclam.ineq:Middle:0:3",
+							"mode": "hard",
+							"x": 634,
+							"y": 274
+						},
+						{
+							"id": "point:exclam.ineq:Middle:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 274
+						},
+						{
+							"id": "point:exclam.ineq:Middle:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 102
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam.ineq:Middle:1",
+					"points": [
+						{
+							"id": "point:exclam.ineq:Middle:1:0",
+							"mode": "hard",
+							"x": 634,
+							"y": 590
+						},
+						{
+							"id": "point:exclam.ineq:Middle:1:1",
+							"mode": "hard",
+							"x": 616,
+							"y": 608
+						},
+						{
+							"id": "point:exclam.ineq:Middle:1:2",
+							"mode": "hard",
+							"x": 616,
+							"y": 743
+						},
+						{
+							"id": "point:exclam.ineq:Middle:1:3",
+							"mode": "hard",
+							"x": 635,
+							"y": 762
+						},
+						{
+							"id": "point:exclam.ineq:Middle:1:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 762
+						},
+						{
+							"id": "point:exclam.ineq:Middle:1:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 590
+						}
+					]
+				}
+			],
+			"leftSideBearing": 130,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "exclam.ineq"

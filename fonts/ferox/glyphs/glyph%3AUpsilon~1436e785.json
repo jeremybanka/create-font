@@ -29,6 +29,57 @@
 			"contours": [],
 			"leftSideBearing": 20,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:Upsilon:Thin:top", "name": "top", "x": 500, "y": 1040 },
+				{
+					"id": "anchor:Upsilon:Thin:topleft",
+					"name": "topleft",
+					"x": 30,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:Y",
+					"id": "component:Upsilon:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Upsilon:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 1040
+				},
+				{
+					"id": "anchor:Upsilon:Middle:topleft",
+					"name": "topleft",
+					"x": 30,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:Y",
+					"id": "component:Upsilon:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 34,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Upsilon"

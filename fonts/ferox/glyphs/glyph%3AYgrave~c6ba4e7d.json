@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 20,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Y",
+					"id": "component:Ygrave:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:gravecomb",
+					"id": "component:Ygrave:Thin:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Y",
+					"id": "component:Ygrave:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:gravecomb",
+					"id": "component:Ygrave:Middle:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 34,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Ygrave"

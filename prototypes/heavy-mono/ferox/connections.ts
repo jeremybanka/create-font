@@ -44,7 +44,8 @@ const slash = outline("/")
 /** The right edge of the slash at a height. */
 const rightOf = (y: number) => 410 + ((y - BOTTOM) * 570) / (TOP - BOTTOM)
 const leftOf = (y: number) => rightOf(y) - 390
-const inSlash = (y: number) => Math.round((leftOf(y) + rightOf(y)) / 2)
+/** The center of the slash at a height. */
+export const inSlash = (y: number) => Math.round((leftOf(y) + rightOf(y)) / 2)
 
 const bangLeft = -190
 const stub = 110

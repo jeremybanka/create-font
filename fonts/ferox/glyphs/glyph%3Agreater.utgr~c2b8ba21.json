@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 60,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.utgr:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 191,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greater",
+					"id": "component:greater.utgr:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 135,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "greater.utgr"

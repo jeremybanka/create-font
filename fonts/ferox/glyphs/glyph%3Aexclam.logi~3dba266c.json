@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 310,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:exclam",
+					"id": "component:exclam.logi:Thin:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:exclam",
+					"id": "component:exclam.logi:Middle:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 320,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "exclam.logi"

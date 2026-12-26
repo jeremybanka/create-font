@@ -119,6 +119,240 @@
 			],
 			"leftSideBearing": 104,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:hungarumlautcomb:Thin:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:hungarumlautcomb:Thin:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:Thin:0",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:Thin:0:0",
+							"mode": "hard",
+							"x": 292,
+							"y": 968
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:0:1",
+							"mode": "hard",
+							"x": 292,
+							"y": 969
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:0:2",
+							"mode": "hard",
+							"x": 435,
+							"y": 1239
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:0:3",
+							"mode": "hard",
+							"x": 437,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:0:4",
+							"mode": "hard",
+							"x": 473,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:0:5",
+							"mode": "hard",
+							"x": 473,
+							"y": 1239
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:0:6",
+							"mode": "hard",
+							"x": 329,
+							"y": 968
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:Thin:1",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:Thin:1:0",
+							"mode": "hard",
+							"x": 592,
+							"y": 968
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:1:1",
+							"mode": "hard",
+							"x": 592,
+							"y": 969
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:1:2",
+							"mode": "hard",
+							"x": 735,
+							"y": 1239
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:1:3",
+							"mode": "hard",
+							"x": 737,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:1:4",
+							"mode": "hard",
+							"x": 773,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:1:5",
+							"mode": "hard",
+							"x": 773,
+							"y": 1239
+						},
+						{
+							"id": "point:hungarumlautcomb:Thin:1:6",
+							"mode": "hard",
+							"x": 629,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 292,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:hungarumlautcomb:Middle:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:hungarumlautcomb:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:Middle:0",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:Middle:0:0",
+							"mode": "hard",
+							"x": 169,
+							"y": 968
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:0:1",
+							"mode": "hard",
+							"x": 158,
+							"y": 986
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:0:2",
+							"mode": "hard",
+							"x": 285,
+							"y": 1222
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:0:3",
+							"mode": "hard",
+							"x": 314,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:0:4",
+							"mode": "hard",
+							"x": 486,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:0:5",
+							"mode": "hard",
+							"x": 497,
+							"y": 1222
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:0:6",
+							"mode": "hard",
+							"x": 361,
+							"y": 968
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:hungarumlautcomb:Middle:1",
+					"points": [
+						{
+							"id": "point:hungarumlautcomb:Middle:1:0",
+							"mode": "hard",
+							"x": 549,
+							"y": 968
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:1:1",
+							"mode": "hard",
+							"x": 538,
+							"y": 986
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:1:2",
+							"mode": "hard",
+							"x": 665,
+							"y": 1222
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:1:3",
+							"mode": "hard",
+							"x": 694,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:1:4",
+							"mode": "hard",
+							"x": 866,
+							"y": 1240
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:1:5",
+							"mode": "hard",
+							"x": 877,
+							"y": 1222
+						},
+						{
+							"id": "point:hungarumlautcomb:Middle:1:6",
+							"mode": "hard",
+							"x": 741,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 158,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "hungarumlautcomb"

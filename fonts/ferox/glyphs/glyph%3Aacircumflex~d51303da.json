@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 60,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:a",
+					"id": "component:acircumflex:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:acircumflex:Thin:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:a",
+					"id": "component:acircumflex:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:circumflexcomb",
+					"id": "component:acircumflex:Middle:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 84,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "acircumflex"

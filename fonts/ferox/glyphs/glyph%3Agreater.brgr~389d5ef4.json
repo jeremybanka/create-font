@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": -400,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.lsbr",
+					"id": "component:greater.brgr:Thin:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -500,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.lsbr",
+					"id": "component:greater.brgr:Middle:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -500,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "greater.brgr"

@@ -107,10 +107,320 @@
 							"y": 454
 						}
 					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam:Black:2",
+					"points": [
+						{
+							"id": "point:exclam:Black:2:0",
+							"mode": "hard",
+							"x": 501,
+							"y": 174
+						},
+						{
+							"id": "point:exclam:Black:2:1",
+							"mode": "hard",
+							"x": 501,
+							"y": 176
+						},
+						{
+							"id": "point:exclam:Black:2:2",
+							"mode": "hard",
+							"x": 499,
+							"y": 176
+						},
+						{
+							"id": "point:exclam:Black:2:3",
+							"mode": "hard",
+							"x": 499,
+							"y": 174
+						}
+					]
 				}
 			],
 			"leftSideBearing": 310,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:exclam:Thin:0",
+					"points": [
+						{
+							"id": "point:exclam:Thin:0:0",
+							"mode": "hard",
+							"x": 335,
+							"y": 24
+						},
+						{
+							"id": "point:exclam:Thin:0:1",
+							"mode": "hard",
+							"x": 334,
+							"y": 25
+						},
+						{
+							"id": "point:exclam:Thin:0:2",
+							"mode": "hard",
+							"x": 334,
+							"y": 325
+						},
+						{
+							"id": "point:exclam:Thin:0:3",
+							"mode": "hard",
+							"x": 335,
+							"y": 326
+						},
+						{
+							"id": "point:exclam:Thin:0:4",
+							"mode": "hard",
+							"x": 665,
+							"y": 326
+						},
+						{
+							"id": "point:exclam:Thin:0:5",
+							"mode": "hard",
+							"x": 666,
+							"y": 325
+						},
+						{
+							"id": "point:exclam:Thin:0:6",
+							"mode": "hard",
+							"x": 666,
+							"y": 25
+						},
+						{ "id": "point:exclam:Thin:0:7", "mode": "hard", "x": 665, "y": 24 }
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam:Thin:1",
+					"points": [
+						{
+							"id": "point:exclam:Thin:1:0",
+							"mode": "hard",
+							"x": 484,
+							"y": 454
+						},
+						{
+							"id": "point:exclam:Thin:1:1",
+							"mode": "hard",
+							"x": 483,
+							"y": 455
+						},
+						{
+							"id": "point:exclam:Thin:1:2",
+							"mode": "hard",
+							"x": 483,
+							"y": 1151
+						},
+						{
+							"id": "point:exclam:Thin:1:3",
+							"mode": "hard",
+							"x": 484,
+							"y": 1152
+						},
+						{
+							"id": "point:exclam:Thin:1:4",
+							"mode": "hard",
+							"x": 516,
+							"y": 1152
+						},
+						{
+							"id": "point:exclam:Thin:1:5",
+							"mode": "hard",
+							"x": 517,
+							"y": 1151
+						},
+						{
+							"id": "point:exclam:Thin:1:6",
+							"mode": "hard",
+							"x": 517,
+							"y": 455
+						},
+						{
+							"id": "point:exclam:Thin:1:7",
+							"mode": "hard",
+							"x": 516,
+							"y": 454
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam:Thin:2",
+					"points": [
+						{
+							"id": "point:exclam:Thin:2:0",
+							"mode": "hard",
+							"x": 634,
+							"y": 56
+						},
+						{
+							"id": "point:exclam:Thin:2:1",
+							"mode": "hard",
+							"x": 634,
+							"y": 294
+						},
+						{
+							"id": "point:exclam:Thin:2:2",
+							"mode": "hard",
+							"x": 366,
+							"y": 294
+						},
+						{ "id": "point:exclam:Thin:2:3", "mode": "hard", "x": 366, "y": 56 }
+					]
+				}
+			],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:exclam:Middle:0",
+					"points": [
+						{
+							"id": "point:exclam:Middle:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 10
+						},
+						{
+							"id": "point:exclam:Middle:0:1",
+							"mode": "hard",
+							"x": 320,
+							"y": 30
+						},
+						{
+							"id": "point:exclam:Middle:0:2",
+							"mode": "hard",
+							"x": 320,
+							"y": 320
+						},
+						{
+							"id": "point:exclam:Middle:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 340
+						},
+						{
+							"id": "point:exclam:Middle:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 340
+						},
+						{
+							"id": "point:exclam:Middle:0:5",
+							"mode": "hard",
+							"x": 680,
+							"y": 320
+						},
+						{
+							"id": "point:exclam:Middle:0:6",
+							"mode": "hard",
+							"x": 680,
+							"y": 30
+						},
+						{
+							"id": "point:exclam:Middle:0:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 10
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam:Middle:1",
+					"points": [
+						{
+							"id": "point:exclam:Middle:1:0",
+							"mode": "hard",
+							"x": 419,
+							"y": 454
+						},
+						{
+							"id": "point:exclam:Middle:1:1",
+							"mode": "hard",
+							"x": 399,
+							"y": 474
+						},
+						{
+							"id": "point:exclam:Middle:1:2",
+							"mode": "hard",
+							"x": 399,
+							"y": 1132
+						},
+						{
+							"id": "point:exclam:Middle:1:3",
+							"mode": "hard",
+							"x": 419,
+							"y": 1152
+						},
+						{
+							"id": "point:exclam:Middle:1:4",
+							"mode": "hard",
+							"x": 581,
+							"y": 1152
+						},
+						{
+							"id": "point:exclam:Middle:1:5",
+							"mode": "hard",
+							"x": 601,
+							"y": 1132
+						},
+						{
+							"id": "point:exclam:Middle:1:6",
+							"mode": "hard",
+							"x": 601,
+							"y": 474
+						},
+						{
+							"id": "point:exclam:Middle:1:7",
+							"mode": "hard",
+							"x": 581,
+							"y": 454
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:exclam:Middle:2",
+					"points": [
+						{
+							"id": "point:exclam:Middle:2:0",
+							"mode": "hard",
+							"x": 501,
+							"y": 174
+						},
+						{
+							"id": "point:exclam:Middle:2:1",
+							"mode": "hard",
+							"x": 501,
+							"y": 176
+						},
+						{
+							"id": "point:exclam:Middle:2:2",
+							"mode": "hard",
+							"x": 499,
+							"y": 176
+						},
+						{
+							"id": "point:exclam:Middle:2:3",
+							"mode": "hard",
+							"x": 499,
+							"y": 174
+						}
+					]
+				}
+			],
+			"leftSideBearing": 320,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "exclam"

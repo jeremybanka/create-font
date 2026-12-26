@@ -12,14 +12,30 @@ import { dirname, resolve } from "node:path"
 import { formatSourceUnit } from "../../../packages/create-font/source/src/index.ts"
 import { draft21 } from "../draft-21.ts"
 import type { Point } from "../geometry.ts"
+import { ADJUST } from "./adjust.ts"
 import { compose, glyphs, lift } from "./glyphs.ts"
-import { drawn, type Drawing, polygons, type Use } from "./shapes.ts"
+import { drawn, type Drawing } from "./shapes.ts"
+import {
+	letter,
+	mastered,
+	piece,
+	type Result,
+	type Weights,
+	weights,
+} from "./weights.ts"
 
 const root = resolve(import.meta.dirname, "../../..")
 const from = resolve(root, "fonts/theia")
 const to = resolve(root, "fonts/ferox")
 const THEIA = "master:7B6A6B4E-EFCA-423F-B1F3-F70C1AFA501E"
-const MASTER = "master:Black"
+const MASTERS = [
+	{ id: "master:Thin", name: "Thin" },
+	{ id: "master:Middle", name: "Middle" },
+	{ id: "master:Black", name: "Black" },
+] as const
+const BLACK = 2
+/** What the wide capitals have on the side of a narrow neighbor. */
+const EXTRA = 24
 
 interface Component {
 	readonly glyphId: string
@@ -73,34 +89,44 @@ const inDraft = (character: string) =>
 	draft21.marks?.[character] !== undefined ||
 	draft21.outlines[character] !== undefined
 
-type Result = Readonly<{
-	contours: readonly (readonly Point[])[]
-	uses: readonly Use[]
-}>
+const WIDE = /^([A-Z])\.([lrw])$/
 
-function resolveGlyph(glyph: TheiaGlyph): Result {
+function resolveGlyph(glyph: TheiaGlyph): Weights {
 	const layer = glyph.layers.find(({ masterId }) => masterId === THEIA)!
-	const result = (drawing: Drawing): Result => ({
-		contours: polygons(drawing),
-		uses: drawing.uses ?? [],
-	})
+	const result = (drawing: Drawing) => weights(glyph.name, drawing)
+	const wide = WIDE.exec(glyph.name)
+	if (wide !== null) {
+		const [, base, side] = wide
+		return letter(base!, side === "r" ? 0 : EXTRA, side === "l" ? 0 : EXTRA)
+	}
+	if (
+		glyph.name === "idotless" ||
+		glyph.name === "jdotless" ||
+		glyph.name === "dotaccentcomb"
+	) {
+		return piece(glyph.name)
+	}
+	const character = characters.get(glyph.id)
 	const own = glyphs[glyph.name]
+	if (character !== undefined && mastered(character) && !own?.uses) {
+		return letter(character)
+	}
 	if (own !== undefined) return result(own)
 	const { components = [], contours = [] } = layer
 	if (TILES.test(glyph.name)) {
-		return {
+		const tile: Result = {
 			contours: contours.map(({ points }) =>
 				points.map(({ x, y }): Point => [x, y]),
 			),
 			uses: components.map(({ glyphId }) => ({ glyph: name(glyphId) })),
 		}
+		return [tile, tile, tile]
 	}
-	const character = characters.get(glyph.id)
 	if (character !== undefined && inDraft(character)) {
 		return result(drawn(character))
 	}
 	if (contours.length === 0) {
-		if (components.length === 0) return { contours: [], uses: [] }
+		if (components.length === 0) return weights(glyph.name, {})
 		const [base, mark, ...rest] = components.map(({ glyphId }) => name(glyphId))
 		if (mark === undefined) return result({ uses: [{ glyph: base! }] })
 		if (rest.length === 0 && (mark.endsWith("comb") || mark === "tonos.case")) {
@@ -114,15 +140,18 @@ const results = new Map(theia.map((glyph) => [glyph.name, resolveGlyph(glyph)]))
 for (const drawing of Object.keys(glyphs)) {
 	if (!results.has(drawing)) throw new Error(`Theia has no "${drawing}"`)
 }
+for (const adjusted of Object.keys(ADJUST)) {
+	if (!results.has(adjusted)) throw new Error(`Nothing uses "${adjusted}"`)
+}
 
 /** The outlines of a glyph with those of its components. */
-export function flatten(glyph: string): Point[][] {
-	const { contours, uses } = results.get(glyph)!
+export function flatten(glyph: string, weight = BLACK): Point[][] {
+	const { contours, uses } = results.get(glyph)![weight]!
 	return [
 		...contours.map((contour) => [...contour]),
 		...uses.flatMap(
 			({ glyph, x = 0, y = 0, scaleX = 1, scaleY = 1, angle = 0 }) =>
-				flatten(glyph).map((contour) =>
+				flatten(glyph, weight).map((contour) =>
 					contour.map(([px, py]): Point => {
 						const radians = (angle * Math.PI) / 180
 						const [sx, sy] = [px * scaleX, py * scaleY]
@@ -137,9 +166,13 @@ export function flatten(glyph: string): Point[][] {
 }
 
 /** Keeps Theia's anchors, at the heights of these letters. */
-function anchors(glyph: TheiaGlyph, layer: TheiaGlyph["layers"][number]) {
+function anchors(
+	glyph: TheiaGlyph,
+	layer: TheiaGlyph["layers"][number],
+	master: string,
+) {
 	return layer.anchors?.map(({ name, x, y }) => {
-		const id = `anchor:${glyph.name}:Black:${name}`
+		const id = `anchor:${glyph.name}:${master}:${name}`
 		if (name === "top") return { id, name, x: 500, y: 864 + lift(glyph.name) }
 		if (name === "_top") return { id, name, x: 500, y: 864 }
 		if (name === "bottom" || name === "_bottom") {
@@ -174,45 +207,49 @@ await write("cmap-index", "cmap/index.json", codes)
 for (const { path } of codes) await write("cmap-entry", path, await read(path))
 for (const [at, glyph] of theia.entries()) {
 	const layer = glyph.layers.find(({ masterId }) => masterId === THEIA)!
-	const { contours, uses } = results.get(glyph.name)!
-	const xs = flatten(glyph.name).flatMap((contour) => contour.map(([x]) => x))
-	const marked = anchors(glyph, layer)
+	const layers = MASTERS.map(({ id: masterId, name: master }, weight) => {
+		const { contours, uses } = results.get(glyph.name)![weight]!
+		const xs = flatten(glyph.name, weight).flatMap((contour) =>
+			contour.map(([x]) => x),
+		)
+		const marked = anchors(glyph, layer, master)
+		return {
+			masterId,
+			advanceWidth: layer.advanceWidth,
+			leftSideBearing: xs.length === 0 ? 0 : Math.min(...xs),
+			...(marked === undefined ? {} : { anchors: marked }),
+			...(uses.length === 0
+				? {}
+				: {
+						components: uses.map(
+							({ glyph: used, x = 0, y = 0, ...more }, i) => ({
+								id: `component:${glyph.name}:${master}:${i}`,
+								glyphId: `glyph:${used}`,
+								x,
+								y,
+								...more,
+							}),
+						),
+					}),
+			contours: contours.map((contour, i) => ({
+				id: `contour:${glyph.name}:${master}:${i}`,
+				closed: true,
+				points: contour.map(([x, y], j) => ({
+					id: `point:${glyph.name}:${master}:${i}:${j}`,
+					mode: "hard",
+					x,
+					y,
+				})),
+			})),
+		}
+	})
 	await write("glyph", index[at]!.path, {
 		id: glyph.id,
 		name: glyph.name,
 		...(glyph.export === undefined ? {} : { export: glyph.export }),
 		...(glyph.category === undefined ? {} : { category: glyph.category }),
-		layers: [
-			{
-				masterId: MASTER,
-				advanceWidth: layer.advanceWidth,
-				leftSideBearing: xs.length === 0 ? 0 : Math.min(...xs),
-				...(marked === undefined ? {} : { anchors: marked }),
-				...(uses.length === 0
-					? {}
-					: {
-							components: uses.map(
-								({ glyph: used, x = 0, y = 0, ...more }, i) => ({
-									id: `component:${glyph.name}:Black:${i}`,
-									glyphId: `glyph:${used}`,
-									x,
-									y,
-									...more,
-								}),
-							),
-						}),
-				contours: contours.map((contour, i) => ({
-					id: `contour:${glyph.name}:Black:${i}`,
-					closed: true,
-					points: contour.map(([x, y], j) => ({
-						id: `point:${glyph.name}:Black:${i}:${j}`,
-						mode: "hard",
-						x,
-						y,
-					})),
-				})),
-			},
-		],
+		// the default master comes first
+		layers: [layers[BLACK], ...layers.slice(0, BLACK)],
 	})
 }
 const drawnGlyphs = [...results.keys()].filter((glyph) => flatten(glyph).length)

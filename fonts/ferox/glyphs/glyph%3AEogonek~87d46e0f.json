@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 90,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Eogonek:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:Eogonek:Thin:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 175,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Eogonek:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:Eogonek:Middle:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 130,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Eogonek"

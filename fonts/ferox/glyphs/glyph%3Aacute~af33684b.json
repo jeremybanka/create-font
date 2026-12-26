@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": 147,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:grave",
+					"id": "component:acute:Thin:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 324,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:grave",
+					"id": "component:acute:Middle:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 239,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "acute"

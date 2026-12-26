@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": 70,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:southEastArrow",
+					"id": "component:northWestArrow:Thin:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:southEastArrow",
+					"id": "component:northWestArrow:Middle:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 96,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "northWestArrow"

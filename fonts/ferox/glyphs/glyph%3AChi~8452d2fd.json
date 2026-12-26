@@ -10,6 +10,24 @@
 			"contours": [],
 			"leftSideBearing": 30,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:X", "id": "component:Chi:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 62,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:X", "id": "component:Chi:Middle:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Chi"

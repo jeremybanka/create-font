@@ -50,6 +50,99 @@
 			],
 			"leftSideBearing": 147,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:grave:Thin:0",
+					"points": [
+						{
+							"id": "point:grave:Thin:0:0",
+							"mode": "hard",
+							"x": 324,
+							"y": 1151
+						},
+						{
+							"id": "point:grave:Thin:0:1",
+							"mode": "hard",
+							"x": 324,
+							"y": 1152
+						},
+						{
+							"id": "point:grave:Thin:0:2",
+							"mode": "hard",
+							"x": 367,
+							"y": 1152
+						},
+						{
+							"id": "point:grave:Thin:0:3",
+							"mode": "hard",
+							"x": 676,
+							"y": 701
+						},
+						{
+							"id": "point:grave:Thin:0:4",
+							"mode": "hard",
+							"x": 676,
+							"y": 700
+						},
+						{ "id": "point:grave:Thin:0:5", "mode": "hard", "x": 633, "y": 700 }
+					]
+				}
+			],
+			"leftSideBearing": 324,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:grave:Middle:0",
+					"points": [
+						{
+							"id": "point:grave:Middle:0:0",
+							"mode": "hard",
+							"x": 239,
+							"y": 1136
+						},
+						{
+							"id": "point:grave:Middle:0:1",
+							"mode": "hard",
+							"x": 248,
+							"y": 1152
+						},
+						{
+							"id": "point:grave:Middle:0:2",
+							"mode": "hard",
+							"x": 462,
+							"y": 1152
+						},
+						{
+							"id": "point:grave:Middle:0:3",
+							"mode": "hard",
+							"x": 761,
+							"y": 716
+						},
+						{
+							"id": "point:grave:Middle:0:4",
+							"mode": "hard",
+							"x": 752,
+							"y": 700
+						},
+						{
+							"id": "point:grave:Middle:0:5",
+							"mode": "hard",
+							"x": 538,
+							"y": 700
+						}
+					]
+				}
+			],
+			"leftSideBearing": 239,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "grave"

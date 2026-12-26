@@ -2,5 +2,12 @@
 	"id": "master:Black",
 	"kind": "default",
 	"name": "Black",
-	"stemWidths": { "horizontal": [320], "vertical": [340] }
+	"stemWidths": {
+		"horizontal": [
+			320
+		],
+		"vertical": [
+			340
+		]
+	}
 }

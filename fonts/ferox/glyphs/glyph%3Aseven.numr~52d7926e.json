@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 104,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:seven.dnom",
+					"id": "component:seven.numr:Thin:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 139,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:seven.dnom",
+					"id": "component:seven.numr:Middle:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 118,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "seven.numr"

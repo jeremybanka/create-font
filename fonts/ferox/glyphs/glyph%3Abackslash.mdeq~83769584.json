@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": -10,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash.mdeq",
+					"id": "component:backslash.mdeq:Thin:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:slash.mdeq",
+					"id": "component:backslash.mdeq:Middle:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "backslash.mdeq"

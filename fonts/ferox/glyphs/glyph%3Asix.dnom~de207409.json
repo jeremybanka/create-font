@@ -164,6 +164,332 @@
 			],
 			"leftSideBearing": 95,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:six.dnom:Thin:0",
+					"points": [
+						{
+							"id": "point:six.dnom:Thin:0:0",
+							"mode": "hard",
+							"x": 819,
+							"y": 719
+						},
+						{
+							"id": "point:six.dnom:Thin:0:1",
+							"mode": "hard",
+							"x": 818,
+							"y": 718
+						},
+						{
+							"id": "point:six.dnom:Thin:0:2",
+							"mode": "hard",
+							"x": 351,
+							"y": 718
+						},
+						{
+							"id": "point:six.dnom:Thin:0:3",
+							"mode": "hard",
+							"x": 180,
+							"y": 547
+						},
+						{
+							"id": "point:six.dnom:Thin:0:4",
+							"mode": "hard",
+							"x": 180,
+							"y": 392
+						},
+						{
+							"id": "point:six.dnom:Thin:0:5",
+							"mode": "hard",
+							"x": 181,
+							"y": 391
+						},
+						{
+							"id": "point:six.dnom:Thin:0:6",
+							"mode": "hard",
+							"x": 719,
+							"y": 391
+						},
+						{
+							"id": "point:six.dnom:Thin:0:7",
+							"mode": "hard",
+							"x": 863,
+							"y": 247
+						},
+						{
+							"id": "point:six.dnom:Thin:0:8",
+							"mode": "hard",
+							"x": 863,
+							"y": 144
+						},
+						{
+							"id": "point:six.dnom:Thin:0:9",
+							"mode": "hard",
+							"x": 719,
+							"y": 0
+						},
+						{
+							"id": "point:six.dnom:Thin:0:10",
+							"mode": "hard",
+							"x": 292,
+							"y": 0
+						},
+						{
+							"id": "point:six.dnom:Thin:0:11",
+							"mode": "hard",
+							"x": 148,
+							"y": 144
+						},
+						{
+							"id": "point:six.dnom:Thin:0:12",
+							"mode": "hard",
+							"x": 148,
+							"y": 562
+						},
+						{
+							"id": "point:six.dnom:Thin:0:13",
+							"mode": "hard",
+							"x": 336,
+							"y": 750
+						},
+						{
+							"id": "point:six.dnom:Thin:0:14",
+							"mode": "hard",
+							"x": 818,
+							"y": 750
+						},
+						{
+							"id": "point:six.dnom:Thin:0:15",
+							"mode": "hard",
+							"x": 819,
+							"y": 749
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:six.dnom:Thin:1",
+					"points": [
+						{
+							"id": "point:six.dnom:Thin:1:0",
+							"mode": "hard",
+							"x": 703,
+							"y": 32
+						},
+						{
+							"id": "point:six.dnom:Thin:1:1",
+							"mode": "hard",
+							"x": 831,
+							"y": 160
+						},
+						{
+							"id": "point:six.dnom:Thin:1:2",
+							"mode": "hard",
+							"x": 831,
+							"y": 231
+						},
+						{
+							"id": "point:six.dnom:Thin:1:3",
+							"mode": "hard",
+							"x": 703,
+							"y": 359
+						},
+						{
+							"id": "point:six.dnom:Thin:1:4",
+							"mode": "hard",
+							"x": 181,
+							"y": 359
+						},
+						{
+							"id": "point:six.dnom:Thin:1:5",
+							"mode": "hard",
+							"x": 180,
+							"y": 358
+						},
+						{
+							"id": "point:six.dnom:Thin:1:6",
+							"mode": "hard",
+							"x": 180,
+							"y": 160
+						},
+						{
+							"id": "point:six.dnom:Thin:1:7",
+							"mode": "hard",
+							"x": 308,
+							"y": 32
+						}
+					]
+				}
+			],
+			"leftSideBearing": 148,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:six.dnom:Middle:0",
+					"points": [
+						{
+							"id": "point:six.dnom:Middle:0:0",
+							"mode": "hard",
+							"x": 838,
+							"y": 626
+						},
+						{
+							"id": "point:six.dnom:Middle:0:1",
+							"mode": "hard",
+							"x": 824,
+							"y": 612
+						},
+						{
+							"id": "point:six.dnom:Middle:0:2",
+							"mode": "hard",
+							"x": 408,
+							"y": 612
+						},
+						{
+							"id": "point:six.dnom:Middle:0:3",
+							"mode": "hard",
+							"x": 282,
+							"y": 486
+						},
+						{
+							"id": "point:six.dnom:Middle:0:4",
+							"mode": "hard",
+							"x": 282,
+							"y": 458
+						},
+						{
+							"id": "point:six.dnom:Middle:0:5",
+							"mode": "hard",
+							"x": 296,
+							"y": 444
+						},
+						{
+							"id": "point:six.dnom:Middle:0:6",
+							"mode": "hard",
+							"x": 723,
+							"y": 444
+						},
+						{
+							"id": "point:six.dnom:Middle:0:7",
+							"mode": "hard",
+							"x": 882,
+							"y": 285
+						},
+						{
+							"id": "point:six.dnom:Middle:0:8",
+							"mode": "hard",
+							"x": 882,
+							"y": 159
+						},
+						{
+							"id": "point:six.dnom:Middle:0:9",
+							"mode": "hard",
+							"x": 723,
+							"y": 0
+						},
+						{
+							"id": "point:six.dnom:Middle:0:10",
+							"mode": "hard",
+							"x": 281,
+							"y": 0
+						},
+						{
+							"id": "point:six.dnom:Middle:0:11",
+							"mode": "hard",
+							"x": 122,
+							"y": 159
+						},
+						{
+							"id": "point:six.dnom:Middle:0:12",
+							"mode": "hard",
+							"x": 122,
+							"y": 534
+						},
+						{
+							"id": "point:six.dnom:Middle:0:13",
+							"mode": "hard",
+							"x": 338,
+							"y": 750
+						},
+						{
+							"id": "point:six.dnom:Middle:0:14",
+							"mode": "hard",
+							"x": 824,
+							"y": 750
+						},
+						{
+							"id": "point:six.dnom:Middle:0:15",
+							"mode": "hard",
+							"x": 838,
+							"y": 736
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:six.dnom:Middle:1",
+					"points": [
+						{
+							"id": "point:six.dnom:Middle:1:0",
+							"mode": "hard",
+							"x": 642,
+							"y": 138
+						},
+						{
+							"id": "point:six.dnom:Middle:1:1",
+							"mode": "hard",
+							"x": 722,
+							"y": 218
+						},
+						{
+							"id": "point:six.dnom:Middle:1:2",
+							"mode": "hard",
+							"x": 722,
+							"y": 226
+						},
+						{
+							"id": "point:six.dnom:Middle:1:3",
+							"mode": "hard",
+							"x": 642,
+							"y": 306
+						},
+						{
+							"id": "point:six.dnom:Middle:1:4",
+							"mode": "hard",
+							"x": 296,
+							"y": 306
+						},
+						{
+							"id": "point:six.dnom:Middle:1:5",
+							"mode": "hard",
+							"x": 282,
+							"y": 292
+						},
+						{
+							"id": "point:six.dnom:Middle:1:6",
+							"mode": "hard",
+							"x": 282,
+							"y": 218
+						},
+						{
+							"id": "point:six.dnom:Middle:1:7",
+							"mode": "hard",
+							"x": 362,
+							"y": 138
+						}
+					]
+				}
+			],
+			"leftSideBearing": 122,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "six.dnom"

@@ -21,6 +21,41 @@
 			"contours": [],
 			"leftSideBearing": 100,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:L", "id": "component:Ldot:Thin:0", "x": 0, "y": 0 },
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:Ldot:Thin:1",
+					"x": 250,
+					"y": 220
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 190,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:L",
+					"id": "component:Ldot:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:Ldot:Middle:1",
+					"x": 250,
+					"y": 220
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 146,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Ldot"

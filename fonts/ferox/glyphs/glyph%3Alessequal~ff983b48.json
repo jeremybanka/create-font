@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": 60,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greaterequal",
+					"id": "component:lessequal:Thin:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:greaterequal",
+					"id": "component:lessequal:Middle:0",
+					"scaleX": -1,
+					"x": 1000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "lessequal"

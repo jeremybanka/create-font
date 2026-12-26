@@ -128,6 +128,260 @@
 			],
 			"leftSideBearing": 0,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Thin:0",
+					"points": [
+						{
+							"id": "point:fireTrigram:Thin:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -154
+						},
+						{
+							"id": "point:fireTrigram:Thin:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -154
+						},
+						{
+							"id": "point:fireTrigram:Thin:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 26
+						},
+						{
+							"id": "point:fireTrigram:Thin:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 26
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Thin:1",
+					"points": [
+						{
+							"id": "point:fireTrigram:Thin:1:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Thin:1:1",
+							"mode": "hard",
+							"x": 400,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Thin:1:2",
+							"mode": "hard",
+							"x": 400,
+							"y": 590
+						},
+						{
+							"id": "point:fireTrigram:Thin:1:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 590
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Thin:2",
+					"points": [
+						{
+							"id": "point:fireTrigram:Thin:2:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 974
+						},
+						{
+							"id": "point:fireTrigram:Thin:2:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 974
+						},
+						{
+							"id": "point:fireTrigram:Thin:2:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1154
+						},
+						{
+							"id": "point:fireTrigram:Thin:2:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1154
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Thin:3",
+					"points": [
+						{
+							"id": "point:fireTrigram:Thin:3:0",
+							"mode": "hard",
+							"x": 600,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Thin:3:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Thin:3:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 590
+						},
+						{
+							"id": "point:fireTrigram:Thin:3:3",
+							"mode": "hard",
+							"x": 600,
+							"y": 590
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Middle:0",
+					"points": [
+						{
+							"id": "point:fireTrigram:Middle:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -154
+						},
+						{
+							"id": "point:fireTrigram:Middle:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -154
+						},
+						{
+							"id": "point:fireTrigram:Middle:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 26
+						},
+						{
+							"id": "point:fireTrigram:Middle:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 26
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Middle:1",
+					"points": [
+						{
+							"id": "point:fireTrigram:Middle:1:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Middle:1:1",
+							"mode": "hard",
+							"x": 400,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Middle:1:2",
+							"mode": "hard",
+							"x": 400,
+							"y": 590
+						},
+						{
+							"id": "point:fireTrigram:Middle:1:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 590
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Middle:2",
+					"points": [
+						{
+							"id": "point:fireTrigram:Middle:2:0",
+							"mode": "hard",
+							"x": 0,
+							"y": 974
+						},
+						{
+							"id": "point:fireTrigram:Middle:2:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 974
+						},
+						{
+							"id": "point:fireTrigram:Middle:2:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 1154
+						},
+						{
+							"id": "point:fireTrigram:Middle:2:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1154
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:fireTrigram:Middle:3",
+					"points": [
+						{
+							"id": "point:fireTrigram:Middle:3:0",
+							"mode": "hard",
+							"x": 600,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Middle:3:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": 410
+						},
+						{
+							"id": "point:fireTrigram:Middle:3:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 590
+						},
+						{
+							"id": "point:fireTrigram:Middle:3:3",
+							"mode": "hard",
+							"x": 600,
+							"y": 590
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "fireTrigram"

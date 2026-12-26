@@ -71,6 +71,144 @@
 			],
 			"leftSideBearing": 200,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokeshortcomb:Thin:_center",
+					"name": "_center",
+					"x": 500,
+					"y": 500
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokeshortcomb:Thin:0",
+					"points": [
+						{
+							"id": "point:strokeshortcomb:Thin:0:0",
+							"mode": "hard",
+							"x": 261,
+							"y": 415
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:1",
+							"mode": "hard",
+							"x": 260,
+							"y": 416
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:2",
+							"mode": "hard",
+							"x": 260,
+							"y": 448
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:3",
+							"mode": "hard",
+							"x": 261,
+							"y": 449
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:4",
+							"mode": "hard",
+							"x": 739,
+							"y": 449
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:5",
+							"mode": "hard",
+							"x": 740,
+							"y": 448
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:6",
+							"mode": "hard",
+							"x": 740,
+							"y": 416
+						},
+						{
+							"id": "point:strokeshortcomb:Thin:0:7",
+							"mode": "hard",
+							"x": 739,
+							"y": 415
+						}
+					]
+				}
+			],
+			"leftSideBearing": 260,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokeshortcomb:Middle:_center",
+					"name": "_center",
+					"x": 500,
+					"y": 500
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokeshortcomb:Middle:0",
+					"points": [
+						{
+							"id": "point:strokeshortcomb:Middle:0:0",
+							"mode": "hard",
+							"x": 250,
+							"y": 346
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:1",
+							"mode": "hard",
+							"x": 230,
+							"y": 366
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:2",
+							"mode": "hard",
+							"x": 230,
+							"y": 498
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:3",
+							"mode": "hard",
+							"x": 250,
+							"y": 518
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:4",
+							"mode": "hard",
+							"x": 750,
+							"y": 518
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:5",
+							"mode": "hard",
+							"x": 770,
+							"y": 498
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:6",
+							"mode": "hard",
+							"x": 770,
+							"y": 366
+						},
+						{
+							"id": "point:strokeshortcomb:Middle:0:7",
+							"mode": "hard",
+							"x": 750,
+							"y": 346
+						}
+					]
+				}
+			],
+			"leftSideBearing": 230,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "strokeshortcomb"

@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 170,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:semicolon",
+					"id": "component:semicolon.num:Thin:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 230,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:semicolon",
+					"id": "component:semicolon.num:Middle:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 200,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "semicolon.num"

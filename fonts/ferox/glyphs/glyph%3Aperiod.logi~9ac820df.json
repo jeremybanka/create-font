@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 310,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:period.logi:Thin:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 354,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:period",
+					"id": "component:period.logi:Middle:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 340,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "period.logi"

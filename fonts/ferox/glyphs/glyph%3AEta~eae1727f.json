@@ -18,6 +18,40 @@
 			"contours": [],
 			"leftSideBearing": 80,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Eta:Thin:topleft",
+					"name": "topleft",
+					"x": 188,
+					"y": 1044
+				}
+			],
+			"components": [
+				{ "glyphId": "glyph:H", "id": "component:Eta:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 150,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Eta:Middle:topleft",
+					"name": "topleft",
+					"x": 188,
+					"y": 1044
+				}
+			],
+			"components": [
+				{ "glyphId": "glyph:H", "id": "component:Eta:Middle:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 122,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Eta"

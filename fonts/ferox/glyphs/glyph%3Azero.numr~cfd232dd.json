@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 86,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:zero.dnom",
+					"id": "component:zero.numr:Thin:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 134,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:zero.dnom",
+					"id": "component:zero.numr:Middle:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 113,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "zero.numr"

@@ -101,6 +101,204 @@
 			],
 			"leftSideBearing": 270,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:commaturnedabovecomb:Thin:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:commaturnedabovecomb:Thin:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:commaturnedabovecomb:Thin:0",
+					"points": [
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:0",
+							"mode": "hard",
+							"x": 670,
+							"y": 972
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:1",
+							"mode": "hard",
+							"x": 669,
+							"y": 971
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:2",
+							"mode": "hard",
+							"x": 335,
+							"y": 971
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:3",
+							"mode": "hard",
+							"x": 334,
+							"y": 972
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:4",
+							"mode": "hard",
+							"x": 334,
+							"y": 1327
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:5",
+							"mode": "hard",
+							"x": 335,
+							"y": 1328
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:6",
+							"mode": "hard",
+							"x": 365,
+							"y": 1328
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:7",
+							"mode": "hard",
+							"x": 366,
+							"y": 1327
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:8",
+							"mode": "hard",
+							"x": 366,
+							"y": 1004
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:9",
+							"mode": "hard",
+							"x": 367,
+							"y": 1003
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:10",
+							"mode": "hard",
+							"x": 669,
+							"y": 1003
+						},
+						{
+							"id": "point:commaturnedabovecomb:Thin:0:11",
+							"mode": "hard",
+							"x": 670,
+							"y": 1002
+						}
+					]
+				}
+			],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:commaturnedabovecomb:Middle:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:commaturnedabovecomb:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:commaturnedabovecomb:Middle:0",
+					"points": [
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:0",
+							"mode": "hard",
+							"x": 700,
+							"y": 989
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:1",
+							"mode": "hard",
+							"x": 680,
+							"y": 969
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:2",
+							"mode": "hard",
+							"x": 321,
+							"y": 969
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:3",
+							"mode": "hard",
+							"x": 301,
+							"y": 989
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:4",
+							"mode": "hard",
+							"x": 301,
+							"y": 1308
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:5",
+							"mode": "hard",
+							"x": 321,
+							"y": 1328
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:6",
+							"mode": "hard",
+							"x": 481,
+							"y": 1328
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:7",
+							"mode": "hard",
+							"x": 501,
+							"y": 1308
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:8",
+							"mode": "hard",
+							"x": 501,
+							"y": 1161
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:9",
+							"mode": "hard",
+							"x": 521,
+							"y": 1141
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:10",
+							"mode": "hard",
+							"x": 680,
+							"y": 1141
+						},
+						{
+							"id": "point:commaturnedabovecomb:Middle:0:11",
+							"mode": "hard",
+							"x": 700,
+							"y": 1121
+						}
+					]
+				}
+			],
+			"leftSideBearing": 301,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "commaturnedabovecomb"

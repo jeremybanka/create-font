@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 95,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:eight.numr:Thin:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 152,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:eight.numr:Middle:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 123,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "eight.numr"

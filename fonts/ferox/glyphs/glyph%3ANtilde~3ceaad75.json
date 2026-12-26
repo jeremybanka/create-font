@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 80,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:N",
+					"id": "component:Ntilde:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:Ntilde:Thin:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:N",
+					"id": "component:Ntilde:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tildecomb",
+					"id": "component:Ntilde:Middle:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Ntilde"

@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 30,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:t",
+					"id": "component:tcaron:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:tcaron:Thin:1",
+					"x": -25,
+					"y": 208
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 92,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:t",
+					"id": "component:tcaron:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:tcaron:Middle:1",
+					"x": -25,
+					"y": 208
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 64,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "tcaron"

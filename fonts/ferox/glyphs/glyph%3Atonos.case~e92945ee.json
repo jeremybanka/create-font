@@ -58,6 +58,120 @@
 			],
 			"leftSideBearing": 267,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:tonos.case:Thin:_topleft",
+					"name": "_topleft",
+					"x": 314,
+					"y": 1044
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:tonos.case:Thin:0",
+					"points": [
+						{
+							"id": "point:tonos.case:Thin:0:0",
+							"mode": "hard",
+							"x": 417,
+							"y": 968
+						},
+						{
+							"id": "point:tonos.case:Thin:0:1",
+							"mode": "hard",
+							"x": 417,
+							"y": 969
+						},
+						{
+							"id": "point:tonos.case:Thin:0:2",
+							"mode": "hard",
+							"x": 626,
+							"y": 1240
+						},
+						{
+							"id": "point:tonos.case:Thin:0:3",
+							"mode": "hard",
+							"x": 663,
+							"y": 1240
+						},
+						{
+							"id": "point:tonos.case:Thin:0:4",
+							"mode": "hard",
+							"x": 663,
+							"y": 1239
+						},
+						{
+							"id": "point:tonos.case:Thin:0:5",
+							"mode": "hard",
+							"x": 454,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 417,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:tonos.case:Middle:_topleft",
+					"name": "_topleft",
+					"x": 314,
+					"y": 1044
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:tonos.case:Middle:0",
+					"points": [
+						{
+							"id": "point:tonos.case:Middle:0:0",
+							"mode": "hard",
+							"x": 349,
+							"y": 968
+						},
+						{
+							"id": "point:tonos.case:Middle:0:1",
+							"mode": "hard",
+							"x": 341,
+							"y": 984
+						},
+						{
+							"id": "point:tonos.case:Middle:0:2",
+							"mode": "hard",
+							"x": 539,
+							"y": 1240
+						},
+						{
+							"id": "point:tonos.case:Middle:0:3",
+							"mode": "hard",
+							"x": 731,
+							"y": 1240
+						},
+						{
+							"id": "point:tonos.case:Middle:0:4",
+							"mode": "hard",
+							"x": 739,
+							"y": 1224
+						},
+						{
+							"id": "point:tonos.case:Middle:0:5",
+							"mode": "hard",
+							"x": 541,
+							"y": 968
+						}
+					]
+				}
+			],
+			"leftSideBearing": 341,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "tonos.case"

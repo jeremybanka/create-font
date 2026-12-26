@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 80,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Eta",
+					"id": "component:Etatonos:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Etatonos:Thin:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 150,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Eta",
+					"id": "component:Etatonos:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Etatonos:Middle:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 122,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Etatonos"

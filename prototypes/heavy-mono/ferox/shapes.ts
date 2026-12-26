@@ -102,7 +102,7 @@ export const shift = (shape: Shape, dx: number, dy = 0) =>
  * Letters that are open or cut on one side only look off center in their cell.
  * These move by a few units, so that the white on both sides is more alike.
  */
-const NUDGES: Readonly<Record<string, number>> = {
+export const NUDGES: Readonly<Record<string, number>> = {
 	B: 10,
 	D: 10,
 	E: 10,

@@ -21,6 +21,46 @@
 			"contours": [],
 			"leftSideBearing": 65,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:g",
+					"id": "component:gcommaaccent:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:commaturnedabovecomb",
+					"id": "component:gcommaaccent:Thin:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:g",
+					"id": "component:gcommaaccent:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:commaturnedabovecomb",
+					"id": "component:gcommaaccent:Middle:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "gcommaaccent"

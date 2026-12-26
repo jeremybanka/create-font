@@ -110,6 +110,224 @@
 			],
 			"leftSideBearing": 50,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperHalfArc:Thin:0",
+					"points": [
+						{
+							"id": "point:upperHalfArc:Thin:0:0",
+							"mode": "hard",
+							"x": 52,
+							"y": 617
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:1",
+							"mode": "hard",
+							"x": 315,
+							"y": 880
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:2",
+							"mode": "hard",
+							"x": 685,
+							"y": 880
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:3",
+							"mode": "hard",
+							"x": 948,
+							"y": 617
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:4",
+							"mode": "hard",
+							"x": 948,
+							"y": 433
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:5",
+							"mode": "hard",
+							"x": 947,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:6",
+							"mode": "hard",
+							"x": 857,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:7",
+							"mode": "hard",
+							"x": 856,
+							"y": 433
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:8",
+							"mode": "hard",
+							"x": 856,
+							"y": 579
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:9",
+							"mode": "hard",
+							"x": 647,
+							"y": 788
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:10",
+							"mode": "hard",
+							"x": 353,
+							"y": 788
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:11",
+							"mode": "hard",
+							"x": 144,
+							"y": 579
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:12",
+							"mode": "hard",
+							"x": 144,
+							"y": 433
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:13",
+							"mode": "hard",
+							"x": 143,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:14",
+							"mode": "hard",
+							"x": 53,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Thin:0:15",
+							"mode": "hard",
+							"x": 52,
+							"y": 433
+						}
+					]
+				}
+			],
+			"leftSideBearing": 52,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upperHalfArc:Middle:0",
+					"points": [
+						{
+							"id": "point:upperHalfArc:Middle:0:0",
+							"mode": "hard",
+							"x": 51,
+							"y": 618
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:1",
+							"mode": "hard",
+							"x": 314,
+							"y": 881
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:2",
+							"mode": "hard",
+							"x": 686,
+							"y": 881
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:3",
+							"mode": "hard",
+							"x": 949,
+							"y": 618
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:4",
+							"mode": "hard",
+							"x": 949,
+							"y": 452
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:5",
+							"mode": "hard",
+							"x": 929,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:6",
+							"mode": "hard",
+							"x": 819,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:7",
+							"mode": "hard",
+							"x": 799,
+							"y": 452
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:8",
+							"mode": "hard",
+							"x": 799,
+							"y": 555
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:9",
+							"mode": "hard",
+							"x": 623,
+							"y": 731
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:10",
+							"mode": "hard",
+							"x": 377,
+							"y": 731
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:11",
+							"mode": "hard",
+							"x": 201,
+							"y": 555
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:12",
+							"mode": "hard",
+							"x": 201,
+							"y": 452
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:13",
+							"mode": "hard",
+							"x": 181,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:14",
+							"mode": "hard",
+							"x": 71,
+							"y": 432
+						},
+						{
+							"id": "point:upperHalfArc:Middle:0:15",
+							"mode": "hard",
+							"x": 51,
+							"y": 452
+						}
+					]
+				}
+			],
+			"leftSideBearing": 51,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "upperHalfArc"

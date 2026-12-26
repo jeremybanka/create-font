@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": 20,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:upArrow",
+					"id": "component:downArrow:Thin:0",
+					"scaleY": -1,
+					"x": 0,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 4,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:upArrow",
+					"id": "component:downArrow:Middle:0",
+					"scaleY": -1,
+					"x": 0,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 20,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "downArrow"

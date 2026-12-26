@@ -24,6 +24,50 @@
 			"contours": [],
 			"leftSideBearing": 31,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:slashlongcomb:Thin:_center",
+					"name": "_center",
+					"x": 403,
+					"y": 450
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:slash",
+					"id": "component:slashlongcomb:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 196,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:slashlongcomb:Middle:_center",
+					"name": "_center",
+					"x": 403,
+					"y": 450
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:slash",
+					"id": "component:slashlongcomb:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 116,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "slashlongcomb"

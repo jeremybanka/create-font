@@ -7,6 +7,18 @@
 			"contours": [],
 			"leftSideBearing": 0,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "mu"

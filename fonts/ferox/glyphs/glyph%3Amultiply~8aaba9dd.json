@@ -158,6 +158,320 @@
 			],
 			"leftSideBearing": 90,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:multiply:Thin:0",
+					"points": [
+						{
+							"id": "point:multiply:Thin:0:0",
+							"mode": "hard",
+							"x": 104,
+							"y": 831
+						},
+						{
+							"id": "point:multiply:Thin:0:1",
+							"mode": "hard",
+							"x": 105,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Thin:0:2",
+							"mode": "hard",
+							"x": 145,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Thin:0:3",
+							"mode": "hard",
+							"x": 499,
+							"y": 457
+						},
+						{
+							"id": "point:multiply:Thin:0:4",
+							"mode": "hard",
+							"x": 501,
+							"y": 457
+						},
+						{
+							"id": "point:multiply:Thin:0:5",
+							"mode": "hard",
+							"x": 855,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Thin:0:6",
+							"mode": "hard",
+							"x": 895,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Thin:0:7",
+							"mode": "hard",
+							"x": 896,
+							"y": 831
+						},
+						{
+							"id": "point:multiply:Thin:0:8",
+							"mode": "hard",
+							"x": 896,
+							"y": 829
+						},
+						{
+							"id": "point:multiply:Thin:0:9",
+							"mode": "hard",
+							"x": 523,
+							"y": 433
+						},
+						{
+							"id": "point:multiply:Thin:0:10",
+							"mode": "hard",
+							"x": 523,
+							"y": 431
+						},
+						{
+							"id": "point:multiply:Thin:0:11",
+							"mode": "hard",
+							"x": 896,
+							"y": 35
+						},
+						{
+							"id": "point:multiply:Thin:0:12",
+							"mode": "hard",
+							"x": 896,
+							"y": 33
+						},
+						{
+							"id": "point:multiply:Thin:0:13",
+							"mode": "hard",
+							"x": 895,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Thin:0:14",
+							"mode": "hard",
+							"x": 855,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Thin:0:15",
+							"mode": "hard",
+							"x": 501,
+							"y": 407
+						},
+						{
+							"id": "point:multiply:Thin:0:16",
+							"mode": "hard",
+							"x": 499,
+							"y": 407
+						},
+						{
+							"id": "point:multiply:Thin:0:17",
+							"mode": "hard",
+							"x": 145,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Thin:0:18",
+							"mode": "hard",
+							"x": 105,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Thin:0:19",
+							"mode": "hard",
+							"x": 104,
+							"y": 33
+						},
+						{
+							"id": "point:multiply:Thin:0:20",
+							"mode": "hard",
+							"x": 104,
+							"y": 35
+						},
+						{
+							"id": "point:multiply:Thin:0:21",
+							"mode": "hard",
+							"x": 477,
+							"y": 431
+						},
+						{
+							"id": "point:multiply:Thin:0:22",
+							"mode": "hard",
+							"x": 477,
+							"y": 433
+						},
+						{
+							"id": "point:multiply:Thin:0:23",
+							"mode": "hard",
+							"x": 104,
+							"y": 829
+						}
+					]
+				}
+			],
+			"leftSideBearing": 104,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:multiply:Middle:0",
+					"points": [
+						{
+							"id": "point:multiply:Middle:0:0",
+							"mode": "hard",
+							"x": 97,
+							"y": 831
+						},
+						{
+							"id": "point:multiply:Middle:0:1",
+							"mode": "hard",
+							"x": 98,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Middle:0:2",
+							"mode": "hard",
+							"x": 245,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Middle:0:3",
+							"mode": "hard",
+							"x": 499,
+							"y": 562
+						},
+						{
+							"id": "point:multiply:Middle:0:4",
+							"mode": "hard",
+							"x": 501,
+							"y": 562
+						},
+						{
+							"id": "point:multiply:Middle:0:5",
+							"mode": "hard",
+							"x": 755,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Middle:0:6",
+							"mode": "hard",
+							"x": 902,
+							"y": 832
+						},
+						{
+							"id": "point:multiply:Middle:0:7",
+							"mode": "hard",
+							"x": 903,
+							"y": 831
+						},
+						{
+							"id": "point:multiply:Middle:0:8",
+							"mode": "hard",
+							"x": 903,
+							"y": 731
+						},
+						{
+							"id": "point:multiply:Middle:0:9",
+							"mode": "hard",
+							"x": 623,
+							"y": 433
+						},
+						{
+							"id": "point:multiply:Middle:0:10",
+							"mode": "hard",
+							"x": 623,
+							"y": 431
+						},
+						{
+							"id": "point:multiply:Middle:0:11",
+							"mode": "hard",
+							"x": 903,
+							"y": 133
+						},
+						{
+							"id": "point:multiply:Middle:0:12",
+							"mode": "hard",
+							"x": 903,
+							"y": 33
+						},
+						{
+							"id": "point:multiply:Middle:0:13",
+							"mode": "hard",
+							"x": 902,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Middle:0:14",
+							"mode": "hard",
+							"x": 755,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Middle:0:15",
+							"mode": "hard",
+							"x": 501,
+							"y": 302
+						},
+						{
+							"id": "point:multiply:Middle:0:16",
+							"mode": "hard",
+							"x": 499,
+							"y": 302
+						},
+						{
+							"id": "point:multiply:Middle:0:17",
+							"mode": "hard",
+							"x": 245,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Middle:0:18",
+							"mode": "hard",
+							"x": 98,
+							"y": 32
+						},
+						{
+							"id": "point:multiply:Middle:0:19",
+							"mode": "hard",
+							"x": 97,
+							"y": 33
+						},
+						{
+							"id": "point:multiply:Middle:0:20",
+							"mode": "hard",
+							"x": 97,
+							"y": 133
+						},
+						{
+							"id": "point:multiply:Middle:0:21",
+							"mode": "hard",
+							"x": 377,
+							"y": 431
+						},
+						{
+							"id": "point:multiply:Middle:0:22",
+							"mode": "hard",
+							"x": 377,
+							"y": 433
+						},
+						{
+							"id": "point:multiply:Middle:0:23",
+							"mode": "hard",
+							"x": 97,
+							"y": 731
+						}
+					]
+				}
+			],
+			"leftSideBearing": 97,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "multiply"

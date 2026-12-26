@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 90,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:hyphen",
+					"id": "component:minus:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 150,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:hyphen",
+					"id": "component:minus:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "minus"

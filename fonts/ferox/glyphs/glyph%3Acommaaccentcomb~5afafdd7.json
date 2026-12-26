@@ -95,6 +95,192 @@
 			],
 			"leftSideBearing": 250,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:commaaccentcomb:Thin:_bottom",
+					"name": "_bottom",
+					"x": 500,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:commaaccentcomb:Thin:0",
+					"points": [
+						{
+							"id": "point:commaaccentcomb:Thin:0:0",
+							"mode": "hard",
+							"x": 310,
+							"y": -74
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:1",
+							"mode": "hard",
+							"x": 311,
+							"y": -73
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:2",
+							"mode": "hard",
+							"x": 645,
+							"y": -73
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:3",
+							"mode": "hard",
+							"x": 646,
+							"y": -74
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:4",
+							"mode": "hard",
+							"x": 646,
+							"y": -429
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:5",
+							"mode": "hard",
+							"x": 645,
+							"y": -430
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:6",
+							"mode": "hard",
+							"x": 615,
+							"y": -430
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:7",
+							"mode": "hard",
+							"x": 614,
+							"y": -429
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:8",
+							"mode": "hard",
+							"x": 614,
+							"y": -106
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:9",
+							"mode": "hard",
+							"x": 613,
+							"y": -105
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:10",
+							"mode": "hard",
+							"x": 311,
+							"y": -105
+						},
+						{
+							"id": "point:commaaccentcomb:Thin:0:11",
+							"mode": "hard",
+							"x": 310,
+							"y": -104
+						}
+					]
+				}
+			],
+			"leftSideBearing": 310,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:commaaccentcomb:Middle:_bottom",
+					"name": "_bottom",
+					"x": 500,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:commaaccentcomb:Middle:0",
+					"points": [
+						{
+							"id": "point:commaaccentcomb:Middle:0:0",
+							"mode": "hard",
+							"x": 280,
+							"y": -91
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:1",
+							"mode": "hard",
+							"x": 300,
+							"y": -71
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:2",
+							"mode": "hard",
+							"x": 659,
+							"y": -71
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:3",
+							"mode": "hard",
+							"x": 679,
+							"y": -91
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:4",
+							"mode": "hard",
+							"x": 679,
+							"y": -410
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:5",
+							"mode": "hard",
+							"x": 659,
+							"y": -430
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:6",
+							"mode": "hard",
+							"x": 499,
+							"y": -430
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:7",
+							"mode": "hard",
+							"x": 479,
+							"y": -410
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:8",
+							"mode": "hard",
+							"x": 479,
+							"y": -263
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:9",
+							"mode": "hard",
+							"x": 459,
+							"y": -243
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:10",
+							"mode": "hard",
+							"x": 300,
+							"y": -243
+						},
+						{
+							"id": "point:commaaccentcomb:Middle:0:11",
+							"mode": "hard",
+							"x": 280,
+							"y": -223
+						}
+					]
+				}
+			],
+			"leftSideBearing": 280,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "commaaccentcomb"

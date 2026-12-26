@@ -27,6 +27,58 @@
 			"contours": [],
 			"leftSideBearing": 144,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:one.numr",
+					"id": "component:onequarter:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:onequarter:Thin:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:four.dnom",
+					"id": "component:onequarter:Thin:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 167,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:one.numr",
+					"id": "component:onequarter:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:onequarter:Middle:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:four.dnom",
+					"id": "component:onequarter:Middle:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 155,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "onequarter"

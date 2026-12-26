@@ -1,7 +1,7 @@
 {
 	"name": "@librefonts/ferox",
 	"version": "0.1.0",
-	"description": "Ferox, an ultra-heavy, blocky monospaced font by Jeremy Banka",
+	"description": "Ferox, a blocky monospaced font by Jeremy Banka, from thin to ultra-heavy",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/jeremybanka/create-font",
@@ -36,7 +36,7 @@
 		"build": "font build --format=woff2 --hinting=auto && node --conditions=development ../../apps/create-font/scripts/package-static-fonts.ts",
 		"lint": "font check",
 		"test": "vp test",
-		"fontspector": "node ../../scripts/check-font-license.ts dist/ferox.otf && node ../../scripts/check-font-license.ts dist/instances/*.otf && fontspector --error-code-on fail -x overlaps_bit -x opentype/fvar/regular_coords_correct dist/ferox.otf dist/instances/*.otf"
+		"fontspector": "node ../../scripts/check-font-license.ts dist/ferox.otf && node ../../scripts/check-font-license.ts dist/instances/*.otf && fontspector --error-code-on fail -x overlaps_bit dist/ferox.otf dist/instances/*.otf"
 	},
 	"devDependencies": {
 		"create-font": "workspace:*",

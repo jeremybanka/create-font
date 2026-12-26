@@ -1,13 +1,14 @@
 # Ferox
 
-Ferox is an ultra-heavy, blocky monospaced font by Jeremy Banka. Its letters
-follow the skeletons of [Theia](../theia/). Their mass and their long, cut
-corners take after the industrial lettering of Killzone's Helghast and the
+Ferox is a blocky monospaced font by Jeremy Banka that starts out ultra-heavy.
+Its letters follow the skeletons of [Theia](../theia/). Their mass and their long,
+cut corners take after the industrial lettering of Killzone's Helghast and the
 Crosley typeface.
 
-It has one weight, Black (900), and every glyph that Theia has: accented
-Latin, joined coding operators, arrows, fractions, box drawing and symbols.
-Each cell is as wide as Theia's.
+Its weights run from Thin (100) to Black (900), and the skeletons of Black hold
+at all of them. It has every glyph that Theia has: accented Latin, joined coding
+operators, arrows, fractions, box drawing and symbols. Each cell is as wide as
+Theia's.
 
 As in Theia, the Greek is unfinished. Every Greek glyph but π is set not to
 export, and those characters fall back to another font.
@@ -22,16 +23,16 @@ document.body.style.fontFamily = `${ferox.family}, monospace`
 ```
 
 - `@librefonts/ferox/font.css` declares `@font-face` for the family "Ferox"
-  at weight 900 and loads one WOFF2.
-- `@librefonts/ferox/static/Ferox-Black.otf` is the font to install on a
-  desktop.
+  over its whole weight range, 100 to 900, and loads one WOFF2.
+- `@librefonts/ferox/static/` has an OTF to install on a desktop for each of
+  Thin, Light, Regular, Medium, Bold and Black, such as `Ferox-Black.otf`.
 - `@librefonts/ferox/ferox.woff2` is for a custom web stylesheet, and
   `@librefonts/ferox/ferox.otf` has the same outlines.
 
-create-font builds variable fonts, which need an axis. Ferox has a hidden
-weight axis from 900 to 1000 that changes nothing. The static OTF has no axis.
-
 ## Source and checks
+
+Ferox has three masters: Black (900), Middle (650) and Thin (100). Black is the
+default. Middle is where the heaviest strokes of Black reach the width of the others.
 
 `prototypes/heavy-mono` holds the drawings, from the first draft of
 “handgloves” to draft 21, whose letters, digits and punctuation these are.
@@ -46,8 +47,7 @@ Running it replaces edits made to the glyphs in the editor.
 
 Run `pnpm build`, `pnpm lint`, `pnpm test` and `pnpm fontspector` in this
 directory. Review the specimen pages under `tests/__pdf_artifacts__` after
-changing the design. Fontspector expects a variable font to have a Regular
-instance, so the script leaves that check out.
+changing the design.
 
 ## License
 

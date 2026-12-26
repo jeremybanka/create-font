@@ -102,6 +102,203 @@
 			],
 			"leftSideBearing": 90,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Estroke:Thin:_center",
+					"name": "_center",
+					"x": 903,
+					"y": 450
+				},
+				{
+					"id": "anchor:Estroke:Thin:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:Estroke:Thin:ogonek",
+					"name": "ogonek",
+					"x": 760,
+					"y": 0
+				},
+				{ "id": "anchor:Estroke:Thin:top", "name": "top", "x": 500, "y": 1040 },
+				{
+					"id": "anchor:Estroke:Thin:topleft",
+					"name": "topleft",
+					"x": 520,
+					"y": 1152
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Estroke:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Estroke:Thin:0",
+					"points": [
+						{
+							"id": "point:Estroke:Thin:0:0",
+							"mode": "hard",
+							"x": 278,
+							"y": -140
+						},
+						{
+							"id": "point:Estroke:Thin:0:1",
+							"mode": "hard",
+							"x": 277,
+							"y": -139
+						},
+						{
+							"id": "point:Estroke:Thin:0:2",
+							"mode": "hard",
+							"x": 737,
+							"y": 1179
+						},
+						{
+							"id": "point:Estroke:Thin:0:3",
+							"mode": "hard",
+							"x": 738,
+							"y": 1180
+						},
+						{
+							"id": "point:Estroke:Thin:0:4",
+							"mode": "hard",
+							"x": 772,
+							"y": 1180
+						},
+						{
+							"id": "point:Estroke:Thin:0:5",
+							"mode": "hard",
+							"x": 773,
+							"y": 1179
+						},
+						{
+							"id": "point:Estroke:Thin:0:6",
+							"mode": "hard",
+							"x": 313,
+							"y": -139
+						},
+						{
+							"id": "point:Estroke:Thin:0:7",
+							"mode": "hard",
+							"x": 312,
+							"y": -140
+						}
+					]
+				}
+			],
+			"leftSideBearing": 175,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Estroke:Middle:_center",
+					"name": "_center",
+					"x": 903,
+					"y": 450
+				},
+				{
+					"id": "anchor:Estroke:Middle:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:Estroke:Middle:ogonek",
+					"name": "ogonek",
+					"x": 760,
+					"y": 0
+				},
+				{
+					"id": "anchor:Estroke:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 1040
+				},
+				{
+					"id": "anchor:Estroke:Middle:topleft",
+					"name": "topleft",
+					"x": 520,
+					"y": 1152
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Estroke:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Estroke:Middle:0",
+					"points": [
+						{
+							"id": "point:Estroke:Middle:0:0",
+							"mode": "hard",
+							"x": 211,
+							"y": -140
+						},
+						{
+							"id": "point:Estroke:Middle:0:1",
+							"mode": "hard",
+							"x": 197,
+							"y": -121
+						},
+						{
+							"id": "point:Estroke:Middle:0:2",
+							"mode": "hard",
+							"x": 644,
+							"y": 1161
+						},
+						{
+							"id": "point:Estroke:Middle:0:3",
+							"mode": "hard",
+							"x": 671,
+							"y": 1180
+						},
+						{
+							"id": "point:Estroke:Middle:0:4",
+							"mode": "hard",
+							"x": 839,
+							"y": 1180
+						},
+						{
+							"id": "point:Estroke:Middle:0:5",
+							"mode": "hard",
+							"x": 853,
+							"y": 1161
+						},
+						{
+							"id": "point:Estroke:Middle:0:6",
+							"mode": "hard",
+							"x": 406,
+							"y": -121
+						},
+						{
+							"id": "point:Estroke:Middle:0:7",
+							"mode": "hard",
+							"x": 379,
+							"y": -140
+						}
+					]
+				}
+			],
+			"leftSideBearing": 130,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Estroke"

@@ -62,6 +62,128 @@
 			],
 			"leftSideBearing": 310,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:quotesingle:Thin:0",
+					"points": [
+						{
+							"id": "point:quotesingle:Thin:0:0",
+							"mode": "hard",
+							"x": 484,
+							"y": 560
+						},
+						{
+							"id": "point:quotesingle:Thin:0:1",
+							"mode": "hard",
+							"x": 483,
+							"y": 561
+						},
+						{
+							"id": "point:quotesingle:Thin:0:2",
+							"mode": "hard",
+							"x": 483,
+							"y": 1151
+						},
+						{
+							"id": "point:quotesingle:Thin:0:3",
+							"mode": "hard",
+							"x": 484,
+							"y": 1152
+						},
+						{
+							"id": "point:quotesingle:Thin:0:4",
+							"mode": "hard",
+							"x": 516,
+							"y": 1152
+						},
+						{
+							"id": "point:quotesingle:Thin:0:5",
+							"mode": "hard",
+							"x": 517,
+							"y": 1151
+						},
+						{
+							"id": "point:quotesingle:Thin:0:6",
+							"mode": "hard",
+							"x": 517,
+							"y": 561
+						},
+						{
+							"id": "point:quotesingle:Thin:0:7",
+							"mode": "hard",
+							"x": 516,
+							"y": 560
+						}
+					]
+				}
+			],
+			"leftSideBearing": 483,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:quotesingle:Middle:0",
+					"points": [
+						{
+							"id": "point:quotesingle:Middle:0:0",
+							"mode": "hard",
+							"x": 419,
+							"y": 560
+						},
+						{
+							"id": "point:quotesingle:Middle:0:1",
+							"mode": "hard",
+							"x": 399,
+							"y": 580
+						},
+						{
+							"id": "point:quotesingle:Middle:0:2",
+							"mode": "hard",
+							"x": 399,
+							"y": 1132
+						},
+						{
+							"id": "point:quotesingle:Middle:0:3",
+							"mode": "hard",
+							"x": 419,
+							"y": 1152
+						},
+						{
+							"id": "point:quotesingle:Middle:0:4",
+							"mode": "hard",
+							"x": 581,
+							"y": 1152
+						},
+						{
+							"id": "point:quotesingle:Middle:0:5",
+							"mode": "hard",
+							"x": 601,
+							"y": 1132
+						},
+						{
+							"id": "point:quotesingle:Middle:0:6",
+							"mode": "hard",
+							"x": 601,
+							"y": 580
+						},
+						{
+							"id": "point:quotesingle:Middle:0:7",
+							"mode": "hard",
+							"x": 581,
+							"y": 560
+						}
+					]
+				}
+			],
+			"leftSideBearing": 399,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "quotesingle"

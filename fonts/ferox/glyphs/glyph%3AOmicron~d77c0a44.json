@@ -23,6 +23,50 @@
 			"contours": [],
 			"leftSideBearing": 30,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Omicron:Thin:topleft",
+					"name": "topleft",
+					"x": 220,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Omicron:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 84,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Omicron:Middle:topleft",
+					"name": "topleft",
+					"x": 220,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:O",
+					"id": "component:Omicron:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "Omicron"

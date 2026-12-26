@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 20,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quotedblright",
+					"id": "component:quotedblbase:Thin:0",
+					"x": 0,
+					"y": -840
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 36,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quotedblright",
+					"id": "component:quotedblbase:Middle:0",
+					"x": 0,
+					"y": -840
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 36,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "quotedblbase"

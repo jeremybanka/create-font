@@ -14,6 +14,37 @@
 			"contours": [],
 			"leftSideBearing": 80,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:n.w:Thin:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:n.w:Thin:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{ "glyphId": "glyph:n", "id": "component:n.w:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 150,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:n.w:Middle:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{ "id": "anchor:n.w:Middle:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{ "glyphId": "glyph:n", "id": "component:n.w:Middle:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "n.w"

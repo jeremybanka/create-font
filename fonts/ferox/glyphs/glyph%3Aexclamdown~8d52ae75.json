@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": 310,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:exclam",
+					"id": "component:exclamdown:Thin:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:exclam",
+					"id": "component:exclamdown:Middle:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 320,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "exclamdown"

@@ -23,6 +23,50 @@
 			"contours": [],
 			"leftSideBearing": 230,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:cedilla:Thin:_bottom",
+					"name": "_bottom",
+					"x": 500,
+					"y": 0
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:cedilla:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 270,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:cedilla:Middle:_bottom",
+					"name": "_bottom",
+					"x": 500,
+					"y": 0
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:cedilla:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 250,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "cedilla"

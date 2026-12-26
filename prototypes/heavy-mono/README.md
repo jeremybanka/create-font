@@ -313,8 +313,8 @@ blocks of text. `study-skeletons.png` compares this with a middle master at 400.
   32 at 100, which puts 400 close to Theia. Letters with little ink are 4% heavier,
   dense ones 5% lighter, and `m` and `w` have thinner strokes at 650.
 - The dots of `i` and `j` and the period stay nearly as big as black's. From 650 down
-  a hole opens in them, as in Theia (`study-dots.png`). In 650 and black it is there
-  with no size, and a font tool that drops repeated points breaks the interpolation.
+  a hole opens in them, as in Theia (`study-dots.png`). In 650 and black it is two
+  units wide, because a font tool may drop repeated points and break the interpolation.
   The dots of `i` and `j` are flush with the right side of the stem.
 - At 100, sidebearings are close to Theia's, except where the skeletons differ: `v`
   and `y` are upright and narrower, and `j` and `x` are wider.
@@ -330,4 +330,22 @@ The capitals and numbers follow the same rules (`study-light-capitals.png`,
 - The dot of `0` opens like that of `i`.
 
 `study-light1.png` and `study-weights1.png` are earlier sketches of "handgloves",
-with a middle master at 400. The masters are not part of Ferox yet.
+with a middle master at 400.
+
+## The other glyphs at the lighter weights
+
+`ferox/weights.ts` gives every glyph of Ferox its three weights:
+
+- `ferox/lighten.ts` makes most of them from black. It moves each edge along its own
+  normal until the strokes are as thick as at 100 or 650.
+- `ferox/adjust.ts` has what single glyphs need for that, such as where the bars of
+  `=` go, so that joined operators meet.
+- `ferox/hand.ts` has the glyphs whose lighter weights are drawings of their own,
+  because black fills in parts of the skeleton. These are most accents, `&`, `{`,
+  `~`, `ß`, `Ø`, `™` and some arrows.
+- `ª`, `º`, `×`, `␊` and the numbers of fractions are small copies of the letters
+  and numbers.
+
+Dots are hollow in the light weights, as in Theia. The solid shapes, box drawing and
+pictures stay the same, and the walls of `□`, `○` and `◇` get as thin as Theia's.
+`study-glyphs.png` shows a selection from 100 to 900.

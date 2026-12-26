@@ -15,6 +15,34 @@
 			"contours": [],
 			"leftSideBearing": 130,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:dieresis:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 154,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:dieresiscomb",
+					"id": "component:dieresis:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "dieresis"

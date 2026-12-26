@@ -77,6 +77,156 @@
 			],
 			"leftSideBearing": 110,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:macroncomb:Thin:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:macroncomb:Thin:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:macroncomb:Thin:0",
+					"points": [
+						{
+							"id": "point:macroncomb:Thin:0:0",
+							"mode": "hard",
+							"x": 171,
+							"y": 1043
+						},
+						{
+							"id": "point:macroncomb:Thin:0:1",
+							"mode": "hard",
+							"x": 170,
+							"y": 1044
+						},
+						{
+							"id": "point:macroncomb:Thin:0:2",
+							"mode": "hard",
+							"x": 170,
+							"y": 1076
+						},
+						{
+							"id": "point:macroncomb:Thin:0:3",
+							"mode": "hard",
+							"x": 171,
+							"y": 1077
+						},
+						{
+							"id": "point:macroncomb:Thin:0:4",
+							"mode": "hard",
+							"x": 829,
+							"y": 1077
+						},
+						{
+							"id": "point:macroncomb:Thin:0:5",
+							"mode": "hard",
+							"x": 830,
+							"y": 1076
+						},
+						{
+							"id": "point:macroncomb:Thin:0:6",
+							"mode": "hard",
+							"x": 830,
+							"y": 1044
+						},
+						{
+							"id": "point:macroncomb:Thin:0:7",
+							"mode": "hard",
+							"x": 829,
+							"y": 1043
+						}
+					]
+				}
+			],
+			"leftSideBearing": 170,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:macroncomb:Middle:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:macroncomb:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:macroncomb:Middle:0",
+					"points": [
+						{
+							"id": "point:macroncomb:Middle:0:0",
+							"mode": "hard",
+							"x": 160,
+							"y": 974
+						},
+						{
+							"id": "point:macroncomb:Middle:0:1",
+							"mode": "hard",
+							"x": 140,
+							"y": 994
+						},
+						{
+							"id": "point:macroncomb:Middle:0:2",
+							"mode": "hard",
+							"x": 140,
+							"y": 1126
+						},
+						{
+							"id": "point:macroncomb:Middle:0:3",
+							"mode": "hard",
+							"x": 160,
+							"y": 1146
+						},
+						{
+							"id": "point:macroncomb:Middle:0:4",
+							"mode": "hard",
+							"x": 840,
+							"y": 1146
+						},
+						{
+							"id": "point:macroncomb:Middle:0:5",
+							"mode": "hard",
+							"x": 860,
+							"y": 1126
+						},
+						{
+							"id": "point:macroncomb:Middle:0:6",
+							"mode": "hard",
+							"x": 860,
+							"y": 994
+						},
+						{
+							"id": "point:macroncomb:Middle:0:7",
+							"mode": "hard",
+							"x": 840,
+							"y": 974
+						}
+					]
+				}
+			],
+			"leftSideBearing": 140,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "macroncomb"

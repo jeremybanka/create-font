@@ -16,6 +16,36 @@
 			"contours": [],
 			"leftSideBearing": 60,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:question",
+					"id": "component:questiondown:Thin:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 126,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"angle": 180,
+					"glyphId": "glyph:question",
+					"id": "component:questiondown:Middle:0",
+					"x": 1000,
+					"y": 864
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 93,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "questiondown"

@@ -27,6 +27,58 @@
 			"contours": [],
 			"leftSideBearing": 122,
 			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:five.numr",
+					"id": "component:fiveeighths:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:fiveeighths:Thin:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:fiveeighths:Thin:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 152,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:five.numr",
+					"id": "component:fiveeighths:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:fiveeighths:Middle:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:fiveeighths:Middle:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 130,
+			"masterId": "master:Middle"
 		}
 	],
 	"name": "fiveeighths"
