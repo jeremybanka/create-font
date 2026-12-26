@@ -35,11 +35,19 @@ export function alignmentZones(font: VariableFont) {
 	const blues: Value[] = []
 	const otherBlues: Value[] = []
 	let maxDepth = 0
-	// Bounds over all region scalars in [0,1], including between masters.
+	const corners = scalarCorners(regions)
+	const blend = (row: Value, scalars: readonly number[]) =>
+		row.slice(1).reduce((a, d, i) => a + d * scalars[i]!, row[0]!)
+	// Bounds over the design space, including between masters. With more than
+	// one axis they cover every combination of region scalars in [0,1].
 	const min = (row: Value) =>
-		row.slice(1).reduce((a, d) => a + Math.min(0, d), row[0]!)
+		corners
+			? Math.min(...corners.map((scalars) => blend(row, scalars)))
+			: row.slice(1).reduce((a, d) => a + Math.min(0, d), row[0]!)
 	const max = (row: Value) =>
-		row.slice(1).reduce((a, d) => a + Math.max(0, d), row[0]!)
+		corners
+			? Math.max(...corners.map((scalars) => blend(row, scalars)))
+			: row.slice(1).reduce((a, d) => a + Math.max(0, d), row[0]!)
 	if (!font.alignmentZones?.length) {
 		// Bare targets without design guides retain automatic zones.
 		const depth = Math.min(24, Math.max(1, Math.round(em / 72)))
@@ -136,6 +144,40 @@ export function alignmentZones(font: VariableFont) {
 		horizontal: widths(true),
 		vertical: widths(false),
 	}
+}
+
+/**
+ * The region scalars wherever one of them bends along a single axis. A blended
+ * value is linear between those places, so its extremes are at them. Regions
+ * that share more than one axis have no such list.
+ */
+function scalarCorners(
+	regions: readonly VariationRegion[],
+): readonly (readonly number[])[] | undefined {
+	const axes = new Set(
+		regions.flatMap(({ peak }) =>
+			peak.flatMap((position, axis) => (position === 0 ? [] : [axis])),
+		),
+	)
+	if (axes.size > 1) return undefined
+	const [axis = 0] = axes
+	const tents = regions.map((region) => {
+		const top = region.peak[axis] ?? 0
+		return region.kind === "intermediate"
+			? { start: region.start[axis] ?? 0, top, end: region.end[axis] ?? 0 }
+			: { start: Math.min(0, top), top, end: Math.max(0, top) }
+	})
+	const places = new Set([
+		0,
+		...tents.flatMap(({ start, top, end }) => [start, top, end]),
+	])
+	return [...places].map((at) =>
+		tents.map(({ start, top, end }) => {
+			if (at === top) return 1
+			if (at <= start || at >= end) return 0
+			return at < top ? (at - start) / (top - start) : (end - at) / (end - top)
+		}),
+	)
 }
 
 function difference(a: Value, b: Value) {
