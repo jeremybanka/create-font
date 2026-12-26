@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:less.hyls",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.uthy",
+					"id": "component:less.hyls:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.uthy",
+					"id": "component:less.hyls:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:less.uthy",
+					"id": "component:less.hyls:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": -10,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "less.hyls"
+}

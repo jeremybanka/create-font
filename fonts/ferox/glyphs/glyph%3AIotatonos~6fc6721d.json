@@ -1,0 +1,67 @@
+{
+	"export": false,
+	"id": "glyph:Iotatonos",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Iota",
+					"id": "component:Iotatonos:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Iotatonos:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Iota",
+					"id": "component:Iotatonos:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Iotatonos:Thin:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Iota",
+					"id": "component:Iotatonos:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:tonos.case",
+					"id": "component:Iotatonos:Middle:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 108,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Iotatonos"
+}

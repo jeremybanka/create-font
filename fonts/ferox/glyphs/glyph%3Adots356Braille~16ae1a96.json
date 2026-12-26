@@ -1,0 +1,784 @@
+{
+	"export": true,
+	"id": "glyph:dots356Braille",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Black:0",
+					"points": [
+						{
+							"id": "point:dots356Braille:Black:0:0",
+							"mode": "hard",
+							"x": 130,
+							"y": -158
+						},
+						{
+							"id": "point:dots356Braille:Black:0:1",
+							"mode": "hard",
+							"x": 100,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Black:0:2",
+							"mode": "hard",
+							"x": 100,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Black:0:3",
+							"mode": "hard",
+							"x": 130,
+							"y": 122
+						},
+						{
+							"id": "point:dots356Braille:Black:0:4",
+							"mode": "hard",
+							"x": 410,
+							"y": 122
+						},
+						{
+							"id": "point:dots356Braille:Black:0:5",
+							"mode": "hard",
+							"x": 440,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Black:0:6",
+							"mode": "hard",
+							"x": 440,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Black:0:7",
+							"mode": "hard",
+							"x": 410,
+							"y": -158
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Black:1",
+					"points": [
+						{
+							"id": "point:dots356Braille:Black:1:0",
+							"mode": "hard",
+							"x": 590,
+							"y": 282
+						},
+						{
+							"id": "point:dots356Braille:Black:1:1",
+							"mode": "hard",
+							"x": 560,
+							"y": 312
+						},
+						{
+							"id": "point:dots356Braille:Black:1:2",
+							"mode": "hard",
+							"x": 560,
+							"y": 532
+						},
+						{
+							"id": "point:dots356Braille:Black:1:3",
+							"mode": "hard",
+							"x": 590,
+							"y": 562
+						},
+						{
+							"id": "point:dots356Braille:Black:1:4",
+							"mode": "hard",
+							"x": 870,
+							"y": 562
+						},
+						{
+							"id": "point:dots356Braille:Black:1:5",
+							"mode": "hard",
+							"x": 900,
+							"y": 532
+						},
+						{
+							"id": "point:dots356Braille:Black:1:6",
+							"mode": "hard",
+							"x": 900,
+							"y": 312
+						},
+						{
+							"id": "point:dots356Braille:Black:1:7",
+							"mode": "hard",
+							"x": 870,
+							"y": 282
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Black:2",
+					"points": [
+						{
+							"id": "point:dots356Braille:Black:2:0",
+							"mode": "hard",
+							"x": 590,
+							"y": -158
+						},
+						{
+							"id": "point:dots356Braille:Black:2:1",
+							"mode": "hard",
+							"x": 560,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Black:2:2",
+							"mode": "hard",
+							"x": 560,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Black:2:3",
+							"mode": "hard",
+							"x": 590,
+							"y": 122
+						},
+						{
+							"id": "point:dots356Braille:Black:2:4",
+							"mode": "hard",
+							"x": 870,
+							"y": 122
+						},
+						{
+							"id": "point:dots356Braille:Black:2:5",
+							"mode": "hard",
+							"x": 900,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Black:2:6",
+							"mode": "hard",
+							"x": 900,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Black:2:7",
+							"mode": "hard",
+							"x": 870,
+							"y": -158
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Black:3",
+					"points": [
+						{
+							"id": "point:dots356Braille:Black:3:0",
+							"mode": "hard",
+							"x": 271,
+							"y": -19
+						},
+						{
+							"id": "point:dots356Braille:Black:3:1",
+							"mode": "hard",
+							"x": 271,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Black:3:2",
+							"mode": "hard",
+							"x": 269,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Black:3:3",
+							"mode": "hard",
+							"x": 269,
+							"y": -19
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Black:4",
+					"points": [
+						{
+							"id": "point:dots356Braille:Black:4:0",
+							"mode": "hard",
+							"x": 731,
+							"y": 421
+						},
+						{
+							"id": "point:dots356Braille:Black:4:1",
+							"mode": "hard",
+							"x": 731,
+							"y": 423
+						},
+						{
+							"id": "point:dots356Braille:Black:4:2",
+							"mode": "hard",
+							"x": 729,
+							"y": 423
+						},
+						{
+							"id": "point:dots356Braille:Black:4:3",
+							"mode": "hard",
+							"x": 729,
+							"y": 421
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Black:5",
+					"points": [
+						{
+							"id": "point:dots356Braille:Black:5:0",
+							"mode": "hard",
+							"x": 731,
+							"y": -19
+						},
+						{
+							"id": "point:dots356Braille:Black:5:1",
+							"mode": "hard",
+							"x": 731,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Black:5:2",
+							"mode": "hard",
+							"x": 729,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Black:5:3",
+							"mode": "hard",
+							"x": 729,
+							"y": -19
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Thin:0",
+					"points": [
+						{
+							"id": "point:dots356Braille:Thin:0:0",
+							"mode": "hard",
+							"x": 125,
+							"y": -134
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:1",
+							"mode": "hard",
+							"x": 124,
+							"y": -133
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:2",
+							"mode": "hard",
+							"x": 124,
+							"y": 97
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:3",
+							"mode": "hard",
+							"x": 125,
+							"y": 98
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:4",
+							"mode": "hard",
+							"x": 415,
+							"y": 98
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:5",
+							"mode": "hard",
+							"x": 416,
+							"y": 97
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:6",
+							"mode": "hard",
+							"x": 416,
+							"y": -133
+						},
+						{
+							"id": "point:dots356Braille:Thin:0:7",
+							"mode": "hard",
+							"x": 415,
+							"y": -134
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Thin:1",
+					"points": [
+						{
+							"id": "point:dots356Braille:Thin:1:0",
+							"mode": "hard",
+							"x": 585,
+							"y": 306
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:1",
+							"mode": "hard",
+							"x": 584,
+							"y": 307
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:2",
+							"mode": "hard",
+							"x": 584,
+							"y": 537
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:3",
+							"mode": "hard",
+							"x": 585,
+							"y": 538
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:4",
+							"mode": "hard",
+							"x": 875,
+							"y": 538
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:5",
+							"mode": "hard",
+							"x": 876,
+							"y": 537
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:6",
+							"mode": "hard",
+							"x": 876,
+							"y": 307
+						},
+						{
+							"id": "point:dots356Braille:Thin:1:7",
+							"mode": "hard",
+							"x": 875,
+							"y": 306
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Thin:2",
+					"points": [
+						{
+							"id": "point:dots356Braille:Thin:2:0",
+							"mode": "hard",
+							"x": 585,
+							"y": -134
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:1",
+							"mode": "hard",
+							"x": 584,
+							"y": -133
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:2",
+							"mode": "hard",
+							"x": 584,
+							"y": 97
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:3",
+							"mode": "hard",
+							"x": 585,
+							"y": 98
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:4",
+							"mode": "hard",
+							"x": 875,
+							"y": 98
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:5",
+							"mode": "hard",
+							"x": 876,
+							"y": 97
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:6",
+							"mode": "hard",
+							"x": 876,
+							"y": -133
+						},
+						{
+							"id": "point:dots356Braille:Thin:2:7",
+							"mode": "hard",
+							"x": 875,
+							"y": -134
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Thin:3",
+					"points": [
+						{
+							"id": "point:dots356Braille:Thin:3:0",
+							"mode": "hard",
+							"x": 384,
+							"y": -102
+						},
+						{
+							"id": "point:dots356Braille:Thin:3:1",
+							"mode": "hard",
+							"x": 384,
+							"y": 66
+						},
+						{
+							"id": "point:dots356Braille:Thin:3:2",
+							"mode": "hard",
+							"x": 156,
+							"y": 66
+						},
+						{
+							"id": "point:dots356Braille:Thin:3:3",
+							"mode": "hard",
+							"x": 156,
+							"y": -102
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Thin:4",
+					"points": [
+						{
+							"id": "point:dots356Braille:Thin:4:0",
+							"mode": "hard",
+							"x": 844,
+							"y": 338
+						},
+						{
+							"id": "point:dots356Braille:Thin:4:1",
+							"mode": "hard",
+							"x": 844,
+							"y": 506
+						},
+						{
+							"id": "point:dots356Braille:Thin:4:2",
+							"mode": "hard",
+							"x": 616,
+							"y": 506
+						},
+						{
+							"id": "point:dots356Braille:Thin:4:3",
+							"mode": "hard",
+							"x": 616,
+							"y": 338
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Thin:5",
+					"points": [
+						{
+							"id": "point:dots356Braille:Thin:5:0",
+							"mode": "hard",
+							"x": 844,
+							"y": -102
+						},
+						{
+							"id": "point:dots356Braille:Thin:5:1",
+							"mode": "hard",
+							"x": 844,
+							"y": 66
+						},
+						{
+							"id": "point:dots356Braille:Thin:5:2",
+							"mode": "hard",
+							"x": 616,
+							"y": 66
+						},
+						{
+							"id": "point:dots356Braille:Thin:5:3",
+							"mode": "hard",
+							"x": 616,
+							"y": -102
+						}
+					]
+				}
+			],
+			"leftSideBearing": 124,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Middle:0",
+					"points": [
+						{
+							"id": "point:dots356Braille:Middle:0:0",
+							"mode": "hard",
+							"x": 130,
+							"y": -148
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:1",
+							"mode": "hard",
+							"x": 110,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:2",
+							"mode": "hard",
+							"x": 110,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:3",
+							"mode": "hard",
+							"x": 130,
+							"y": 112
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:4",
+							"mode": "hard",
+							"x": 410,
+							"y": 112
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:5",
+							"mode": "hard",
+							"x": 430,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:6",
+							"mode": "hard",
+							"x": 430,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Middle:0:7",
+							"mode": "hard",
+							"x": 410,
+							"y": -148
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Middle:1",
+					"points": [
+						{
+							"id": "point:dots356Braille:Middle:1:0",
+							"mode": "hard",
+							"x": 590,
+							"y": 292
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:1",
+							"mode": "hard",
+							"x": 570,
+							"y": 312
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:2",
+							"mode": "hard",
+							"x": 570,
+							"y": 532
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:3",
+							"mode": "hard",
+							"x": 590,
+							"y": 552
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:4",
+							"mode": "hard",
+							"x": 870,
+							"y": 552
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:5",
+							"mode": "hard",
+							"x": 890,
+							"y": 532
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:6",
+							"mode": "hard",
+							"x": 890,
+							"y": 312
+						},
+						{
+							"id": "point:dots356Braille:Middle:1:7",
+							"mode": "hard",
+							"x": 870,
+							"y": 292
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Middle:2",
+					"points": [
+						{
+							"id": "point:dots356Braille:Middle:2:0",
+							"mode": "hard",
+							"x": 590,
+							"y": -148
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:1",
+							"mode": "hard",
+							"x": 570,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:2",
+							"mode": "hard",
+							"x": 570,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:3",
+							"mode": "hard",
+							"x": 590,
+							"y": 112
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:4",
+							"mode": "hard",
+							"x": 870,
+							"y": 112
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:5",
+							"mode": "hard",
+							"x": 890,
+							"y": 92
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:6",
+							"mode": "hard",
+							"x": 890,
+							"y": -128
+						},
+						{
+							"id": "point:dots356Braille:Middle:2:7",
+							"mode": "hard",
+							"x": 870,
+							"y": -148
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Middle:3",
+					"points": [
+						{
+							"id": "point:dots356Braille:Middle:3:0",
+							"mode": "hard",
+							"x": 271,
+							"y": -19
+						},
+						{
+							"id": "point:dots356Braille:Middle:3:1",
+							"mode": "hard",
+							"x": 271,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Middle:3:2",
+							"mode": "hard",
+							"x": 269,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Middle:3:3",
+							"mode": "hard",
+							"x": 269,
+							"y": -19
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Middle:4",
+					"points": [
+						{
+							"id": "point:dots356Braille:Middle:4:0",
+							"mode": "hard",
+							"x": 731,
+							"y": 421
+						},
+						{
+							"id": "point:dots356Braille:Middle:4:1",
+							"mode": "hard",
+							"x": 731,
+							"y": 423
+						},
+						{
+							"id": "point:dots356Braille:Middle:4:2",
+							"mode": "hard",
+							"x": 729,
+							"y": 423
+						},
+						{
+							"id": "point:dots356Braille:Middle:4:3",
+							"mode": "hard",
+							"x": 729,
+							"y": 421
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:dots356Braille:Middle:5",
+					"points": [
+						{
+							"id": "point:dots356Braille:Middle:5:0",
+							"mode": "hard",
+							"x": 731,
+							"y": -19
+						},
+						{
+							"id": "point:dots356Braille:Middle:5:1",
+							"mode": "hard",
+							"x": 731,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Middle:5:2",
+							"mode": "hard",
+							"x": 729,
+							"y": -17
+						},
+						{
+							"id": "point:dots356Braille:Middle:5:3",
+							"mode": "hard",
+							"x": 729,
+							"y": -19
+						}
+					]
+				}
+			],
+			"leftSideBearing": 110,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "dots356Braille"
+}

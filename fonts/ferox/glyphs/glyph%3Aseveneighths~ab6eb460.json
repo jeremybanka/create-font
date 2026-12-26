@@ -1,0 +1,85 @@
+{
+	"export": false,
+	"id": "glyph:seveneighths",
+	"layers": [
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:seven.numr",
+					"id": "component:seveneighths:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:seveneighths:Black:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:seveneighths:Black:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 104,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:seven.numr",
+					"id": "component:seveneighths:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:seveneighths:Thin:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:seveneighths:Thin:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 139,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 3000,
+			"components": [
+				{
+					"glyphId": "glyph:seven.numr",
+					"id": "component:seveneighths:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:fraction",
+					"id": "component:seveneighths:Middle:1",
+					"x": 1000,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:eight.dnom",
+					"id": "component:seveneighths:Middle:2",
+					"x": 2000,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 118,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "seveneighths"
+}

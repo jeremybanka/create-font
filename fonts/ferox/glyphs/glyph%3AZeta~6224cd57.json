@@ -1,0 +1,39 @@
+{
+	"export": false,
+	"id": "glyph:Zeta",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:Z", "id": "component:Zeta:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:Z", "id": "component:Zeta:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 110,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:Z",
+					"id": "component:Zeta:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 78,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Zeta"
+}

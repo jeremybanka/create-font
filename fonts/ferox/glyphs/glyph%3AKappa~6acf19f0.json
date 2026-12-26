@@ -1,0 +1,44 @@
+{
+	"export": false,
+	"id": "glyph:Kappa",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:K",
+					"id": "component:Kappa:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:K", "id": "component:Kappa:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 155,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:K",
+					"id": "component:Kappa:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 116,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Kappa"
+}

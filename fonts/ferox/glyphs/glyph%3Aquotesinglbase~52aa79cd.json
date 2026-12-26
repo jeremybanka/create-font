@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:quotesinglbase",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quoteright",
+					"id": "component:quotesinglbase:Black:0",
+					"x": 0,
+					"y": -812
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 210,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quoteright",
+					"id": "component:quotesinglbase:Thin:0",
+					"x": 0,
+					"y": -812
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 270,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quoteright",
+					"id": "component:quotesinglbase:Middle:0",
+					"x": 0,
+					"y": -812
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 240,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "quotesinglbase"
+}

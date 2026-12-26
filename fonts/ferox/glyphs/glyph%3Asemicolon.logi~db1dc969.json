@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:semicolon.logi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:comma.logi",
+					"id": "component:semicolon.logi:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:semicolon.logi:Black:1",
+					"x": 0,
+					"y": 658
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 170,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:comma.logi",
+					"id": "component:semicolon.logi:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:semicolon.logi:Thin:1",
+					"x": 0,
+					"y": 658
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 230,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:comma.logi",
+					"id": "component:semicolon.logi:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:period",
+					"id": "component:semicolon.logi:Middle:1",
+					"x": 0,
+					"y": 658
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 200,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "semicolon.logi"
+}

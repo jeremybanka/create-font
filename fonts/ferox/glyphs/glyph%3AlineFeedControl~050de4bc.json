@@ -1,0 +1,820 @@
+{
+	"export": true,
+	"id": "glyph:lineFeedControl",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lineFeedControl:Black:0",
+					"points": [
+						{
+							"id": "point:lineFeedControl:Black:0:0",
+							"mode": "hard",
+							"x": 86,
+							"y": 1195
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:1",
+							"mode": "hard",
+							"x": 104,
+							"y": 1212
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:2",
+							"mode": "hard",
+							"x": 641,
+							"y": 1212
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:3",
+							"mode": "hard",
+							"x": 658,
+							"y": 1195
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:4",
+							"mode": "hard",
+							"x": 658,
+							"y": 768
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:5",
+							"mode": "hard",
+							"x": 699,
+							"y": 727
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:6",
+							"mode": "hard",
+							"x": 897,
+							"y": 727
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:7",
+							"mode": "hard",
+							"x": 914,
+							"y": 710
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:8",
+							"mode": "hard",
+							"x": 914,
+							"y": 558
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:9",
+							"mode": "hard",
+							"x": 897,
+							"y": 540
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:10",
+							"mode": "hard",
+							"x": 482,
+							"y": 540
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:11",
+							"mode": "hard",
+							"x": 342,
+							"y": 680
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:12",
+							"mode": "hard",
+							"x": 342,
+							"y": 1008
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:13",
+							"mode": "hard",
+							"x": 325,
+							"y": 1025
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:14",
+							"mode": "hard",
+							"x": 104,
+							"y": 1025
+						},
+						{
+							"id": "point:lineFeedControl:Black:0:15",
+							"mode": "hard",
+							"x": 86,
+							"y": 1043
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lineFeedControl:Black:1",
+					"points": [
+						{
+							"id": "point:lineFeedControl:Black:1:0",
+							"mode": "hard",
+							"x": 307,
+							"y": -260
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:1",
+							"mode": "hard",
+							"x": 289,
+							"y": -242
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:2",
+							"mode": "hard",
+							"x": 289,
+							"y": 43
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:3",
+							"mode": "hard",
+							"x": 271,
+							"y": 61
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:4",
+							"mode": "hard",
+							"x": 104,
+							"y": 61
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:5",
+							"mode": "hard",
+							"x": 86,
+							"y": 79
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:6",
+							"mode": "hard",
+							"x": 86,
+							"y": 232
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:7",
+							"mode": "hard",
+							"x": 104,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:8",
+							"mode": "hard",
+							"x": 238,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:9",
+							"mode": "hard",
+							"x": 491,
+							"y": 420
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:10",
+							"mode": "hard",
+							"x": 896,
+							"y": 420
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:11",
+							"mode": "hard",
+							"x": 914,
+							"y": 402
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:12",
+							"mode": "hard",
+							"x": 914,
+							"y": 292
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:13",
+							"mode": "hard",
+							"x": 896,
+							"y": 274
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:14",
+							"mode": "hard",
+							"x": 676,
+							"y": 274
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:15",
+							"mode": "hard",
+							"x": 658,
+							"y": 256
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:16",
+							"mode": "hard",
+							"x": 658,
+							"y": 230
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:17",
+							"mode": "hard",
+							"x": 676,
+							"y": 212
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:18",
+							"mode": "hard",
+							"x": 896,
+							"y": 212
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:19",
+							"mode": "hard",
+							"x": 914,
+							"y": 194
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:20",
+							"mode": "hard",
+							"x": 914,
+							"y": 79
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:21",
+							"mode": "hard",
+							"x": 896,
+							"y": 61
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:22",
+							"mode": "hard",
+							"x": 624,
+							"y": 61
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:23",
+							"mode": "hard",
+							"x": 606,
+							"y": 43
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:24",
+							"mode": "hard",
+							"x": 606,
+							"y": -242
+						},
+						{
+							"id": "point:lineFeedControl:Black:1:25",
+							"mode": "hard",
+							"x": 588,
+							"y": -260
+						}
+					]
+				}
+			],
+			"leftSideBearing": 86,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lineFeedControl:Thin:0",
+					"points": [
+						{
+							"id": "point:lineFeedControl:Thin:0:0",
+							"mode": "hard",
+							"x": 97,
+							"y": 1211
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:1",
+							"mode": "hard",
+							"x": 98,
+							"y": 1212
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:2",
+							"mode": "hard",
+							"x": 515,
+							"y": 1212
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:3",
+							"mode": "hard",
+							"x": 516,
+							"y": 1211
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:4",
+							"mode": "hard",
+							"x": 516,
+							"y": 685
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:5",
+							"mode": "hard",
+							"x": 629,
+							"y": 572
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:6",
+							"mode": "hard",
+							"x": 895,
+							"y": 572
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:7",
+							"mode": "hard",
+							"x": 896,
+							"y": 571
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:8",
+							"mode": "hard",
+							"x": 896,
+							"y": 541
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:9",
+							"mode": "hard",
+							"x": 895,
+							"y": 540
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:10",
+							"mode": "hard",
+							"x": 612,
+							"y": 540
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:11",
+							"mode": "hard",
+							"x": 484,
+							"y": 668
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:12",
+							"mode": "hard",
+							"x": 484,
+							"y": 1179
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:13",
+							"mode": "hard",
+							"x": 483,
+							"y": 1180
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:14",
+							"mode": "hard",
+							"x": 98,
+							"y": 1180
+						},
+						{
+							"id": "point:lineFeedControl:Thin:0:15",
+							"mode": "hard",
+							"x": 97,
+							"y": 1181
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lineFeedControl:Thin:1",
+					"points": [
+						{
+							"id": "point:lineFeedControl:Thin:1:0",
+							"mode": "hard",
+							"x": 432,
+							"y": -260
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:1",
+							"mode": "hard",
+							"x": 431,
+							"y": -259
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:2",
+							"mode": "hard",
+							"x": 431,
+							"y": 217
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:3",
+							"mode": "hard",
+							"x": 430,
+							"y": 218
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:4",
+							"mode": "hard",
+							"x": 142,
+							"y": 218
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:5",
+							"mode": "hard",
+							"x": 141,
+							"y": 219
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:6",
+							"mode": "hard",
+							"x": 141,
+							"y": 249
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:7",
+							"mode": "hard",
+							"x": 142,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:8",
+							"mode": "hard",
+							"x": 431,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:9",
+							"mode": "hard",
+							"x": 685,
+							"y": 420
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:10",
+							"mode": "hard",
+							"x": 862,
+							"y": 420
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:11",
+							"mode": "hard",
+							"x": 863,
+							"y": 419
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:12",
+							"mode": "hard",
+							"x": 863,
+							"y": 389
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:13",
+							"mode": "hard",
+							"x": 862,
+							"y": 388
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:14",
+							"mode": "hard",
+							"x": 694,
+							"y": 388
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:15",
+							"mode": "hard",
+							"x": 489,
+							"y": 251
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:16",
+							"mode": "hard",
+							"x": 488,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:17",
+							"mode": "hard",
+							"x": 489,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:18",
+							"mode": "hard",
+							"x": 826,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:19",
+							"mode": "hard",
+							"x": 827,
+							"y": 249
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:20",
+							"mode": "hard",
+							"x": 827,
+							"y": 219
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:21",
+							"mode": "hard",
+							"x": 826,
+							"y": 218
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:22",
+							"mode": "hard",
+							"x": 464,
+							"y": 218
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:23",
+							"mode": "hard",
+							"x": 463,
+							"y": 217
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:24",
+							"mode": "hard",
+							"x": 463,
+							"y": -259
+						},
+						{
+							"id": "point:lineFeedControl:Thin:1:25",
+							"mode": "hard",
+							"x": 462,
+							"y": -260
+						}
+					]
+				}
+			],
+			"leftSideBearing": 97,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lineFeedControl:Middle:0",
+					"points": [
+						{
+							"id": "point:lineFeedControl:Middle:0:0",
+							"mode": "hard",
+							"x": 90,
+							"y": 1200
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:1",
+							"mode": "hard",
+							"x": 102,
+							"y": 1212
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:2",
+							"mode": "hard",
+							"x": 568,
+							"y": 1212
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:3",
+							"mode": "hard",
+							"x": 580,
+							"y": 1200
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:4",
+							"mode": "hard",
+							"x": 580,
+							"y": 747
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:5",
+							"mode": "hard",
+							"x": 649,
+							"y": 678
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:6",
+							"mode": "hard",
+							"x": 891,
+							"y": 678
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:7",
+							"mode": "hard",
+							"x": 903,
+							"y": 666
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:8",
+							"mode": "hard",
+							"x": 903,
+							"y": 552
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:9",
+							"mode": "hard",
+							"x": 891,
+							"y": 540
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:10",
+							"mode": "hard",
+							"x": 560,
+							"y": 540
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:11",
+							"mode": "hard",
+							"x": 420,
+							"y": 680
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:12",
+							"mode": "hard",
+							"x": 420,
+							"y": 1062
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:13",
+							"mode": "hard",
+							"x": 408,
+							"y": 1074
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:14",
+							"mode": "hard",
+							"x": 102,
+							"y": 1074
+						},
+						{
+							"id": "point:lineFeedControl:Middle:0:15",
+							"mode": "hard",
+							"x": 90,
+							"y": 1086
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lineFeedControl:Middle:1",
+					"points": [
+						{
+							"id": "point:lineFeedControl:Middle:1:0",
+							"mode": "hard",
+							"x": 379,
+							"y": -260
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:1",
+							"mode": "hard",
+							"x": 367,
+							"y": -248
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:2",
+							"mode": "hard",
+							"x": 367,
+							"y": 100
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:3",
+							"mode": "hard",
+							"x": 355,
+							"y": 112
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:4",
+							"mode": "hard",
+							"x": 130,
+							"y": 112
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:5",
+							"mode": "hard",
+							"x": 118,
+							"y": 124
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:6",
+							"mode": "hard",
+							"x": 118,
+							"y": 238
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:7",
+							"mode": "hard",
+							"x": 130,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:8",
+							"mode": "hard",
+							"x": 367,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:9",
+							"mode": "hard",
+							"x": 621,
+							"y": 420
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:10",
+							"mode": "hard",
+							"x": 870,
+							"y": 420
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:11",
+							"mode": "hard",
+							"x": 882,
+							"y": 408
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:12",
+							"mode": "hard",
+							"x": 882,
+							"y": 294
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:13",
+							"mode": "hard",
+							"x": 870,
+							"y": 282
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:14",
+							"mode": "hard",
+							"x": 673,
+							"y": 282
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:15",
+							"mode": "hard",
+							"x": 626,
+							"y": 251
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:16",
+							"mode": "hard",
+							"x": 625,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:17",
+							"mode": "hard",
+							"x": 626,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:18",
+							"mode": "hard",
+							"x": 835,
+							"y": 250
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:19",
+							"mode": "hard",
+							"x": 847,
+							"y": 238
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:20",
+							"mode": "hard",
+							"x": 847,
+							"y": 124
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:21",
+							"mode": "hard",
+							"x": 835,
+							"y": 112
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:22",
+							"mode": "hard",
+							"x": 539,
+							"y": 112
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:23",
+							"mode": "hard",
+							"x": 527,
+							"y": 100
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:24",
+							"mode": "hard",
+							"x": 527,
+							"y": -248
+						},
+						{
+							"id": "point:lineFeedControl:Middle:1:25",
+							"mode": "hard",
+							"x": 515,
+							"y": -260
+						}
+					]
+				}
+			],
+			"leftSideBearing": 90,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "lineFeedControl"
+}

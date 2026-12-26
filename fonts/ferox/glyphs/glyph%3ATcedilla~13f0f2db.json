@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Tcedilla",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:T",
+					"id": "component:Tcedilla:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:Tcedilla:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:T",
+					"id": "component:Tcedilla:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:Tcedilla:Thin:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:T",
+					"id": "component:Tcedilla:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:cedillacomb",
+					"id": "component:Tcedilla:Middle:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Tcedilla"
+}

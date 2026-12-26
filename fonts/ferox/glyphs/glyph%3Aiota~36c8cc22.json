@@ -1,0 +1,58 @@
+{
+	"export": false,
+	"id": "glyph:iota",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:iota:Black:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iota:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:iota:Thin:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iota:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 85,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:iota:Middle:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iota:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 62,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "iota"
+}

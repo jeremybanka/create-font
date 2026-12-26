@@ -1,0 +1,49 @@
+{
+	"export": false,
+	"id": "glyph:six.numr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:six.dnom",
+					"id": "component:six.numr:Black:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:six.dnom",
+					"id": "component:six.numr:Thin:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 148,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:six.dnom",
+					"id": "component:six.numr:Middle:0",
+					"x": 0,
+					"y": 402
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 122,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "six.numr"
+}

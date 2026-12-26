@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:colon.num",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:colon",
+					"id": "component:colon.num:Black:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:colon",
+					"id": "component:colon.num:Thin:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:colon",
+					"id": "component:colon.num:Middle:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 320,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "colon.num"
+}

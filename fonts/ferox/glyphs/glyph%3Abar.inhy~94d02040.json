@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:bar.inhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:bar",
+					"id": "component:bar.inhy:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hyphen.half",
+					"id": "component:bar.inhy:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 330,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:bar",
+					"id": "component:bar.inhy:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hyphen.half",
+					"id": "component:bar.inhy:Thin:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 483,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:bar",
+					"id": "component:bar.inhy:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:hyphen.half",
+					"id": "component:bar.inhy:Middle:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 400,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "bar.inhy"
+}

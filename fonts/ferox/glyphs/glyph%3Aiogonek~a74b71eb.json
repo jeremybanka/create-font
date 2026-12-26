@@ -1,0 +1,85 @@
+{
+	"export": true,
+	"id": "glyph:iogonek",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iogonek:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:iogonek:Black:1",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:iogonek:Black:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iogonek:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:iogonek:Thin:1",
+					"x": -119,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:iogonek:Thin:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 85,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:idotless",
+					"id": "component:iogonek:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:iogonek:Middle:1",
+					"x": -44,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:ogonekcomb",
+					"id": "component:iogonek:Middle:2",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 62,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "iogonek"
+}

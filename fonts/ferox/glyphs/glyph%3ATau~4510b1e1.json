@@ -1,0 +1,34 @@
+{
+	"export": false,
+	"id": "glyph:Tau",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:T", "id": "component:Tau:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:T", "id": "component:Tau:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:T", "id": "component:Tau:Middle:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 50,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Tau"
+}

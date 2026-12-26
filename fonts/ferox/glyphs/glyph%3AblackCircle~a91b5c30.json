@@ -1,0 +1,190 @@
+{
+	"export": true,
+	"id": "glyph:blackCircle",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:blackCircle:Black:0",
+					"points": [
+						{
+							"id": "point:blackCircle:Black:0:0",
+							"mode": "hard",
+							"x": 314,
+							"y": -18
+						},
+						{
+							"id": "point:blackCircle:Black:0:1",
+							"mode": "hard",
+							"x": 50,
+							"y": 246
+						},
+						{
+							"id": "point:blackCircle:Black:0:2",
+							"mode": "hard",
+							"x": 50,
+							"y": 618
+						},
+						{
+							"id": "point:blackCircle:Black:0:3",
+							"mode": "hard",
+							"x": 314,
+							"y": 882
+						},
+						{
+							"id": "point:blackCircle:Black:0:4",
+							"mode": "hard",
+							"x": 686,
+							"y": 882
+						},
+						{
+							"id": "point:blackCircle:Black:0:5",
+							"mode": "hard",
+							"x": 950,
+							"y": 618
+						},
+						{
+							"id": "point:blackCircle:Black:0:6",
+							"mode": "hard",
+							"x": 950,
+							"y": 246
+						},
+						{
+							"id": "point:blackCircle:Black:0:7",
+							"mode": "hard",
+							"x": 686,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:blackCircle:Thin:0",
+					"points": [
+						{
+							"id": "point:blackCircle:Thin:0:0",
+							"mode": "hard",
+							"x": 314,
+							"y": -18
+						},
+						{
+							"id": "point:blackCircle:Thin:0:1",
+							"mode": "hard",
+							"x": 50,
+							"y": 246
+						},
+						{
+							"id": "point:blackCircle:Thin:0:2",
+							"mode": "hard",
+							"x": 50,
+							"y": 618
+						},
+						{
+							"id": "point:blackCircle:Thin:0:3",
+							"mode": "hard",
+							"x": 314,
+							"y": 882
+						},
+						{
+							"id": "point:blackCircle:Thin:0:4",
+							"mode": "hard",
+							"x": 686,
+							"y": 882
+						},
+						{
+							"id": "point:blackCircle:Thin:0:5",
+							"mode": "hard",
+							"x": 950,
+							"y": 618
+						},
+						{
+							"id": "point:blackCircle:Thin:0:6",
+							"mode": "hard",
+							"x": 950,
+							"y": 246
+						},
+						{
+							"id": "point:blackCircle:Thin:0:7",
+							"mode": "hard",
+							"x": 686,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:blackCircle:Middle:0",
+					"points": [
+						{
+							"id": "point:blackCircle:Middle:0:0",
+							"mode": "hard",
+							"x": 314,
+							"y": -18
+						},
+						{
+							"id": "point:blackCircle:Middle:0:1",
+							"mode": "hard",
+							"x": 50,
+							"y": 246
+						},
+						{
+							"id": "point:blackCircle:Middle:0:2",
+							"mode": "hard",
+							"x": 50,
+							"y": 618
+						},
+						{
+							"id": "point:blackCircle:Middle:0:3",
+							"mode": "hard",
+							"x": 314,
+							"y": 882
+						},
+						{
+							"id": "point:blackCircle:Middle:0:4",
+							"mode": "hard",
+							"x": 686,
+							"y": 882
+						},
+						{
+							"id": "point:blackCircle:Middle:0:5",
+							"mode": "hard",
+							"x": 950,
+							"y": 618
+						},
+						{
+							"id": "point:blackCircle:Middle:0:6",
+							"mode": "hard",
+							"x": 950,
+							"y": 246
+						},
+						{
+							"id": "point:blackCircle:Middle:0:7",
+							"mode": "hard",
+							"x": 686,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 50,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "blackCircle"
+}

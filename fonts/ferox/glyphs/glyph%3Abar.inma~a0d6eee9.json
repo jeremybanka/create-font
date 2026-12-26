@@ -1,0 +1,226 @@
+{
+	"export": true,
+	"id": "glyph:bar.inma",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bar.inma:Black:0",
+					"points": [
+						{
+							"id": "point:bar.inma:Black:0:0",
+							"mode": "hard",
+							"x": 360,
+							"y": -280
+						},
+						{
+							"id": "point:bar.inma:Black:0:1",
+							"mode": "hard",
+							"x": 330,
+							"y": -250
+						},
+						{
+							"id": "point:bar.inma:Black:0:2",
+							"mode": "hard",
+							"x": 330,
+							"y": 1192
+						},
+						{
+							"id": "point:bar.inma:Black:0:3",
+							"mode": "hard",
+							"x": 360,
+							"y": 1222
+						},
+						{
+							"id": "point:bar.inma:Black:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1222
+						},
+						{
+							"id": "point:bar.inma:Black:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 912
+						},
+						{
+							"id": "point:bar.inma:Black:0:6",
+							"mode": "hard",
+							"x": 700,
+							"y": 912
+						},
+						{
+							"id": "point:bar.inma:Black:0:7",
+							"mode": "hard",
+							"x": 670,
+							"y": 882
+						},
+						{
+							"id": "point:bar.inma:Black:0:8",
+							"mode": "hard",
+							"x": 670,
+							"y": -250
+						},
+						{
+							"id": "point:bar.inma:Black:0:9",
+							"mode": "hard",
+							"x": 640,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": 330,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bar.inma:Thin:0",
+					"points": [
+						{
+							"id": "point:bar.inma:Thin:0:0",
+							"mode": "hard",
+							"x": 485,
+							"y": -280
+						},
+						{
+							"id": "point:bar.inma:Thin:0:1",
+							"mode": "hard",
+							"x": 484,
+							"y": -279
+						},
+						{
+							"id": "point:bar.inma:Thin:0:2",
+							"mode": "hard",
+							"x": 484,
+							"y": 1221
+						},
+						{
+							"id": "point:bar.inma:Thin:0:3",
+							"mode": "hard",
+							"x": 485,
+							"y": 1222
+						},
+						{
+							"id": "point:bar.inma:Thin:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1222
+						},
+						{
+							"id": "point:bar.inma:Thin:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1190
+						},
+						{
+							"id": "point:bar.inma:Thin:0:6",
+							"mode": "hard",
+							"x": 517,
+							"y": 1190
+						},
+						{
+							"id": "point:bar.inma:Thin:0:7",
+							"mode": "hard",
+							"x": 516,
+							"y": 1189
+						},
+						{
+							"id": "point:bar.inma:Thin:0:8",
+							"mode": "hard",
+							"x": 516,
+							"y": -279
+						},
+						{
+							"id": "point:bar.inma:Thin:0:9",
+							"mode": "hard",
+							"x": 515,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": 484,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:bar.inma:Middle:0",
+					"points": [
+						{
+							"id": "point:bar.inma:Middle:0:0",
+							"mode": "hard",
+							"x": 420,
+							"y": -280
+						},
+						{
+							"id": "point:bar.inma:Middle:0:1",
+							"mode": "hard",
+							"x": 400,
+							"y": -260
+						},
+						{
+							"id": "point:bar.inma:Middle:0:2",
+							"mode": "hard",
+							"x": 400,
+							"y": 1202
+						},
+						{
+							"id": "point:bar.inma:Middle:0:3",
+							"mode": "hard",
+							"x": 420,
+							"y": 1222
+						},
+						{
+							"id": "point:bar.inma:Middle:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1222
+						},
+						{
+							"id": "point:bar.inma:Middle:0:5",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1050
+						},
+						{
+							"id": "point:bar.inma:Middle:0:6",
+							"mode": "hard",
+							"x": 620,
+							"y": 1050
+						},
+						{
+							"id": "point:bar.inma:Middle:0:7",
+							"mode": "hard",
+							"x": 600,
+							"y": 1030
+						},
+						{
+							"id": "point:bar.inma:Middle:0:8",
+							"mode": "hard",
+							"x": 600,
+							"y": -260
+						},
+						{
+							"id": "point:bar.inma:Middle:0:9",
+							"mode": "hard",
+							"x": 580,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": 400,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "bar.inma"
+}

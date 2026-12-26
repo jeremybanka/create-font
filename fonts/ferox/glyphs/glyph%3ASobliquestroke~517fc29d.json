@@ -1,0 +1,256 @@
+{
+	"export": true,
+	"id": "glyph:Sobliquestroke",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Sobliquestroke:Black:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:Sobliquestroke:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 1040
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:S",
+					"id": "component:Sobliquestroke:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Sobliquestroke:Black:0",
+					"points": [
+						{
+							"id": "point:Sobliquestroke:Black:0:0",
+							"mode": "hard",
+							"x": 190,
+							"y": -140
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:1",
+							"mode": "hard",
+							"x": 170,
+							"y": -112
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:2",
+							"mode": "hard",
+							"x": 610,
+							"y": 1152
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:3",
+							"mode": "hard",
+							"x": 650,
+							"y": 1180
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:4",
+							"mode": "hard",
+							"x": 860,
+							"y": 1180
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:5",
+							"mode": "hard",
+							"x": 880,
+							"y": 1152
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:6",
+							"mode": "hard",
+							"x": 440,
+							"y": -112
+						},
+						{
+							"id": "point:Sobliquestroke:Black:0:7",
+							"mode": "hard",
+							"x": 400,
+							"y": -140
+						}
+					]
+				}
+			],
+			"leftSideBearing": 40,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Sobliquestroke:Thin:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:Sobliquestroke:Thin:top",
+					"name": "top",
+					"x": 500,
+					"y": 1040
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:S",
+					"id": "component:Sobliquestroke:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Sobliquestroke:Thin:0",
+					"points": [
+						{
+							"id": "point:Sobliquestroke:Thin:0:0",
+							"mode": "hard",
+							"x": 278,
+							"y": -140
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:1",
+							"mode": "hard",
+							"x": 277,
+							"y": -139
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:2",
+							"mode": "hard",
+							"x": 737,
+							"y": 1179
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:3",
+							"mode": "hard",
+							"x": 738,
+							"y": 1180
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:4",
+							"mode": "hard",
+							"x": 772,
+							"y": 1180
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:5",
+							"mode": "hard",
+							"x": 773,
+							"y": 1179
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:6",
+							"mode": "hard",
+							"x": 313,
+							"y": -139
+						},
+						{
+							"id": "point:Sobliquestroke:Thin:0:7",
+							"mode": "hard",
+							"x": 312,
+							"y": -140
+						}
+					]
+				}
+			],
+			"leftSideBearing": 105,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Sobliquestroke:Middle:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{
+					"id": "anchor:Sobliquestroke:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 1040
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:S",
+					"id": "component:Sobliquestroke:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:Sobliquestroke:Middle:0",
+					"points": [
+						{
+							"id": "point:Sobliquestroke:Middle:0:0",
+							"mode": "hard",
+							"x": 211,
+							"y": -140
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:1",
+							"mode": "hard",
+							"x": 197,
+							"y": -121
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:2",
+							"mode": "hard",
+							"x": 644,
+							"y": 1161
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:3",
+							"mode": "hard",
+							"x": 671,
+							"y": 1180
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:4",
+							"mode": "hard",
+							"x": 839,
+							"y": 1180
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:5",
+							"mode": "hard",
+							"x": 853,
+							"y": 1161
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:6",
+							"mode": "hard",
+							"x": 406,
+							"y": -121
+						},
+						{
+							"id": "point:Sobliquestroke:Middle:0:7",
+							"mode": "hard",
+							"x": 379,
+							"y": -140
+						}
+					]
+				}
+			],
+			"leftSideBearing": 74,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Sobliquestroke"
+}

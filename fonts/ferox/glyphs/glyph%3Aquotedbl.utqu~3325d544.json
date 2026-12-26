@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:quotedbl.utqu",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quotedbl",
+					"id": "component:quotedbl.utqu:Black:0",
+					"x": -40,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quotedbl",
+					"id": "component:quotedbl.utqu:Thin:0",
+					"x": -40,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 254,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:quotedbl",
+					"id": "component:quotedbl.utqu:Middle:0",
+					"x": -40,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 120,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "quotedbl.utqu"
+}

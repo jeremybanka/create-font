@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:jacute.loclNLD",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:jdotless",
+					"id": "component:jacute.loclNLD:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:jacute.loclNLD:Black:1",
+					"x": 130,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 95,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:jdotless",
+					"id": "component:jacute.loclNLD:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:jacute.loclNLD:Thin:1",
+					"x": 130,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:jdotless",
+					"id": "component:jacute.loclNLD:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:acutecomb",
+					"id": "component:jacute.loclNLD:Middle:1",
+					"x": 130,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 96,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "jacute.loclNLD"
+}

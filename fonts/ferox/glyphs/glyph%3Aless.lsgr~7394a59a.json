@@ -1,0 +1,226 @@
+{
+	"export": true,
+	"id": "glyph:less.lsgr",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:less.lsgr:Black:0",
+					"points": [
+						{
+							"id": "point:less.lsgr:Black:0:0",
+							"mode": "hard",
+							"x": 1010,
+							"y": 734
+						},
+						{
+							"id": "point:less.lsgr:Black:0:1",
+							"mode": "hard",
+							"x": 550,
+							"y": 464
+						},
+						{
+							"id": "point:less.lsgr:Black:0:2",
+							"mode": "hard",
+							"x": 550,
+							"y": 400
+						},
+						{
+							"id": "point:less.lsgr:Black:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 130
+						},
+						{
+							"id": "point:less.lsgr:Black:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": -208
+						},
+						{
+							"id": "point:less.lsgr:Black:0:5",
+							"mode": "hard",
+							"x": 910,
+							"y": -208
+						},
+						{
+							"id": "point:less.lsgr:Black:0:6",
+							"mode": "hard",
+							"x": 30,
+							"y": 374
+						},
+						{
+							"id": "point:less.lsgr:Black:0:7",
+							"mode": "hard",
+							"x": 30,
+							"y": 490
+						},
+						{
+							"id": "point:less.lsgr:Black:0:8",
+							"mode": "hard",
+							"x": 910,
+							"y": 1072
+						},
+						{
+							"id": "point:less.lsgr:Black:0:9",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1072
+						}
+					]
+				}
+			],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:less.lsgr:Thin:0",
+					"points": [
+						{
+							"id": "point:less.lsgr:Thin:0:0",
+							"mode": "hard",
+							"x": 1010,
+							"y": 992
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:1",
+							"mode": "hard",
+							"x": 159,
+							"y": 448
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:2",
+							"mode": "hard",
+							"x": 159,
+							"y": 416
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": -128
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": -165
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:5",
+							"mode": "hard",
+							"x": 1009,
+							"y": -165
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:6",
+							"mode": "hard",
+							"x": 100,
+							"y": 416
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:7",
+							"mode": "hard",
+							"x": 100,
+							"y": 448
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:8",
+							"mode": "hard",
+							"x": 1009,
+							"y": 1029
+						},
+						{
+							"id": "point:less.lsgr:Thin:0:9",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1029
+						}
+					]
+				}
+			],
+			"leftSideBearing": 100,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:less.lsgr:Middle:0",
+					"points": [
+						{
+							"id": "point:less.lsgr:Middle:0:0",
+							"mode": "hard",
+							"x": 1010,
+							"y": 851
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:1",
+							"mode": "hard",
+							"x": 418,
+							"y": 472
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:2",
+							"mode": "hard",
+							"x": 418,
+							"y": 392
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 13
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:4",
+							"mode": "hard",
+							"x": 1010,
+							"y": -211
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:5",
+							"mode": "hard",
+							"x": 1009,
+							"y": -211
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:6",
+							"mode": "hard",
+							"x": 66,
+							"y": 392
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:7",
+							"mode": "hard",
+							"x": 66,
+							"y": 472
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:8",
+							"mode": "hard",
+							"x": 1009,
+							"y": 1075
+						},
+						{
+							"id": "point:less.lsgr:Middle:0:9",
+							"mode": "hard",
+							"x": 1010,
+							"y": 1075
+						}
+					]
+				}
+			],
+			"leftSideBearing": 66,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "less.lsgr"
+}

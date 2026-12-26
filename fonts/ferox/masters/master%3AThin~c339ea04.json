@@ -1,0 +1,25 @@
+{
+	"id": "master:Thin",
+	"kind": "source",
+	"location": {
+		"axis:wght": 100
+	},
+	"name": "Thin",
+	"stemWidths": {
+		"horizontal": [
+			32
+		],
+		"vertical": [
+			32
+		]
+	},
+	"support": {
+		"kind": "intermediate",
+		"start": {
+			"axis:wght": 100
+		},
+		"end": {
+			"axis:wght": 650
+		}
+	}
+}

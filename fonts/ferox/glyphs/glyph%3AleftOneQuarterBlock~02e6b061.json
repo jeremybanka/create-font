@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:leftOneQuarterBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:leftOneQuarterBlock:Black:0",
+					"points": [
+						{
+							"id": "point:leftOneQuarterBlock:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Black:0:1",
+							"mode": "hard",
+							"x": 250,
+							"y": -448
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Black:0:2",
+							"mode": "hard",
+							"x": 250,
+							"y": 1552
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Black:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:leftOneQuarterBlock:Thin:0",
+					"points": [
+						{
+							"id": "point:leftOneQuarterBlock:Thin:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Thin:0:1",
+							"mode": "hard",
+							"x": 250,
+							"y": -448
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Thin:0:2",
+							"mode": "hard",
+							"x": 250,
+							"y": 1552
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Thin:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:leftOneQuarterBlock:Middle:0",
+					"points": [
+						{
+							"id": "point:leftOneQuarterBlock:Middle:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Middle:0:1",
+							"mode": "hard",
+							"x": 250,
+							"y": -448
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Middle:0:2",
+							"mode": "hard",
+							"x": 250,
+							"y": 1552
+						},
+						{
+							"id": "point:leftOneQuarterBlock:Middle:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 1552
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "leftOneQuarterBlock"
+}

@@ -1,0 +1,154 @@
+{
+	"export": false,
+	"id": "glyph:fraction",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:Black:0",
+					"points": [
+						{
+							"id": "point:fraction:Black:0:0",
+							"mode": "hard",
+							"x": -150,
+							"y": -280
+						},
+						{
+							"id": "point:fraction:Black:0:1",
+							"mode": "hard",
+							"x": -163,
+							"y": -255
+						},
+						{
+							"id": "point:fraction:Black:0:2",
+							"mode": "hard",
+							"x": 770,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Black:0:3",
+							"mode": "hard",
+							"x": 1150,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Black:0:4",
+							"mode": "hard",
+							"x": 1163,
+							"y": 1127
+						},
+						{
+							"id": "point:fraction:Black:0:5",
+							"mode": "hard",
+							"x": 230,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": -163,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:Thin:0",
+					"points": [
+						{
+							"id": "point:fraction:Thin:0:0",
+							"mode": "hard",
+							"x": 5,
+							"y": -280
+						},
+						{
+							"id": "point:fraction:Thin:0:1",
+							"mode": "hard",
+							"x": 5,
+							"y": -279
+						},
+						{
+							"id": "point:fraction:Thin:0:2",
+							"mode": "hard",
+							"x": 954,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Thin:0:3",
+							"mode": "hard",
+							"x": 995,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Thin:0:4",
+							"mode": "hard",
+							"x": 995,
+							"y": 1151
+						},
+						{
+							"id": "point:fraction:Thin:0:5",
+							"mode": "hard",
+							"x": 46,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": 5,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:fraction:Middle:0",
+					"points": [
+						{
+							"id": "point:fraction:Middle:0:0",
+							"mode": "hard",
+							"x": -71,
+							"y": -280
+						},
+						{
+							"id": "point:fraction:Middle:0:1",
+							"mode": "hard",
+							"x": -80,
+							"y": -263
+						},
+						{
+							"id": "point:fraction:Middle:0:2",
+							"mode": "hard",
+							"x": 859,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Middle:0:3",
+							"mode": "hard",
+							"x": 1071,
+							"y": 1152
+						},
+						{
+							"id": "point:fraction:Middle:0:4",
+							"mode": "hard",
+							"x": 1080,
+							"y": 1135
+						},
+						{
+							"id": "point:fraction:Middle:0:5",
+							"mode": "hard",
+							"x": 141,
+							"y": -280
+						}
+					]
+				}
+			],
+			"leftSideBearing": -80,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "fraction"
+}

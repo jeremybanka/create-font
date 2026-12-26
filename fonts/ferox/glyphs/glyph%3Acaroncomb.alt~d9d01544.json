@@ -1,0 +1,215 @@
+{
+	"category": "nonspacing-mark",
+	"export": false,
+	"id": "glyph:caroncomb.alt",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb.alt:Black:_topright",
+					"name": "_topright",
+					"x": 1000,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb.alt:Black:0",
+					"points": [
+						{
+							"id": "point:caroncomb.alt:Black:0:0",
+							"mode": "hard",
+							"x": 780,
+							"y": 760
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:1",
+							"mode": "hard",
+							"x": 750,
+							"y": 790
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:2",
+							"mode": "hard",
+							"x": 750,
+							"y": 1122
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:3",
+							"mode": "hard",
+							"x": 780,
+							"y": 1152
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:4",
+							"mode": "hard",
+							"x": 950,
+							"y": 1152
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:5",
+							"mode": "hard",
+							"x": 980,
+							"y": 1122
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:6",
+							"mode": "hard",
+							"x": 980,
+							"y": 790
+						},
+						{
+							"id": "point:caroncomb.alt:Black:0:7",
+							"mode": "hard",
+							"x": 950,
+							"y": 760
+						}
+					]
+				}
+			],
+			"leftSideBearing": 750,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb.alt:Thin:_topright",
+					"name": "_topright",
+					"x": 1000,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb.alt:Thin:0",
+					"points": [
+						{
+							"id": "point:caroncomb.alt:Thin:0:0",
+							"mode": "hard",
+							"x": 850,
+							"y": 760
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:1",
+							"mode": "hard",
+							"x": 849,
+							"y": 761
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:2",
+							"mode": "hard",
+							"x": 849,
+							"y": 1151
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:3",
+							"mode": "hard",
+							"x": 850,
+							"y": 1152
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:4",
+							"mode": "hard",
+							"x": 880,
+							"y": 1152
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:5",
+							"mode": "hard",
+							"x": 881,
+							"y": 1151
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:6",
+							"mode": "hard",
+							"x": 881,
+							"y": 761
+						},
+						{
+							"id": "point:caroncomb.alt:Thin:0:7",
+							"mode": "hard",
+							"x": 880,
+							"y": 760
+						}
+					]
+				}
+			],
+			"leftSideBearing": 849,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb.alt:Middle:_topright",
+					"name": "_topright",
+					"x": 1000,
+					"y": 1152
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb.alt:Middle:0",
+					"points": [
+						{
+							"id": "point:caroncomb.alt:Middle:0:0",
+							"mode": "hard",
+							"x": 785,
+							"y": 760
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:1",
+							"mode": "hard",
+							"x": 765,
+							"y": 780
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:2",
+							"mode": "hard",
+							"x": 765,
+							"y": 1132
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:3",
+							"mode": "hard",
+							"x": 785,
+							"y": 1152
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:4",
+							"mode": "hard",
+							"x": 945,
+							"y": 1152
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:5",
+							"mode": "hard",
+							"x": 965,
+							"y": 1132
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:6",
+							"mode": "hard",
+							"x": 965,
+							"y": 780
+						},
+						{
+							"id": "point:caroncomb.alt:Middle:0:7",
+							"mode": "hard",
+							"x": 945,
+							"y": 760
+						}
+					]
+				}
+			],
+			"leftSideBearing": 765,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "caroncomb.alt"
+}
