@@ -349,3 +349,16 @@ with a middle master at 400.
 Dots are hollow in the light weights, as in Theia. The solid shapes, box drawing and
 pictures stay the same, and the walls of `□`, `○` and `◇` get as thin as Theia's.
 `study-glyphs.png` shows a selection from 100 to 900.
+
+## A lowercase in a square
+
+`square.ts` is a separate draft, and no part of Ferox uses it. Every black
+lowercase letter fills a box as wide and as tall as the x-height, 864 units.
+
+- `b`, `d`, `h`, `p` and `q` keep a full-height stem next to a bowl or shoulder
+  that is 640 tall.
+- `f`, `g`, `t` and `y` have their bars closer together, and the dots of `i` and
+  `j` are inside the box.
+- `g` looks like `e` at small sizes. The file has three other shapes for it.
+
+`study-square.png` compares it with Ferox and shows the options for `g`.
