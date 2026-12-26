@@ -299,7 +299,8 @@ units (`NUDGES` in `ferox/shapes.ts`) because they looked off center.
 
 ## Lighter masters
 
-`masters.ts` draws the lowercase and the period at 100 and 650. Each corner belongs to a corner of
+`masters.ts` draws the lowercase and the period at 100 and 650, and
+`masters-capitals.ts` the capitals and numbers. Each corner belongs to a corner of
 the black letter, so the three weights interpolate, and no edge turns on the way.
 `study-lowercase.png` shows the letters next to Theia's and `study-blocks.png`
 blocks of text. `study-skeletons.png` compares this with a middle master at 400.
@@ -317,6 +318,15 @@ blocks of text. `study-skeletons.png` compares this with a middle master at 400.
   The dots of `i` and `j` are flush with the right side of the stem.
 - At 100, sidebearings are close to Theia's, except where the skeletons differ: `v`
   and `y` are upright and narrower, and `j` and `x` are wider.
+
+The capitals and numbers follow the same rules (`study-light-capitals.png`,
+`study-light-numbers.png` and `study-light-text.png`):
+
+- `N` has black's steep diagonal between a short bar at the top and one at the bottom,
+  and `X`, `Y` and `Z` have 45 degree diagonals that end in upright strokes.
+- In black, the bar of `G` fills the corner under it and the flag of `1` has a flat
+  underside. Both open up in the lighter weights.
+- The dot of `0` opens like that of `i`.
 
 `study-light1.png` and `study-weights1.png` are earlier sketches of "handgloves",
 with a middle master at 400. The masters are not part of Ferox yet.

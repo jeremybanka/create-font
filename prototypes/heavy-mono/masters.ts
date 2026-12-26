@@ -14,13 +14,14 @@
  *
  *     node prototypes/heavy-mono/masters.ts > masters.json
  */
+import { capitals, FOLDS as MORE, sides } from "./masters-capitals.ts"
 import { glyphs } from "./ferox/glyphs.ts"
 import { drawn } from "./ferox/shapes.ts"
 import { corner, cuts, type Point, type Vertex } from "./geometry.ts"
 
 /** A corner with its cut, or both points of the corner. */
-type Light = Vertex | readonly [Point, Point]
-type Letter = Readonly<{
+export type Light = Vertex | readonly [Point, Point]
+export type Letter = Readonly<{
 	parts: readonly (readonly Light[])[]
 	holes?: readonly (readonly Light[])[]
 }>
@@ -161,8 +162,8 @@ export const WEIGHTS: Readonly<Record<100 | 650, Weight>> = {
  * heavier, and one with a lot 5% lighter, so that a block of text has one grey.
  */
 const HEFT = { sparse: 1.04, dense: 0.95 }
-const SPARSE = "cfilrtv"
-const DENSE = "abdegpqsyz"
+const SPARSE = "cfilrtvCFIJLTVY17"
+const DENSE = "abdegpqsyzABEGNQRS02345689"
 function weigh(weight: Weight, letter: string): Weight {
 	const heft = SPARSE.includes(letter)
 		? HEFT.sparse
@@ -201,7 +202,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 	const gap = low - h
 	/** The outer edges of a letter. */
 	const edges = (letter: string) => {
-		const [left, right] = weight.sides[letter]!
+		const [left, right] = (weight.sides[letter] ?? sides(weight)[letter])!
 		return [left, 1000 - right] as const
 	}
 	const mirror = (outline: readonly Light[]): Light[] =>
@@ -558,29 +559,31 @@ export function draw(weight: Weight): Record<string, Letter> {
 		}
 	}
 
-	function m(): Letter {
-		const [l, r] = edges("m")
-		const { dense: v, divot } = weight
+	function m(letter = "m", top = X, leg = 160): Letter {
+		const [l, r] = edges(letter)
+		const { dense: v } = weight
+		// black's is 100 deep in `m` and 160 in `M`
+		const divot = weight.divot + (top === X ? 0 : 45)
 		const [from, to] = [500 - v / 2, 500 + v / 2]
 		const under = divot + cover(v, v) - 1.5 * v
 		return {
 			parts: [
 				[
 					[l, 0],
-					[l, X],
-					[500 - divot, X, 0],
-					[500, X - divot, 0],
-					[500, X - divot, 0],
-					[500 + divot, X, 0],
-					[r, X],
+					[l, top],
+					[500 - divot, top, 0],
+					[500, top - divot, 0],
+					[500, top - divot, 0],
+					[500 + divot, top, 0],
+					[r, top],
 					[r, 0],
 					[r - v, 0],
-					[r - v, X - v],
-					[to, X - v, under],
-					[to, 160],
-					[from, 160],
-					[from, X - v, under],
-					[l + v, X - v],
+					[r - v, top - v],
+					[to, top - v, under],
+					[to, leg],
+					[from, leg],
+					[from, top - v, under],
+					[l + v, top - v],
 					[l + v, 0],
 				],
 			],
@@ -742,43 +745,43 @@ export function draw(weight: Weight): Record<string, Letter> {
 	}
 
 	/** The long diagonal tells it from `u`. */
-	function vee(): Letter {
-		const [l, r] = edges("v")
-		const { slant } = weight
+	function vee(letter = "v", top = X): Letter {
+		const [l, r] = edges(letter)
+		const slant = weight.slant + (top === X ? 0 : 110)
 		return {
 			parts: [
 				[
 					[l, 0],
-					[l, X],
-					[l + v, X],
+					[l, top],
+					[l + v, top],
 					[l + v, h],
 					[r - v, h, inside(slant)],
-					[r - v, X],
-					[r, X],
+					[r - v, top],
+					[r, top],
 					[r, 0, slant],
 				],
 			],
 		}
 	}
 
-	function w(): Letter {
-		const [l, r] = edges("w")
+	function w(letter = "w", top = X): Letter {
+		const [l, r] = edges(letter)
 		const { dense: v, wedge } = weight
 		const middle = Math.round((l + r) / 2)
 		return {
 			parts: [
 				[
 					[l, 0],
-					[l, X],
-					[l + v, X],
+					[l, top],
+					[l + v, top],
 					[l + v, v],
 					[middle - v / 2, v],
-					[middle - v / 2, X],
-					[middle + v / 2, X],
+					[middle - v / 2, top],
+					[middle + v / 2, top],
 					[middle + v / 2, v],
 					[r - v, v, fit(wedge + cover(v, v) - 2 * v, (r - l - 3 * v) / 2)],
-					[r - v, X],
-					[r, X],
+					[r - v, top],
+					[r, top],
 					[r, 0, wedge],
 				],
 			],
@@ -912,6 +915,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 		y: y(),
 		z: z(),
 		".": period(),
+		...capitals(weight, { across, inside, fit, v: vee, w, m, dot }),
 	}
 }
 
@@ -933,7 +937,7 @@ const FOLDS: Readonly<Record<string, readonly [number, Vertex][]>> = {
 	y: [[15, [582, 54, 0]]],
 }
 function unfold(character: string, outline: readonly Vertex[]) {
-	const folds = FOLDS[character] ?? []
+	const folds = FOLDS[character] ?? MORE[character] ?? []
 	return outline.flatMap((vertex, index) => [
 		...folds.filter(([at]) => at === index).map(([, point]) => point),
 		vertex,
@@ -956,10 +960,19 @@ function heavy(character: string) {
 		return { parts, holes: parts.map(closed) }
 	}
 	if (character !== "i" && character !== "j") {
-		const { parts = [], holes } = glyphs[character] ?? drawn(character)
+		const {
+			parts = [],
+			holes = [],
+			...rest
+		} = glyphs[character] ?? drawn(character)
+		// only the zero has a shape inside its counter
+		const islands = ("islands" in rest && rest.islands) || []
 		return {
-			parts: parts.map((outline) => unfold(character, outline)),
-			holes,
+			parts: [
+				...parts.map((outline) => unfold(character, outline)),
+				...islands,
+			],
+			holes: [...holes, ...islands.map(closed)],
 		}
 	}
 	const shift = character === "j" ? 195 : 0
