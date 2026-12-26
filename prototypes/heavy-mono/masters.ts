@@ -855,34 +855,35 @@ export function draw(weight: Weight): Record<string, Letter> {
 	 * Three bars, like black: a short stem and a short diagonal take the top bar to
 	 * the crossbar, which goes on to both sides, and the same turned for the bottom.
 	 */
-	function z(): Letter {
-		const [l, r] = edges("z")
+	function z(letter = "z", top = X): Letter {
+		const [l, r] = edges(letter)
+		const high = (top + h) / 2
 		// the inside of the diagonal, from the crossbar to the stem or the top bar
 		const from = r - drop - across
-		const rise = Math.min(r - v - from, X - h - high)
+		const rise = Math.min(r - v - from, top - h - high)
 		const half: Light[] = [
 			[l, high],
 			[
 				[from, high],
 				[from + rise, high + rise],
 			],
-			[from + rise, X - h, 0],
-			[l, X - h],
-			[l, X],
-			[r, X],
+			[from + rise, top - h, 0],
+			[l, top - h],
+			[l, top],
+			[r, top],
 			[r, high + drop, 0],
 			[r - drop, high, 0],
 			[r - drop, high, 0],
 			[r, high],
 		]
-		const turn = ([x, y]: Point): Point => [1000 - x, X - y]
+		const turn = ([x, y]: Point): Point => [1000 - x, top - y]
 		const turned = half.map((at): Light => {
 			if (typeof at[0] !== "number") {
 				const [one, two] = at as readonly [Point, Point]
 				return [turn(one), turn(two)]
 			}
 			const [x, y, cut] = at as Vertex
-			return cut === undefined ? [1000 - x, X - y] : [1000 - x, X - y, cut]
+			return cut === undefined ? [1000 - x, top - y] : [1000 - x, top - y, cut]
 		})
 		return { parts: [[...half, ...turned]] }
 	}
@@ -915,7 +916,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 		y: y(),
 		z: z(),
 		".": period(),
-		...capitals(weight, { across, inside, fit, v: vee, w, m, dot }),
+		...capitals(weight, { across, inside, fit, v: vee, w, m, z, dot }),
 	}
 }
 

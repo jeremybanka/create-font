@@ -323,7 +323,8 @@ The capitals and numbers follow the same rules (`study-light-capitals.png`,
 `study-light-numbers.png` and `study-light-text.png`):
 
 - `N` has black's steep diagonal between a short bar at the top and one at the bottom,
-  and `X`, `Y` and `Z` have 45 degree diagonals that end in upright strokes.
+  and `X` and `Y` have 45 degree diagonals that end in upright strokes.
+- `Z` is `z` at the height of the capitals, with the same three bars.
 - In black, the bar of `G` fills the corner under it and the flag of `1` has a flat
   underside. Both open up in the lighter weights.
 - The dot of `0` opens like that of `i`.

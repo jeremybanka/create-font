@@ -98,6 +98,7 @@ export interface Pen {
 	readonly v: (letter: string, top: number) => Letter
 	readonly w: (letter: string, top: number) => Letter
 	readonly m: (letter: string, top: number, leg: number) => Letter
+	readonly z: (letter: string, top: number) => Letter
 	readonly dot: (
 		center: number,
 		bottom: number,
@@ -124,10 +125,6 @@ export const FOLDS: Readonly<Record<string, readonly [number, Vertex][]>> = {
 		[9, [740, 1040, 0]],
 		[16, [740, 0, 0]],
 		[19, [260, 0, 0]],
-	],
-	Z: [
-		[3, [518, 298, 0]],
-		[8, [482, 742, 0]],
 	],
 	1: [[4, [321, 600, 0]]],
 }
@@ -727,42 +724,6 @@ export function capitals(weight: Weight, pen: Pen): Record<string, Letter> {
 		}
 	}
 
-	/** The diagonal goes from a short stem on the right to one on the left. */
-	function Z(): Letter {
-		const [l, r] = edges("Z")
-		const below = 20 - across / 2
-		const above = 20 + across / 2
-		// where the insides of the diagonal end, at a stem or at a bar
-		const x = Math.min(r - v, TOP - h - above)
-		const half: Light[] = [
-			[l, TOP],
-			[r, TOP],
-			[r, r + below, 0],
-			[1000 - x, 1000 - x + below, 0],
-			[
-				[1000 - x, h],
-				[1000 - x, h],
-			],
-		]
-		return {
-			parts: [
-				[
-					...half,
-					[r, h],
-					[r, 0],
-					[l, 0],
-					[l, l + above, 0],
-					[x, x + above, 0],
-					[
-						[x, TOP - h],
-						[x, TOP - h],
-					],
-					[l, TOP - h],
-				],
-			],
-		}
-	}
-
 	/** Black's flag has a flat underside, which shrinks to nothing. */
 	function one(): Letter {
 		const [l, r] = edges("1")
@@ -1041,7 +1002,7 @@ export function capitals(weight: Weight, pen: Pen): Record<string, Letter> {
 		W: pen.w("W", TOP),
 		X: X(),
 		Y: Y(),
-		Z: Z(),
+		Z: pen.z("Z", TOP),
 		0: zero(),
 		1: one(),
 		2: two(),
