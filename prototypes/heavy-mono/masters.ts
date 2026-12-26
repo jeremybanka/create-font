@@ -475,7 +475,9 @@ export function draw(weight: Weight): Record<string, Letter> {
 			hole: weight.hollow ? box(width / 2 - v, height / 2 - h) : box(0, 0),
 		}
 	}
-	const dotted = (letter: Letter, center: number): Letter => {
+	/** The dot is flush with the right side of the stem. */
+	const dotted = (letter: Letter, right: number): Letter => {
+		const center = right - weight.tittle[0] / 2
 		const { part, hole } = dot(center, DOT, weight.tittle)
 		return { parts: [...letter.parts, part], holes: [hole] }
 	}
@@ -516,7 +518,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 					],
 				],
 			},
-			from + v / 2,
+			to,
 		)
 	}
 
@@ -891,7 +893,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 		f: f(),
 		g: g(),
 		h: arch("h", TOP),
-		i: dotted(hook("i", X), 500),
+		i: dotted(hook("i", X), 500 + v / 2),
 		j: j(),
 		k: k(),
 		l: hook("l", TOP),

@@ -314,6 +314,7 @@ blocks of text. `study-skeletons.png` compares this with a middle master at 400.
 - The dots of `i` and `j` and the period stay nearly as big as black's. From 650 down
   a hole opens in them, as in Theia (`study-dots.png`). In 650 and black it is there
   with no size, and a font tool that drops repeated points breaks the interpolation.
+  The dots of `i` and `j` are flush with the right side of the stem.
 - At 100, sidebearings are close to Theia's, except where the skeletons differ: `v`
   and `y` are upright and narrower, and `j` and `x` are wider.
 
