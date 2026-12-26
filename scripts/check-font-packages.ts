@@ -84,11 +84,7 @@ try {
 				assert(os2)
 				assert.equal(
 					os2.readUInt16BE(4),
-					// A font with one weight hides its axis and states it in the CSS.
-					Math.round(
-						instance.coordinates.wght ??
-							Number(/font-weight: (\d+);/.exec(rules[index]!)?.[1]),
-					),
+					Math.round(instance.coordinates.wght),
 					file,
 				)
 				assert.equal(
