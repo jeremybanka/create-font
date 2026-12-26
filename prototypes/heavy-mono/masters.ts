@@ -48,8 +48,11 @@ export interface Weight {
 	readonly step: number
 	/** How far the diagonals of `z` go down before they meet its crossbar. */
 	readonly drop: number
-	/** Width, height and center of the dots. */
-	readonly dot: readonly [number, number, number]
+	/** Width and height of the dots of `i` and `j`, and of the period. */
+	readonly tittle: readonly [number, number]
+	readonly period: readonly [number, number]
+	/** Dots keep their size as they get lighter, and open up from here down. */
+	readonly hollow: boolean
 	/** Left and right sidebearings. */
 	readonly sides: Readonly<Record<string, readonly [number, number]>>
 }
@@ -71,7 +74,9 @@ export const WEIGHTS: Readonly<Record<100 | 650, Weight>> = {
 		bowl: 130,
 		step: 86,
 		drop: 190,
-		dot: [76, 76, 1060],
+		tittle: [272, 220],
+		period: [292, 276],
+		hollow: true,
 		sides: {
 			a: [100, 150],
 			b: [150, 122],
@@ -117,7 +122,9 @@ export const WEIGHTS: Readonly<Record<100 | 650, Weight>> = {
 		bowl: 84,
 		step: 86,
 		drop: 150,
-		dot: [250, 196, 1076],
+		tittle: [296, 232],
+		period: [320, 300],
+		hollow: false,
 		sides: {
 			a: [84, 116],
 			b: [120, 102],
@@ -171,6 +178,8 @@ const TOP = 1152
 const EAR = 1040
 const FOOT = -280
 const MIDDLE = X / 2
+/** The bottom of the dots of `i` and `j`. */
+const DOT = 968
 const BLACK_NIP = 30
 
 export function draw(weight: Weight): Record<string, Letter> {
@@ -449,17 +458,30 @@ export function draw(weight: Weight): Record<string, Letter> {
 			],
 		}
 	}
-	const dotted = (letter: Letter, center: number): Letter => {
-		const [width, height, y] = weight.dot
-		const [l, r] = [center - width / 2, center + width / 2]
-		const [b, t] = [y - height / 2, y + height / 2]
-		const box: Light[] = [
-			[l, b],
-			[l, t],
-			[r, t],
-			[r, b],
+	/** A solid dot has a hole with no size, which the lighter weight opens. */
+	function dot(
+		center: number,
+		bottom: number,
+		[width, height]: readonly [number, number],
+	) {
+		const box = (x: number, y: number): Vertex[] => [
+			[center - x, bottom + height / 2 - y],
+			[center - x, bottom + height / 2 + y],
+			[center + x, bottom + height / 2 + y],
+			[center + x, bottom + height / 2 - y],
 		]
-		return { ...letter, parts: [...letter.parts, box] }
+		return {
+			part: box(width / 2, height / 2),
+			hole: weight.hollow ? box(width / 2 - v, height / 2 - h) : box(0, 0),
+		}
+	}
+	const dotted = (letter: Letter, center: number): Letter => {
+		const { part, hole } = dot(center, DOT, weight.tittle)
+		return { parts: [...letter.parts, part], holes: [hole] }
+	}
+	function period(): Letter {
+		const { part, hole } = dot(500, 0, weight.period)
+		return { parts: [part], holes: [hole] }
 	}
 
 	/** Its waist and foot are those of `g`, and the foot goes out past the stem. */
@@ -887,6 +909,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 		x: x(),
 		y: y(),
 		z: z(),
+		".": period(),
 	}
 }
 
@@ -915,8 +938,21 @@ function unfold(character: string, outline: readonly Vertex[]) {
 	])
 }
 
+/** A hole with no size in the center of a black dot. */
+function closed(dot: readonly Vertex[]): Vertex[] {
+	const middle = (axis: 0 | 1) => {
+		const all = dot.map((vertex) => vertex[axis])
+		return (Math.min(...all) + Math.max(...all)) / 2
+	}
+	return dot.map((): Vertex => [middle(0), middle(1), 0])
+}
+
 /** A black letter in one piece, with the dot of `i` and `j`. */
 function heavy(character: string) {
+	if (character === ".") {
+		const { parts = [] } = drawn(character)
+		return { parts, holes: parts.map(closed) }
+	}
 	if (character !== "i" && character !== "j") {
 		const { parts = [], holes } = glyphs[character] ?? drawn(character)
 		return {
@@ -924,13 +960,14 @@ function heavy(character: string) {
 			holes,
 		}
 	}
-	const dot = glyphs["dotaccentcomb"]!.parts![0]!
 	const shift = character === "j" ? 195 : 0
+	const dot = glyphs["dotaccentcomb"]!.parts![0]!.map(([x, y]): Vertex => [
+		x + shift,
+		y,
+	])
 	return {
-		parts: [
-			unfold(character, glyphs[`${character}dotless`]!.parts![0]!),
-			dot.map(([x, y]): Vertex => [x + shift, y]),
-		],
+		parts: [unfold(character, glyphs[`${character}dotless`]!.parts![0]!), dot],
+		holes: [closed(dot)],
 	}
 }
 
@@ -980,7 +1017,7 @@ if (import.meta.main) {
 	console.log(
 		JSON.stringify(
 			Object.fromEntries(
-				Object.keys(WEIGHTS[100].sides).map((character) => [
+				Object.keys(draw(WEIGHTS[100])).map((character) => [
 					character,
 					masters(character),
 				]),

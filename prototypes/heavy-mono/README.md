@@ -299,7 +299,7 @@ units (`NUDGES` in `ferox/shapes.ts`) because they looked off center.
 
 ## Lighter masters
 
-`masters.ts` draws the lowercase at 100 and 650. Each corner belongs to a corner of
+`masters.ts` draws the lowercase and the period at 100 and 650. Each corner belongs to a corner of
 the black letter, so the three weights interpolate, and no edge turns on the way.
 `study-lowercase.png` shows the letters next to Theia's and `study-blocks.png`
 blocks of text. `study-skeletons.png` compares this with a middle master at 400.
@@ -311,6 +311,9 @@ blocks of text. `study-skeletons.png` compares this with a middle master at 400.
   `v` and the stems of `i`, `l`, `t` and `f`. Strokes are 200 by 172 units there and
   32 at 100, which puts 400 close to Theia. Letters with little ink are 4% heavier,
   dense ones 5% lighter, and `m` and `w` have thinner strokes at 650.
+- The dots of `i` and `j` and the period stay nearly as big as black's. From 650 down
+  a hole opens in them, as in Theia (`study-dots.png`). In 650 and black it is there
+  with no size, and a font tool that drops repeated points breaks the interpolation.
 - At 100, sidebearings are close to Theia's, except where the skeletons differ: `v`
   and `y` are upright and narrower, and `j` and `x` are wider.
 
