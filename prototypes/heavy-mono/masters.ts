@@ -1,10 +1,16 @@
 /**
- * Sketches of two lighter masters for Ferox, 100 and 400, that match the black
+ * Sketches of two lighter masters for Ferox, 100 and 650, that match the black
  * letters corner for corner.
+ *
+ * Black gives some strokes extra weight: the horizontals of `c` and `v`, the
+ * stems of `i`, `l`, `t` and `f`. At 650 every letter has the same two widths,
+ * and from there to 100 it only gets thinner. The skeletons are black's own at
+ * every weight, so nothing turns into a more usual letter on the way.
  *
  * Every vertex here belongs to the vertex at the same place in the black letter.
  * Where black has a nip, these have two points that can open into a whole
- * diagonal, so the weights interpolate and a slot unfolds into a counter.
+ * diagonal, so the weights interpolate and a slot unfolds into a counter. An edge
+ * may grow from nothing or shrink to nothing, but it never turns.
  *
  *     node prototypes/heavy-mono/masters.ts > masters.json
  */
@@ -26,8 +32,9 @@ export interface Weight {
 	/** Both for `m` and `w`, which have a stroke more than the others. */
 	readonly dense: number
 	readonly nip: number
-	/** Cuts of round corners, of turns, and of joins with a stem. */
+	/** Cuts of round corners, of heels like that of `l`, of turns, and of joins with a stem. */
 	readonly round: number
+	readonly heel: number
 	readonly turn: number
 	readonly join: number
 	/** The long diagonals of `v` and `w`, and the divot of `m`. */
@@ -36,116 +43,119 @@ export interface Weight {
 	readonly divot: number
 	/** How much of the tip of a diagonal stroke is cut off. */
 	readonly trim: number
-	/** The bottom of the bowl of `g`, where its waist ends, and how deep it is. */
+	/** The bottom of the bowl of `g`, and the depth of its waist. */
 	readonly bowl: number
-	readonly waist: number
 	readonly step: number
+	/** How far the diagonals of `z` go down before they meet its crossbar. */
+	readonly drop: number
 	/** Width, height and center of the dots. */
 	readonly dot: readonly [number, number, number]
 	/** Left and right sidebearings. */
 	readonly sides: Readonly<Record<string, readonly [number, number]>>
 }
 
-export const WEIGHTS: Readonly<Record<100 | 400, Weight>> = {
+export const WEIGHTS: Readonly<Record<100 | 650, Weight>> = {
 	100: {
 		stem: 32,
 		bar: 32,
 		dense: 32,
 		nip: 0,
-		round: 250,
+		round: 260,
+		heel: 220,
 		turn: 160,
 		join: 160,
-		slant: 432,
-		wedge: 300,
-		divot: 130,
+		slant: 340,
+		wedge: 230,
+		divot: 120,
 		trim: 0,
 		bowl: 130,
-		waist: 40,
 		step: 86,
-		dot: [64, 64, 1056],
+		drop: 190,
+		dot: [76, 76, 1060],
 		sides: {
-			a: [95, 140],
-			b: [145, 138],
-			c: [90, 80],
-			d: [138, 145],
-			e: [102, 95],
-			f: [80, 80],
-			g: [125, 125],
-			h: [145, 145],
-			i: [70, 70],
-			j: [110, 180],
-			k: [138, 78],
-			l: [55, 55],
-			m: [112, 112],
-			n: [145, 145],
+			a: [100, 150],
+			b: [150, 122],
+			c: [105, 95],
+			d: [122, 150],
+			e: [100, 90],
+			f: [92, 88],
+			g: [120, 108],
+			h: [150, 150],
+			i: [85, 90],
+			j: [100, 185],
+			k: [150, 60],
+			l: [42, 50],
+			m: [105, 105],
+			n: [150, 150],
 			o: [90, 90],
-			p: [145, 138],
-			q: [138, 145],
-			r: [85, 70],
-			s: [92, 92],
-			t: [80, 85],
-			u: [145, 145],
-			v: [130, 100],
-			w: [110, 85],
+			p: [150, 122],
+			q: [122, 150],
+			r: [90, 80],
+			s: [108, 102],
+			t: [92, 92],
+			u: [150, 150],
+			v: [135, 98],
+			w: [98, 78],
 			x: [46, 46],
-			y: [135, 122],
-			z: [77, 77],
+			y: [135, 120],
+			z: [85, 85],
 		},
 	},
-	400: {
-		stem: 128,
-		bar: 112,
-		dense: 104,
-		nip: 10,
-		round: 270,
+	650: {
+		stem: 200,
+		bar: 172,
+		dense: 160,
+		nip: 20,
+		round: 300,
+		heel: 240,
 		turn: 160,
-		join: 140,
-		slant: 400,
-		wedge: 250,
-		divot: 90,
-		trim: 60,
-		bowl: 110,
-		waist: 66,
+		join: 125,
+		slant: 330,
+		wedge: 230,
+		divot: 105,
+		trim: 90,
+		bowl: 84,
 		step: 86,
-		dot: [168, 152, 1068],
+		drop: 150,
+		dot: [250, 196, 1076],
 		sides: {
-			a: [80, 112],
-			b: [122, 115],
-			c: [66, 68],
-			d: [115, 122],
-			e: [86, 80],
-			f: [62, 62],
-			g: [106, 104],
-			h: [122, 122],
-			i: [52, 52],
-			j: [95, 130],
-			k: [115, 62],
-			l: [42, 42],
-			m: [86, 86],
-			n: [122, 122],
-			o: [69, 69],
-			p: [122, 115],
-			q: [115, 122],
-			r: [62, 52],
-			s: [74, 74],
-			t: [60, 70],
-			u: [122, 122],
-			v: [112, 80],
-			w: [88, 70],
-			x: [45, 45],
-			y: [112, 102],
-			z: [95, 95],
+			a: [84, 116],
+			b: [120, 102],
+			c: [76, 84],
+			d: [102, 120],
+			e: [78, 74],
+			f: [66, 66],
+			g: [90, 86],
+			h: [120, 120],
+			i: [62, 68],
+			j: [96, 110],
+			k: [120, 48],
+			l: [34, 42],
+			m: [88, 88],
+			n: [120, 120],
+			o: [66, 66],
+			p: [120, 102],
+			q: [102, 120],
+			r: [64, 58],
+			s: [86, 82],
+			t: [64, 70],
+			u: [120, 120],
+			v: [106, 66],
+			w: [82, 62],
+			x: [38, 38],
+			y: [100, 90],
+			z: [82, 82],
 		},
 	},
 }
 
 /**
- * Letters with little ink get slightly heavier strokes and dense ones slightly
- * lighter, so that a block of text has one grey.
+ * Strokes look even, not measure even: a letter with little ink gets strokes 4%
+ * heavier, and one with a lot 5% lighter, so that a block of text has one grey.
  */
-const HEFT = { sparse: 1.05, dense: 0.96 }
-const SPARSE = "cfijlrtv"
-const DENSE = "abdegpqsy"
+const HEFT = { sparse: 1.04, dense: 0.95 }
+const SPARSE = "cfilrtv"
+const DENSE = "abdegpqsyz"
 function weigh(weight: Weight, letter: string): Weight {
 	const heft = SPARSE.includes(letter)
 		? HEFT.sparse
@@ -164,17 +174,22 @@ const MIDDLE = X / 2
 const BLACK_NIP = 30
 
 export function draw(weight: Weight): Record<string, Letter> {
-	const { stem: v, bar: h, round, turn, join, trim } = weight
+	const { stem: v, bar: h, round, heel, turn, join, trim } = weight
 	/** What a diagonal stroke covers of a horizontal or vertical line. */
 	const cover = (stem: number, bar: number) =>
 		Math.round(((stem + bar) / 2) * Math.SQRT2)
 	const across = cover(v, h)
 	/** The cut inside a corner whose outside has this cut. */
 	const inside = (cut: number) => cut + across - v - h
+	/** A cut inside a counter leaves some of the shortest side there. */
+	const fit = (cut: number, room: number) =>
+		Math.max(0, Math.min(cut, Math.round(room * 0.75)))
 	/** The cut under a stroke that leaves a stem on a diagonal. */
 	const under = join + across - h
 	/** The bar in the middle, on the center of black's. */
 	const [low, high] = [MIDDLE - h / 2, MIDDLE + h / 2]
+	/** The height of a counter between two of three bars. */
+	const gap = low - h
 	/** The outer edges of a letter. */
 	const edges = (letter: string) => {
 		const [left, right] = weight.sides[letter]!
@@ -237,7 +252,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 					[l + v, h],
 					[l + v, low, inside(turn)],
 					[r - v, low],
-					[r - v, h, under],
+					[r - v, h, fit(under, gap)],
 				],
 			],
 		}
@@ -322,10 +337,10 @@ export function draw(weight: Weight): Record<string, Letter> {
 					[r, X],
 					[r, low, turn],
 					[l + v, low],
-					[l + v, h, inside(round)],
+					[l + v, h, fit(inside(heel), gap)],
 					[r - 30, h],
 					[r - 30, 0],
-					[l, 0, round],
+					[l, 0, heel],
 				],
 			],
 			holes: [
@@ -354,7 +369,10 @@ export function draw(weight: Weight): Record<string, Letter> {
 					[s + TOP - X, TOP, 0],
 					[r, TOP],
 					[r, TOP - h],
-					[s + TOP - X - h + across, TOP - h, 0],
+					[
+						[s + TOP - X - h + across, TOP - h],
+						[s + across, X],
+					],
 					[s + across, X, 0],
 					[r - 40, X],
 					[r - 40, X - h],
@@ -365,20 +383,17 @@ export function draw(weight: Weight): Record<string, Letter> {
 		}
 	}
 
-	/** The outline of `g` from its ear to the bottom of its bowl, and the link. */
-	const { bowl, waist: end, step } = weight
+	const { bowl, step, drop } = weight
 	const bend = across - v
-	const elbow = end - step
-	/** The left side of the link and foot, from the inside to the bowl. */
+	/** The right side of `g` from its bowl down to the foot, and the left up. */
+	const [end, elbow] = [98, 98 - step]
 	const link = (l: number, r: number): readonly Light[] => [
+		[l + step + v, bowl, 0],
 		[
-			[l + step + v, bowl],
 			[l + step + v, end - bend],
-		],
-		[
 			[l + v, elbow - bend],
-			[l + v, FOOT + h],
 		],
+		[l + v, FOOT + h],
 		[r, FOOT + h],
 		[r, FOOT],
 		[l, FOOT],
@@ -390,7 +405,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 	/** The inside of the corner where the bowl runs into the link. */
 	const chin = step + across - v - h / 2
 
-	/** Black's ear is a wedge. Here the right stem just goes on upward. */
+	/** Black's ear is a wedge that shrinks into the right stem, which goes on up. */
 	function g(): Letter {
 		const [l, r] = edges("g")
 		return {
@@ -398,7 +413,8 @@ export function draw(weight: Weight): Record<string, Letter> {
 				[
 					[l, X],
 					[r - v, X, 0],
-					[r - v, EAR],
+					[r - v, X, 0],
+					[r - v, EAR, 0],
 					[r, EAR],
 					[r, bowl, turn],
 					...link(l, r),
@@ -423,10 +439,10 @@ export function draw(weight: Weight): Record<string, Letter> {
 				[
 					[l, top],
 					[to, top],
-					[to, h, inside(round)],
+					[to, h, inside(heel)],
 					[r, h],
 					[r, 0],
-					[from, 0, round],
+					[from, 0, heel],
 					[from, top - h],
 					[l, top - h],
 				],
@@ -446,32 +462,34 @@ export function draw(weight: Weight): Record<string, Letter> {
 		return { ...letter, parts: [...letter.parts, box] }
 	}
 
-	/** Its foot goes out to the right of the stem, like that of `g` to the left. */
+	/** Its waist and foot are those of `g`, and the foot goes out past the stem. */
 	function j(): Letter {
 		const [l, r] = edges("j")
-		const out = 60
+		const out = 66
 		const [from, to] = [r - out - v, r - out]
+		const top = 220
+		// as low as black's, or as the bar of the foot lets the inside go
+		const bottom = Math.max(100, FOOT + h + 25 + bend + step + out)
+		const heel = bottom - step - out
 		return dotted(
 			{
 				parts: [
 					[
 						[l, X],
 						[to, X],
-						[to, end, 0],
-						[to, end, 0],
-						[to, end, 0],
-						[r, end - out, 0],
+						[to, top, 0],
+						[to - step, top - step, 0],
+						[to - step, bottom, 0],
+						[r, heel, 0],
 						[r, FOOT],
 						[l, FOOT],
 						[l, FOOT + h],
-						[
-							[r - v, FOOT + h],
-							[r - v, end - out - bend],
-						],
-						[
-							[from, end - bend],
-							[from, X - h],
-						],
+						[r - v, FOOT + h],
+						[r - v, heel - bend, 0],
+						[from - step, bottom - bend, 0],
+						[from - step, top - step + bend, 0],
+						[from, top + bend, 0],
+						[from, X - h],
 						[l, X - h],
 					],
 				],
@@ -535,8 +553,8 @@ export function draw(weight: Weight): Record<string, Letter> {
 					[r - v, 0],
 					[r - v, X - v],
 					[to, X - v, under],
-					[to, 200],
-					[from, 200],
+					[to, 160],
+					[from, 160],
 					[from, X - v, under],
 					[l + v, X - v],
 					[l + v, 0],
@@ -668,10 +686,10 @@ export function draw(weight: Weight): Record<string, Letter> {
 					[r, X],
 					[r, X - h],
 					[s + v, X - h],
-					[s + v, h, inside(round)],
+					[s + v, h, inside(heel)],
 					[r, h],
 					[r, 0],
-					[s, 0, round],
+					[s, 0, heel],
 				],
 			],
 		}
@@ -734,7 +752,7 @@ export function draw(weight: Weight): Record<string, Letter> {
 					[middle - v / 2, X],
 					[middle + v / 2, X],
 					[middle + v / 2, v],
-					[r - v, v, wedge + cover(v, v) - 2 * v],
+					[r - v, v, fit(wedge + cover(v, v) - 2 * v, (r - l - 3 * v) / 2)],
 					[r - v, X],
 					[r, X],
 					[r, 0, wedge],
@@ -781,12 +799,9 @@ export function draw(weight: Weight): Record<string, Letter> {
 	/** The foot of `g`, mirrored, under a cup. */
 	function y(): Letter {
 		const [l, r] = edges("y")
-		const [knee, inner, ...rest] = mirror(link(1000 - r, 1000 - l)) as [
-			readonly [Point, Point],
-			readonly [Point, Point],
-			...Light[],
-		]
-		const [tip, bottom, heel, ...side] = rest
+		const [corner, knee, inner, tip, bottom, heel, ...side] = mirror(
+			link(1000 - r, 1000 - l),
+		) as [Light, readonly [Point, Point], ...Light[]]
 		return {
 			parts: [
 				[
@@ -800,31 +815,45 @@ export function draw(weight: Weight): Record<string, Letter> {
 					heel!,
 					bottom!,
 					tip!,
-					[inner[1], inner[0]],
+					inner!,
 					[knee[1], knee[0]],
+					corner,
 					[l, bowl],
 				],
 			],
 		}
 	}
 
-	/** One diagonal through a crossbar. */
+	/**
+	 * Three bars, like black: a short stem and a short diagonal take the top bar to
+	 * the crossbar, which goes on to both sides, and the same turned for the bottom.
+	 */
 	function z(): Letter {
 		const [l, r] = edges("z")
-		const to = r - X + h + high
+		// the inside of the diagonal, from the crossbar to the stem or the top bar
+		const from = r - drop - across
+		const rise = Math.min(r - v - from, X - h - high)
 		const half: Light[] = [
-			[l + 40, high],
-			[to - across, high, 0],
-			[r - across, X - h, 0],
+			[l, high],
+			[
+				[from, high],
+				[from + rise, high + rise],
+			],
+			[from + rise, X - h, 0],
 			[l, X - h],
 			[l, X],
 			[r, X],
-			[r, X - h, 0],
-			[to, high, 0],
-			[to, high, 0],
-			[r - 40, high],
+			[r, high + drop, 0],
+			[r - drop, high, 0],
+			[r - drop, high, 0],
+			[r, high],
 		]
+		const turn = ([x, y]: Point): Point => [1000 - x, X - y]
 		const turned = half.map((at): Light => {
+			if (typeof at[0] !== "number") {
+				const [one, two] = at as readonly [Point, Point]
+				return [turn(one), turn(two)]
+			}
 			const [x, y, cut] = at as Vertex
 			return cut === undefined ? [1000 - x, X - y] : [1000 - x, X - y, cut]
 		})
@@ -861,16 +890,45 @@ export function draw(weight: Weight): Record<string, Letter> {
 	}
 }
 
+/**
+ * Points on black's outlines, which don't change them, where a lighter weight has
+ * an edge that black doesn't. Each goes in front of the corner with its number.
+ */
+const FOLDS: Readonly<Record<string, readonly [number, Vertex][]>> = {
+	g: [
+		[2, [755, 1040, 0]],
+		[5, [429, 54, 0]],
+	],
+	j: [
+		[10, [515, 60, 0]],
+		[10, [515, 60, 0]],
+		[10, [515, 160, 0]],
+		[10, [515, 160, 0]],
+	],
+	y: [[15, [582, 54, 0]]],
+}
+function unfold(character: string, outline: readonly Vertex[]) {
+	const folds = FOLDS[character] ?? []
+	return outline.flatMap((vertex, index) => [
+		...folds.filter(([at]) => at === index).map(([, point]) => point),
+		vertex,
+	])
+}
+
 /** A black letter in one piece, with the dot of `i` and `j`. */
 function heavy(character: string) {
 	if (character !== "i" && character !== "j") {
-		return glyphs[character] ?? drawn(character)
+		const { parts = [], holes } = glyphs[character] ?? drawn(character)
+		return {
+			parts: parts.map((outline) => unfold(character, outline)),
+			holes,
+		}
 	}
 	const dot = glyphs["dotaccentcomb"]!.parts![0]!
 	const shift = character === "j" ? 195 : 0
 	return {
 		parts: [
-			glyphs[`${character}dotless`]!.parts![0]!,
+			unfold(character, glyphs[`${character}dotless`]!.parts![0]!),
 			dot.map(([x, y]): Vertex => [x + shift, y]),
 		],
 	}
@@ -901,10 +959,10 @@ function follow(
 	})
 }
 
-/** Every outline of a letter at 100, 400 and 900. */
+/** Every outline of a letter at 100, 650 and 900. */
 export function masters(character: string) {
 	const black = heavy(character)
-	const letters = [WEIGHTS[100], WEIGHTS[400]].map(
+	const letters = [WEIGHTS[100], WEIGHTS[650]].map(
 		(weight) =>
 			[weight.nip, draw(weigh(weight, character))[character]!] as const,
 	)
