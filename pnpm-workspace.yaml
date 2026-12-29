@@ -11,7 +11,7 @@ allowBuilds:
 
 permissions:
   atom.io:
-    skills: [ atom-io ]
+    skills: [atom-io]
 
 skills:
   dirs:
@@ -60,5 +60,5 @@ catalog:
   vitest: 5.1.2
 
 overrides:
-  vite@*: 'catalog:'
-  vitest@*: 'catalog:'
+  vite@*: "catalog:"
+  vitest@*: "catalog:"

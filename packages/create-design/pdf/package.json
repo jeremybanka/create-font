@@ -36,8 +36,7 @@
 		"mondrian.pdf": "0.2.1"
 	},
 	"devDependencies": {
-		"@types/node": "26.6.12",
-		"vitest": "catalog:"
+		"@types/node": "26.6.12"
 	},
 	"engines": {
 		"node": ">=22.0.0"
