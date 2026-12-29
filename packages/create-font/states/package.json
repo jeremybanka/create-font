@@ -41,7 +41,7 @@
 	},
 	"devDependencies": {
 		"@atom.io/eslint-plugin": "0.2.1",
-		"@typescript-eslint/parser": "8.78.0",
+		"@typescript-eslint/parser": "8.79.0",
 		"eslint": "10.17.0",
 		"jiti": "2.7.0"
 	},
