@@ -38,10 +38,6 @@
 		"test": "vp test",
 		"fontspector": "node ../../scripts/check-font-license.ts dist/theia.otf && node ../../scripts/check-font-license.ts dist/instances/*.otf && fontspector --error-code-on fail -x overlaps_bit dist/theia.otf dist/instances/*.otf"
 	},
-	"devDependencies": {
-		"create-font": "workspace:*",
-		"mondrian.pdf": "0.2.1",
-		"vitest": "catalog:"
-	},
+	"devDependencies": { "create-font": "workspace:*", "mondrian.pdf": "0.2.1" },
 	"publishConfig": { "access": "public" }
 }
