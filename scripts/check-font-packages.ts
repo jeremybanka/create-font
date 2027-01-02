@@ -32,7 +32,7 @@ function tables(otf: Buffer) {
 const root = realpathSync(mkdtempSync(join(tmpdir(), "librefonts-")))
 const consumer = createRequire(join(root, "package.json"))
 try {
-	for (const family of ["manufab", "segnavia", "theia"]) {
+	for (const family of ["ferox", "manufab", "segnavia", "theia"]) {
 		const name = "@librefonts/" + family
 		const dir = join(root, "node_modules", name)
 		mkdirSync(dir, { recursive: true })

@@ -1,0 +1,226 @@
+{
+	"export": true,
+	"id": "glyph:upBlackTriangle",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upBlackTriangle:Black:0",
+					"points": [
+						{
+							"id": "point:upBlackTriangle:Black:0:0",
+							"mode": "hard",
+							"x": 30,
+							"y": -18
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 12
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 120
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:3",
+							"mode": "hard",
+							"x": 386,
+							"y": 855
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:4",
+							"mode": "hard",
+							"x": 430,
+							"y": 882
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:5",
+							"mode": "hard",
+							"x": 570,
+							"y": 882
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:6",
+							"mode": "hard",
+							"x": 614,
+							"y": 855
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:7",
+							"mode": "hard",
+							"x": 1000,
+							"y": 120
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:8",
+							"mode": "hard",
+							"x": 1000,
+							"y": 12
+						},
+						{
+							"id": "point:upBlackTriangle:Black:0:9",
+							"mode": "hard",
+							"x": 970,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upBlackTriangle:Thin:0",
+					"points": [
+						{
+							"id": "point:upBlackTriangle:Thin:0:0",
+							"mode": "hard",
+							"x": 30,
+							"y": -18
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 12
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 120
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:3",
+							"mode": "hard",
+							"x": 386,
+							"y": 855
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:4",
+							"mode": "hard",
+							"x": 430,
+							"y": 882
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:5",
+							"mode": "hard",
+							"x": 570,
+							"y": 882
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:6",
+							"mode": "hard",
+							"x": 614,
+							"y": 855
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:7",
+							"mode": "hard",
+							"x": 1000,
+							"y": 120
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:8",
+							"mode": "hard",
+							"x": 1000,
+							"y": 12
+						},
+						{
+							"id": "point:upBlackTriangle:Thin:0:9",
+							"mode": "hard",
+							"x": 970,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:upBlackTriangle:Middle:0",
+					"points": [
+						{
+							"id": "point:upBlackTriangle:Middle:0:0",
+							"mode": "hard",
+							"x": 30,
+							"y": -18
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 12
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 120
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:3",
+							"mode": "hard",
+							"x": 386,
+							"y": 855
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:4",
+							"mode": "hard",
+							"x": 430,
+							"y": 882
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:5",
+							"mode": "hard",
+							"x": 570,
+							"y": 882
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:6",
+							"mode": "hard",
+							"x": 614,
+							"y": 855
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:7",
+							"mode": "hard",
+							"x": 1000,
+							"y": 120
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:8",
+							"mode": "hard",
+							"x": 1000,
+							"y": 12
+						},
+						{
+							"id": "point:upBlackTriangle:Middle:0:9",
+							"mode": "hard",
+							"x": 970,
+							"y": -18
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "upBlackTriangle"
+}

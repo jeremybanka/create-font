@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Abreve",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Abreve:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Abreve:Black:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Abreve:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Abreve:Thin:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Abreve:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:brevecomb",
+					"id": "component:Abreve:Middle:1",
+					"x": 0,
+					"y": 176
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 74,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Abreve"
+}

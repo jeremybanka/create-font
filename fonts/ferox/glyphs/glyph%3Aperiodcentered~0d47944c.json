@@ -1,0 +1,304 @@
+{
+	"export": true,
+	"id": "glyph:periodcentered",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:periodcentered:Black:_center",
+					"name": "_center",
+					"x": 125,
+					"y": 391
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Black:0",
+					"points": [
+						{
+							"id": "point:periodcentered:Black:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 257
+						},
+						{
+							"id": "point:periodcentered:Black:0:1",
+							"mode": "hard",
+							"x": 310,
+							"y": 287
+						},
+						{
+							"id": "point:periodcentered:Black:0:2",
+							"mode": "hard",
+							"x": 310,
+							"y": 577
+						},
+						{
+							"id": "point:periodcentered:Black:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 607
+						},
+						{
+							"id": "point:periodcentered:Black:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 607
+						},
+						{
+							"id": "point:periodcentered:Black:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 577
+						},
+						{
+							"id": "point:periodcentered:Black:0:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 287
+						},
+						{
+							"id": "point:periodcentered:Black:0:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 257
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Black:1",
+					"points": [
+						{
+							"id": "point:periodcentered:Black:1:0",
+							"mode": "hard",
+							"x": 501,
+							"y": 431
+						},
+						{
+							"id": "point:periodcentered:Black:1:1",
+							"mode": "hard",
+							"x": 501,
+							"y": 433
+						},
+						{
+							"id": "point:periodcentered:Black:1:2",
+							"mode": "hard",
+							"x": 499,
+							"y": 433
+						},
+						{
+							"id": "point:periodcentered:Black:1:3",
+							"mode": "hard",
+							"x": 499,
+							"y": 431
+						}
+					]
+				}
+			],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:periodcentered:Thin:_center",
+					"name": "_center",
+					"x": 125,
+					"y": 391
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Thin:0",
+					"points": [
+						{
+							"id": "point:periodcentered:Thin:0:0",
+							"mode": "hard",
+							"x": 335,
+							"y": 281
+						},
+						{
+							"id": "point:periodcentered:Thin:0:1",
+							"mode": "hard",
+							"x": 334,
+							"y": 282
+						},
+						{
+							"id": "point:periodcentered:Thin:0:2",
+							"mode": "hard",
+							"x": 334,
+							"y": 582
+						},
+						{
+							"id": "point:periodcentered:Thin:0:3",
+							"mode": "hard",
+							"x": 335,
+							"y": 583
+						},
+						{
+							"id": "point:periodcentered:Thin:0:4",
+							"mode": "hard",
+							"x": 665,
+							"y": 583
+						},
+						{
+							"id": "point:periodcentered:Thin:0:5",
+							"mode": "hard",
+							"x": 666,
+							"y": 582
+						},
+						{
+							"id": "point:periodcentered:Thin:0:6",
+							"mode": "hard",
+							"x": 666,
+							"y": 282
+						},
+						{
+							"id": "point:periodcentered:Thin:0:7",
+							"mode": "hard",
+							"x": 665,
+							"y": 281
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Thin:1",
+					"points": [
+						{
+							"id": "point:periodcentered:Thin:1:0",
+							"mode": "hard",
+							"x": 634,
+							"y": 313
+						},
+						{
+							"id": "point:periodcentered:Thin:1:1",
+							"mode": "hard",
+							"x": 634,
+							"y": 551
+						},
+						{
+							"id": "point:periodcentered:Thin:1:2",
+							"mode": "hard",
+							"x": 366,
+							"y": 551
+						},
+						{
+							"id": "point:periodcentered:Thin:1:3",
+							"mode": "hard",
+							"x": 366,
+							"y": 313
+						}
+					]
+				}
+			],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:periodcentered:Middle:_center",
+					"name": "_center",
+					"x": 125,
+					"y": 391
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Middle:0",
+					"points": [
+						{
+							"id": "point:periodcentered:Middle:0:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 267
+						},
+						{
+							"id": "point:periodcentered:Middle:0:1",
+							"mode": "hard",
+							"x": 320,
+							"y": 287
+						},
+						{
+							"id": "point:periodcentered:Middle:0:2",
+							"mode": "hard",
+							"x": 320,
+							"y": 577
+						},
+						{
+							"id": "point:periodcentered:Middle:0:3",
+							"mode": "hard",
+							"x": 340,
+							"y": 597
+						},
+						{
+							"id": "point:periodcentered:Middle:0:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 597
+						},
+						{
+							"id": "point:periodcentered:Middle:0:5",
+							"mode": "hard",
+							"x": 680,
+							"y": 577
+						},
+						{
+							"id": "point:periodcentered:Middle:0:6",
+							"mode": "hard",
+							"x": 680,
+							"y": 287
+						},
+						{
+							"id": "point:periodcentered:Middle:0:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 267
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:periodcentered:Middle:1",
+					"points": [
+						{
+							"id": "point:periodcentered:Middle:1:0",
+							"mode": "hard",
+							"x": 501,
+							"y": 431
+						},
+						{
+							"id": "point:periodcentered:Middle:1:1",
+							"mode": "hard",
+							"x": 501,
+							"y": 433
+						},
+						{
+							"id": "point:periodcentered:Middle:1:2",
+							"mode": "hard",
+							"x": 499,
+							"y": 433
+						},
+						{
+							"id": "point:periodcentered:Middle:1:3",
+							"mode": "hard",
+							"x": 499,
+							"y": 431
+						}
+					]
+				}
+			],
+			"leftSideBearing": 320,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "periodcentered"
+}

@@ -1,0 +1,215 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:strokelongcomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokelongcomb:Black:_center",
+					"name": "_center",
+					"x": 539,
+					"y": 427
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokelongcomb:Black:0",
+					"points": [
+						{
+							"id": "point:strokelongcomb:Black:0:0",
+							"mode": "hard",
+							"x": 30,
+							"y": 330
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 360
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 504
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:3",
+							"mode": "hard",
+							"x": 30,
+							"y": 534
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:4",
+							"mode": "hard",
+							"x": 970,
+							"y": 534
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": 504
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:6",
+							"mode": "hard",
+							"x": 1000,
+							"y": 360
+						},
+						{
+							"id": "point:strokelongcomb:Black:0:7",
+							"mode": "hard",
+							"x": 970,
+							"y": 330
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokelongcomb:Thin:_center",
+					"name": "_center",
+					"x": 539,
+					"y": 427
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokelongcomb:Thin:0",
+					"points": [
+						{
+							"id": "point:strokelongcomb:Thin:0:0",
+							"mode": "hard",
+							"x": 1,
+							"y": 415
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 416
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 448
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:3",
+							"mode": "hard",
+							"x": 1,
+							"y": 449
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:4",
+							"mode": "hard",
+							"x": 999,
+							"y": 449
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": 448
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:6",
+							"mode": "hard",
+							"x": 1000,
+							"y": 416
+						},
+						{
+							"id": "point:strokelongcomb:Thin:0:7",
+							"mode": "hard",
+							"x": 999,
+							"y": 415
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:strokelongcomb:Middle:_center",
+					"name": "_center",
+					"x": 539,
+					"y": 427
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:strokelongcomb:Middle:0",
+					"points": [
+						{
+							"id": "point:strokelongcomb:Middle:0:0",
+							"mode": "hard",
+							"x": 20,
+							"y": 346
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:1",
+							"mode": "hard",
+							"x": 0,
+							"y": 366
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 498
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:3",
+							"mode": "hard",
+							"x": 20,
+							"y": 518
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:4",
+							"mode": "hard",
+							"x": 980,
+							"y": 518
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:5",
+							"mode": "hard",
+							"x": 1000,
+							"y": 498
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:6",
+							"mode": "hard",
+							"x": 1000,
+							"y": 366
+						},
+						{
+							"id": "point:strokelongcomb:Middle:0:7",
+							"mode": "hard",
+							"x": 980,
+							"y": 346
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "strokelongcomb"
+}

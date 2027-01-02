@@ -1,0 +1,149 @@
+{
+	"export": true,
+	"id": "glyph:hbar",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:h", "id": "component:hbar:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hbar:Black:0",
+					"points": [
+						{ "id": "point:hbar:Black:0:0", "mode": "hard", "x": 30, "y": 940 },
+						{ "id": "point:hbar:Black:0:1", "mode": "hard", "x": 0, "y": 970 },
+						{ "id": "point:hbar:Black:0:2", "mode": "hard", "x": 0, "y": 1040 },
+						{
+							"id": "point:hbar:Black:0:3",
+							"mode": "hard",
+							"x": 30,
+							"y": 1070
+						},
+						{
+							"id": "point:hbar:Black:0:4",
+							"mode": "hard",
+							"x": 690,
+							"y": 1070
+						},
+						{
+							"id": "point:hbar:Black:0:5",
+							"mode": "hard",
+							"x": 720,
+							"y": 1040
+						},
+						{
+							"id": "point:hbar:Black:0:6",
+							"mode": "hard",
+							"x": 720,
+							"y": 970
+						},
+						{ "id": "point:hbar:Black:0:7", "mode": "hard", "x": 690, "y": 940 }
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:h", "id": "component:hbar:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hbar:Thin:0",
+					"points": [
+						{ "id": "point:hbar:Thin:0:0", "mode": "hard", "x": 1, "y": 988 },
+						{ "id": "point:hbar:Thin:0:1", "mode": "hard", "x": 0, "y": 989 },
+						{ "id": "point:hbar:Thin:0:2", "mode": "hard", "x": 0, "y": 1021 },
+						{ "id": "point:hbar:Thin:0:3", "mode": "hard", "x": 1, "y": 1022 },
+						{
+							"id": "point:hbar:Thin:0:4",
+							"mode": "hard",
+							"x": 659,
+							"y": 1022
+						},
+						{
+							"id": "point:hbar:Thin:0:5",
+							"mode": "hard",
+							"x": 660,
+							"y": 1021
+						},
+						{ "id": "point:hbar:Thin:0:6", "mode": "hard", "x": 660, "y": 989 },
+						{ "id": "point:hbar:Thin:0:7", "mode": "hard", "x": 659, "y": 988 }
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:h",
+					"id": "component:hbar:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hbar:Middle:0",
+					"points": [
+						{
+							"id": "point:hbar:Middle:0:0",
+							"mode": "hard",
+							"x": 20,
+							"y": 940
+						},
+						{ "id": "point:hbar:Middle:0:1", "mode": "hard", "x": 0, "y": 960 },
+						{
+							"id": "point:hbar:Middle:0:2",
+							"mode": "hard",
+							"x": 0,
+							"y": 1050
+						},
+						{
+							"id": "point:hbar:Middle:0:3",
+							"mode": "hard",
+							"x": 20,
+							"y": 1070
+						},
+						{
+							"id": "point:hbar:Middle:0:4",
+							"mode": "hard",
+							"x": 670,
+							"y": 1070
+						},
+						{
+							"id": "point:hbar:Middle:0:5",
+							"mode": "hard",
+							"x": 690,
+							"y": 1050
+						},
+						{
+							"id": "point:hbar:Middle:0:6",
+							"mode": "hard",
+							"x": 690,
+							"y": 960
+						},
+						{
+							"id": "point:hbar:Middle:0:7",
+							"mode": "hard",
+							"x": 670,
+							"y": 940
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "hbar"
+}

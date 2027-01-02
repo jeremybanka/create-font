@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:Lcaron",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:L",
+					"id": "component:Lcaron:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:Lcaron:Black:1",
+					"x": -90,
+					"y": -112
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:L",
+					"id": "component:Lcaron:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:Lcaron:Thin:1",
+					"x": -90,
+					"y": -112
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 190,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:L",
+					"id": "component:Lcaron:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:caroncomb.alt",
+					"id": "component:Lcaron:Middle:1",
+					"x": -90,
+					"y": -112
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 146,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Lcaron"
+}

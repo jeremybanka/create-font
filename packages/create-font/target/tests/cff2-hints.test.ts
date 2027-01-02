@@ -91,6 +91,39 @@ describe("automatic cubic hinting", () => {
 		expect(serializeVariableFont(input)).toEqual(serializeVariableFont(font))
 	})
 
+	it("takes the range of a stem width from masters that never peak together", () => {
+		// 340 units at the default, 200 in the middle and 32 at the far end
+		const stem = (middle: number, far: number) => [
+			{
+				horizontal: false,
+				width: 340,
+				variations: [
+					{
+						region: {
+							start: { wght: 0 },
+							peak: { wght: 0.5 },
+							end: { wght: 1 },
+						},
+						width: middle,
+					},
+					{
+						region: {
+							start: { wght: 0.5 },
+							peak: { wght: 1 },
+							end: { wght: 1 },
+						},
+						width: far,
+					},
+				],
+			},
+		]
+		const zones = (middle: number, far: number) =>
+			alignmentZones(bars(0, undefined, stem(middle, far)).font)
+		expect(zones(-140, -308).vertical.standard).toEqual([[340, -140, -308]])
+		expect(() => zones(-360, -308)).toThrow(/stem width outside/)
+		expect(() => zones(-140, -341)).toThrow(/stem width outside/)
+	})
+
 	it("deduplicates coincident design lines and keeps bottom zones separate", () => {
 		const zone = (position: number, overshoot: number) => ({
 			position,

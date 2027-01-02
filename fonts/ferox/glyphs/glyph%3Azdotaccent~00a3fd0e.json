@@ -1,0 +1,67 @@
+{
+	"export": true,
+	"id": "glyph:zdotaccent",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:z",
+					"id": "component:zdotaccent:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:zdotaccent:Black:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:z",
+					"id": "component:zdotaccent:Thin:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:zdotaccent:Thin:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 85,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:z",
+					"id": "component:zdotaccent:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:dotaccentcomb",
+					"id": "component:zdotaccent:Middle:1",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 82,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "zdotaccent"
+}

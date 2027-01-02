@@ -1,0 +1,264 @@
+{
+	"category": "nonspacing-mark",
+	"export": true,
+	"id": "glyph:caroncomb",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:Black:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:caroncomb:Black:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:Black:0",
+					"points": [
+						{
+							"id": "point:caroncomb:Black:0:0",
+							"mode": "hard",
+							"x": 400,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Black:0:1",
+							"mode": "hard",
+							"x": 470,
+							"y": 1158
+						},
+						{
+							"id": "point:caroncomb:Black:0:2",
+							"mode": "hard",
+							"x": 530,
+							"y": 1158
+						},
+						{
+							"id": "point:caroncomb:Black:0:3",
+							"mode": "hard",
+							"x": 600,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Black:0:4",
+							"mode": "hard",
+							"x": 880,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Black:0:5",
+							"mode": "hard",
+							"x": 889,
+							"y": 1219
+						},
+						{
+							"id": "point:caroncomb:Black:0:6",
+							"mode": "hard",
+							"x": 640,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Black:0:7",
+							"mode": "hard",
+							"x": 360,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Black:0:8",
+							"mode": "hard",
+							"x": 111,
+							"y": 1219
+						},
+						{
+							"id": "point:caroncomb:Black:0:9",
+							"mode": "hard",
+							"x": 120,
+							"y": 1240
+						}
+					]
+				}
+			],
+			"leftSideBearing": 111,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:Thin:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{ "id": "anchor:caroncomb:Thin:top", "name": "top", "x": 500, "y": 864 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:Thin:0",
+					"points": [
+						{
+							"id": "point:caroncomb:Thin:0:0",
+							"mode": "hard",
+							"x": 249,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Thin:0:1",
+							"mode": "hard",
+							"x": 496,
+							"y": 993
+						},
+						{
+							"id": "point:caroncomb:Thin:0:2",
+							"mode": "hard",
+							"x": 504,
+							"y": 993
+						},
+						{
+							"id": "point:caroncomb:Thin:0:3",
+							"mode": "hard",
+							"x": 751,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Thin:0:4",
+							"mode": "hard",
+							"x": 795,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Thin:0:5",
+							"mode": "hard",
+							"x": 795,
+							"y": 1239
+						},
+						{
+							"id": "point:caroncomb:Thin:0:6",
+							"mode": "hard",
+							"x": 524,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Thin:0:7",
+							"mode": "hard",
+							"x": 476,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Thin:0:8",
+							"mode": "hard",
+							"x": 205,
+							"y": 1239
+						},
+						{
+							"id": "point:caroncomb:Thin:0:9",
+							"mode": "hard",
+							"x": 205,
+							"y": 1240
+						}
+					]
+				}
+			],
+			"leftSideBearing": 205,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:caroncomb:Middle:_top",
+					"name": "_top",
+					"x": 500,
+					"y": 864
+				},
+				{
+					"id": "anchor:caroncomb:Middle:top",
+					"name": "top",
+					"x": 500,
+					"y": 864
+				}
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:caroncomb:Middle:0",
+					"points": [
+						{
+							"id": "point:caroncomb:Middle:0:0",
+							"mode": "hard",
+							"x": 378,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Middle:0:1",
+							"mode": "hard",
+							"x": 476,
+							"y": 1142
+						},
+						{
+							"id": "point:caroncomb:Middle:0:2",
+							"mode": "hard",
+							"x": 524,
+							"y": 1142
+						},
+						{
+							"id": "point:caroncomb:Middle:0:3",
+							"mode": "hard",
+							"x": 622,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Middle:0:4",
+							"mode": "hard",
+							"x": 852,
+							"y": 1240
+						},
+						{
+							"id": "point:caroncomb:Middle:0:5",
+							"mode": "hard",
+							"x": 858,
+							"y": 1226
+						},
+						{
+							"id": "point:caroncomb:Middle:0:6",
+							"mode": "hard",
+							"x": 600,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Middle:0:7",
+							"mode": "hard",
+							"x": 400,
+							"y": 968
+						},
+						{
+							"id": "point:caroncomb:Middle:0:8",
+							"mode": "hard",
+							"x": 142,
+							"y": 1226
+						},
+						{
+							"id": "point:caroncomb:Middle:0:9",
+							"mode": "hard",
+							"x": 148,
+							"y": 1240
+						}
+					]
+				}
+			],
+			"leftSideBearing": 142,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "caroncomb"
+}

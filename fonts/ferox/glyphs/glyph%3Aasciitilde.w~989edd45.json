@@ -1,0 +1,478 @@
+{
+	"export": true,
+	"id": "glyph:asciitilde.w",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.w:Black:0",
+					"points": [
+						{
+							"id": "point:asciitilde.w:Black:0:0",
+							"mode": "hard",
+							"x": 69,
+							"y": 160
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:1",
+							"mode": "hard",
+							"x": 39,
+							"y": 190
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:2",
+							"mode": "hard",
+							"x": 39,
+							"y": 544
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:3",
+							"mode": "hard",
+							"x": 199,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:4",
+							"mode": "hard",
+							"x": 494,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:5",
+							"mode": "hard",
+							"x": 594,
+							"y": 604
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:6",
+							"mode": "hard",
+							"x": 594,
+							"y": 464
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:7",
+							"mode": "hard",
+							"x": 624,
+							"y": 434
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:8",
+							"mode": "hard",
+							"x": 659,
+							"y": 434
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:9",
+							"mode": "hard",
+							"x": 689,
+							"y": 464
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:10",
+							"mode": "hard",
+							"x": 689,
+							"y": 674
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:11",
+							"mode": "hard",
+							"x": 719,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:12",
+							"mode": "hard",
+							"x": 931,
+							"y": 704
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:13",
+							"mode": "hard",
+							"x": 961,
+							"y": 674
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:14",
+							"mode": "hard",
+							"x": 961,
+							"y": 320
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:15",
+							"mode": "hard",
+							"x": 801,
+							"y": 160
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:16",
+							"mode": "hard",
+							"x": 506,
+							"y": 160
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:17",
+							"mode": "hard",
+							"x": 406,
+							"y": 260
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:18",
+							"mode": "hard",
+							"x": 406,
+							"y": 400
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:19",
+							"mode": "hard",
+							"x": 376,
+							"y": 430
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:20",
+							"mode": "hard",
+							"x": 341,
+							"y": 430
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:21",
+							"mode": "hard",
+							"x": 311,
+							"y": 400
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:22",
+							"mode": "hard",
+							"x": 311,
+							"y": 190
+						},
+						{
+							"id": "point:asciitilde.w:Black:0:23",
+							"mode": "hard",
+							"x": 281,
+							"y": 160
+						}
+					]
+				}
+			],
+			"leftSideBearing": 39,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.w:Thin:0",
+					"points": [
+						{
+							"id": "point:asciitilde.w:Thin:0:0",
+							"mode": "hard",
+							"x": 104,
+							"y": 162
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:1",
+							"mode": "hard",
+							"x": 103,
+							"y": 163
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:2",
+							"mode": "hard",
+							"x": 103,
+							"y": 541
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:3",
+							"mode": "hard",
+							"x": 263,
+							"y": 701
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:4",
+							"mode": "hard",
+							"x": 323,
+							"y": 701
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:5",
+							"mode": "hard",
+							"x": 594,
+							"y": 431
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:6",
+							"mode": "hard",
+							"x": 594,
+							"y": 291
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:7",
+							"mode": "hard",
+							"x": 690,
+							"y": 195
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:8",
+							"mode": "hard",
+							"x": 724,
+							"y": 195
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:9",
+							"mode": "hard",
+							"x": 865,
+							"y": 336
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:10",
+							"mode": "hard",
+							"x": 865,
+							"y": 701
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:11",
+							"mode": "hard",
+							"x": 866,
+							"y": 702
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:12",
+							"mode": "hard",
+							"x": 896,
+							"y": 702
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:13",
+							"mode": "hard",
+							"x": 897,
+							"y": 701
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:14",
+							"mode": "hard",
+							"x": 897,
+							"y": 323
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:15",
+							"mode": "hard",
+							"x": 737,
+							"y": 163
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:16",
+							"mode": "hard",
+							"x": 677,
+							"y": 163
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:17",
+							"mode": "hard",
+							"x": 406,
+							"y": 433
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:18",
+							"mode": "hard",
+							"x": 406,
+							"y": 573
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:19",
+							"mode": "hard",
+							"x": 310,
+							"y": 669
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:20",
+							"mode": "hard",
+							"x": 276,
+							"y": 669
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:21",
+							"mode": "hard",
+							"x": 135,
+							"y": 528
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:22",
+							"mode": "hard",
+							"x": 135,
+							"y": 163
+						},
+						{
+							"id": "point:asciitilde.w:Thin:0:23",
+							"mode": "hard",
+							"x": 134,
+							"y": 162
+						}
+					]
+				}
+			],
+			"leftSideBearing": 103,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:asciitilde.w:Middle:0",
+					"points": [
+						{
+							"id": "point:asciitilde.w:Middle:0:0",
+							"mode": "hard",
+							"x": 90,
+							"y": 161
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:1",
+							"mode": "hard",
+							"x": 70,
+							"y": 181
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:2",
+							"mode": "hard",
+							"x": 70,
+							"y": 542
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:3",
+							"mode": "hard",
+							"x": 230,
+							"y": 703
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:4",
+							"mode": "hard",
+							"x": 431,
+							"y": 703
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:5",
+							"mode": "hard",
+							"x": 594,
+							"y": 540
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:6",
+							"mode": "hard",
+							"x": 594,
+							"y": 400
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:7",
+							"mode": "hard",
+							"x": 660,
+							"y": 333
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:8",
+							"mode": "hard",
+							"x": 679,
+							"y": 333
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:9",
+							"mode": "hard",
+							"x": 730,
+							"y": 385
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:10",
+							"mode": "hard",
+							"x": 730,
+							"y": 683
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:11",
+							"mode": "hard",
+							"x": 750,
+							"y": 703
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:12",
+							"mode": "hard",
+							"x": 910,
+							"y": 703
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:13",
+							"mode": "hard",
+							"x": 930,
+							"y": 683
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:14",
+							"mode": "hard",
+							"x": 930,
+							"y": 322
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:15",
+							"mode": "hard",
+							"x": 770,
+							"y": 161
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:16",
+							"mode": "hard",
+							"x": 569,
+							"y": 161
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:17",
+							"mode": "hard",
+							"x": 406,
+							"y": 324
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:18",
+							"mode": "hard",
+							"x": 406,
+							"y": 464
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:19",
+							"mode": "hard",
+							"x": 340,
+							"y": 531
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:20",
+							"mode": "hard",
+							"x": 321,
+							"y": 531
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:21",
+							"mode": "hard",
+							"x": 270,
+							"y": 479
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:22",
+							"mode": "hard",
+							"x": 270,
+							"y": 181
+						},
+						{
+							"id": "point:asciitilde.w:Middle:0:23",
+							"mode": "hard",
+							"x": 250,
+							"y": 161
+						}
+					]
+				}
+			],
+			"leftSideBearing": 70,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "asciitilde.w"
+}

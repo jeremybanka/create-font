@@ -1,0 +1,68 @@
+{
+	"export": false,
+	"id": "glyph:Alpha",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Alpha:Black:topleft",
+					"name": "topleft",
+					"x": 260,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Alpha:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 60,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Alpha:Thin:topleft",
+					"name": "topleft",
+					"x": 260,
+					"y": 1044
+				}
+			],
+			"components": [
+				{ "glyphId": "glyph:A", "id": "component:Alpha:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Alpha:Middle:topleft",
+					"name": "topleft",
+					"x": 260,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:A",
+					"id": "component:Alpha:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 74,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Alpha"
+}

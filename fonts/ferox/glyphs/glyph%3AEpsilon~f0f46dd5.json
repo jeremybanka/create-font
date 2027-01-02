@@ -1,0 +1,73 @@
+{
+	"export": false,
+	"id": "glyph:Epsilon",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Epsilon:Black:topleft",
+					"name": "topleft",
+					"x": 190,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Epsilon:Black:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 90,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Epsilon:Thin:topleft",
+					"name": "topleft",
+					"x": 190,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Epsilon:Thin:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 175,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:Epsilon:Middle:topleft",
+					"name": "topleft",
+					"x": 190,
+					"y": 1044
+				}
+			],
+			"components": [
+				{
+					"glyphId": "glyph:E",
+					"id": "component:Epsilon:Middle:0",
+					"x": 0,
+					"y": 0
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 130,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Epsilon"
+}

@@ -1,0 +1,34 @@
+{
+	"export": false,
+	"id": "glyph:Nu",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:N", "id": "component:Nu:Black:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 80,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:N", "id": "component:Nu:Thin:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 140,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:N", "id": "component:Nu:Middle:0", "x": 0, "y": 0 }
+			],
+			"contours": [],
+			"leftSideBearing": 112,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "Nu"
+}

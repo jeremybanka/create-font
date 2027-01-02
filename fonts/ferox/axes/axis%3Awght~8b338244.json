@@ -1,0 +1,8 @@
+{
+	"default": 900,
+	"id": "axis:wght",
+	"max": 900,
+	"min": 100,
+	"name": "Weight",
+	"tag": "wght"
+}

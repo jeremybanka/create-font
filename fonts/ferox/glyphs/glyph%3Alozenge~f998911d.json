@@ -1,0 +1,352 @@
+{
+	"export": true,
+	"id": "glyph:lozenge",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lozenge:Black:0",
+					"points": [
+						{
+							"id": "point:lozenge:Black:0:0",
+							"mode": "hard",
+							"x": 420,
+							"y": 1060
+						},
+						{
+							"id": "point:lozenge:Black:0:1",
+							"mode": "hard",
+							"x": 580,
+							"y": 1060
+						},
+						{
+							"id": "point:lozenge:Black:0:2",
+							"mode": "hard",
+							"x": 990,
+							"y": 570
+						},
+						{
+							"id": "point:lozenge:Black:0:3",
+							"mode": "hard",
+							"x": 990,
+							"y": 450
+						},
+						{
+							"id": "point:lozenge:Black:0:4",
+							"mode": "hard",
+							"x": 580,
+							"y": -40
+						},
+						{
+							"id": "point:lozenge:Black:0:5",
+							"mode": "hard",
+							"x": 420,
+							"y": -40
+						},
+						{
+							"id": "point:lozenge:Black:0:6",
+							"mode": "hard",
+							"x": 10,
+							"y": 450
+						},
+						{
+							"id": "point:lozenge:Black:0:7",
+							"mode": "hard",
+							"x": 10,
+							"y": 570
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lozenge:Black:1",
+					"points": [
+						{
+							"id": "point:lozenge:Black:1:0",
+							"mode": "hard",
+							"x": 340,
+							"y": 530
+						},
+						{
+							"id": "point:lozenge:Black:1:1",
+							"mode": "hard",
+							"x": 340,
+							"y": 490
+						},
+						{
+							"id": "point:lozenge:Black:1:2",
+							"mode": "hard",
+							"x": 470,
+							"y": 340
+						},
+						{
+							"id": "point:lozenge:Black:1:3",
+							"mode": "hard",
+							"x": 530,
+							"y": 340
+						},
+						{
+							"id": "point:lozenge:Black:1:4",
+							"mode": "hard",
+							"x": 660,
+							"y": 490
+						},
+						{
+							"id": "point:lozenge:Black:1:5",
+							"mode": "hard",
+							"x": 660,
+							"y": 530
+						},
+						{
+							"id": "point:lozenge:Black:1:6",
+							"mode": "hard",
+							"x": 530,
+							"y": 680
+						},
+						{
+							"id": "point:lozenge:Black:1:7",
+							"mode": "hard",
+							"x": 470,
+							"y": 680
+						}
+					]
+				}
+			],
+			"leftSideBearing": 10,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lozenge:Thin:0",
+					"points": [
+						{
+							"id": "point:lozenge:Thin:0:0",
+							"mode": "hard",
+							"x": 499,
+							"y": 1024
+						},
+						{
+							"id": "point:lozenge:Thin:0:1",
+							"mode": "hard",
+							"x": 501,
+							"y": 1024
+						},
+						{
+							"id": "point:lozenge:Thin:0:2",
+							"mode": "hard",
+							"x": 914,
+							"y": 530
+						},
+						{
+							"id": "point:lozenge:Thin:0:3",
+							"mode": "hard",
+							"x": 914,
+							"y": 490
+						},
+						{
+							"id": "point:lozenge:Thin:0:4",
+							"mode": "hard",
+							"x": 501,
+							"y": -4
+						},
+						{
+							"id": "point:lozenge:Thin:0:5",
+							"mode": "hard",
+							"x": 499,
+							"y": -4
+						},
+						{
+							"id": "point:lozenge:Thin:0:6",
+							"mode": "hard",
+							"x": 86,
+							"y": 490
+						},
+						{
+							"id": "point:lozenge:Thin:0:7",
+							"mode": "hard",
+							"x": 86,
+							"y": 530
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lozenge:Thin:1",
+					"points": [
+						{
+							"id": "point:lozenge:Thin:1:0",
+							"mode": "hard",
+							"x": 201,
+							"y": 524
+						},
+						{
+							"id": "point:lozenge:Thin:1:1",
+							"mode": "hard",
+							"x": 201,
+							"y": 499
+						},
+						{
+							"id": "point:lozenge:Thin:1:2",
+							"mode": "hard",
+							"x": 483,
+							"y": 175
+						},
+						{
+							"id": "point:lozenge:Thin:1:3",
+							"mode": "hard",
+							"x": 521,
+							"y": 175
+						},
+						{
+							"id": "point:lozenge:Thin:1:4",
+							"mode": "hard",
+							"x": 799,
+							"y": 496
+						},
+						{
+							"id": "point:lozenge:Thin:1:5",
+							"mode": "hard",
+							"x": 799,
+							"y": 521
+						},
+						{
+							"id": "point:lozenge:Thin:1:6",
+							"mode": "hard",
+							"x": 517,
+							"y": 845
+						},
+						{
+							"id": "point:lozenge:Thin:1:7",
+							"mode": "hard",
+							"x": 479,
+							"y": 845
+						}
+					]
+				}
+			],
+			"leftSideBearing": 86,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lozenge:Middle:0",
+					"points": [
+						{
+							"id": "point:lozenge:Middle:0:0",
+							"mode": "hard",
+							"x": 493,
+							"y": 1060
+						},
+						{
+							"id": "point:lozenge:Middle:0:1",
+							"mode": "hard",
+							"x": 507,
+							"y": 1060
+						},
+						{
+							"id": "point:lozenge:Middle:0:2",
+							"mode": "hard",
+							"x": 935,
+							"y": 549
+						},
+						{
+							"id": "point:lozenge:Middle:0:3",
+							"mode": "hard",
+							"x": 935,
+							"y": 471
+						},
+						{
+							"id": "point:lozenge:Middle:0:4",
+							"mode": "hard",
+							"x": 507,
+							"y": -40
+						},
+						{
+							"id": "point:lozenge:Middle:0:5",
+							"mode": "hard",
+							"x": 493,
+							"y": -40
+						},
+						{
+							"id": "point:lozenge:Middle:0:6",
+							"mode": "hard",
+							"x": 65,
+							"y": 471
+						},
+						{
+							"id": "point:lozenge:Middle:0:7",
+							"mode": "hard",
+							"x": 65,
+							"y": 549
+						}
+					]
+				},
+				{
+					"closed": true,
+					"id": "contour:lozenge:Middle:1",
+					"points": [
+						{
+							"id": "point:lozenge:Middle:1:0",
+							"mode": "hard",
+							"x": 243,
+							"y": 529
+						},
+						{
+							"id": "point:lozenge:Middle:1:1",
+							"mode": "hard",
+							"x": 243,
+							"y": 495
+						},
+						{
+							"id": "point:lozenge:Middle:1:2",
+							"mode": "hard",
+							"x": 476,
+							"y": 226
+						},
+						{
+							"id": "point:lozenge:Middle:1:3",
+							"mode": "hard",
+							"x": 528,
+							"y": 226
+						},
+						{
+							"id": "point:lozenge:Middle:1:4",
+							"mode": "hard",
+							"x": 757,
+							"y": 491
+						},
+						{
+							"id": "point:lozenge:Middle:1:5",
+							"mode": "hard",
+							"x": 757,
+							"y": 525
+						},
+						{
+							"id": "point:lozenge:Middle:1:6",
+							"mode": "hard",
+							"x": 524,
+							"y": 794
+						},
+						{
+							"id": "point:lozenge:Middle:1:7",
+							"mode": "hard",
+							"x": 472,
+							"y": 794
+						}
+					]
+				}
+			],
+			"leftSideBearing": 65,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "lozenge"
+}

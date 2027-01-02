@@ -1,0 +1,136 @@
+{
+	"export": true,
+	"id": "glyph:uniE0B0",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:uniE0B0:Black:0",
+					"points": [
+						{
+							"id": "point:uniE0B0:Black:0:0",
+							"mode": "hard",
+							"x": 950,
+							"y": 352
+						},
+						{
+							"id": "point:uniE0B0:Black:0:1",
+							"mode": "hard",
+							"x": 950,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B0:Black:0:2",
+							"mode": "hard",
+							"x": -10,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B0:Black:0:3",
+							"mode": "hard",
+							"x": -10,
+							"y": -448
+						},
+						{
+							"id": "point:uniE0B0:Black:0:4",
+							"mode": "hard",
+							"x": 150,
+							"y": -448
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:uniE0B0:Thin:0",
+					"points": [
+						{
+							"id": "point:uniE0B0:Thin:0:0",
+							"mode": "hard",
+							"x": 950,
+							"y": 352
+						},
+						{
+							"id": "point:uniE0B0:Thin:0:1",
+							"mode": "hard",
+							"x": 950,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B0:Thin:0:2",
+							"mode": "hard",
+							"x": -10,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B0:Thin:0:3",
+							"mode": "hard",
+							"x": -10,
+							"y": -448
+						},
+						{
+							"id": "point:uniE0B0:Thin:0:4",
+							"mode": "hard",
+							"x": 150,
+							"y": -448
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:uniE0B0:Middle:0",
+					"points": [
+						{
+							"id": "point:uniE0B0:Middle:0:0",
+							"mode": "hard",
+							"x": 950,
+							"y": 352
+						},
+						{
+							"id": "point:uniE0B0:Middle:0:1",
+							"mode": "hard",
+							"x": 950,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B0:Middle:0:2",
+							"mode": "hard",
+							"x": -10,
+							"y": 1552
+						},
+						{
+							"id": "point:uniE0B0:Middle:0:3",
+							"mode": "hard",
+							"x": -10,
+							"y": -448
+						},
+						{
+							"id": "point:uniE0B0:Middle:0:4",
+							"mode": "hard",
+							"x": 150,
+							"y": -448
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "uniE0B0"
+}

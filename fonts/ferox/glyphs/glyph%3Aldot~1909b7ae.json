@@ -1,0 +1,62 @@
+{
+	"export": true,
+	"id": "glyph:ldot",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:l",
+					"id": "component:ldot:Black:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:ldot:Black:1",
+					"x": 290,
+					"y": 200
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 30,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{ "glyphId": "glyph:l", "id": "component:ldot:Thin:0", "x": 0, "y": 0 },
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:ldot:Thin:1",
+					"x": 290,
+					"y": 200
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 42,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:l",
+					"id": "component:ldot:Middle:0",
+					"x": 0,
+					"y": 0
+				},
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:ldot:Middle:1",
+					"x": 290,
+					"y": 200
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 34,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "ldot"
+}

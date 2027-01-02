@@ -1,0 +1,325 @@
+{
+	"export": true,
+	"id": "glyph:N.r",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:N.r:Black:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:N.r:Black:top", "name": "top", "x": 500, "y": 1040 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:N.r:Black:0",
+					"points": [
+						{ "id": "point:N.r:Black:0:0", "mode": "hard", "x": 112, "y": 0 },
+						{ "id": "point:N.r:Black:0:1", "mode": "hard", "x": 82, "y": 30 },
+						{ "id": "point:N.r:Black:0:2", "mode": "hard", "x": 82, "y": 1010 },
+						{
+							"id": "point:N.r:Black:0:3",
+							"mode": "hard",
+							"x": 112,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Black:0:4",
+							"mode": "hard",
+							"x": 328,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Black:0:5",
+							"mode": "hard",
+							"x": 370,
+							"y": 1013
+						},
+						{ "id": "point:N.r:Black:0:6", "mode": "hard", "x": 510, "y": 697 },
+						{ "id": "point:N.r:Black:0:7", "mode": "hard", "x": 552, "y": 670 },
+						{ "id": "point:N.r:Black:0:8", "mode": "hard", "x": 605, "y": 670 },
+						{ "id": "point:N.r:Black:0:9", "mode": "hard", "x": 635, "y": 700 },
+						{
+							"id": "point:N.r:Black:0:10",
+							"mode": "hard",
+							"x": 635,
+							"y": 1010
+						},
+						{
+							"id": "point:N.r:Black:0:11",
+							"mode": "hard",
+							"x": 665,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Black:0:12",
+							"mode": "hard",
+							"x": 912,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Black:0:13",
+							"mode": "hard",
+							"x": 942,
+							"y": 1010
+						},
+						{ "id": "point:N.r:Black:0:14", "mode": "hard", "x": 942, "y": 30 },
+						{ "id": "point:N.r:Black:0:15", "mode": "hard", "x": 912, "y": 0 },
+						{ "id": "point:N.r:Black:0:16", "mode": "hard", "x": 696, "y": 0 },
+						{ "id": "point:N.r:Black:0:17", "mode": "hard", "x": 654, "y": 27 },
+						{
+							"id": "point:N.r:Black:0:18",
+							"mode": "hard",
+							"x": 514,
+							"y": 343
+						},
+						{
+							"id": "point:N.r:Black:0:19",
+							"mode": "hard",
+							"x": 472,
+							"y": 370
+						},
+						{
+							"id": "point:N.r:Black:0:20",
+							"mode": "hard",
+							"x": 419,
+							"y": 370
+						},
+						{
+							"id": "point:N.r:Black:0:21",
+							"mode": "hard",
+							"x": 389,
+							"y": 340
+						},
+						{ "id": "point:N.r:Black:0:22", "mode": "hard", "x": 389, "y": 30 },
+						{ "id": "point:N.r:Black:0:23", "mode": "hard", "x": 359, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 82,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{ "id": "anchor:N.r:Thin:bottom", "name": "bottom", "x": 500, "y": 0 },
+				{ "id": "anchor:N.r:Thin:top", "name": "top", "x": 500, "y": 1040 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:N.r:Thin:0",
+					"points": [
+						{ "id": "point:N.r:Thin:0:0", "mode": "hard", "x": 144, "y": 0 },
+						{ "id": "point:N.r:Thin:0:1", "mode": "hard", "x": 143, "y": 1 },
+						{ "id": "point:N.r:Thin:0:2", "mode": "hard", "x": 143, "y": 1039 },
+						{ "id": "point:N.r:Thin:0:3", "mode": "hard", "x": 144, "y": 1040 },
+						{ "id": "point:N.r:Thin:0:4", "mode": "hard", "x": 298, "y": 1040 },
+						{ "id": "point:N.r:Thin:0:5", "mode": "hard", "x": 299, "y": 1039 },
+						{ "id": "point:N.r:Thin:0:6", "mode": "hard", "x": 746, "y": 31 },
+						{ "id": "point:N.r:Thin:0:7", "mode": "hard", "x": 747, "y": 30 },
+						{ "id": "point:N.r:Thin:0:8", "mode": "hard", "x": 849, "y": 30 },
+						{ "id": "point:N.r:Thin:0:9", "mode": "hard", "x": 850, "y": 31 },
+						{
+							"id": "point:N.r:Thin:0:10",
+							"mode": "hard",
+							"x": 850,
+							"y": 1039
+						},
+						{
+							"id": "point:N.r:Thin:0:11",
+							"mode": "hard",
+							"x": 851,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Thin:0:12",
+							"mode": "hard",
+							"x": 880,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Thin:0:13",
+							"mode": "hard",
+							"x": 881,
+							"y": 1039
+						},
+						{ "id": "point:N.r:Thin:0:14", "mode": "hard", "x": 881, "y": 1 },
+						{ "id": "point:N.r:Thin:0:15", "mode": "hard", "x": 880, "y": 0 },
+						{ "id": "point:N.r:Thin:0:16", "mode": "hard", "x": 726, "y": 0 },
+						{ "id": "point:N.r:Thin:0:17", "mode": "hard", "x": 725, "y": 1 },
+						{
+							"id": "point:N.r:Thin:0:18",
+							"mode": "hard",
+							"x": 278,
+							"y": 1009
+						},
+						{
+							"id": "point:N.r:Thin:0:19",
+							"mode": "hard",
+							"x": 277,
+							"y": 1010
+						},
+						{
+							"id": "point:N.r:Thin:0:20",
+							"mode": "hard",
+							"x": 175,
+							"y": 1010
+						},
+						{
+							"id": "point:N.r:Thin:0:21",
+							"mode": "hard",
+							"x": 174,
+							"y": 1009
+						},
+						{ "id": "point:N.r:Thin:0:22", "mode": "hard", "x": 174, "y": 1 },
+						{ "id": "point:N.r:Thin:0:23", "mode": "hard", "x": 173, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 143,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"anchors": [
+				{
+					"id": "anchor:N.r:Middle:bottom",
+					"name": "bottom",
+					"x": 500,
+					"y": 0
+				},
+				{ "id": "anchor:N.r:Middle:top", "name": "top", "x": 500, "y": 1040 }
+			],
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:N.r:Middle:0",
+					"points": [
+						{ "id": "point:N.r:Middle:0:0", "mode": "hard", "x": 135, "y": 0 },
+						{ "id": "point:N.r:Middle:0:1", "mode": "hard", "x": 115, "y": 20 },
+						{
+							"id": "point:N.r:Middle:0:2",
+							"mode": "hard",
+							"x": 115,
+							"y": 1020
+						},
+						{
+							"id": "point:N.r:Middle:0:3",
+							"mode": "hard",
+							"x": 135,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Middle:0:4",
+							"mode": "hard",
+							"x": 352,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Middle:0:5",
+							"mode": "hard",
+							"x": 380,
+							"y": 1022
+						},
+						{
+							"id": "point:N.r:Middle:0:6",
+							"mode": "hard",
+							"x": 662,
+							"y": 385
+						},
+						{
+							"id": "point:N.r:Middle:0:7",
+							"mode": "hard",
+							"x": 690,
+							"y": 367
+						},
+						{
+							"id": "point:N.r:Middle:0:8",
+							"mode": "hard",
+							"x": 695,
+							"y": 367
+						},
+						{
+							"id": "point:N.r:Middle:0:9",
+							"mode": "hard",
+							"x": 715,
+							"y": 387
+						},
+						{
+							"id": "point:N.r:Middle:0:10",
+							"mode": "hard",
+							"x": 715,
+							"y": 1020
+						},
+						{
+							"id": "point:N.r:Middle:0:11",
+							"mode": "hard",
+							"x": 735,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Middle:0:12",
+							"mode": "hard",
+							"x": 889,
+							"y": 1040
+						},
+						{
+							"id": "point:N.r:Middle:0:13",
+							"mode": "hard",
+							"x": 909,
+							"y": 1020
+						},
+						{
+							"id": "point:N.r:Middle:0:14",
+							"mode": "hard",
+							"x": 909,
+							"y": 20
+						},
+						{ "id": "point:N.r:Middle:0:15", "mode": "hard", "x": 889, "y": 0 },
+						{ "id": "point:N.r:Middle:0:16", "mode": "hard", "x": 672, "y": 0 },
+						{
+							"id": "point:N.r:Middle:0:17",
+							"mode": "hard",
+							"x": 644,
+							"y": 18
+						},
+						{
+							"id": "point:N.r:Middle:0:18",
+							"mode": "hard",
+							"x": 362,
+							"y": 655
+						},
+						{
+							"id": "point:N.r:Middle:0:19",
+							"mode": "hard",
+							"x": 334,
+							"y": 673
+						},
+						{
+							"id": "point:N.r:Middle:0:20",
+							"mode": "hard",
+							"x": 329,
+							"y": 673
+						},
+						{
+							"id": "point:N.r:Middle:0:21",
+							"mode": "hard",
+							"x": 309,
+							"y": 653
+						},
+						{
+							"id": "point:N.r:Middle:0:22",
+							"mode": "hard",
+							"x": 309,
+							"y": 20
+						},
+						{ "id": "point:N.r:Middle:0:23", "mode": "hard", "x": 289, "y": 0 }
+					]
+				}
+			],
+			"leftSideBearing": 115,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "N.r"
+}

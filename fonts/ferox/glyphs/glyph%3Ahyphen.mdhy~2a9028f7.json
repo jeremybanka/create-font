@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:hyphen.mdhy",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen.mdhy:Black:0",
+					"points": [
+						{
+							"id": "point:hyphen.mdhy:Black:0:0",
+							"mode": "hard",
+							"x": -10,
+							"y": 272
+						},
+						{
+							"id": "point:hyphen.mdhy:Black:0:1",
+							"mode": "hard",
+							"x": -10,
+							"y": 592
+						},
+						{
+							"id": "point:hyphen.mdhy:Black:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 592
+						},
+						{
+							"id": "point:hyphen.mdhy:Black:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 272
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen.mdhy:Thin:0",
+					"points": [
+						{
+							"id": "point:hyphen.mdhy:Thin:0:0",
+							"mode": "hard",
+							"x": -10,
+							"y": 416
+						},
+						{
+							"id": "point:hyphen.mdhy:Thin:0:1",
+							"mode": "hard",
+							"x": -10,
+							"y": 448
+						},
+						{
+							"id": "point:hyphen.mdhy:Thin:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 448
+						},
+						{
+							"id": "point:hyphen.mdhy:Thin:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 416
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:hyphen.mdhy:Middle:0",
+					"points": [
+						{
+							"id": "point:hyphen.mdhy:Middle:0:0",
+							"mode": "hard",
+							"x": -10,
+							"y": 346
+						},
+						{
+							"id": "point:hyphen.mdhy:Middle:0:1",
+							"mode": "hard",
+							"x": -10,
+							"y": 518
+						},
+						{
+							"id": "point:hyphen.mdhy:Middle:0:2",
+							"mode": "hard",
+							"x": 1010,
+							"y": 518
+						},
+						{
+							"id": "point:hyphen.mdhy:Middle:0:3",
+							"mode": "hard",
+							"x": 1010,
+							"y": 346
+						}
+					]
+				}
+			],
+			"leftSideBearing": -10,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "hyphen.mdhy"
+}

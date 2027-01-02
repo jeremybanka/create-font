@@ -1,0 +1,17 @@
+{
+	"defaultMasterId": "master:Black",
+	"entries": [
+		{
+			"id": "master:Black",
+			"path": "masters/master%3ABlack~5cc59222.json"
+		},
+		{
+			"id": "master:Middle",
+			"path": "masters/master%3AMiddle~7299a116.json"
+		},
+		{
+			"id": "master:Thin",
+			"path": "masters/master%3AThin~c339ea04.json"
+		}
+	]
+}

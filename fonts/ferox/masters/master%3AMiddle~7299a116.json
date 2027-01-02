@@ -1,0 +1,25 @@
+{
+	"id": "master:Middle",
+	"kind": "source",
+	"location": {
+		"axis:wght": 650
+	},
+	"name": "Middle",
+	"stemWidths": {
+		"horizontal": [
+			172
+		],
+		"vertical": [
+			200
+		]
+	},
+	"support": {
+		"kind": "intermediate",
+		"start": {
+			"axis:wght": 100
+		},
+		"end": {
+			"axis:wght": 900
+		}
+	}
+}

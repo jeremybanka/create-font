@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:periodcentered.loclCAT",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:periodcentered.loclCAT:Black:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 310,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:periodcentered.loclCAT:Thin:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 334,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:periodcentered",
+					"id": "component:periodcentered.loclCAT:Middle:0",
+					"x": 0,
+					"y": 88
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 320,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "periodcentered.loclCAT"
+}

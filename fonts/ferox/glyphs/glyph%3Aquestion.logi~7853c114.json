@@ -1,0 +1,49 @@
+{
+	"export": true,
+	"id": "glyph:question.logi",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:question",
+					"id": "component:question.logi:Black:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 70,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:question",
+					"id": "component:question.logi:Thin:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 130,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"components": [
+				{
+					"glyphId": "glyph:question",
+					"id": "component:question.logi:Middle:0",
+					"x": 0,
+					"y": -144
+				}
+			],
+			"contours": [],
+			"leftSideBearing": 100,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "question.logi"
+}

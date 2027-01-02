@@ -1,0 +1,118 @@
+{
+	"export": true,
+	"id": "glyph:lowerFiveEighthsBlock",
+	"layers": [
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lowerFiveEighthsBlock:Black:0",
+					"points": [
+						{
+							"id": "point:lowerFiveEighthsBlock:Black:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Black:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -448
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Black:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 802
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Black:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 802
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Black"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lowerFiveEighthsBlock:Thin:0",
+					"points": [
+						{
+							"id": "point:lowerFiveEighthsBlock:Thin:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Thin:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -448
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Thin:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 802
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Thin:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 802
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Thin"
+		},
+		{
+			"advanceWidth": 1000,
+			"contours": [
+				{
+					"closed": true,
+					"id": "contour:lowerFiveEighthsBlock:Middle:0",
+					"points": [
+						{
+							"id": "point:lowerFiveEighthsBlock:Middle:0:0",
+							"mode": "hard",
+							"x": 0,
+							"y": -448
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Middle:0:1",
+							"mode": "hard",
+							"x": 1000,
+							"y": -448
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Middle:0:2",
+							"mode": "hard",
+							"x": 1000,
+							"y": 802
+						},
+						{
+							"id": "point:lowerFiveEighthsBlock:Middle:0:3",
+							"mode": "hard",
+							"x": 0,
+							"y": 802
+						}
+					]
+				}
+			],
+			"leftSideBearing": 0,
+			"masterId": "master:Middle"
+		}
+	],
+	"name": "lowerFiveEighthsBlock"
+}
