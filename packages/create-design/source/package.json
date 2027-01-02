@@ -1,6 +1,6 @@
 {
 	"name": "@create-design/source",
-	"version": "0.4.24",
+	"version": "0.4.25",
 	"description": "Deterministic source formats for create-design documents",
 	"repository": {
 		"type": "git",

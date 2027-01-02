@@ -1,5 +1,12 @@
 # @create-design/svg
 
+## 0.1.26
+
+### Patch Changes
+
+- @create-design/source@0.4.25
+  - @create-design/model@0.2.26
+
 ## 0.1.25
 
 ### Patch Changes
