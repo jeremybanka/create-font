@@ -1,5 +1,14 @@
 # create-font
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies [c260f5b]
+  - @create-art/source-format@0.2.23
+  - @create-font/source@0.3.6
+  - @create-font/glyphs-app@0.1.6
+
 ## 0.4.5
 
 ### Patch Changes

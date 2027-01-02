@@ -1,5 +1,11 @@
 # @create-art/source-format
 
+## 0.2.23
+
+### Patch Changes
+
+- c260f5b: Report dprint 0.67.2 as the reference CLI through `SOURCE_FORMAT_DPRINT_VERSION`. The supported peer range is unchanged.
+
 ## 0.2.22
 
 ### Patch Changes

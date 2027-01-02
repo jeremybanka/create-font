@@ -1,5 +1,12 @@
 # @create-design/source
 
+## 0.4.25
+
+### Patch Changes
+
+- Updated dependencies [c260f5b]
+  - @create-art/source-format@0.2.23
+
 ## 0.4.24
 
 ### Patch Changes
